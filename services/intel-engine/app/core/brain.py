@@ -481,7 +481,7 @@ class IntelBrain:
         print(f"🔍 [Brain] Vector Search...")
         start_time = time.time()
         # Increased top_k to 5 to catch relevant docs that might be slightly lower ranked
-        docs = await retriever.find_relevant_docs(state['query'], top_k=5)
+        docs = await retriever.find_relevant_docs(state['query'], top_k=5, include_internal=True)
         latency = int((time.time() - start_time) * 1000)
         observation = json.dumps({
             "vector_engine": "pgVector",

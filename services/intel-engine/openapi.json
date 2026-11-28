@@ -431,7 +431,7 @@
     },
     "/knowledge/search": {
       "get": {
-        "description": "GET-friendly search used by portfolio RAG context fetcher.",
+        "description": "GET-friendly search used by portfolio RAG context fetcher. Public rows only.",
         "operationId": "search_knowledge_get_knowledge_search_get",
         "parameters": [
           {
@@ -485,7 +485,7 @@
         ]
       },
       "post": {
-        "description": "Search the vectorized documentation base for a query.",
+        "description": "Search the vectorized knowledge base for a query. Public rows only.",
         "operationId": "search_knowledge_knowledge_search_post",
         "requestBody": {
           "content": {
@@ -530,7 +530,7 @@
     },
     "/knowledge/sync": {
       "post": {
-        "description": "Triggers a knowledge re-sync: GitHub in production, local /app/data in dev.",
+        "description": "Triggers a knowledge re-sync: GitHub in production, local /app/data in dev.\n\n`embedder` builds rows for that embedder instead of the current one, so a new\nmodel's rows can exist before it becomes current.",
         "operationId": "sync_knowledge_knowledge_sync_post",
         "parameters": [
           {
@@ -541,6 +541,41 @@
               "default": false,
               "title": "Force",
               "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "target",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "docs",
+                "strapi",
+                "all"
+              ],
+              "title": "Target",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "embedder",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "voyage",
+                    "gateway"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Embedder"
             }
           }
         ],

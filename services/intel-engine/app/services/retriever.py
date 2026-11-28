@@ -15,37 +15,57 @@ class KnowledgeRetriever:
             self._embedder = get_embedder()
         return self._embedder
 
-    async def find_relevant_docs(self, query: str, top_k: int = 5) -> List[Dict[str, Any]]:
-        query_vector = await asyncio.to_thread(self.embedder.embed_query, query)
+    async def find_relevant_docs(
+        self,
+        query: str,
+        top_k: int = 5,
+        include_internal: bool = False,
+        source_type: str | None = None,
+        embedder: Embedder | None = None,
+    ) -> List[Dict[str, Any]]:
+        """Search one embedding model's rows. Rin sees public rows only unless include_internal."""
+        embedder = embedder or self.embedder
+        query_vector = await asyncio.to_thread(embedder.embed_query, query)
+
+        filters = ["embedding_model = :model"]
+        params: Dict[str, Any] = {
+            "vector": str(query_vector),
+            "model": embedder.model_id,
+            "limit": top_k,
+        }
+        if not include_internal:
+            filters.append("visibility = 'public'")
+        if source_type:
+            filters.append("type = :source_type")
+            params["source_type"] = source_type
 
         # Blended score: cosine distance minus a recency boost (max 0.1, decays to 0 over 30 days).
         # Ensures recently re-indexed content surfaces over stale chunks when similarity is close.
-        search_query = text("""
-            SELECT content, source, metadata,
+        search_query = text(f"""
+            SELECT content, source, title, url, type, metadata,
                    (embedding <=> :vector) as distance,
                    (embedding <=> :vector) - GREATEST(0.0,
                        0.1 * (1.0 - EXTRACT(EPOCH FROM (NOW() - updated_at)) / (30.0 * 86400.0))
                    ) as blended_score
             FROM knowledge_items
+            WHERE {" AND ".join(filters)}
             ORDER BY blended_score ASC
             LIMIT :limit
         """)
 
         async with AsyncSessionLocal() as session:
-            result = await session.execute(
-                search_query,
-                {"vector": str(query_vector), "limit": top_k}
-            )
-
-            docs = []
-            for row in result:
-                docs.append({
+            result = await session.execute(search_query, params)
+            return [
+                {
                     "content": row.content,
                     "source": row.source,
-                    "distance": float(row.distance)
-                })
-
-            return docs
+                    "title": row.title,
+                    "url": row.url,
+                    "type": row.type,
+                    "distance": float(row.distance),
+                }
+                for row in result
+            ]
 
 # Global Instance
 retriever = KnowledgeRetriever()
