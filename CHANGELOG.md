@@ -39,6 +39,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(cms)_ Sign the heartbeat and report it as cms every five minutes
 - _(intel-bridge)_ Keep check messages off the public health and status pages
 - _(intel-bridge)_ Count a rejected forward as failed and log it
 - _(portfolio)_ Show unknown for a system status the badge doesn't know

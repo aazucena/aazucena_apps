@@ -14,8 +14,9 @@ INTEL_BRIDGE_URL = os.getenv("INTEL_BRIDGE_URL", "")
 INTEL_BRIDGE_SECRET = os.getenv("INTEL_BRIDGE_SECRET", "")
 
 async def start_heartbeat():
-    """Periodic pulse to the Intel Bridge for the Analytics Dashboard."""
-    print("💓 [Intel-Engine] Starting periodic heartbeat (60s)...")
+    """Periodic pulse to the Intel Bridge for the Analytics Dashboard (every 5 minutes by default)."""
+    interval = int(os.getenv("HEARTBEAT_INTERVAL", "300"))
+    print(f"💓 [Intel-Engine] Starting periodic heartbeat ({interval}s)...")
     while True:
         try:
             if INTEL_BRIDGE_URL:
@@ -30,7 +31,7 @@ async def start_heartbeat():
         except Exception as e:
             print(f"❌ [Intel-Engine] Heartbeat pulse failed: {e}")
         
-        await asyncio.sleep(60)
+        await asyncio.sleep(interval)
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
