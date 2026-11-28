@@ -150,10 +150,20 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
     def iso(ts: Optional[float]) -> Optional[str]:
         return None if ts is None else datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    def own_status() -> str:
+        """DEGRADED when forwards fail and none succeeded for two intervals: the bridge
+        runs, but its reports don't reach the status page (wrong ingest key or URL)."""
+        if forwarder.failed == 0:
+            return "UP"
+        stale_after = 2 * settings.heartbeat_interval
+        if forwarder.last_ok_at is None or time.time() - forwarder.last_ok_at > stale_after:
+            return "DEGRADED"
+        return "UP"
+
     @app.get("/health")
     async def health():
         return {
-            "status": "UP",
+            "status": own_status(),
             "service": "intel-bridge",
             "uptime_s": int(time.time() - started_at),
             "forwarded": forwarder.forwarded,

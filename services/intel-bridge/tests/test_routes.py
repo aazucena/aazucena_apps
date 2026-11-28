@@ -75,3 +75,25 @@ def test_status_page_loads_nothing_external(client):
     assert "cdn.tailwindcss.com" not in html
     assert "<script src" not in html
     assert 'http-equiv="refresh"' in html
+
+
+def test_health_is_degraded_when_every_forward_fails(app, client):
+    # A wrong ingest key or URL: the bridge runs but nothing reaches the status page.
+    app.state.forwarder.failed = 3
+    assert client.get("/health").json()["status"] == "DEGRADED"
+
+
+def test_health_is_degraded_when_forwards_stopped_succeeding(app, client):
+    app.state.forwarder.failed = 2
+    app.state.forwarder.last_ok_at = time.time() - 3 * app.state.settings.heartbeat_interval
+    assert client.get("/health").json()["status"] == "DEGRADED"
+
+
+def test_health_is_up_with_a_recent_success_despite_failures(app, client):
+    app.state.forwarder.failed = 1
+    app.state.forwarder.last_ok_at = time.time() - 10
+    assert client.get("/health").json()["status"] == "UP"
+
+
+def test_health_is_up_with_nothing_forwarded_yet(client):
+    assert client.get("/health").json()["status"] == "UP"
