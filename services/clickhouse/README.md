@@ -128,7 +128,7 @@ Merging this branch to `main` deploys the analytics app on Vercel, and that app 
    - Create the Railway bucket and its credentials. Add a cron service built from this directory's `Dockerfile` (this branch), with the start command `/opt/clickhouse-migrations/backup.sh` and a daily schedule. Give it the `BACKUP_S3_*` variables, `BACKUP_RETENTION_DAYS`, `CLICKHOUSE_USER` and `CLICKHOUSE_PASSWORD` (the admin user), and `CLICKHOUSE_HOST` set to the ClickHouse service's private hostname (`<service>.railway.internal`).
    - Run the cron service once by hand and check that `clickhouse/analytics-<timestamp>/.complete` exists in the bucket. Do not go on without a complete backup.
 
-4. **Off-peak, deploy the ClickHouse service from this branch, then migrate right away.** Deploy the service from this branch (point the Railway service's source branch at it, or run `railway up` from `services/clickhouse` on this branch). As soon as the 26.8 image is up, run on the service (`railway ssh`):
+4. **Off-peak, deploy the ClickHouse service from this branch, then migrate right away.** Deploy the service from this branch (point the Railway service's source branch at it, or run `railway up` from `services/clickhouse` on this branch). If you use `railway up` and the service still deploys from `main`, turn its automatic deploys off first. Either way, push nothing to `main` until step 5: a push there would redeploy the 24.12 image onto a volume that 26.8 has already used, and the older server may not start on it. As soon as the 26.8 image is up, run on the service (`railway ssh`):
 
    ```bash
    /opt/clickhouse-migrations/migrate.sh adopt
@@ -136,13 +136,15 @@ Merging this branch to `main` deploys the analytics app on Vercel, and that app 
    /opt/clickhouse-migrations/migrate.sh status   # exit 2: only V010 is pending
    ```
 
-   Keep the gap between the image switch and `apply` to minutes. The live app's Buffer rows survive it (the upgrade test checks this), but until `V006` runs, inserts into the tables with a view (`ai_intelligence`, `music_playback`, `form_submissions`, `easter_egg_completions`) keep failing, as they do on 24.12 today. `V008` builds the session index over the 90-day telemetry table and `apply` waits for the build. That is why this step runs off-peak, and why migration files run with a one-hour client `receive_timeout`. If the client still times out, the server keeps building. Wait until `SELECT count() FROM system.mutations WHERE database = 'analytics' AND table = 'telemetry_events' AND is_done = 0` returns 0, then run `apply --to V009` again.
+   Keep the gap between the image switch and `apply` to minutes. The live app's Buffer rows survive it (the upgrade test checks this), but until `V006` runs, inserts into the tables with a view (`ai_intelligence`, `music_playback`, `form_submissions`, `easter_egg_completions`) keep failing, as they do on 24.12 today. `V008` builds the session index over the 90-day telemetry table and `apply` waits for the build. That is why this step runs off-peak, and why migration files run with a one-hour client `receive_timeout`. If the client still times out, the server keeps building. Wait until `SELECT count() FROM system.mutations WHERE database = 'analytics' AND table = 'telemetry_events' AND is_done = 0` returns 0, then run `apply --to V009` again, still off-peak: the re-run materializes the index a second time.
 
 5. **Only now merge this branch to `main`. The merge deploys the analytics app on Vercel**: the ingest route that writes `telemetry_events` directly, and the journeys route that joins `analytics.content`. After the deploy, run this twice a few minutes apart and check that the count rises:
 
    ```sql
    SELECT count() FROM analytics.telemetry_events WHERE timestamp > now() - INTERVAL 10 MINUTE
    ```
+
+   Then point the ClickHouse service and the backup cron service back at `main` (and turn automatic deploys back on if you turned them off). Left on this branch, any later push to it redeploys production ClickHouse.
 
 6. **At least 10 minutes after that deploy, drop the Buffer table:**
 
@@ -153,6 +155,8 @@ Merging this branch to `main` deploys the analytics app on Vercel, and that app 
    ```
 
    `V010` refuses while the buffer holds rows, or while `system.query_log` shows an insert into it in the last 10 minutes (something, such as an old deployment, still writes it). Find and stop the writer, wait, run `OPTIMIZE` again and re-run `apply`.
+
+   After `V010`, do not roll the analytics app back on Vercel to a deployment from before the merge. That deployment writes the Buffer table, which no longer exists, and because its inserts don't wait for the server, the writes vanish without an error. Roll forward with a fix instead.
 
 **If ClickHouse cannot deploy from this branch.** If Railway deploys the ClickHouse service only from `main` and you would rather not deploy it from the branch, step 4 cannot come before the merge, and the merge would ship the new routes to a 24.12 server. The alternative, not built, is to make the analytics app safe on the old schema first: an environment variable for the ingest table (the buffer until `apply --to V009` has run, then `telemetry_events`), and a journeys route that leaves titles empty while `analytics.content` does not exist. With those, the merge can come first, then steps 4 and 6, with the variable switched in between.
 
