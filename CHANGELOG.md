@@ -36,6 +36,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(clickhouse)_ Run materialized views with definer rights
 - _(clickhouse)_ Cap memory at 1.5 gb and pin one image tag
 - _(clickhouse)_ Take user passwords from the environment
 - _(intel-engine)_ Let plain pytest find the app package

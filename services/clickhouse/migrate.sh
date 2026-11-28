@@ -16,6 +16,8 @@
 # CLICKHOUSE_VIEWER_PASSWORD. The server never runs this on its own; a
 # mismatch here never blocks startup.
 set -euo pipefail
+# A failed query inside $(...) stops the run instead of reading as empty.
+shopt -s inherit_errexit
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MIGRATIONS_DIR="${MIGRATIONS_DIR:-$here/migrations}"
@@ -26,7 +28,8 @@ CH_HOST="${CLICKHOUSE_HOST:-localhost}"
 
 die() { echo "migrate: $*" >&2; exit 1; }
 
-q() { clickhouse-client --host "$CH_HOST" --query "$1"; }
+# Any failed query stops the run with exit 1.
+q() { clickhouse-client --host "$CH_HOST" --query "$1" || die "query failed: $(echo "$1" | cut -c1-60)"; }
 run_file() { clickhouse-client --host "$CH_HOST" --multiquery <"$1"; }
 
 # SQL string literal: escape backslashes, then single quotes.
@@ -50,7 +53,17 @@ name_of() { local b; b="$(basename "$1" .sql)"; echo "${b#*__}"; }
 checksum_of() { sha256sum "$1" | cut -d' ' -f1; }
 
 table_exists() {
-  [ "$(q "SELECT count() FROM system.tables WHERE database = 'analytics' AND name = '$1'")" = 1 ]
+  local n
+  n="$(q "SELECT count() FROM system.tables WHERE database = 'analytics' AND name = '$1'")" \
+    || die "query failed while checking analytics.$1"
+  [ "$n" = 1 ]
+}
+
+# A lost connection or a wrong password is an error (exit 1), never read as
+# an empty database (which would list every file as pending, exit 2).
+connect() {
+  clickhouse-client --host "$CH_HOST" --query "SELECT 1" >/dev/null \
+    || die "cannot query ClickHouse at $CH_HOST as ${CLICKHOUSE_USER:-default}"
 }
 
 ensure_table() {
@@ -260,8 +273,8 @@ cmd_adopt() {
 }
 
 case "${1:-}" in
-  status) cmd_status ;;
-  apply) cmd_apply ;;
-  adopt) cmd_adopt ;;
+  status) connect; cmd_status ;;
+  apply) connect; cmd_apply ;;
+  adopt) connect; cmd_adopt ;;
   *) echo "usage: migrate.sh <status|apply|adopt>" >&2; exit 1 ;;
 esac

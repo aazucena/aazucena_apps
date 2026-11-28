@@ -57,6 +57,27 @@ ch_check_ingest_rollups || fail "ingest does not reach the rollups on a fresh vo
   || fail "views without SQL SECURITY DEFINER: $(ch_query "SELECT groupArray(name) FROM system.tables WHERE database = 'analytics' AND engine = 'MaterializedView' AND create_table_query NOT LIKE '%SQL SECURITY DEFINER%'")"
 echo "ok: ingest reaches every rollup through definer-rights views"
 
+# ── lost connection ──────────────────────────────────────────────────────────
+# A wrong password or an unreachable server is an error (exit 1), never
+# "everything pending" (exit 2), for status, apply and adopt alike.
+for cmd in status apply adopt; do
+  for env in CLICKHOUSE_PASSWORD=wrong-admin-pass CLICKHOUSE_HOST=unreachable.invalid; do
+    out="$(ch_migrate -e "$env" "$cmd" 2>&1)"; rc=$?
+    [ "$rc" = 1 ] || fail "$cmd with $env exited $rc, want 1: $out"
+    echo "$out" | grep -qE '^(pending|applied|adopted) ' && fail "$cmd with $env reported migrations: $out"
+  done
+done
+# A query that fails after the connection check (the server drops mid-run)
+# is an error too: a fake client passes SELECT 1 and fails everything else.
+docker exec "$CH_NAME" sh -c 'mkdir -p /tmp/fake && printf "#!/bin/sh\ncase \"\$*\" in *\"SELECT 1\"*) exec /usr/bin/clickhouse-client \"\$@\";; esac\nexit 210\n" > /tmp/fake/clickhouse-client && chmod +x /tmp/fake/clickhouse-client'
+for cmd in status apply adopt; do
+  out="$(ch_migrate -e PATH=/tmp/fake:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin "$cmd" 2>&1)"; rc=$?
+  [ "$rc" = 1 ] || fail "$cmd with failing queries exited $rc, want 1: $out"
+  echo "$out" | grep -qE '^(pending|applied|adopted) ' && fail "$cmd with failing queries reported migrations: $out"
+done
+[ "$(rows analytics.schema_migrations)" = 6 ] || fail "a failed connection changed schema_migrations"
+echo "ok: lost connection exits 1"
+
 # ── apply twice ──────────────────────────────────────────────────────────────
 out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "second apply exited $rc: $out"
