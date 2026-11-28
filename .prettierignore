@@ -1,0 +1,3 @@
+
+# Generated API contracts: written by each service's export_openapi.py
+services/*/openapi.json
