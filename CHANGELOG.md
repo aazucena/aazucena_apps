@@ -39,6 +39,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(intel-bridge)_ Report degraded health when forwards stop reaching analytics
 - _(analytics)_ Canonical health rows win over the old heartbeat's legacy names
 - _(intel-bridge)_ Reach the example clickhouse over plain http on the private network
 - _(intel-bridge)_ A silent clickhouse can no longer freeze the bridge

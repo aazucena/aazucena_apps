@@ -9,13 +9,13 @@ A small FastAPI service with two jobs: it forwards pulses from other services to
 
 ## 📡 Endpoints
 
-| Route                                  | What it does                                                                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `POST /pulse/health`                   | A service reports its own health. `service` must be a canonical id, `status` is UP, DEGRADED or DOWN. Needs `X-Bridge-Secret`. |
-| `POST /pulse/ai`                       | One AI inference (tokens, latency, model), forwarded as an `ai_event`. Needs `X-Bridge-Secret`.                                |
-| `GET /health`                          | JSON: uptime, forward counters, time of the last cycle, and each monitor's status and latency.                                 |
-| `GET /status`                          | The same as a small HTML page (no external requests).                                                                          |
-| `GET /docs`, `/redoc`, `/openapi.json` | Live API docs, **development only**.                                                                                           |
+| Route                                  | What it does                                                                                                                                                                |
+| -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `POST /pulse/health`                   | A service reports its own health. `service` must be a canonical id, `status` is UP, DEGRADED or DOWN. Needs `X-Bridge-Secret`.                                              |
+| `POST /pulse/ai`                       | One AI inference (tokens, latency, model), forwarded as an `ai_event`. Needs `X-Bridge-Secret`.                                                                             |
+| `GET /health`                          | JSON: uptime, forward counters, time of the last cycle, and each monitor's status and latency. `status` is DEGRADED when forwards fail and none succeeded in two intervals. |
+| `GET /status`                          | The same as a small HTML page (no external requests).                                                                                                                       |
+| `GET /docs`, `/redoc`, `/openapi.json` | Live API docs, **development only**.                                                                                                                                        |
 
 The public pages show status and latency only. Check messages carry internal hostnames and raw errors, so they go to the logs and to ClickHouse (read through the analytics dashboard, behind its login).
 
