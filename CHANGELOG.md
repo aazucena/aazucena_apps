@@ -36,6 +36,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(intel-engine)_ Let plain pytest find the app package
 - _(portfolio)_ Focus the first invalid contact field when the server rejects it
 - _(portfolio)_ Keep the award hexagon buttons to phrasing content
 - _(portfolio)_ Make each education item's toggle a real button in its heading
