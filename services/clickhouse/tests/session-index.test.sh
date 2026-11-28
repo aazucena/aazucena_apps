@@ -34,6 +34,8 @@ echo "$explain_before" | grep -q 'idx_session' && fail "idx_session present befo
 
 out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply of V009 exited $rc: $out"
+[ "$(ch_query "SELECT count() FROM system.mutations WHERE database = 'analytics' AND table = 'telemetry_events' AND is_done = 0")" = 0 ] \
+  || fail "a mutation is still running right after apply"
 [ "$(ch_query "$q")" = "$before" ] || fail "count changed after V009"
 
 explain="$(ch_query "EXPLAIN indexes = 1 $q")"
