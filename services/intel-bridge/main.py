@@ -2,10 +2,11 @@
 
 import asyncio
 import hmac
+from datetime import datetime, timezone
 import os
 import time
 from contextlib import asynccontextmanager
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Literal, Optional
 
 import clickhouse_connect
 import httpx
@@ -13,12 +14,13 @@ import redis
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, RedirectResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 
 from checks import Clients, heartbeat_loop, run_cycle
+from status_page import render_status
 from config import Settings, load_settings
 from forwarder import Forwarder
-from monitors import Monitor
+from monitors import SERVICE_IDS, Monitor
 
 
 # --- SCHEMAS ---
@@ -33,17 +35,21 @@ class AiTelemetryEvent(BaseModel):
 
 class SystemIntegrityEvent(BaseModel):
     service: str
-    status: str
+    status: Literal["UP", "DEGRADED", "DOWN"]
     latency_ms: Optional[int] = 0
     error_count: Optional[int] = 0
     message: Optional[str] = ""
 
+    @field_validator("service")
+    @classmethod
+    def canonical_service(cls, value: str) -> str:
+        if value not in SERVICE_IDS:
+            raise ValueError(f"service must be one of {', '.join(SERVICE_IDS)}")
+        return value
+
 
 def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
-    stats: Dict[str, Any] = {
-        "start_time": time.time(),
-        "external_services": {"redis": "UNKNOWN", "clickhouse": "UNKNOWN"},
-    }
+    started_at = time.time()
     http = httpx.AsyncClient()
     forwarder = Forwarder(http, settings.ingest_url, settings.ingest_secret)
     forward = forwarder.forward
@@ -72,16 +78,13 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
                        on_reset=lambda monitor_id: cache.pop(monitor_id, None))
 
     async def one_cycle(clients: Clients) -> None:
-        uptime = int(time.time() - stats["start_time"])
+        uptime = int(time.time() - started_at)
         results = await run_cycle(
             settings.monitors, clients, forward,
             self_message=f"Uptime: {uptime}s | Forwarded: {forwarder.forwarded} | Failed: {forwarder.failed}",
         )
         app.state.last_results = {r.service: r for r in results}
         app.state.last_cycle_at = time.time()
-        for sid in ("redis", "clickhouse"):
-            if sid in app.state.last_results:
-                stats["external_services"][sid] = app.state.last_results[sid].status
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -96,7 +99,6 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
 
     app = FastAPI(title="AAZUCENA_INTEL_BRIDGE", lifespan=lifespan)
     app.state.settings = settings
-    app.state.stats = stats
     app.state.forwarder = forwarder
     app.state.last_results = {}
     app.state.last_cycle_at = None
@@ -146,13 +148,19 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
         background_tasks.add_task(forward, payload)
         return {"status": "queued", "service": event.service}
 
+    def iso(ts: Optional[float]) -> Optional[str]:
+        return None if ts is None else datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
     @app.get("/health")
     async def health():
         return {
             "status": "UP",
-            "uptime": int(time.time() - stats["start_time"]),
-            "processed": forwarder.forwarded,
             "service": "intel-bridge",
+            "uptime_s": int(time.time() - started_at),
+            "forwarded": forwarder.forwarded,
+            "failed": forwarder.failed,
+            "last_cycle_at": iso(app.state.last_cycle_at),
+            "monitors": {sid: {"status": r.status, "message": r.message} for sid, r in app.state.last_results.items()},
         }
 
     @app.get("/")
@@ -161,63 +169,13 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
 
     @app.get("/status", response_class=HTMLResponse)
     async def status_ui():
-        bridge_stats = {**stats, "events_processed": forwarder.forwarded, "errors": forwarder.failed,
-                        "last_event_at": forwarder.last_ok_at}
-        uptime = int(time.time() - bridge_stats["start_time"])
-        last_active = "NEVER"
-        if bridge_stats["last_event_at"]:
-            last_active = time.strftime('%H:%M:%S', time.localtime(bridge_stats["last_event_at"]))
-
-        return f"""
-        <html>
-            <head>
-                <title>Intel Bridge Status</title>
-                <script src="https://cdn.tailwindcss.com"></script>
-                <meta http-equiv="refresh" content="5">
-            </head>
-            <body class="bg-zinc-950 text-zinc-100 font-mono p-12 min-h-screen flex items-center justify-center">
-                <div class="w-full max-w-2xl border border-zinc-800 rounded-[2rem] p-10 bg-zinc-900/50 shadow-2xl backdrop-blur-xl">
-                    <div class="flex items-center justify-between mb-10">
-                        <div>
-                            <h1 class="text-3xl font-black tracking-tighter text-white uppercase italic">AAZUCENA<span class="text-emerald-500">_INTEL_BRIDGE</span></h1>
-                            <p class="text-[10px] font-bold text-zinc-500 uppercase tracking-[0.3em] mt-2">Python Telemetry Node</p>
-                        </div>
-                        <div class="w-3 h-3 rounded-full bg-emerald-500 animate-pulse shadow-[0_0_10px_#10b981]"></div>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-8 mb-10">
-                        <div class="p-6 bg-black/40 rounded-2xl border border-zinc-800">
-                            <p class="text-zinc-500 text-[9px] uppercase font-black tracking-widest mb-2">System Uptime</p>
-                            <p class="text-4xl font-black tracking-tight">{uptime}<span class="text-sm text-zinc-600 ml-1">s</span></p>
-                        </div>
-                        <div class="p-6 bg-black/40 rounded-2xl border border-zinc-800">
-                            <p class="text-zinc-500 text-[9px] uppercase font-black tracking-widest mb-2">Events Pulsed</p>
-                            <p class="text-4xl font-black tracking-tight text-emerald-400">{bridge_stats['events_processed']}</p>
-                        </div>
-                    </div>
-
-                    <div class="flex flex-col gap-4">
-                        <div class="flex justify-between items-center text-xs text-zinc-400 py-3 border-b border-zinc-800/50">
-                            <span class="font-bold uppercase tracking-wider">Redis Cache</span>
-                            <span class="font-mono { 'text-emerald-500' if bridge_stats['external_services']['redis'] == 'UP' else 'text-rose-500' }">{bridge_stats['external_services']['redis']}</span>
-                        </div>
-                        <div class="flex justify-between items-center text-xs text-zinc-400 py-3 border-b border-zinc-800/50">
-                            <span class="font-bold uppercase tracking-wider">ClickHouse OLAP</span>
-                            <span class="font-mono { 'text-emerald-500' if bridge_stats['external_services']['clickhouse'] == 'UP' else 'text-rose-500' }">{bridge_stats['external_services']['clickhouse']}</span>
-                        </div>
-                        <div class="flex justify-between items-center text-xs text-zinc-400 py-3 border-b border-zinc-800/50">
-                            <span class="font-bold uppercase tracking-wider">Last Pulse</span>
-                            <span class="font-mono">{last_active}</span>
-                        </div>
-                        <div class="flex justify-between items-center text-xs text-zinc-400 py-3">
-                            <span class="font-bold uppercase tracking-wider">Error Count</span>
-                            <span class={f"font-mono {'text-rose-500 font-bold' if bridge_stats['errors'] > 0 else 'text-zinc-600'}"}>{bridge_stats['errors']}</span>
-                        </div>
-                    </div>
-                </div>
-            </body>
-        </html>
-        """
+        return render_status(
+            results=list(app.state.last_results.values()),
+            uptime_s=int(time.time() - started_at),
+            forwarded=forwarder.forwarded,
+            failed=forwarder.failed,
+            last_cycle=iso(app.state.last_cycle_at),
+        )
 
     return app
 
