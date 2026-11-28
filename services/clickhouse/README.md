@@ -13,7 +13,7 @@ This service provides the high-performance OLAP (Online Analytical Processing) b
 - **Engine:** ClickHouse Server 26.8 LTS, one pinned tag (`26.8.49.6-alpine`) in `Dockerfile` and `compose.yml`. Move both together; never `latest`.
 - **Interface:** `clickhouse-connect` (Python) / HTTP (Port 8123)
 - **Memory:** `memory.xml` caps the server process at 1.5 GB (`max_server_memory_usage`) inside a 2 GB container limit.
-- **Inserts:** the ingest route inserts straight into `telemetry_events` with async inserts (`async_insert=1`, `wait_for_async_insert=0`). The old Buffer table is gone (`V008`).
+- **Inserts:** the ingest route inserts straight into `telemetry_events` with async inserts (`async_insert=1`, `wait_for_async_insert=0`). `V010` drops the old Buffer table.
 
 ## 📁 Key Files
 
@@ -44,9 +44,9 @@ The migrations:
 | `V001`–`V005` | Baseline: the schema the old init scripts 01, 02, 04, 05 and 07 made                         |
 | `V006`        | Materialized views switch to `SQL SECURITY DEFINER` as `mv_definer`                          |
 | `V007`        | `telemetry_ingest` gets INSERT on `telemetry_events`                                         |
-| `V008`        | Drops the Buffer table; refuses while `StorageBufferRows` is not 0                           |
-| `V009`        | Session skip index on the 90-day telemetry table; waits for the build (`mutations_sync = 2`) |
-| `V010`        | `content` table and the `content_writer` user (INSERT on `analytics.content` only)           |
+| `V008`        | Session skip index on the 90-day telemetry table; waits for the build (`mutations_sync = 2`) |
+| `V009`        | `content` table and the `content_writer` user (INSERT on `analytics.content` only)           |
+| `V010`        | Drops the Buffer table; refuses while `StorageBufferRows` is not 0                           |
 
 To add one, create `Vnnn__name.sql` and run `apply`. Never edit an applied file; `apply` refuses on a changed checksum.
 
@@ -118,7 +118,7 @@ Do these in order. Step 1 changes users and one grant; the schema changes only i
 3. **Set up backups.** Create the Railway bucket and its credentials, set the `BACKUP_S3_*` variables, add a Railway cron service that runs `backup.sh` daily on this image, and pick `BACKUP_RETENTION_DAYS`. Run one backup by hand and check the `.complete` object exists.
 4. **Set the Railway memory limit to about 2 GB** (the 1.5 GB cap in `memory.xml` sits inside it) and set `CLICKHOUSE_CONTENT_WRITER_PASSWORD` on the ClickHouse service.
 5. **Deploy the analytics app to Vercel first.** Its new ingest route writes `telemetry_events` directly. Only after that deploys, switch the ClickHouse service to the 26.8 image.
-6. **Right after the image switch, run `migrate.sh adopt`, then `migrate.sh apply`** on the service (`railway ssh`). Do not wait: on 26.8 the Buffer table needs the grant `apply` adds, and `V006` ends the silent rollup data loss. `V009` rebuilds an index on the 90-day telemetry table, so run `apply` off-peak. Finish with `migrate.sh status` (exit 0).
-7. **If `V008` refuses** because the Buffer table still holds rows, run `OPTIMIZE TABLE analytics.telemetry_events_buffer` and run `apply` again.
+6. **Right after the image switch, run `migrate.sh adopt`, then `migrate.sh apply`** on the service (`railway ssh`). Do not wait: on 26.8 the Buffer table needs the grant `apply` adds, and `V006` ends the silent rollup data loss. `V008` builds an index on the 90-day telemetry table, so run `apply` off-peak. Finish with `migrate.sh status` (exit 0).
+7. **If `V010` refuses** because the Buffer table still holds rows, run `OPTIMIZE TABLE analytics.telemetry_events_buffer` and run `apply` again.
 
 Known gap: production's legacy rollup tables (AggregatingMergeTree with plain columns outside the sorting key) still lose counts on merge. It is a backlog item; a later migration rebuilds them.

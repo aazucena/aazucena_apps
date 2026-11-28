@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# V009 adds a bloom-filter skip index so a lookup by sessionId reads few granules.
+# V008 adds a bloom-filter skip index so a lookup by sessionId reads few granules.
 set -u
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib.sh
@@ -10,9 +10,9 @@ trap ch_down EXIT
 
 ch_up || fail "container did not start"
 
-# Apply everything before V009, so the index stays pending.
-out="$(ch_migrate apply --to V008 2>&1)"; rc=$?
-[ "$rc" = 0 ] || fail "apply up to V008 exited $rc: $out"
+# Apply everything before V008, so the index stays pending.
+out="$(ch_migrate apply --to V007 2>&1)"; rc=$?
+[ "$rc" = 0 ] || fail "apply --to V007 exited $rc: $out"
 
 # The 4 KB url (compresses to nothing) makes granules hold about 2,500 rows, so
 # 200,000 rows span about 80 granules and a percentage means something.
@@ -27,15 +27,15 @@ ch_query "OPTIMIZE TABLE analytics.telemetry_events FINAL" || fail "optimize"
 
 q="SELECT count() FROM analytics.telemetry_events WHERE sessionId = 's-42'"
 before="$(ch_query "$q")"
-[ "$before" = 100 ] || fail "s-42 has $before rows before V009, want 100"
+[ "$before" = 100 ] || fail "s-42 has $before rows before V008, want 100"
 explain_before="$(ch_query "EXPLAIN indexes = 1 $q")"
-echo "$explain_before" | grep -q 'idx_session' && fail "idx_session present before V009"
+echo "$explain_before" | grep -q 'idx_session' && fail "idx_session present before V008"
 
-out="$(ch_migrate apply 2>&1)"; rc=$?
-[ "$rc" = 0 ] || fail "apply of V009 exited $rc: $out"
+out="$(ch_migrate apply --to V008 2>&1)"; rc=$?
+[ "$rc" = 0 ] || fail "apply --to V008 exited $rc: $out"
 [ "$(ch_query "SELECT count() FROM system.mutations WHERE database = 'analytics' AND table = 'telemetry_events' AND is_done = 0")" = 0 ] \
   || fail "a mutation is still running right after apply"
-[ "$(ch_query "$q")" = "$before" ] || fail "count changed after V009"
+[ "$(ch_query "$q")" = "$before" ] || fail "count changed after V008"
 
 explain="$(ch_query "EXPLAIN indexes = 1 $q")"
 echo "$explain"

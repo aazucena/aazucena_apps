@@ -38,6 +38,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(clickhouse)_ Stop on a badly named or duplicate migration file
 - _(clickhouse)_ Run migration files with a one-hour receive timeout
 - _(clickhouse)_ Prune large backups completely and keep bucket secrets out of logs
 - _(analytics)_ Events without a url no longer take the homepage title

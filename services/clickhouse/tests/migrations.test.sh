@@ -73,8 +73,8 @@ echo "ok: apply after --to"
 
 # The committed column baseline equals a fresh generation.
 fresh="$(ch_query "SELECT table, name, type FROM system.columns WHERE database = 'analytics' AND table NOT IN ('schema_migrations', 'content') ORDER BY table, position FORMAT TSV")"
-# V008 drops telemetry_events_buffer, which the baseline (V001) still creates.
-# content (V010) is newer than the baseline.
+# V010 drops telemetry_events_buffer, which the baseline (V001) still creates.
+# content (V009) is newer than the baseline.
 baseline="$(grep -v '^telemetry_events_buffer	' "$root/migrations/baseline-columns.tsv")"
 if [ "$fresh" != "$baseline" ]; then
   diff <(echo "$fresh") <(echo "$baseline")

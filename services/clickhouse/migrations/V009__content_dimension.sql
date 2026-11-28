@@ -1,4 +1,4 @@
--- Content dimension for the Journey page: one row per page, keyed by URL path
+-- V009: content dimension for the Journey page: one row per page, keyed by URL path
 -- (no origin, query or trailing slash). Written by content_writer from the CMS;
 -- a re-write with a newer updated_at replaces the row (read with FINAL).
 CREATE TABLE IF NOT EXISTS analytics.content

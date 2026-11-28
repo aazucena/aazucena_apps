@@ -16,8 +16,8 @@ trap ch_down EXIT
 tables() { ch_query "SELECT name, engine FROM system.tables WHERE database = 'analytics' AND name NOT IN ('schema_migrations', 'content') ORDER BY name FORMAT TSV"; }
 counts() {
   local t
-  # Not the Buffer table: it mirrors telemetry_events and V008 drops it.
-  # Nor content: V010 adds it after the legacy volume was made.
+  # Not the Buffer table: it mirrors telemetry_events and V010 drops it.
+  # Nor content: V009 adds it after the legacy volume was made.
   for t in $(ch_query "SELECT name FROM system.tables WHERE database = 'analytics' AND engine NOT IN ('MaterializedView', 'Buffer') AND name NOT IN ('schema_migrations', 'content') ORDER BY name"); do
     printf '%s\t%s\n' "$t" "$(ch_query "SELECT count() FROM analytics.$t")"
   done
@@ -77,7 +77,7 @@ for t in daily_performance_vitals daily_egg_summary; do
 done
 [ "$(ch_query "SELECT count(DISTINCT version) FROM analytics.schema_migrations")" = 5 ] || fail "adopt did not record the 5 baseline files: $out"
 after_adopt_counts="$(counts)"
-# Rows written on 24.12 may still sit in the buffer; V008 waits for a flush.
+# Rows written on 24.12 may still sit in the buffer; V010 waits for a flush.
 ch_query "OPTIMIZE TABLE analytics.telemetry_events_buffer" || fail "buffer flush"
 out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply on the upgraded volume exited $rc: $out"
@@ -87,7 +87,7 @@ ch_migrate status >/dev/null 2>&1; rc=$?
 [ "$(ch_query "SELECT count() FROM analytics.telemetry_events WHERE sessionId = 'before'")" = 2 ] \
   || fail "rows written on 24.12 are gone"
 
-# Ingest writes telemetry_events directly; apply dropped the buffer (V008) and
+# Ingest writes telemetry_events directly; apply dropped the buffer (V010) and
 # re-applied grants.sql, which carries the INSERT grant 26.x needs.
 docker exec "$CH_NAME" clickhouse-client --user telemetry_ingest --password "$CH_INGEST_PASSWORD" \
   --query "INSERT INTO analytics.telemetry_events (event, sessionId) SETTINGS async_insert=1, wait_for_async_insert=1 VALUES ('PageView', 'ingest')" \

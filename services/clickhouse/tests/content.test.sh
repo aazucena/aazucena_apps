@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# V010 adds analytics.content; content_writer may only insert into it, and a
+# V009 adds analytics.content; content_writer may only insert into it, and a
 # telemetry url joins to its title through the journeys route's normalisation.
 set -u
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

@@ -4,7 +4,7 @@
 -- migration: the runner never records this file.
 
 -- Telemetry ingestion user: INSERT-only on the tables ingest writes.
--- Telemetry is written directly (async inserts); the Buffer table is gone (V008).
+-- Telemetry is written directly (async inserts); the Buffer table is gone (V010).
 GRANT INSERT ON analytics.telemetry_events TO telemetry_ingest;
 GRANT INSERT ON analytics.ai_intelligence TO telemetry_ingest;
 GRANT INSERT ON analytics.music_playback TO telemetry_ingest;

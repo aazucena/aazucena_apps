@@ -131,7 +131,7 @@ cmd_status() {
 precheck() {
   local n
   case "$1" in
-    V008)
+    V010)
       # A Buffer table holds rows in memory until it flushes; dropping it
       # discards them. Nothing to check when it is already gone.
       table_exists telemetry_events_buffer || return 0
