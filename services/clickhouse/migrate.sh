@@ -32,7 +32,9 @@ die() { echo "migrate: $*" >&2; exit 1; }
 
 # Any failed query stops the run with exit 1.
 q() { clickhouse-client --host "$CH_HOST" --query "$1" || die "query failed: $(echo "$1" | cut -c1-60)"; }
-run_file() { clickhouse-client --host "$CH_HOST" --multiquery <"$1"; }
+# A migration file may build an index or rewrite a large table; the client's
+# default receive_timeout (300 s) would cut it off while the server works on.
+run_file() { clickhouse-client --host "$CH_HOST" --receive_timeout 3600 --multiquery <"$1"; }
 
 # SQL string literal: escape backslashes, then single quotes.
 sql_literal() {

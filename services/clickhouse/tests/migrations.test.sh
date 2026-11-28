@@ -30,12 +30,18 @@ out="$(ch_migrate apply --to "" 2>&1)"; rc=$?
 [ "$(ch_query "EXISTS DATABASE analytics")" = 0 ] || fail "a refused --to created the analytics database"
 echo "ok: apply --to refuses a bad or unknown version"
 
-out="$(ch_migrate apply --to V007 2>&1)"; rc=$?
+# Migration files run with a raised receive_timeout (an index build on a big
+# table outlasts the 300 s default): a wrapper client logs its arguments.
+docker exec "$CH_NAME" sh -c 'mkdir -p /tmp/log && printf "#!/bin/sh\necho \"\$*\" >> /tmp/log/args\nexec /usr/bin/clickhouse-client \"\$@\"\n" > /tmp/log/clickhouse-client && chmod +x /tmp/log/clickhouse-client'
+out="$(ch_migrate -e PATH=/tmp/log:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin apply --to V007 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply --to V007 exited $rc: $out"
 [ "$(recorded)" = "V001 V002 V003 V004 V005 V006 V007" ] || fail "apply --to V007 recorded: $(recorded)"
 echo "$out" | grep -q '^still pending V008 ' || fail "apply --to V007 does not list V008 as still pending: $out"
 echo "$out" | grep -q '^still pending V010 ' || fail "apply --to V007 does not list V010 as still pending: $out"
 echo "$out" | grep -q 'users and grants ensured' || fail "apply --to skipped users and grants: $out"
+# grants.sql plus V001..V007, each with the raised timeout.
+n="$(docker exec "$CH_NAME" grep -c -- '--receive_timeout 3600' /tmp/log/args)"
+[ "$n" = 8 ] || fail "$n clickhouse-client calls ran with --receive_timeout 3600, want 8 (grants.sql + 7 files): $(docker exec "$CH_NAME" cat /tmp/log/args)"
 ch_migrate status >/dev/null 2>&1; rc=$?
 [ "$rc" = 2 ] || fail "status after apply --to V007 exited $rc, want 2"
 echo "ok: apply --to V007 applies V001..V007 only"
