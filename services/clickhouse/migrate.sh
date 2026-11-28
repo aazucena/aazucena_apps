@@ -43,14 +43,23 @@ sql_literal() {
   printf "'%s'" "$v"
 }
 
+# Every .sql file in the directory except grants.sql is a migration; a name
+# the runner would not pick up, or two files with one version, stops the run
+# (exit 1) instead of being skipped. Callers capture the list in a variable so
+# that stop reaches them.
 migration_files() {
-  local f base
-  for f in "$MIGRATIONS_DIR"/V[0-9][0-9][0-9]__*.sql; do
+  local f base seen=" " out=""
+  for f in "$MIGRATIONS_DIR"/*.sql; do
     [ -e "$f" ] || continue
     base="$(basename "$f")"
-    [[ "$base" =~ ^V[0-9]{3}__[a-z0-9_]+\.sql$ ]] || die "bad migration file name: $base"
-    echo "$f"
-  done | sort
+    [ "$base" != grants.sql ] || continue
+    [[ "$base" =~ ^V[0-9]{3}__[a-z0-9_]+\.sql$ ]] \
+      || die "bad migration file name: $base (want Vnnn__lower_snake_name.sql)"
+    case "$seen" in *" ${base%%__*} "*) die "two migration files have version ${base%%__*} ($base)" ;; esac
+    seen+="${base%%__*} "
+    out+="$f"$'\n'
+  done
+  printf '%s' "$out" | sort
 }
 version_of() { local b; b="$(basename "$1")"; echo "${b%%__*}"; }
 name_of() { local b; b="$(basename "$1" .sql)"; echo "${b#*__}"; }
@@ -87,9 +96,10 @@ record() {
 
 # Prints one line per file: applied|pending|changed|missing <version> <name>.
 plan() {
-  local rec f v sum
+  local rec files f v sum
   rec="$(recorded)"
-  for f in $(migration_files); do
+  files="$(migration_files)"
+  for f in $files; do
     v="$(version_of "$f")"
     sum="$(printf '%s\n' "$rec" | awk -F'\t' -v v="$v" '$1 == v { print $2 }')"
     if [ -z "$sum" ]; then
@@ -198,8 +208,9 @@ cmd_apply() {
   : "${CLICKHOUSE_INGEST_PASSWORD:?CLICKHOUSE_INGEST_PASSWORD must be set}"
   : "${CLICKHOUSE_VIEWER_PASSWORD:?CLICKHOUSE_VIEWER_PASSWORD must be set}"
   : "${CLICKHOUSE_CONTENT_WRITER_PASSWORD:?CLICKHOUSE_CONTENT_WRITER_PASSWORD must be set}"
+  local files p f v t applied=0
+  files="$(migration_files)"
   ensure_table
-  local p f v t applied=0
   p="$(plan)"
   if grep -qE '^(changed|missing) ' <<<"$p"; then
     grep -E '^(changed|missing) ' >&2 <<<"$p"
@@ -220,7 +231,7 @@ cmd_apply() {
   ensure_definer || die "could not ensure mv_definer"
   run_file "$MIGRATIONS_DIR/grants.sql" || die "grants.sql failed"
   echo "users and grants ensured"
-  for f in $(migration_files); do
+  for f in $files; do
     v="$(version_of "$f")"
     grep -q "^pending $v " <<<"$p" || continue
     if [ -n "$TO" ] && [[ "$v" > "$TO" ]]; then
@@ -268,6 +279,8 @@ report_mismatch() {
 }
 
 cmd_adopt() {
+  local files
+  files="$(migration_files)"
   ensure_table
   tmp="$(mktemp -d)"
   trap 'rm -rf "$tmp"' EXIT
@@ -275,7 +288,7 @@ cmd_adopt() {
   local legacy="$MIGRATIONS_DIR/legacy-columns.tsv" baseline="$MIGRATIONS_DIR/baseline-columns.tsv"
   local rec f v t expected found mismatches="" adopt_list="" notes=""
   rec="$(recorded)"
-  for f in $(migration_files); do
+  for f in $files; do
     v="$(version_of "$f")"
     [[ "$v" > "$BASELINE_LAST" ]] && continue
     printf '%s\n' "$rec" | grep -q "^$v"$'\t' && continue

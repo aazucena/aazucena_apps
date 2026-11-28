@@ -128,6 +128,25 @@ echo "$out" | grep -q '^applied V' && fail "second apply applied something: $out
 [ "$(rows analytics.schema_migrations)" = 10 ] || fail "second apply changed schema_migrations"
 echo "ok: apply twice"
 
+# ── badly named migration files ──────────────────────────────────────────────
+# A .sql file the runner would not pick up (or two files with one version) is
+# an error for status and apply, never a silent skip.
+mdir=/opt/clickhouse-migrations/migrations
+for bad in V11__short.sql V011_one_underscore.sql v011__lower.sql V011__Upper_Case.sql 011__no_prefix.sql V011__dash-name.sql V001__duplicate_version.sql; do
+  docker exec "$CH_NAME" sh -c "echo 'SELECT 1;' > $mdir/$bad"
+  out="$(ch_migrate status 2>&1)"; rc=$?
+  [ "$rc" = 1 ] || fail "status with $bad exited $rc, want 1: $out"
+  echo "$out" | grep -qF "$bad" || fail "status does not name $bad: $out"
+  out="$(ch_migrate apply 2>&1)"; rc=$?
+  [ "$rc" = 1 ] || fail "apply with $bad exited $rc, want 1: $out"
+  echo "$out" | grep -qF "$bad" || fail "apply does not name $bad: $out"
+  echo "$out" | grep -q '^applying ' && fail "apply with $bad applied something: $out"
+  docker exec "$CH_NAME" rm -f "$mdir/$bad"
+done
+[ "$(rows analytics.schema_migrations)" = 10 ] || fail "a badly named file changed schema_migrations"
+ch_migrate status >/dev/null 2>&1 || fail "status after removing the bad files is not 0"
+echo "ok: badly named migration files fail loudly"
+
 # ── rotation ─────────────────────────────────────────────────────────────────
 out="$(ch_migrate -e CLICKHOUSE_INGEST_PASSWORD=rotated-ingest-pass apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply with a rotated password exited $rc: $out"
