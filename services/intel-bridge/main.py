@@ -184,7 +184,10 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
             "forwarded": forwarder.forwarded,
             "failed": forwarder.failed,
             "last_cycle_at": iso(app.state.last_cycle_at),
-            "monitors": {sid: {"status": r.status, "message": r.message} for sid, r in app.state.last_results.items()},
+            # Status and latency only: messages carry internal hosts and raw errors (logs and ClickHouse keep them).
+            "monitors": {
+                sid: {"status": r.status, "latency_ms": r.latency_ms} for sid, r in app.state.last_results.items()
+            },
         }
 
     @app.get("/")

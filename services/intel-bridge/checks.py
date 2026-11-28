@@ -168,6 +168,9 @@ async def run_cycle(
     own = CheckResult(SELF_ID, "UP", 0, self_message)
     results = [own, *await asyncio.gather(*(safe(m) for m in monitors))]
     for result in results:
+        if result.status != "UP":
+            log.warning("%s is %s: %s", result.service, result.status, result.message)
+    for result in results:
         try:
             await forward(to_payload(result))
         except Exception:

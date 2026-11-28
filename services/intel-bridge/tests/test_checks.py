@@ -235,3 +235,11 @@ def test_heartbeat_survives_a_failing_cycle(monkeypatch):
     with pytest.raises(asyncio.CancelledError):
         asyncio.run(heartbeat_loop(cycle, 300))
     assert sleeps == [300]
+
+
+def test_cycle_logs_the_message_of_every_failing_check(caplog):
+    import logging
+    clients, _ = make_clients(handler=lambda r: httpx.Response(503))
+    with caplog.at_level(logging.WARNING, logger="intel_bridge"):
+        run([HTTP], clients)
+    assert "cms" in caplog.text and "DOWN" in caplog.text and "HTTP 503" in caplog.text

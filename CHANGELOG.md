@@ -315,6 +315,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(intel-bridge)_ Commit the openapi contract and serve docs only in development
 - _(intel-bridge)_ Validate pulse names and list every monitor on health and status
 - _(intel-bridge)_ Check every monitor each cycle and report failures as down
 - _(intel-bridge)_ One monitor list from MONITORS with canonical service ids

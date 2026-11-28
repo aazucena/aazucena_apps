@@ -40,7 +40,7 @@ def test_health_reports_counters_and_last_cycle(app, client):
     body = client.get("/health").json()
     assert body["status"] == "UP" and body["service"] == "intel-bridge"
     assert {"uptime_s", "forwarded", "failed", "last_cycle_at", "monitors"} <= set(body)
-    assert body["monitors"] == {"cms": {"status": "DOWN", "message": "HTTP 500"}}
+    assert body["monitors"] == {"cms": {"status": "DOWN", "latency_ms": 3}}
     assert body["last_cycle_at"].endswith("Z")
 
 
@@ -49,14 +49,25 @@ def test_health_before_the_first_cycle(client):
     assert body["last_cycle_at"] is None and body["monitors"] == {}
 
 
-def test_status_page_lists_every_monitor_and_escapes(app, client):
+LEAKY = "ConnectError: clickhouse.railway.internal:8123 user dashboard_viewer <script>alert(1)</script>"
+
+
+def test_status_page_lists_every_monitor(app, client):
     app.state.last_results = {
-        "cms": CheckResult("cms", "DOWN", 3, "<script>alert(1)</script>"),
+        "cms": CheckResult("cms", "DOWN", 3, LEAKY),
         "redis": CheckResult("redis", "UP", 1, "PONG"),
     }
     html = client.get("/status").text
-    assert "cms" in html and "redis" in html
-    assert "&lt;script&gt;" in html and "<script>alert" not in html
+    assert "cms" in html and "redis" in html and "DOWN" in html
+
+
+def test_public_pages_never_show_check_messages(app, client):
+    # Messages carry internal hostnames and raw errors: they go to ClickHouse (behind the
+    # dashboard login) and to the logs, never to the bridge's public pages.
+    app.state.last_results = {"clickhouse": CheckResult("clickhouse", "DOWN", 3, LEAKY)}
+    for path in ("/status", "/health"):
+        text = client.get(path).text
+        assert "railway.internal" not in text and "dashboard_viewer" not in text and "alert(1)" not in text, path
 
 
 def test_status_page_loads_nothing_external(client):

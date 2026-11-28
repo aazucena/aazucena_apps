@@ -1,4 +1,8 @@
-"""The bridge's own status page: plain HTML, no external requests."""
+"""The bridge's own status page: plain HTML, no external requests.
+
+It is public, so it shows status and latency only. Check messages carry internal
+hostnames and raw errors; they stay in the logs and in ClickHouse.
+"""
 
 from html import escape
 
@@ -23,9 +27,9 @@ def render_status(results: list[CheckResult], uptime_s: int, forwarded: int, fai
     rows = "".join(
         f"<tr><td>{escape(r.service)}</td>"
         f'<td class="{escape(r.status)}">{MARK.get(r.status, "")} {escape(r.status)}</td>'
-        f"<td>{r.latency_ms} ms</td><td>{escape(r.message)}</td></tr>"
+        f"<td>{r.latency_ms} ms</td></tr>"
         for r in results
-    ) or '<tr><td colspan="4">No check has run yet.</td></tr>'
+    ) or '<tr><td colspan="3">No check has run yet.</td></tr>'
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -40,7 +44,7 @@ def render_status(results: list[CheckResult], uptime_s: int, forwarded: int, fai
 <h1>intel-bridge</h1>
 <p>Up {uptime_s} s · forwarded {forwarded} · failed {failed} · last cycle {escape(last_cycle or "not yet")}</p>
 <table>
-<thead><tr><th>Service</th><th>Status</th><th>Latency</th><th>Message</th></tr></thead>
+<thead><tr><th>Service</th><th>Status</th><th>Latency</th></tr></thead>
 <tbody>{rows}</tbody>
 </table>
 </main>
