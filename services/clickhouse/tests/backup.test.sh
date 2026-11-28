@@ -58,6 +58,16 @@ ch_volume && ch_start "$CH_IMAGE" || fail "empty server did not start"
 out="$(ch_backup_script restore.sh -- "$stamp" 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "restore.sh exited $rc: $out"
 [ "$(ch_query "SELECT count() FROM analytics.telemetry_events")" = 1000 ] || fail "restored row count is not 1000"
+# Users and grants are not in the backup: apply on the restored server brings
+# them back (and the views' definer), and ingest reaches the rollups again.
+docker exec "$CH_NAME" clickhouse-client --user telemetry_ingest --password "$CH_INGEST_PASSWORD" --query "SELECT 1" >/dev/null 2>&1 \
+  && fail "telemetry_ingest exists on the restored server before apply (the check below would prove nothing)"
+out="$(ch_migrate apply 2>&1)"; rc=$?
+[ "$rc" = 0 ] || fail "apply after restore exited $rc: $out"
+echo "$out" | grep -q '^applying ' && fail "apply after restore re-ran migrations: $out"
+ch_migrate status >/dev/null 2>&1 || fail "status after restore + apply is not 0"
+ch_check_ingest_rollups || fail "after restore + apply, ingest does not reach the rollups"
+echo "ok: restore, then apply: ingest reaches the rollups"
 # A backup without a marker is refused.
 out="$(ch_backup_script restore.sh -- 19990101T000000Z 2>&1)"; rc=$?
 [ "$rc" != 0 ] || fail "restore.sh accepted a backup that does not exist"
