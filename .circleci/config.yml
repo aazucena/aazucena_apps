@@ -232,6 +232,17 @@ jobs:
           name: Boot ClickHouse and run its migration tests
           command: bash services/clickhouse/tests/run.sh
 
+  intel_bridge_tests:
+    # The bridge's unit tests (mocked network) plus the reporter guard, which
+    # reads files across the repo, so it needs the full checkout.
+    docker:
+      - image: cimg/python:3.11
+    steps:
+      - checkout
+      - run:
+          name: Run the intel-bridge tests
+          command: cd services/intel-bridge && pip install -r requirements.txt -r requirements-dev.txt && pytest -q
+
   verify_changesets:
     executor: node-large-executor
     steps:
@@ -286,6 +297,7 @@ workflows:
       - build_cms:
           requires: [ build_packages ]
       - clickhouse_migrations
+      - intel_bridge_tests
       - verify_changesets:
           requires: [ setup ]
           filters:
