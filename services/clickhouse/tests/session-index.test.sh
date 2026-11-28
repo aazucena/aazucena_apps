@@ -10,9 +10,8 @@ trap ch_down EXIT
 
 ch_up || fail "container did not start"
 
-# Apply everything before V009 on a copy so the index stays pending.
-docker exec "$CH_NAME" sh -c 'rm -rf /tmp/m && cp -r /opt/clickhouse-migrations /tmp/m && rm -f /tmp/m/migrations/V009__*.sql'
-out="$(docker exec "$CH_NAME" env MIGRATIONS_DIR=/tmp/m/migrations /tmp/m/migrate.sh apply 2>&1)"; rc=$?
+# Apply everything before V009, so the index stays pending.
+out="$(ch_migrate apply --to V008 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply up to V008 exited $rc: $out"
 
 # The 4 KB url (compresses to nothing) makes granules hold about 2,500 rows, so

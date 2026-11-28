@@ -3,10 +3,12 @@
 #
 #   migrate.sh status   list applied, pending and changed files
 #                       (exit 0 = up to date, 2 = pending or changed)
-#   migrate.sh apply    ensure the service users (passwords from the
+#   migrate.sh apply [--to Vnnn]
+#                       ensure the service users (passwords from the
 #                       environment) and the view definer, re-apply grants.sql,
 #                       then apply pending files in version order (exit 1 on
-#                       any failure)
+#                       any failure). With --to, stop after that version (an
+#                       existing file) and list what is still pending.
 #   migrate.sh adopt    record the baseline files that a volume made by the old
 #                       init scripts already has (exit 1 on a different shape)
 #
@@ -167,6 +169,29 @@ SQL
 
 baseline_tables() { cut -f1 "$MIGRATIONS_DIR/baseline-columns.tsv" | sort -u; }
 
+# apply's arguments, checked before connecting or changing anything. Sets TO.
+TO=""
+parse_apply_args() {
+  local to_given=0
+  while [ "$#" -gt 0 ]; do
+    case "$1" in
+      --to)
+        [ "$#" -ge 2 ] || die "--to needs a version (like V009)"
+        TO="$2"
+        to_given=1
+        shift 2
+        ;;
+      *) die "unknown argument for apply: $1 (usage: migrate.sh apply [--to Vnnn])" ;;
+    esac
+  done
+  if [ "$to_given" = 1 ]; then
+    [[ "$TO" =~ ^V[0-9]{3}$ ]] || die "--to wants a version like V009, got '$TO'"
+    local files
+    files="$(migration_files)"
+    grep -q "/${TO}__" <<<"$files" || die "--to $TO: no migration file has that version"
+  fi
+}
+
 cmd_apply() {
   : "${CLICKHOUSE_INGEST_PASSWORD:?CLICKHOUSE_INGEST_PASSWORD must be set}"
   : "${CLICKHOUSE_VIEWER_PASSWORD:?CLICKHOUSE_VIEWER_PASSWORD must be set}"
@@ -196,6 +221,10 @@ cmd_apply() {
   for f in $(migration_files); do
     v="$(version_of "$f")"
     grep -q "^pending $v " <<<"$p" || continue
+    if [ -n "$TO" ] && [[ "$v" > "$TO" ]]; then
+      echo "still pending $v $(name_of "$f")"
+      continue
+    fi
     precheck "$v" || die "precheck failed for $v; nothing applied from it"
     echo "applying $(basename "$f")"
     run_file "$f" || die "$(basename "$f") failed; it is not recorded (fix and re-run)"
@@ -292,7 +321,7 @@ cmd_adopt() {
 
 case "${1:-}" in
   status) connect; cmd_status ;;
-  apply) connect; cmd_apply ;;
+  apply) shift; parse_apply_args "$@"; connect; cmd_apply ;;
   adopt) connect; cmd_adopt ;;
-  *) echo "usage: migrate.sh <status|apply|adopt>" >&2; exit 1 ;;
+  *) echo "usage: migrate.sh <status|apply [--to Vnnn]|adopt>" >&2; exit 1 ;;
 esac

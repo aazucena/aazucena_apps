@@ -31,8 +31,11 @@ Nothing runs at startup. The owner runs the runner inside the container (Railway
 ```bash
 /opt/clickhouse-migrations/migrate.sh status   # exit 0 up to date, 2 pending or changed, 1 error (connection, auth, query)
 /opt/clickhouse-migrations/migrate.sh adopt    # once, on a volume made by the old init scripts
-/opt/clickhouse-migrations/migrate.sh apply    # pending files, then users and grants
+/opt/clickhouse-migrations/migrate.sh apply    # users and grants, then pending files
+/opt/clickhouse-migrations/migrate.sh apply --to V009   # the same, stopping after V009; lists what is still pending
 ```
+
+`--to` takes an existing version (`Vnnn`); anything else exits 1 before anything changes. A target that is already applied prints `nothing to apply` and exits 0.
 
 The migrations:
 

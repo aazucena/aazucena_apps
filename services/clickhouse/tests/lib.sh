@@ -3,9 +3,9 @@
 #   ch_up              build the service Dockerfile, start a throwaway container
 #   ch_query "<sql>"   run SQL as the admin user and print the result
 #   ch_query_file <f>  run a multi-statement SQL file as the admin user
-#   ch_migrate <cmd>   run /opt/clickhouse-migrations/migrate.sh <cmd> in the
-#                      container (extra `docker exec` flags such as -e go first:
-#                      ch_migrate -e VAR=x apply)
+#   ch_migrate <cmd> [args]  run /opt/clickhouse-migrations/migrate.sh <cmd>
+#                      in the container (extra `docker exec` flags such as -e
+#                      go first: ch_migrate -e VAR=x apply --to V007)
 #   ch_down            remove the container, its volume and image (safe in a trap)
 # For upgrade tests, on the same volume:
 #   ch_volume                  create the volume only
@@ -98,11 +98,12 @@ ch_query_file() {
 
 ch_migrate() {
   local flags=()
-  while [ "$#" -gt 1 ]; do
+  while [ "$#" -gt 0 ]; do
+    case "$1" in status | apply | adopt) break ;; esac
     flags+=("$1")
     shift
   done
-  docker exec "${flags[@]}" "$CH_NAME" /opt/clickhouse-migrations/migrate.sh "$1"
+  docker exec "${flags[@]}" "$CH_NAME" /opt/clickhouse-migrations/migrate.sh "$@"
 }
 
 ch_down() {

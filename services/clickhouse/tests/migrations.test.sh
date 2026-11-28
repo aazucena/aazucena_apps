@@ -14,11 +14,45 @@ exists() { [ "$(ch_query "EXISTS TABLE analytics.$1")" = 1 ]; }
 recorded() { ch_query "SELECT arrayStringConcat(groupArray(version), ' ') FROM (SELECT DISTINCT version FROM analytics.schema_migrations ORDER BY version)"; }
 as_user() { docker exec "$CH_NAME" clickhouse-client --user "$1" --password "$2" --query "$3"; }
 
-# ── apply on an empty volume ─────────────────────────────────────────────────
 ch_up || fail "container did not start"
 
+# ── apply --to ───────────────────────────────────────────────────────────────
+# A bad or unknown target exits 1 before anything changes (not even the
+# analytics database or schema_migrations is created).
+for args in "--to V099" "--to V07" "--to v007" "--to 7" "--to" "--to V007 extra" "--bogus"; do
+  # shellcheck disable=SC2086
+  out="$(docker exec "$CH_NAME" /opt/clickhouse-migrations/migrate.sh apply $args 2>&1)"; rc=$?
+  [ "$rc" = 1 ] || fail "apply $args exited $rc, want 1: $out"
+  echo "$out" | grep -q '^applying ' && fail "apply $args applied something: $out"
+done
+out="$(ch_migrate apply --to "" 2>&1)"; rc=$?
+[ "$rc" = 1 ] || fail "apply --to '' exited $rc, want 1: $out"
+[ "$(ch_query "EXISTS DATABASE analytics")" = 0 ] || fail "a refused --to created the analytics database"
+echo "ok: apply --to refuses a bad or unknown version"
+
+out="$(ch_migrate apply --to V007 2>&1)"; rc=$?
+[ "$rc" = 0 ] || fail "apply --to V007 exited $rc: $out"
+[ "$(recorded)" = "V001 V002 V003 V004 V005 V006 V007" ] || fail "apply --to V007 recorded: $(recorded)"
+echo "$out" | grep -q '^still pending V008 ' || fail "apply --to V007 does not list V008 as still pending: $out"
+echo "$out" | grep -q '^still pending V010 ' || fail "apply --to V007 does not list V010 as still pending: $out"
+echo "$out" | grep -q 'users and grants ensured' || fail "apply --to skipped users and grants: $out"
+ch_migrate status >/dev/null 2>&1; rc=$?
+[ "$rc" = 2 ] || fail "status after apply --to V007 exited $rc, want 2"
+echo "ok: apply --to V007 applies V001..V007 only"
+
+for target in V007 V003; do
+  out="$(ch_migrate apply --to "$target" 2>&1)"; rc=$?
+  [ "$rc" = 0 ] || fail "apply --to $target (already applied) exited $rc: $out"
+  echo "$out" | grep -q '^nothing to apply' || fail "apply --to $target (already applied) did not say nothing to apply: $out"
+  echo "$out" | grep -q '^applying ' && fail "apply --to $target (already applied) applied something: $out"
+done
+[ "$(recorded)" = "V001 V002 V003 V004 V005 V006 V007" ] || fail "an already-applied --to changed the records: $(recorded)"
+echo "ok: apply --to an applied version has nothing to apply"
+
+# ── apply the rest ───────────────────────────────────────────────────────────
 out="$(ch_migrate apply 2>&1)"; rc=$?
-[ "$rc" = 0 ] || fail "apply on an empty volume exited $rc: $out"
+[ "$rc" = 0 ] || fail "apply after --to V007 exited $rc: $out"
+echo "$out" | grep -q 'still pending' && fail "a full apply left files pending: $out"
 ch_migrate status >/dev/null 2>&1; rc=$?
 [ "$rc" = 0 ] || fail "status after apply exited $rc"
 [ "$(rows analytics.schema_migrations)" = 10 ] || fail "schema_migrations has $(rows analytics.schema_migrations) rows, want 10"
@@ -29,7 +63,7 @@ done
 as_user telemetry_ingest "$CH_INGEST_PASSWORD" \
   "INSERT INTO analytics.system_integrity (service, status, latency_ms) VALUES ('test', 'ok', 1)" \
   || fail "telemetry_ingest cannot insert into analytics.system_integrity"
-echo "ok: apply on an empty volume"
+echo "ok: apply after --to"
 
 # The committed column baseline equals a fresh generation.
 fresh="$(ch_query "SELECT table, name, type FROM system.columns WHERE database = 'analytics' AND table NOT IN ('schema_migrations', 'content') ORDER BY table, position FORMAT TSV")"
