@@ -17,6 +17,7 @@ from pydantic import BaseModel
 
 from checks import Clients, heartbeat_loop, run_cycle
 from config import Settings, load_settings
+from forwarder import Forwarder
 from monitors import Monitor
 
 
@@ -41,24 +42,11 @@ class SystemIntegrityEvent(BaseModel):
 def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
     stats: Dict[str, Any] = {
         "start_time": time.time(),
-        "events_processed": 0,
-        "last_event_at": None,
-        "errors": 0,
         "external_services": {"redis": "UNKNOWN", "clickhouse": "UNKNOWN"},
     }
-
-    def forward_to_analytics(payload: Dict[str, Any]) -> bool:
-        if not settings.ingest_url:
-            return False
-        try:
-            httpx.post(settings.ingest_url, json=payload, headers={"x-secret-key": settings.ingest_secret}, timeout=5)
-            stats["events_processed"] += 1
-            stats["last_event_at"] = time.time()
-            return True
-        except Exception as e:
-            print(f"❌ [Intel-Bridge] Ingest failed: {e}")
-            stats["errors"] += 1
-            return False
+    http = httpx.AsyncClient()
+    forwarder = Forwarder(http, settings.ingest_url, settings.ingest_secret)
+    forward = forwarder.forward
 
     def build_clients(http: httpx.AsyncClient) -> Clients:
         cache: Dict[str, Any] = {}
@@ -83,14 +71,11 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
         return Clients(http=http, redis_for=redis_for, clickhouse_for=clickhouse_for,
                        on_reset=lambda monitor_id: cache.pop(monitor_id, None))
 
-    async def forward(payload: Dict[str, Any]) -> bool:
-        return await asyncio.to_thread(forward_to_analytics, payload)
-
     async def one_cycle(clients: Clients) -> None:
         uptime = int(time.time() - stats["start_time"])
         results = await run_cycle(
             settings.monitors, clients, forward,
-            self_message=f"Uptime: {uptime}s | Events: {stats['events_processed']}",
+            self_message=f"Uptime: {uptime}s | Forwarded: {forwarder.forwarded} | Failed: {forwarder.failed}",
         )
         app.state.last_results = {r.service: r for r in results}
         app.state.last_cycle_at = time.time()
@@ -100,7 +85,6 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        http = httpx.AsyncClient()
         clients = build_clients(http)
         task = None
         if run_heartbeat:
@@ -113,6 +97,7 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
     app = FastAPI(title="AAZUCENA_INTEL_BRIDGE", lifespan=lifespan)
     app.state.settings = settings
     app.state.stats = stats
+    app.state.forwarder = forwarder
     app.state.last_results = {}
     app.state.last_cycle_at = None
 
@@ -144,7 +129,7 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
             "form_type": event.context,
             "sessionId": "intel_bridge_runtime",
         }
-        background_tasks.add_task(forward_to_analytics, payload)
+        background_tasks.add_task(forward, payload)
         return {"status": "queued", "agent": event.agent_name}
 
     @app.post("/pulse/health")
@@ -158,7 +143,7 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
             "error_count": event.error_count,
             "message": event.message,
         }
-        background_tasks.add_task(forward_to_analytics, payload)
+        background_tasks.add_task(forward, payload)
         return {"status": "queued", "service": event.service}
 
     @app.get("/health")
@@ -166,7 +151,7 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
         return {
             "status": "UP",
             "uptime": int(time.time() - stats["start_time"]),
-            "processed": stats["events_processed"],
+            "processed": forwarder.forwarded,
             "service": "intel-bridge",
         }
 
@@ -176,7 +161,8 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
 
     @app.get("/status", response_class=HTMLResponse)
     async def status_ui():
-        bridge_stats = app.state.stats
+        bridge_stats = {**stats, "events_processed": forwarder.forwarded, "errors": forwarder.failed,
+                        "last_event_at": forwarder.last_ok_at}
         uptime = int(time.time() - bridge_stats["start_time"])
         last_active = "NEVER"
         if bridge_stats["last_event_at"]:

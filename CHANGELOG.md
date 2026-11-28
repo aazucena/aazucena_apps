@@ -314,6 +314,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(intel-bridge)_ Check every monitor each cycle and report failures as down
 - _(intel-bridge)_ One monitor list from MONITORS with canonical service ids
 - _(intel-bridge)_ Refuse to start without the pulse secret outside development
 - _(clickhouse)_ Migrate.sh apply --to Vnnn stops after a given version
