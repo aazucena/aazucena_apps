@@ -15,7 +15,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
+from checks import Clients, heartbeat_loop, run_cycle
 from config import Settings, load_settings
+from monitors import Monitor
 
 
 # --- SCHEMAS ---
@@ -45,80 +47,74 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
         "external_services": {"redis": "UNKNOWN", "clickhouse": "UNKNOWN"},
     }
 
-    def forward_to_analytics(payload: Dict[str, Any]) -> None:
+    def forward_to_analytics(payload: Dict[str, Any]) -> bool:
         if not settings.ingest_url:
-            return
+            return False
         try:
             httpx.post(settings.ingest_url, json=payload, headers={"x-secret-key": settings.ingest_secret}, timeout=5)
             stats["events_processed"] += 1
             stats["last_event_at"] = time.time()
+            return True
         except Exception as e:
             print(f"❌ [Intel-Bridge] Ingest failed: {e}")
             stats["errors"] += 1
+            return False
 
-    # Interim watchdog (replaced by the MONITORS checks): Redis and ClickHouse pings.
-    clients: Dict[str, Any] = {}
+    def build_clients(http: httpx.AsyncClient) -> Clients:
+        cache: Dict[str, Any] = {}
 
-    async def check_external_services() -> None:
-        redis_host = os.getenv("REDIS_HOST", "")
-        ch_host = os.getenv("CLICKHOUSE_HOST", "")
-        if redis_host:
-            try:
-                if "redis" not in clients:
-                    clients["redis"] = redis.Redis(
-                        host=redis_host, port=int(os.getenv("REDIS_PORT", 6379)),
-                        password=settings.redis_password, socket_timeout=2,
-                    )
-                ok = clients["redis"].ping()
-                stats["external_services"]["redis"] = "UP" if ok else "DOWN"
-                forward_to_analytics({"type": "system_integrity", "service": "redis-cache",
-                                      "status": "UP" if ok else "DOWN", "message": "Redis ping"})
-            except Exception as e:
-                clients.pop("redis", None)
-                stats["external_services"]["redis"] = "DOWN"
-                forward_to_analytics({"type": "system_integrity", "service": "redis-cache",
-                                      "status": "DOWN", "message": f"Redis Error: {e}"})
-        if ch_host:
-            try:
-                if "clickhouse" not in clients:
-                    clients["clickhouse"] = clickhouse_connect.get_client(
-                        host=ch_host, port=int(os.getenv("CLICKHOUSE_PORT", 8123)),
-                        username=settings.clickhouse_user, password=settings.clickhouse_password,
-                        secure=settings.clickhouse_secure, connect_timeout=2,
-                    )
-                ok = clients["clickhouse"].ping()
-                stats["external_services"]["clickhouse"] = "UP" if ok else "DOWN"
-                forward_to_analytics({"type": "system_integrity", "service": "clickhouse-olap",
-                                      "status": "UP" if ok else "DOWN", "message": "ClickHouse ping"})
-            except Exception as e:
-                clients.pop("clickhouse", None)
-                stats["external_services"]["clickhouse"] = "DOWN"
-                forward_to_analytics({"type": "system_integrity", "service": "clickhouse-olap",
-                                      "status": "DOWN", "message": f"Clickhouse Error: {e}"})
+        def redis_for(monitor: Monitor):
+            if monitor.id not in cache:
+                cache[monitor.id] = redis.Redis(
+                    host=monitor.host, port=monitor.port, password=settings.redis_password,
+                    socket_timeout=monitor.timeout_s, socket_connect_timeout=monitor.timeout_s,
+                )
+            return cache[monitor.id]
 
-    async def heartbeat() -> None:
-        while True:
-            try:
-                uptime = int(time.time() - stats["start_time"])
-                forward_to_analytics({
-                    "type": "system_integrity", "service": "intel-bridge", "status": "UP", "latency_ms": 0,
-                    "message": f"Uptime: {uptime}s | Events: {stats['events_processed']}",
-                })
-                await check_external_services()
-            except Exception as e:
-                print(f"❌ [Intel-Bridge] Heartbeat failed: {e}")
-            await asyncio.sleep(settings.heartbeat_interval)
+        def clickhouse_for(monitor: Monitor):
+            if monitor.id not in cache:
+                cache[monitor.id] = clickhouse_connect.get_client(
+                    host=monitor.host, port=monitor.port, username=settings.clickhouse_user,
+                    password=settings.clickhouse_password, secure=settings.clickhouse_secure,
+                    connect_timeout=monitor.timeout_s,
+                )
+            return cache[monitor.id]
+
+        return Clients(http=http, redis_for=redis_for, clickhouse_for=clickhouse_for,
+                       on_reset=lambda monitor_id: cache.pop(monitor_id, None))
+
+    async def forward(payload: Dict[str, Any]) -> bool:
+        return await asyncio.to_thread(forward_to_analytics, payload)
+
+    async def one_cycle(clients: Clients) -> None:
+        uptime = int(time.time() - stats["start_time"])
+        results = await run_cycle(
+            settings.monitors, clients, forward,
+            self_message=f"Uptime: {uptime}s | Events: {stats['events_processed']}",
+        )
+        app.state.last_results = {r.service: r for r in results}
+        app.state.last_cycle_at = time.time()
+        for sid in ("redis", "clickhouse"):
+            if sid in app.state.last_results:
+                stats["external_services"][sid] = app.state.last_results[sid].status
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        task = asyncio.create_task(heartbeat()) if run_heartbeat else None
+        http = httpx.AsyncClient()
+        clients = build_clients(http)
+        task = None
+        if run_heartbeat:
+            task = asyncio.create_task(heartbeat_loop(lambda: one_cycle(clients), settings.heartbeat_interval))
         yield
         if task:
             task.cancel()
+        await http.aclose()
 
     app = FastAPI(title="AAZUCENA_INTEL_BRIDGE", lifespan=lifespan)
     app.state.settings = settings
     app.state.stats = stats
+    app.state.last_results = {}
+    app.state.last_cycle_at = None
 
     app.add_middleware(
         CORSMiddleware,
