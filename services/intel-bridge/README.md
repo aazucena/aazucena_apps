@@ -63,8 +63,23 @@ No test reaches the network: HTTP checks run through `httpx.MockTransport`, Redi
 
 ## 🧭 Owner runbook: switching production to this bridge
 
-1. **Pick one secret value.** Set it as `INTEL_BRIDGE_SECRET` on the CMS service (Railway) and on intel-engine, and deploy both. The bridge running today either has no secret (and accepts anything) or already checks the same value, so nothing breaks in between.
-2. **Configure and deploy intel-bridge.** On its Railway service set `BRIDGE_INBOUND_SECRET` (the same value), `MONITORS` (from the example, with the real private hostnames and the analytics app's URL in place of `analytics.example.com`), `HEARTBEAT_INTERVAL=300`, `CLICKHOUSE_USER=dashboard_viewer` and its password, `INTERNAL_INGEST_URL` and `INGESTION_SECRET_KEY`. Leave `BRIDGE_ENV` unset. Deploy. If anything required is missing, the deploy log names it and the service doesn't start.
-3. **Watch the public status page for 30 minutes.** Every service appears under its canonical name, and the overall status reads OPERATIONAL. The bridge's own `/status` page shows the same checks.
-4. **Only then remove the websocket heartbeat** (the websocket plan, its open item 1). Until then the old heartbeat keeps reporting under the old names, which the status page folds into the canonical ones.
-5. **When a ClickHouse migration ships,** raise `expect_migration` in `MONITORS` to match. A test compares the example list with the latest migration file.
+The order keeps every caller accepted and every pulse delivered, whether Railway deploys these services on merge or by hand.
+
+**Before the merge** (the running code ignores the new variables, so nothing changes yet):
+
+1. **Choose the secret.** If the bridge on Railway already has `BRIDGE_INBOUND_SECRET`, reuse that value: intel-engine's health pulse already sends it. Only if it has none, generate a new one.
+2. **Give the callers the bridge's address and the secret.** On the CMS and on intel-engine (Railway), set `INTEL_BRIDGE_URL` to the bridge's private URL (`http://<bridge-service>.railway.internal:<port>`) and `INTEL_BRIDGE_SECRET` to the value from step 1. Both default to a Docker hostname, so without `INTEL_BRIDGE_URL` their pulses go nowhere.
+3. **Give the bridge its new settings,** all except the secret: `MONITORS` (from the example, with the real private hostnames, ports and the analytics app's URL in place of `analytics.example.com`), `HEARTBEAT_INTERVAL=300`, `CLICKHOUSE_USER=dashboard_viewer` and its password, `CLICKHOUSE_SECURE=false` (the private network speaks plain HTTP on 8123), and check that `INTERNAL_INGEST_URL` and `INGESTION_SECRET_KEY` are set. Leave `BRIDGE_ENV` unset.
+
+**The merge:**
+
+4. **If step 1 made a new secret, set `BRIDGE_INBOUND_SECRET` on the bridge right before merging.** The old CMS cron and old intel-engine telemetry send no header, so until their new versions are live (a few minutes) their pulses get 401 and those minutes of AI telemetry are lost. With a reused secret there is no gap.
+5. **Merge to `main`.** Railway deploys the CMS, intel-engine and the bridge (if they deploy by hand, deploy the CMS and intel-engine first, then the bridge). Vercel deploys analytics, whose status page now shows a silent bridge as DOWN, so the new bridge should be live within minutes. If a setting is missing, the bridge's deploy log names it and the service doesn't start.
+
+**After the merge:**
+
+6. **Check the bridge's own `/status` page:** every monitor UP. That page is the source of truth. On the public status page every service appears under its canonical name. While the websocket heartbeat still runs, its rows for `clickhouse`, `portfolio` and `intel-bridge` share the canonical names and mark anything over 500 ms DEGRADED, so the public page can read "Degraded Performance" for a few minutes after each of its pulses. Judge by the bridge's page, not by that.
+7. **Remove the websocket heartbeat** (the websocket plan, its open item 1).
+8. **When a ClickHouse migration ships,** raise `expect_migration` in `MONITORS` to match. A test compares the example list with the latest migration file.
+
+**Two reporters for one service.** The CMS cron and intel-engine report themselves, and the bridge also checks them over HTTP, under the same id; the newest row wins. If the `cms` or `intel-engine` row alternates between UP and DOWN, the process is alive but the bridge can't reach it over HTTP: a real partial outage.

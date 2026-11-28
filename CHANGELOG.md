@@ -39,6 +39,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(intel-bridge)_ Reach the example clickhouse over plain http on the private network
 - _(intel-bridge)_ A silent clickhouse can no longer freeze the bridge
 - _(intel-bridge)_ Point the example intel-engine check at its real port
 - _(analytics)_ One row per service on the status page and a silent bridge shows as down
