@@ -90,6 +90,7 @@ TTL event_date + INTERVAL 730 DAY;
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.mv_daily_form_summary
 TO analytics.daily_form_summary
+DEFINER = mv_definer SQL SECURITY DEFINER
 AS SELECT
     toDate(timestamp)                 AS event_date,
     form_type,
@@ -124,6 +125,7 @@ TTL event_date + INTERVAL 730 DAY;
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.mv_daily_egg_summary
 TO analytics.daily_egg_summary
+DEFINER = mv_definer SQL SECURITY DEFINER
 AS SELECT
     toDate(timestamp)             AS event_date,
     egg_id,

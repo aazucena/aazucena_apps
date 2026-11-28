@@ -109,3 +109,30 @@ ch_down() {
   docker rmi -f "$CH_IMAGE" >/dev/null 2>&1 || true
   return 0
 }
+
+# As telemetry_ingest, insert one row into each table that feeds a rollup view
+# and check that its rollup received it. Prints the failures; non-zero if any.
+ch_check_ingest_rollups() {
+  local failed=0 src cols vals rollup measure before after
+  while IFS='|' read -r src cols vals rollup measure; do
+    before="$(ch_query "SELECT sum($measure) FROM analytics.$rollup")"
+    if ! docker exec "$CH_NAME" clickhouse-client --user telemetry_ingest --password "$CH_INGEST_PASSWORD" \
+      --query "INSERT INTO analytics.$src ($cols) SETTINGS async_insert=1, wait_for_async_insert=1 VALUES ($vals)" 2>&1; then
+      echo "telemetry_ingest cannot insert into $src"
+      failed=1
+      continue
+    fi
+    after="$(ch_query "SELECT sum($measure) FROM analytics.$rollup")"
+    if [ "$after" != "$((before + 1))" ]; then
+      echo "$rollup did not receive the $src row (sum($measure) $before -> $after)"
+      failed=1
+    fi
+  done <<'ROWS'
+ai_intelligence|trace_id, agent_name, model|'t', 'rin', 'claude'|daily_ai_summary|total_calls
+music_playback|track_id, track_title, genre|'tr', 'song', 'lofi'|daily_music_summary|total_plays
+form_submissions|sessionId, form_type, source, tags|'s', 'contact_direct', 'direct_form', ['a']|daily_form_summary|total
+easter_egg_completions|sessionId, egg_id, egg_name, trigger_type|'s', 'e1', 'Konami', 'konami'|daily_egg_summary|completions
+telemetry_events|event, sessionId|'PageView', 's'|daily_event_summary|total_events
+ROWS
+  return "$failed"
+}

@@ -35,6 +35,8 @@ Nothing runs at startup. The owner runs the runner inside the container (Railway
 
 It connects with `CLICKHOUSE_USER` / `CLICKHOUSE_PASSWORD` from the environment (that user needs access management: `CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1`) and records each file with its checksum in `analytics.schema_migrations`. `apply` refuses to run when an applied file has changed, and refuses a volume that has tables but no records until `adopt` has checked it. `adopt` records each baseline file whose tables all exist with the baseline columns (or a known legacy shape), leaves files whose tables are missing for `apply`, and stops without recording anything when a table has any other shape. Take a backup before running it on production.
 
+Every materialized view runs with `SQL SECURITY DEFINER` as `mv_definer`, a user that cannot log in (`HOST NONE`, random password), which `apply` creates; `grants.sql` gives it SELECT on the views' source tables and INSERT on their rollups. `telemetry_ingest` therefore needs INSERT only. `V006` switches views made by the old init scripts, which checked the inserting user's rights and so rejected ingest into every table with a view. A new view adds its source and rollup to the `mv_definer` grants.
+
 ## 🔗 Integration
 
 - **Ingestion:** Receives data via the Analytics Dashboard's ingestion API.

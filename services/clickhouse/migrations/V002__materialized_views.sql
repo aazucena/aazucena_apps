@@ -1,4 +1,8 @@
 -- V002: daily and hourly rollups (baseline, from the legacy scripts/02_materialized_views.sql).
+-- Every view runs with the rights of mv_definer (SQL SECURITY DEFINER), a user
+-- that cannot log in, made by migrate.sh with SELECT on the source tables and
+-- INSERT on the rollups (grants.sql). Without it the view checks the inserting
+-- user's rights, so telemetry_ingest would need SELECT on what it writes.
 
 -- 🚀 AZUCENA_LYTICS // ClickHouse Performance Layer
 -- Phase 4.4: Materialized Views for Accelerated Dashboards
@@ -21,6 +25,7 @@ TTL event_date + INTERVAL 730 DAY;
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.mv_daily_event_summary
 TO analytics.daily_event_summary
+DEFINER = mv_definer SQL SECURITY DEFINER
 AS SELECT
     toDate(timestamp) AS event_date,
     count() AS total_events,
@@ -52,6 +57,7 @@ TTL event_date + INTERVAL 730 DAY;
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.mv_daily_ai_summary
 TO analytics.daily_ai_summary
+DEFINER = mv_definer SQL SECURITY DEFINER
 AS SELECT
     toDate(timestamp) AS event_date,
     agent_name,
@@ -86,6 +92,7 @@ TTL event_date + INTERVAL 730 DAY;
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.mv_daily_performance_vitals
 TO analytics.daily_performance_vitals
+DEFINER = mv_definer SQL SECURITY DEFINER
 AS SELECT
     toDate(timestamp) AS event_date,
     data['metric_name'] AS metric_name,
@@ -112,6 +119,7 @@ TTL event_hour + INTERVAL 90 DAY;
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.mv_hourly_performance_vitals
 TO analytics.hourly_performance_vitals
+DEFINER = mv_definer SQL SECURITY DEFINER
 AS SELECT
     toStartOfHour(timestamp) AS event_hour,
     data['metric_name'] AS metric_name,
@@ -139,6 +147,7 @@ TTL event_date + INTERVAL 730 DAY;
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS analytics.mv_daily_music_summary
 TO analytics.daily_music_summary
+DEFINER = mv_definer SQL SECURITY DEFINER
 AS SELECT
     toDate(timestamp) AS event_date,
     track_title,

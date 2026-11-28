@@ -21,8 +21,8 @@ out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply on an empty volume exited $rc: $out"
 ch_migrate status >/dev/null 2>&1; rc=$?
 [ "$rc" = 0 ] || fail "status after apply exited $rc"
-[ "$(rows analytics.schema_migrations)" = 5 ] || fail "schema_migrations has $(rows analytics.schema_migrations) rows, want 5"
-[ "$(recorded)" = "V001 V002 V003 V004 V005" ] || fail "recorded versions: $(recorded)"
+[ "$(rows analytics.schema_migrations)" = 6 ] || fail "schema_migrations has $(rows analytics.schema_migrations) rows, want 6"
+[ "$(recorded)" = "V001 V002 V003 V004 V005 V006" ] || fail "recorded versions: $(recorded)"
 for t in telemetry_events form_submissions raw_ingest; do
   exists "$t" || fail "analytics.$t missing after apply"
 done
@@ -52,11 +52,16 @@ got="$(ch_query "SELECT count(), sum(completions) FROM analytics.daily_egg_summa
 [ "$got" = "$(printf '1\t2')" ] || fail "daily_egg_summary after merge: $got"
 echo "ok: rollups keep counts through merges"
 
+ch_check_ingest_rollups || fail "ingest does not reach the rollups on a fresh volume"
+[ "$(ch_query "SELECT count() FROM system.tables WHERE database = 'analytics' AND engine = 'MaterializedView' AND create_table_query NOT LIKE '%SQL SECURITY DEFINER%'")" = 0 ] \
+  || fail "views without SQL SECURITY DEFINER: $(ch_query "SELECT groupArray(name) FROM system.tables WHERE database = 'analytics' AND engine = 'MaterializedView' AND create_table_query NOT LIKE '%SQL SECURITY DEFINER%'")"
+echo "ok: ingest reaches every rollup through definer-rights views"
+
 # ── apply twice ──────────────────────────────────────────────────────────────
 out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "second apply exited $rc: $out"
 echo "$out" | grep -q '^applied V' && fail "second apply applied something: $out"
-[ "$(rows analytics.schema_migrations)" = 5 ] || fail "second apply changed schema_migrations"
+[ "$(rows analytics.schema_migrations)" = 6 ] || fail "second apply changed schema_migrations"
 echo "ok: apply twice"
 
 # ── rotation ─────────────────────────────────────────────────────────────────
@@ -95,14 +100,14 @@ out="$(ch_migrate adopt 2>&1)"; rc=$?
 echo "$out" | grep -q 'legacy shape kept: daily_performance_vitals' \
   || fail "adopt did not report the legacy daily_performance_vitals: $out"
 ch_migrate status >/dev/null 2>&1; rc=$?
-[ "$rc" = 2 ] || fail "status with V004 and V005 pending exited $rc, want 2"
+[ "$rc" = 2 ] || fail "status with V004..V006 pending exited $rc, want 2"
 
 out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply after adopt exited $rc: $out"
 for t in form_submissions easter_egg_completions daily_egg_summary raw_ingest; do
   exists "$t" || fail "analytics.$t missing after adopt + apply"
 done
-[ "$(recorded)" = "V001 V002 V003 V004 V005" ] || fail "after apply: $(recorded)"
+[ "$(recorded)" = "V001 V002 V003 V004 V005 V006" ] || fail "after apply: $(recorded)"
 [ "$(ch_query "SELECT count() FROM analytics.telemetry_events WHERE sessionId = 'adopt-row'")" = 1 ] \
   || fail "the row inserted before adopt is gone"
 as_user telemetry_ingest "$CH_INGEST_PASSWORD" "INSERT INTO analytics.raw_ingest (event_type, raw_payload) VALUES ('test', '{}')" \

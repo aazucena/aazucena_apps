@@ -3,9 +3,10 @@
 #
 #   migrate.sh status   list applied, pending and changed files
 #                       (exit 0 = up to date, 2 = pending or changed)
-#   migrate.sh apply    apply pending files in version order, then ensure the
-#                       service users (passwords from the environment) and
-#                       re-apply grants.sql (exit 1 on any failure)
+#   migrate.sh apply    ensure the service users (passwords from the
+#                       environment) and the view definer, re-apply grants.sql,
+#                       then apply pending files in version order (exit 1 on
+#                       any failure)
 #   migrate.sh adopt    record the baseline files that a volume made by the old
 #                       init scripts already has (exit 1 on a different shape)
 #
@@ -121,6 +122,19 @@ ALTER USER dashboard_viewer IDENTIFIED WITH sha256_password BY ${viewer};
 SQL
 }
 
+# The user every materialized view runs as (SQL SECURITY DEFINER). It cannot
+# log in (HOST NONE) and its password is random and never stored; it exists
+# only so views carry their own rights (grants.sql) instead of the inserting
+# user's. A dedicated user rather than the admin: its rights are only what the
+# views need, and its name is the same in every environment.
+ensure_definer() {
+  local pw
+  pw="$(sql_literal "$(head -c 32 /dev/urandom | sha256sum | cut -d' ' -f1)")"
+  clickhouse-client --host "$CH_HOST" --multiquery <<SQL
+CREATE USER IF NOT EXISTS mv_definer IDENTIFIED WITH sha256_password BY ${pw} HOST NONE;
+SQL
+}
+
 baseline_tables() { cut -f1 "$MIGRATIONS_DIR/baseline-columns.tsv" | sort -u; }
 
 cmd_apply() {
@@ -142,6 +156,12 @@ cmd_apply() {
       fi
     done
   fi
+  # Users and grants first: the views a migration creates name mv_definer,
+  # and a grant may precede its table.
+  ensure_users || die "could not ensure users"
+  ensure_definer || die "could not ensure mv_definer"
+  run_file "$MIGRATIONS_DIR/grants.sql" || die "grants.sql failed"
+  echo "users and grants ensured"
   for f in $(migration_files); do
     v="$(version_of "$f")"
     grep -q "^pending $v " <<<"$p" || continue
@@ -153,9 +173,6 @@ cmd_apply() {
     applied=$((applied + 1))
   done
   [ "$applied" -gt 0 ] || echo "nothing to apply"
-  ensure_users || die "could not ensure users"
-  run_file "$MIGRATIONS_DIR/grants.sql" || die "grants.sql failed"
-  echo "users and grants ensured"
 }
 
 # Tables a file defines; for a file that only alters, the tables it alters.

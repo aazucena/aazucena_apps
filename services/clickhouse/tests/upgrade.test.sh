@@ -93,4 +93,10 @@ ch_query "OPTIMIZE TABLE analytics.telemetry_events_buffer" || fail "buffer flus
 [ "$(ch_query "SELECT count() FROM analytics.telemetry_events WHERE sessionId = 'ingest'")" = 1 ] \
   || fail "the buffered row did not reach telemetry_events"
 echo "ok: adopt + apply on the upgraded volume"
+
+[ "$(ch_query "SELECT count() FROM system.tables WHERE database = 'analytics' AND engine = 'MaterializedView' AND create_table_query NOT LIKE '%SQL SECURITY DEFINER%'")" = 0 ] \
+  || fail "legacy views still lack SQL SECURITY DEFINER after apply"
+ch_query_file "$root/migrations/V006__mv_sql_security_definer.sql" || fail "V006 is not safe to re-run"
+ch_check_ingest_rollups || fail "ingest does not reach the rollups on the upgraded volume"
+echo "ok: ingest reaches every rollup on the upgraded volume"
 echo "upgrade ok"
