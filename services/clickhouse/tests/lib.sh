@@ -144,6 +144,10 @@ ROWS
 # A throwaway MinIO as the S3 bucket for backup tests, on a Docker network that
 # the ClickHouse container joins (set CH_NETWORK before ch_up). Throwaway
 # credentials, never used anywhere else.
+# One exact release, never latest: the release the tests have run against.
+# Docker Hub's minio/minio refused pulls when this was pinned (2026-11-28), so
+# a machine without the image cached cannot fetch it.
+MINIO_IMAGE=minio/minio:RELEASE.2025-09-07T16-13-09Z
 MINIO_NAME="ch-test-minio-$CH_RUN_ID"
 MINIO_NET="ch-test-net-$CH_RUN_ID"
 MINIO_BUCKET=backups
@@ -156,7 +160,7 @@ minio_up() {
   # A directory under /data is a bucket.
   docker run -d --name "$MINIO_NAME" --network "$MINIO_NET" \
     -e MINIO_ROOT_USER="$MINIO_ACCESS_KEY" -e MINIO_ROOT_PASSWORD="$MINIO_SECRET_KEY" \
-    --entrypoint sh minio/minio:latest \
+    --entrypoint sh "$MINIO_IMAGE" \
     -c "mkdir -p /data/$MINIO_BUCKET && exec minio server /data" >/dev/null || return 1
   local i
   for i in $(seq 1 60); do
