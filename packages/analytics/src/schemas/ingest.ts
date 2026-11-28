@@ -72,7 +72,7 @@ export const SystemIntegrityPayloadSchema = BaseEventSchema.extend({
   service: z
     .string()
     .describe(
-      "Name of the service ('strapi-cms', 'portfolio-frontend','redis-cache', 'clickhouse')",
+      "Canonical service id: 'cms', 'clickhouse', 'redis', 'intel-bridge', 'intel-engine', 'portfolio', 'analytics' or 'websocket' (services/intel-bridge/service-ids.json)",
     ),
   status: z.enum(['UP', 'DOWN', 'DEGRADED', 'RESPONDING']).describe('Health status of the service'),
   latency_ms: z

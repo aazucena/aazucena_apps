@@ -340,7 +340,7 @@ export async function POST(req: NextRequest) {
           values: [
             {
               ...enrichedData,
-              service: 'websocket-bridge',
+              service: 'websocket',
               status: 'DOWN',
               latency_ms: 0,
               error_count: 1,
