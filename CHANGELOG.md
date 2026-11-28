@@ -38,6 +38,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(clickhouse)_ Prune large backups completely and keep bucket secrets out of logs
 - _(analytics)_ Events without a url no longer take the homepage title
 - _(clickhouse)_ Wait for the session index to build before recording v009
 - _(clickhouse)_ Migrate status fails on a lost connection instead of listing everything pending

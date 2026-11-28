@@ -19,7 +19,7 @@ aazucena_apps/
 │
 │  ── Shared JS/TS libraries (pnpm workspace, @aazucena/* namespace) ──
 ├── packages/
-│   ├── design-system/  # 7 tokens, 18 themes, 35 platform integrations
+│   ├── design-system/  # 7 tokens, 18 themes, 34 platform integrations
 │   ├── ui/             # 75+ composed components (CVA + forwardRef pattern)
 │   ├── forms/          # 94 templates + 98 Zod schemas (TanStack Form)
 │   ├── hooks/          # animations/, data/, device/, dom/
@@ -147,6 +147,8 @@ pnpm dlx playwright test --headed
 ### Critical Build Patterns
 
 **CMS has two lockfiles.** The workspace uses the root `pnpm-lock.yaml`, but `apps/cms/Dockerfile*` and Railway install `apps/cms` standalone from `apps/cms/pnpm-lock.yaml`, where `apps/cms/package.json`'s own `pnpm.overrides` apply (pnpm warns that they're ignored in the workspace; keep them anyway). After changing cms dependencies or root security overrides, mirror the overrides and run `pnpm install --ignore-workspace --lockfile-only` in `apps/cms`. Standalone cms stays on React 18 (Strapi 5 peer).
+
+**ClickHouse migrations are owner-triggered.** Nothing in `services/clickhouse` changes the schema at startup: the owner runs `migrate.sh status|adopt|apply` (versioned `V###__*.sql`, checksummed in `analytics.schema_migrations`). Every materialized view uses `DEFINER = mv_definer SQL SECURITY DEFINER`, so the write-only ingest user keeps working. The server is capped at 1.5 GB (`memory.xml`) inside a 2 GB container, on one pinned 26.8 LTS tag shared by `Dockerfile` and `compose.yml`. Backups go to an S3 bucket through `backup.sh`; the owner runbook is in `services/clickhouse/README.md`.
 
 **Avra tokens are named once.** The Figma variables' WEB code syntax matches the CSS custom properties `packages/design-system` emits (`--panel`, `--state`, `--rule`, `--signal`, `--signal-subtle`, `--alert`, `--warning`, `--series-1..4`, `--chart-seq-*`, `--radius-card|control`, `--control-md`, `--motion-*`), and `@aazucena/ui` exposes them as Tailwind utilities (`bg-panel`, `bg-state`, `border-rule`, `rounded-control`, `h-control`, `micro-label`). Use those, not stock palette classes; the shadcn names (`--card`, `--muted`, `--ring`) are derived aliases.
 

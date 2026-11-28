@@ -10,9 +10,10 @@ This service provides the high-performance OLAP (Online Analytical Processing) b
 
 ## 🛠️ Tech Stack
 
-- **Engine:** ClickHouse Server (Latest)
+- **Engine:** ClickHouse Server 26.8 LTS, one pinned tag (`26.8.49.6-alpine`) in `Dockerfile` and `compose.yml`. Move both together; never `latest`.
 - **Interface:** `clickhouse-connect` (Python) / HTTP (Port 8123)
-- **Optimization:** Low-resource configuration for <2GB RAM environments.
+- **Memory:** `memory.xml` caps the server process at 1.5 GB (`max_server_memory_usage`) inside a 2 GB container limit.
+- **Inserts:** the ingest route inserts straight into `telemetry_events` with async inserts (`async_insert=1`, `wait_for_async_insert=1`). The old Buffer table is gone (`V008`).
 
 ## 📁 Key Files
 
@@ -28,19 +29,57 @@ This service provides the high-performance OLAP (Online Analytical Processing) b
 Nothing runs at startup. The owner runs the runner inside the container (Railway shell, or `docker exec aazucena-clickhouse` locally):
 
 ```bash
-/opt/clickhouse-migrations/migrate.sh status   # exit 0 up to date, 2 pending or changed
+/opt/clickhouse-migrations/migrate.sh status   # exit 0 up to date, 2 pending or changed, 1 error (connection, auth, query)
 /opt/clickhouse-migrations/migrate.sh adopt    # once, on a volume made by the old init scripts
 /opt/clickhouse-migrations/migrate.sh apply    # pending files, then users and grants
 ```
 
+The migrations:
+
+| File          | What it does                                                                                 |
+| ------------- | -------------------------------------------------------------------------------------------- |
+| `V001`–`V005` | Baseline: the schema the old init scripts 01, 02, 04, 05 and 07 made                         |
+| `V006`        | Materialized views switch to `SQL SECURITY DEFINER` as `mv_definer`                          |
+| `V007`        | `telemetry_ingest` gets INSERT on `telemetry_events`                                         |
+| `V008`        | Drops the Buffer table; refuses while `StorageBufferRows` is not 0                           |
+| `V009`        | Session skip index on the 90-day telemetry table; waits for the build (`mutations_sync = 2`) |
+| `V010`        | `content` table and the `content_writer` user (INSERT on `analytics.content` only)           |
+
+To add one, create `Vnnn__name.sql` and run `apply`. Never edit an applied file; `apply` refuses on a changed checksum.
+
 It connects with `CLICKHOUSE_USER` / `CLICKHOUSE_PASSWORD` from the environment (that user needs access management: `CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1`) and records each file with its checksum in `analytics.schema_migrations`. `apply` refuses to run when an applied file has changed, and refuses a volume that has tables but no records until `adopt` has checked it. `adopt` records each baseline file whose tables all exist with the baseline columns (or a known legacy shape), leaves files whose tables are missing for `apply`, and stops without recording anything when a table has any other shape. Take a backup before running it on production.
 
-Every materialized view runs with `SQL SECURITY DEFINER` as `mv_definer`, a user that cannot log in (`HOST NONE`, random password), which `apply` creates; `grants.sql` gives it SELECT on the views' source tables and INSERT on their rollups. `telemetry_ingest` therefore needs INSERT only. `V006` switches views made by the old init scripts, which checked the inserting user's rights and so rejected ingest into every table with a view. A new view adds its source and rollup to the `mv_definer` grants.
+Every materialized view runs with `SQL SECURITY DEFINER` as `mv_definer`, a user that cannot log in (`HOST NONE`, random password), which `apply` creates; `grants.sql` gives it SELECT on the views' source tables and INSERT on their rollups. `telemetry_ingest` therefore needs INSERT only. `V006` switches views made by the old init scripts, which checked the inserting user's rights and so rejected ingest into every table with a view. A new view adds its source and rollup to the `mv_definer` grants, and every new view is created with `DEFINER = mv_definer SQL SECURITY DEFINER` (a test enforces it).
+
+A 24.12 volume attaches on 26.8 with its rows intact; the upgrade test proves it, and no compatibility setting is needed.
 
 ## 🔗 Integration
 
 - **Ingestion:** Receives data via the Analytics Dashboard's ingestion API.
 - **Querying:** Queried by the `intel-engine` and `analytics` app for real-time insights.
+
+## 💾 Backups and restore
+
+`backup.sh` writes a native `BACKUP DATABASE analytics` to an S3-compatible bucket (a Railway bucket now; AWS later by changing the variables, no code change). It runs in this image, so a Railway cron service on the same image runs it daily.
+
+| Variable                                                 | Meaning                       |
+| -------------------------------------------------------- | ----------------------------- |
+| `BACKUP_S3_ENDPOINT`                                     | `https://host`, path style    |
+| `BACKUP_S3_BUCKET`                                       | bucket name                   |
+| `BACKUP_S3_ACCESS_KEY_ID`, `BACKUP_S3_SECRET_ACCESS_KEY` | bucket credentials            |
+| `BACKUP_S3_REGION`                                       | optional, default `us-east-1` |
+| `BACKUP_RETENTION_DAYS`                                  | optional, default 14          |
+
+Plus `CLICKHOUSE_HOST` (default `localhost`), `CLICKHOUSE_USER` and `CLICKHOUSE_PASSWORD`.
+
+Each backup lands in `clickhouse/analytics-<UTC timestamp>/` and gets a `.complete` object only after `BACKUP` succeeded. A backup without the marker never counts as good, and retention never removes the newest complete one. ClickHouse masks the S3 secret in `system.query_log`.
+
+To restore onto an empty server (no `analytics` database):
+
+```bash
+/opt/clickhouse-migrations/restore.sh 20261128T031500Z
+/opt/clickhouse-migrations/migrate.sh apply   # users and grants are not in the backup
+```
 
 ## 🔑 User passwords and rotation
 
@@ -54,4 +93,18 @@ The two previous passwords were committed in plaintext, and git history still ho
 
 ## 🧪 Tests
 
-`bash services/clickhouse/tests/run.sh` runs every `tests/*.test.sh` (Docker required). `migrations.test.sh` covers the runner; `upgrade.test.sh` builds a volume on 24.12 with the old init scripts (`tests/fixtures/legacy-init`), starts the pinned image on it, then runs `adopt` and `apply`. `no-committed-secrets.test.sh` fails when a file outside `tests/` (Markdown aside) holds a literal `IDENTIFIED ... BY '...'` password.
+`bash services/clickhouse/tests/run.sh` runs every `tests/*.test.sh` (Docker required). `migrations.test.sh` covers the runner; `upgrade.test.sh` builds a volume on 24.12 with the old init scripts (`tests/fixtures/legacy-init`), starts the pinned image on it, then runs `adopt` and `apply`. `backup.test.sh` runs backup, retention and restore against a local MinIO; `inserts.test.sh`, `session-index.test.sh`, `content.test.sh` and `memory-and-version.test.sh` cover V007–V010, the memory cap and the pinned tag. `no-committed-secrets.test.sh` fails when a file outside `tests/` (Markdown aside) holds a literal `IDENTIFIED ... BY '...'` password.
+
+## 🧭 Owner runbook: moving production onto this setup
+
+Do these in order. Steps 1 to 4 change nothing in the schema; step 6 does.
+
+1. **Rotate both passwords now.** The old `telemetry_ingest` and `dashboard_viewer` passwords are in git history. Follow "User passwords and rotation" above.
+2. **Send the production schema dump before any migration runs:** `SHOW CREATE TABLE` for every table in `analytics`, `system.users`, `system.grants`, and rows and bytes per table (`system.parts`, active parts). Say how the ClickHouse service deploys on Railway (auto from a branch, or manual). `adopt` stops safely when production's `form_submissions` has the shape script 06 made, so the dump settles that first.
+3. **Set up backups.** Create the Railway bucket and its credentials, set the `BACKUP_S3_*` variables, add a Railway cron service that runs `backup.sh` daily on this image, and pick `BACKUP_RETENTION_DAYS`. Run one backup by hand and check the `.complete` object exists.
+4. **Set the Railway memory limit to about 2 GB** (the 1.5 GB cap in `memory.xml` sits inside it) and set `CLICKHOUSE_CONTENT_WRITER_PASSWORD` on the ClickHouse service.
+5. **Deploy the analytics app to Vercel first.** Its new ingest route writes `telemetry_events` directly. Only after that deploys, switch the ClickHouse service to the 26.8 image.
+6. **Right after the image switch, run `migrate.sh adopt`, then `migrate.sh apply`** on the service (`railway ssh`). Do not wait: on 26.8 the Buffer table needs the grant `apply` adds, and `V006` ends the silent rollup data loss. `V009` rebuilds an index on the 90-day telemetry table, so run `apply` off-peak. Finish with `migrate.sh status` (exit 0).
+7. **If `V008` refuses** because the Buffer table still holds rows, run `OPTIMIZE TABLE analytics.telemetry_events_buffer` and run `apply` again.
+
+Known gap: production's legacy rollup tables (AggregatingMergeTree with plain columns outside the sorting key) still lose counts on merge. It is a backlog item; a later migration rebuilds them.
