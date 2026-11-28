@@ -11,7 +11,8 @@ export async function GET(req: NextRequest) {
       const resultSet = await clickhouse.query({
         // path(): origin and query removed; trailing slash trimmed. Same rule as
         // normalizeUrlPath in lib/url-path.ts. join_use_nulls makes a step with no
-        // content row carry null title and content_type.
+        // content row carry null title and content_type; an empty url (a non-navigation
+        // event) has no path and never joins.
         query: `
           SELECT
             e.id AS id,
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
           FROM (
             SELECT
               id, event, timestamp, url, country, device_type, os, browser, data,
-              if(path(url) IN ('', '/'), '/', trimRight(path(url), '/')) AS url_path
+              if(url = '', NULL, if(path(url) IN ('', '/'), '/', trimRight(path(url), '/'))) AS url_path
             FROM analytics.telemetry_events
             WHERE sessionId = {sid:String}
             ORDER BY timestamp ASC

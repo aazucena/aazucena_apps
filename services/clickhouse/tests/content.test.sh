@@ -22,7 +22,7 @@ as_writer "SELECT count() FROM analytics.telemetry_events" >/dev/null 2>&1 \
   && fail "content_writer can read telemetry_events"
 
 # Same rule as normalizeUrlPath in apps/analytics/src/lib/url-path.ts.
-norm="if(path(url) IN ('', '/'), '/', trimRight(path(url), '/'))"
+norm="if(url = '', NULL, if(path(url) IN ('', '/'), '/', trimRight(path(url), '/')))"
 ch_query "INSERT INTO analytics.telemetry_events (event, sessionId, url) VALUES ('PageView', 's1', 'https://aazucena.com/projects/rps-royale/?ref=x#top')" || fail "telemetry insert"
 got="$(ch_query "SELECT c.title, c.content_type FROM (SELECT $norm AS p FROM analytics.telemetry_events WHERE sessionId = 's1') AS t LEFT JOIN analytics.content AS c FINAL ON c.url = t.p FORMAT TSV")"
 [ "$got" = "$(printf 'RPS Royale\tproject')" ] || fail "join returned '$got'"
@@ -30,6 +30,22 @@ got="$(ch_query "SELECT c.title, c.content_type FROM (SELECT $norm AS p FROM ana
 # A re-written row replaces the old one; FINAL returns one row.
 as_writer "INSERT INTO analytics.content (url, title, content_type, tags, updated_at) VALUES ('/projects/rps-royale', 'RPS Royale 2', 'project', [], now() + 5)" || fail "second insert"
 [ "$(ch_query "SELECT title FROM analytics.content FINAL WHERE url = '/projects/rps-royale'")" = "RPS Royale 2" ] || fail "FINAL did not keep the newest row"
+
+# Normalisation cases: each row's url joins (or not) as normalizeUrlPath says.
+as_writer "INSERT INTO analytics.content (url, title, content_type, tags, updated_at) VALUES ('/', 'Home', 'page', [], now())" || fail "home insert"
+# The join expression below is the one in the journeys route.
+title_for() {
+  ch_query "SELECT ifNull(c.title, 'NULL') FROM (SELECT $norm AS p FROM (SELECT '$1' AS url)) AS t LEFT JOIN analytics.content AS c FINAL ON c.url = t.p SETTINGS join_use_nulls = 1 FORMAT TSV"
+}
+expect_title() {
+  local got; got="$(title_for "$1")"
+  [ "$got" = "$2" ] || fail "url '$1' gave title '$got', want '$2'"
+}
+expect_title '' NULL
+expect_title '/projects/rps-royale' 'RPS Royale 2'
+expect_title 'https://aazucena.com/projects/rps-royale' 'RPS Royale 2'
+expect_title 'https://aazucena.com' Home
+expect_title 'https://aazucena.com/' Home
 
 # apply refuses without the writer password.
 out="$(docker exec -e CLICKHOUSE_CONTENT_WRITER_PASSWORD= "$CH_NAME" /opt/clickhouse-migrations/migrate.sh apply 2>&1)" && fail "apply passed without the content writer password"

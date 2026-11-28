@@ -14,4 +14,7 @@ describe('normalizeUrlPath', () => {
     expect(normalizeUrlPath('https://aazucena.com/')).toBe('/');
     expect(normalizeUrlPath('https://aazucena.com')).toBe('/');
   });
+  it('returns an empty string for an empty url', () => {
+    expect(normalizeUrlPath('')).toBe('');
+  });
 });
