@@ -11,7 +11,11 @@ cleanup() { ch_down; minio_down; }
 trap cleanup EXIT
 
 minio_up || fail "minio did not start"
+# A server far from UTC: retention compares times in UTC whatever the server's
+# time zone (UTC+14 here would keep every backup young for 14 hours).
+CH_TZ=Pacific/Kiritimati
 ch_up || fail "container did not start"
+[ "$(ch_query "SELECT timezone()")" = "$CH_TZ" ] || fail "server time zone is $(ch_query "SELECT timezone()"), want $CH_TZ"
 out="$(ch_migrate apply 2>&1)" || fail "apply: $out"
 
 # --- missing credential ---

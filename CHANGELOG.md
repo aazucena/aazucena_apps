@@ -404,6 +404,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🧪 Tests
 
+- _(clickhouse)_ Walk the upgrade test through the owner runbook in order
 - _(portfolio)_ Cover watermark sizing
 - _(design-system)_ Guard the body and heading rules that consume the font variables
 - _(design-system)_ The portfolio guard covers every file

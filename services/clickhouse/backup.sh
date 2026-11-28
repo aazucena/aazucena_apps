@@ -58,10 +58,11 @@ echo "backup: complete $name"
 
 # --- retention -------------------------------------------------------------
 # Complete backups are the ones with a marker; list them through the s3 table
-# function (the marker's _time is its upload time).
+# function (the marker's _time is its upload time, printed in UTC to compare
+# with the cutoff whatever the server's time zone).
 list_complete() {
   sql <<SQL
-SELECT splitByChar('/', _path)[-2] AS name, toString(_time) AS t
+SELECT splitByChar('/', _path)[-2] AS name, toString(_time, 'UTC') AS t
 FROM s3('$ENDPOINT/$BUCKET/$PREFIX/analytics-*/.complete', $creds, 'TSVRaw', 'x String')
 ORDER BY name FORMAT TSV
 SQL

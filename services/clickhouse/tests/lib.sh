@@ -14,6 +14,7 @@
 #                              config files (what the old image baked in)
 #   ch_stop                    remove the container, keep the volume
 #   ch_build                   build the service Dockerfile as $CH_IMAGE
+# Set CH_TZ before starting to give the server a time zone other than UTC.
 # Test passwords below are throwaway literals that never leave this directory.
 
 CH_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -56,7 +57,7 @@ ch_start() {
     # image; the migrations replace them. (Removed with the container.)
     mounts+=(--tmpfs /docker-entrypoint-initdb.d)
   fi
-  docker run -d --name "$CH_NAME" ${CH_NETWORK:+--network "$CH_NETWORK"} \
+  docker run -d --name "$CH_NAME" ${CH_NETWORK:+--network "$CH_NETWORK"} ${CH_TZ:+-e TZ="$CH_TZ"} \
     -v "$CH_VOLUME:/var/lib/clickhouse" \
     "${mounts[@]}" \
     -e CLICKHOUSE_USER="$CH_ADMIN_USER" \
