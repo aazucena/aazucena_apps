@@ -21,13 +21,24 @@ describe('summarizeHealth', () => {
     expect(out.overall).toBe('OPERATIONAL');
   });
 
-  it('keeps an older canonical row when the legacy row is newer', () => {
+  it('prefers a canonical-name row over a newer legacy-name row', () => {
+    // The old websocket heartbeat reports legacy names with a stricter latency
+    // rule; while it runs, the canonical reporters decide.
     const out = summarizeHealth([
       row('cms', 'UP', '2026-11-28 10:00:00'),
-      row('strapi-cms', 'DOWN', '2026-11-28 10:04:00'),
+      row('strapi', 'DEGRADED', '2026-11-28 10:04:00'),
+      row('analytics-dashboard', 'DOWN', '2026-11-28 10:04:00'),
+      row('analytics', 'UP', '2026-11-28 10:01:00'),
       bridge,
     ]);
-    expect(out.services.cms?.status).toBe('DOWN');
+    expect(out.services.cms?.status).toBe('UP');
+    expect(out.services.analytics?.status).toBe('UP');
+    expect(out.overall).toBe('OPERATIONAL');
+  });
+
+  it('uses a legacy-name row when no canonical row exists', () => {
+    const out = summarizeHealth([row('redis-cache', 'DOWN', '2026-11-28 10:00:00'), bridge]);
+    expect(out.services.redis?.status).toBe('DOWN');
   });
 
   it('shows a silent bridge as down', () => {

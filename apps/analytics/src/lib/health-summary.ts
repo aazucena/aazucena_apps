@@ -19,16 +19,24 @@ export type HealthSummary = {
 const BRIDGE = 'intel-bridge';
 
 /**
- * The public status: old names fold into canonical ids (newest row wins), and a
+ * The public status: old names fold into canonical ids (a canonical-name row wins,
+ * then the newest), and a
  * window with rows but no intel-bridge row shows the bridge as DOWN, because the
  * bridge reports every check every cycle, so its silence means it is down.
  */
 export function summarizeHealth(rows: HealthRow[]): HealthSummary {
-  const latest = new Map<string, HealthRow>();
+  // A row reported under the canonical id beats one under a legacy name (the old
+  // websocket heartbeat, with its own latency rule); within each kind, newest wins.
+  const latest = new Map<string, { row: HealthRow; canonical: boolean }>();
   for (const row of rows) {
     const id = canonicalServiceId(row.service);
+    const canonical = row.service === id;
     const seen = latest.get(id);
-    if (!seen || row.timestamp > seen.timestamp) latest.set(id, row);
+    const wins =
+      !seen ||
+      (canonical && !seen.canonical) ||
+      (canonical === seen.canonical && row.timestamp > seen.row.timestamp);
+    if (wins) latest.set(id, { row, canonical });
   }
 
   if (latest.size === 0) {
@@ -36,7 +44,7 @@ export function summarizeHealth(rows: HealthRow[]): HealthSummary {
   }
 
   const services: Record<string, ServiceHealth> = {};
-  for (const [id, row] of latest) {
+  for (const [id, { row }] of latest) {
     services[id] = { status: row.status, latency: row.latency_ms, last_pulse: row.timestamp };
   }
   if (!services[BRIDGE]) {
