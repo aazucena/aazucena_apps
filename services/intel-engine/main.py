@@ -67,7 +67,15 @@ async def lifespan(app: FastAPI):
     heartbeat_task.cancel()
     print("🧠 [Intel-Engine] Shutting down...")
 
-app = FastAPI(title="AAZUCENA_INTEL_ENGINE", lifespan=lifespan)
+# Live API docs only in development (ENGINE_ENV=development); openapi.json is committed.
+_DOCS = os.getenv("ENGINE_ENV", "production") == "development"
+app = FastAPI(
+    title="AAZUCENA_INTEL_ENGINE",
+    lifespan=lifespan,
+    docs_url="/docs" if _DOCS else None,
+    redoc_url="/redoc" if _DOCS else None,
+    openapi_url="/openapi.json" if _DOCS else None,
+)
 
 # Register the Master API Router
 app.include_router(api_router)

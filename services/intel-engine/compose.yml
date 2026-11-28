@@ -9,6 +9,7 @@ services:
       - "3003:3003"
     environment:
       - PYTHONUNBUFFERED=1
+      - ENGINE_ENV=development
       - INTEL_BRIDGE_URL=${INTEL_BRIDGE_URL:-}
       - INTEL_BRIDGE_SECRET=${INTEL_BRIDGE_SECRET:-}
       - INTEL_ENGINE_API_KEY=${INTEL_ENGINE_API_KEY:-}

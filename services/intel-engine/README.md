@@ -29,6 +29,24 @@ The primary intelligence orchestrator for the portfolio, using LangGraph and RAG
 - `POST /brain/sync`: Syncs local default prompts to LangSmith Hub.
 - `GET /status`: Cognitive state and knowledge inventory UI.
 
+## 📜 API contract
+
+`openapi.json` is the committed contract for intel-engine's routes, generated from the app:
+
+```bash
+.venv-tests/bin/python export_openapi.py
+```
+
+`tests/test_openapi.py` fails when it no longer matches, so rerun the script and commit `openapi.json` with any route change. The live docs (`/docs`, `/redoc`, `/openapi.json`) are served only when `ENGINE_ENV=development`; production leaves it unset.
+
+Tests run in a Python 3.11 environment with the full requirements (no network; `tests/conftest.py` sets placeholder keys):
+
+```bash
+uv venv -p 3.11 .venv-tests
+uv pip install -p .venv-tests/bin/python -r requirements.txt -r requirements-dev.txt
+.venv-tests/bin/pytest -q
+```
+
 ## ⚙️ Configuration (`intel.config.json`)
 
 You can control the scope of the Knowledge Base Indexing (KBI) using `intel.config.json`:
