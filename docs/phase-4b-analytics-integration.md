@@ -399,11 +399,11 @@ export default eslintConfig;
 
 ### B10 — ClickHouse client migration (OPTIONAL — low priority)
 
-The `apps/analytics/src/lib/services/clickhouse.ts` uses `@clickhouse/client-web` directly with 3 separate client instances (viewer, ingest, plausible). The `@aazucena/api` package has an `initClickHouseClients` utility.
+The `apps/analytics/src/lib/services/clickhouse.ts` uses `@clickhouse/client-web` directly with 3 separate client instances (viewer, ingest, plausible; the Plausible client was removed 2026-11-27, so 2 remain). The `@aazucena/api` package has an `initClickHouseClients` utility.
 
-**Recommendation: SKIP for now.** The local implementation has a Plausible-specific third client that the shared package doesn't support. The local file works correctly. Migrating this brings complexity with minimal benefit.
+**Recommendation: SKIP for now.** (History: the local file once had a Plausible-specific third client that the shared package did not support; Plausible is gone, so that reason no longer applies.) The local file works correctly. Migrating this brings complexity with minimal benefit.
 
-If you choose to migrate anyway, keep the `plausibleClickhouseClient` local and only migrate the `mainClickhouseClient` and `ingestClickhouseClient` to the shared factory.
+If you migrate, move the `mainClickhouseClient` and `ingestClickhouseClient` to the shared factory. (The `plausibleClickhouseClient` named in the original plan no longer exists.)
 
 ---
 
@@ -497,7 +497,7 @@ git commit -m "♻️ refactor(analytics): phase B — integrate @aazucena/* wor
 | B5 Hook migration    | **HIGH** — `isLive` no longer read from Redux automatically; silent polling regression if skipped | At EVERY call site: read `isLive` from Redux and pass `{ isLive }` explicitly to each hook |
 | B6 TelemetryProvider | Low — added as outer wrapper                                                                      | Check SocketProvider still works inside                                                    |
 | B7 Icon swap         | Low — 1:1 name match guaranteed                                                                   | Run tsc after bulk replace                                                                 |
-| B10 ClickHouse       | High — Plausible client complexity                                                                | SKIP unless explicitly requested                                                           |
+| B10 ClickHouse       | Lower — the Plausible client is gone (history)                                                    | SKIP unless explicitly requested                                                           |
 | B11 Visualizations   | Medium — visual parity check needed                                                               | Compare screenshots before/after                                                           |
 
 ---

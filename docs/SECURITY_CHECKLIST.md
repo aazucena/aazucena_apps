@@ -106,8 +106,6 @@ This checklist ensures secure configuration before deploying to production.
 
 - [ ] **Analytics configured (optional)**
   - `PUBLIC_GOOGLE_ANALYTICS_ID`
-  - `PUBLIC_PLAUSIBLE_DOMAIN`
-  - `PUBLIC_PLAUSIBLE_API_HOST`
 
 ### CORS & Network Security
 

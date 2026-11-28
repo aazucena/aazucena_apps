@@ -265,7 +265,7 @@ Features (Music, AI, ML, etc.) → 3-40 days each
 
 ### Monitoring & Logging
 
-- **Frontend:** Sentry, Vercel Analytics, Vercel Speed Insights, Plausible (self-hosted)
+- **Frontend:** Sentry, Vercel Analytics, Vercel Speed Insights
 - **Backend:** Pino, Sentry, Redis
 
 ### Development

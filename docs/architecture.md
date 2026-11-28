@@ -186,7 +186,7 @@ dimensions on first mount and gets width=0 if SSR'd.
 
 | Package          | Content                                                                              |
 | ---------------- | ------------------------------------------------------------------------------------ |
-| `design-system`  | 7 token files, 18 seasonal/branded themes, 35 platform integrations, Tailwind preset |
+| `design-system`  | 7 token files, 18 seasonal/branded themes, 34 platform integrations, Tailwind preset |
 | `ui`             | 284 component files (75+ composed components), CVA + 3 variants pattern              |
 | `forms`          | 94 form templates + 48 Zod schemas across 13 categories                              |
 | `hooks`          | Categorized: animations/, data/, device/, dom/                                       |

@@ -46,18 +46,18 @@ analytic (8 fields)               ← Analytics & Monitoring
 
 ### Single Types Created (10)
 
-| # | Name | Purpose | i18n | Draft/Publish | Fields |
-|---|------|---------|------|---------------|--------|
-| 1 | **Portfolio** | Hero/profile data | ✅ | ✅ | 20 |
-| 2 | **About Section** | About Me content | ✅ | ✅ | 5 |
-| 3 | **Hero Section** | Hero banner | ✅ | ✅ | 8 |
-| 4 | **Homepage** | Section toggles | ❌ | ❌ | 7 |
-| 5 | **Animation System** | Performance settings | ❌ | ❌ | 7 |
-| 6 | **Website Configuration** | Site identity & SEO | ❌ | ❌ | 8 |
-| 7 | **Theme & Branding** | Colors & fonts | ❌ | ❌ | 10 |
-| 8 | **Maintenance Mode** | Maintenance settings | ✅ | ❌ | 2 |
-| 9 | **Analytics & Monitoring** | Analytics config | ❌ | ✅ | 8 |
-| 10 | **Blog Configuration** | Blog settings | ❌ | ❌ | 7 |
+| #   | Name                       | Purpose              | i18n | Draft/Publish | Fields |
+| --- | -------------------------- | -------------------- | ---- | ------------- | ------ |
+| 1   | **Portfolio**              | Hero/profile data    | ✅   | ✅            | 20     |
+| 2   | **About Section**          | About Me content     | ✅   | ✅            | 5      |
+| 3   | **Hero Section**           | Hero banner          | ✅   | ✅            | 8      |
+| 4   | **Homepage**               | Section toggles      | ❌   | ❌            | 7      |
+| 5   | **Animation System**       | Performance settings | ❌   | ❌            | 7      |
+| 6   | **Website Configuration**  | Site identity & SEO  | ❌   | ❌            | 8      |
+| 7   | **Theme & Branding**       | Colors & fonts       | ❌   | ❌            | 10     |
+| 8   | **Maintenance Mode**       | Maintenance settings | ✅   | ❌            | 2      |
+| 9   | **Analytics & Monitoring** | Analytics config     | ❌   | ✅            | 8      |
+| 10  | **Blog Configuration**     | Blog settings        | ❌   | ❌            | 7      |
 
 **Total Fields:** 82 fields across 10 single types (avg: 8.2 fields per type)
 
@@ -156,12 +156,13 @@ analytic (8 fields)               ← Analytics & Monitoring
 ```
 
 **i18n Pattern (Correct):**
+
 ```json
 {
-  "pluginOptions": {"i18n": {"localized": true}},  // Content-type level
+  "pluginOptions": { "i18n": { "localized": true } }, // Content-type level
   "attributes": {
     "title": {
-      "pluginOptions": {"i18n": {"localized": true}}  // Field level
+      "pluginOptions": { "i18n": { "localized": true } } // Field level
     }
   }
 }
@@ -193,6 +194,7 @@ analytic (8 fields)               ← Analytics & Monitoring
 ```
 
 **Why Separate from Website Configuration?**
+
 - Could expand to include section ordering, layout configs
 - Clear, focused purpose
 - Easy to understand for non-technical users
@@ -224,6 +226,7 @@ analytic (8 fields)               ← Analytics & Monitoring
 ```
 
 **Why Separate Single Type?**
+
 - ✅ Clean separation of concerns
 - ✅ Easy to disable all animations globally
 - ✅ Can be extended with more animation configs
@@ -263,6 +266,7 @@ analytic (8 fields)               ← Analytics & Monitoring
 ```
 
 **New Fields Added:**
+
 - `trailingSlash`: Control URL trailing slashes (e.g., `/about/` vs `/about`)
 - `cleanUrls`: Enable clean URLs (e.g., `/blog/post` vs `/blog/post.html`)
 
@@ -296,6 +300,7 @@ analytic (8 fields)               ← Analytics & Monitoring
 ```
 
 **Custom Field Integration:**
+
 - Uses `@strapi/plugin-color-picker` for color fields
 - Provides visual color picker UI in Strapi admin
 - Validates hex color format with regex
@@ -321,6 +326,7 @@ analytic (8 fields)               ← Analytics & Monitoring
 ```
 
 **i18n Strategy:**
+
 - `enabled` is NOT localized (one maintenance toggle for all languages)
 - `message` IS localized (different messages per language)
 
@@ -343,20 +349,19 @@ analytic (8 fields)               ← Analytics & Monitoring
   "googleAnalyticsId": "string (50 chars, required, regex: '^(G|UA|GTM)-.*', visible if googleAnalyticsEnabled = true)",
   "vercelAnalyticsEnabled": "boolean (required, default: true)",
   "vercelSpeedInsightsEnabled": "boolean (required, default: true)",
-  "plausibleEnabled": "boolean (required, default: false)",
-  "plausibleDomain": "string (200 chars, required, visible if plausibleEnabled = true)",
   "sentryEnabled": "boolean (required, default: false)",
   "sentryDSN": "string (200 chars, required, visible if sentryEnabled = true)"
 }
 ```
 
 **Conditional Visibility Pattern:**
+
 ```json
 {
   "googleAnalyticsId": {
     "conditions": {
       "visible": {
-        "!=": [{"var": "googleAnalyticsEnabled"}, false]
+        "!=": [{ "var": "googleAnalyticsEnabled" }, false]
       }
     }
   }
@@ -364,6 +369,7 @@ analytic (8 fields)               ← Analytics & Monitoring
 ```
 
 **Benefits:**
+
 - ✅ Hides irrelevant fields dynamically
 - ✅ Cleaner admin UI
 - ✅ Prevents invalid configurations
@@ -395,12 +401,13 @@ analytic (8 fields)               ← Analytics & Monitoring
 ```
 
 **Conditional Visibility:**
+
 ```json
 {
   "relatedPostsCount": {
     "conditions": {
       "visible": {
-        "==": [{"var": "relatedPostsEnabled"}, true]
+        "==": [{ "var": "relatedPostsEnabled" }, true]
       }
     }
   }
@@ -416,12 +423,15 @@ analytic (8 fields)               ← Analytics & Monitoring
 ### Pattern 1: Draft & Publish Strategy
 
 **Content Types (Draft & Publish ENABLED):**
+
 - Portfolio, About, Hero, Analytics
 
 **Configuration Types (Draft & Publish DISABLED):**
+
 - Homepage, Animation, Website Configuration, Theme, Blog, Maintenance
 
 **Reasoning:**
+
 - Content needs approval workflow before going live
 - Configuration changes should be immediate (no draft state needed)
 
@@ -430,26 +440,29 @@ analytic (8 fields)               ← Analytics & Monitoring
 ### Pattern 2: i18n Configuration (Strapi Official Plugin)
 
 **Correct Pattern (Hero, About, Portfolio):**
+
 ```json
 {
-  "pluginOptions": {"i18n": {"localized": true}},  // ✅ Required: Enables i18n for content type
+  "pluginOptions": { "i18n": { "localized": true } }, // ✅ Required: Enables i18n for content type
   "attributes": {
     "title": {
-      "pluginOptions": {"i18n": {"localized": true}}  // ✅ Per-field control
+      "pluginOptions": { "i18n": { "localized": true } } // ✅ Per-field control
     }
   }
 }
 ```
 
 **Why BOTH levels are required:**
+
 - **Top-level (`pluginOptions.i18n`)**: Declares content type supports i18n (creates locale entries)
 - **Field-level**: Controls which fields are localized vs shared across locales
 
 **Example: Maintenance Mode (Mixed)**
+
 ```json
 {
-  "enabled": {"pluginOptions": {"i18n": {"localized": false}}},  // Shared across locales
-  "message": {"pluginOptions": {"i18n": {"localized": true}}}    // Different per locale
+  "enabled": { "pluginOptions": { "i18n": { "localized": false } } }, // Shared across locales
+  "message": { "pluginOptions": { "i18n": { "localized": true } } } // Different per locale
 }
 ```
 
@@ -460,14 +473,15 @@ analytic (8 fields)               ← Analytics & Monitoring
 **Use Case:** Hide fields that are only relevant when a toggle is enabled
 
 **Example: Analytics**
+
 ```json
 {
-  "googleAnalyticsEnabled": {"type": "boolean"},
+  "googleAnalyticsEnabled": { "type": "boolean" },
   "googleAnalyticsId": {
     "type": "string",
     "conditions": {
       "visible": {
-        "!=": [{"var": "googleAnalyticsEnabled"}, false]
+        "!=": [{ "var": "googleAnalyticsEnabled" }, false]
       }
     }
   }
@@ -475,12 +489,14 @@ analytic (8 fields)               ← Analytics & Monitoring
 ```
 
 **Benefits:**
+
 - Cleaner admin UI (no clutter)
 - Prevents invalid configurations
 - Better UX for content editors
 
 **Used in:**
-- Analytics (GA, Plausible, Sentry fields)
+
+- Analytics (GA, Sentry fields)
 - Blog (relatedPostsCount)
 - Education component (graduationDate)
 
@@ -489,6 +505,7 @@ analytic (8 fields)               ← Analytics & Monitoring
 ### Pattern 4: Custom Field Integration
 
 **Color Picker Plugin (`@strapi/plugin-color-picker`):**
+
 ```json
 {
   "primaryColor": {
@@ -501,17 +518,19 @@ analytic (8 fields)               ← Analytics & Monitoring
 ```
 
 **Icons Field Plugin (`strapi-plugin-icons-field`):**
+
 ```json
 {
   "icon": {
     "type": "customField",
     "customField": "plugin::icons-field.icon",
-    "options": {"preset": "icons"}
+    "options": { "preset": "icons" }
   }
 }
 ```
 
 **Benefits:**
+
 - Visual UI in Strapi admin (color picker, icon browser)
 - Still validates with regex for data integrity
 - Better UX for non-technical users
@@ -523,27 +542,33 @@ analytic (8 fields)               ← Analytics & Monitoring
 ### From Original Documentation
 
 **Group 3 (Internationalization):** ❌ Skipped
+
 - **Reason:** Strapi's official i18n plugin handles this
 - **No need to:** Duplicate `defaultLanguage`, `supportedLanguages`, etc.
 - **Configuration:** Managed in Strapi admin settings and `config/plugins.ts`
 
 **Group 4 (Theme & Branding):** ✅ Extracted to separate `theme` single type
+
 - **Fields:** 10 fields (mode, 6 colors, 4 fonts)
 - **Why separate:** Designers can manage theme without touching site config
 
 **Group 5 (Section Visibility):** ✅ Extracted to `homepage` single type
+
 - **Fields:** 7 boolean toggles
 - **Why separate:** Clear purpose, can expand with layout configs
 
 **Group 6 (Blog Configuration):** ✅ Extracted to `blog` single type
+
 - **Fields:** 7 blog settings
 - **Why separate:** Blog admins can manage without touching other settings
 
 **Group 7 (Analytics & Monitoring):** ✅ Extracted to `analytic` single type
+
 - **Fields:** 8 analytics settings with conditional visibility
 - **Why separate:** Privacy-sensitive, separate permissions
 
 **New Fields Added:**
+
 - `trailingSlash` and `cleanUrls` in Website Configuration
 - `fontCode` in Theme
 
@@ -552,12 +577,14 @@ analytic (8 fields)               ← Analytics & Monitoring
 ## Summary
 
 **Total Implementation:**
+
 - ✅ 10 Single Types
 - ✅ 82 Total Fields
 - ✅ Average 8.2 fields per type (vs 50+ in original plan)
 - ✅ Production-ready with proper validation, i18n, conditional visibility
 
 **Key Decisions:**
+
 1. **5-way configuration split** for better UX
 2. **Skipped Group 3** (using official i18n plugin)
 3. **Draft & Publish pattern** (content vs config)
@@ -565,6 +592,7 @@ analytic (8 fields)               ← Analytics & Monitoring
 5. **Custom field integration** for better UX
 
 **Next Steps:**
+
 - See [Components Documentation](./04-components.md) for component specifications
 - See [Collection Types](./05-collection-types.md) for collection types
 

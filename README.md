@@ -91,7 +91,7 @@ aazucena_apps/
 │   ├── analytics/          # AZUCENA_LYTICS: Engineering Intelligence Terminal (Next.js)
 │   └── cms/                # Strapi CMS backend
 ├── packages/               # 13 specialized packages (Phase 4)
-│   ├── design-system/      # Design tokens + 35 platform integrations + docs
+│   ├── design-system/      # Design tokens + 34 platform integrations + docs
 │   ├── ui/                 # Component library (ShadCN + composed)
 │   ├── hooks/              # React hooks library
 │   ├── utils/              # Pure utility functions
@@ -331,7 +331,7 @@ Features (as needed) → 3-40 days each
   - ✅ 16 packages scaffolded with full content
   - ✅ 373+ Storybook stories/docs (260 component, 94 form, charts, animations, MDX)
   - ✅ 94 form templates + 48 Zod schemas (`@aazucena/forms`)
-  - ✅ Design system: 7 tokens, 18 themes, 35 platform integrations
+  - ✅ Design system: 7 tokens, 18 themes, 34 platform integrations
   - ✅ TypeScript strict mode (all apps) + Git hooks (Husky + lint-staged)
   - ✅ All 16 `@aazucena/*` packages integrated into `apps/portfolio/`
   - ✅ Public Storybook hosting live

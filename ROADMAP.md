@@ -74,7 +74,7 @@ See **[CHANGELOG.md](./CHANGELOG.md)** for a full history of completed milestone
 
 - ✅ 16 specialized packages (`@aazucena/*`) — scaffolded and integrated into `apps/portfolio/`
 - ✅ 373+ Storybook stories (260 component, 94 form, MDX docs) — publicly hosted
-- ✅ Design system: 7 tokens, 18 themes, 35 platform integrations
+- ✅ Design system: 7 tokens, 18 themes, 34 platform integrations
 - ✅ 94 form templates + 48 Zod schemas (`@aazucena/forms`)
 - ✅ TypeScript strict mode (all apps) + Git hooks (Husky + lint-staged)
 - ✅ CI: `type_check_packages`, `type_check_apps`, `build_storybook`, `test_storybook` all green

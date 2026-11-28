@@ -9,37 +9,39 @@ Comprehensive logging, error tracking, and performance monitoring stack for the 
 ## Tech Stack
 
 ### Frontend
+
 - **Sentry** - Error tracking & session replay
 - **Vercel Analytics** - Web analytics & audience insights (built-in)
 - **Vercel Speed Insights** - Core Web Vitals & performance scoring (built-in)
-- **Plausible (Self-hosted)** - Privacy-friendly traffic analytics, UTM tracking, custom events
 
 ### Backend
+
 - **Pino** - Structured JSON logging for Strapi
 - **Sentry** - Backend error tracking
 - **Redis** - Caching, rate limiting, session storage
 
 ### API Testing
+
 - **Postman** - API documentation & integration testing
 
 ## Implementation Priority
 
-| Tool | Priority | Effort | Status |
-|------|----------|--------|--------|
-| Vercel Analytics | High | 0 days | ⏳ Pending |
-| Vercel Speed Insights | High | 0 days | ⏳ Pending |
-| Sentry Frontend | High | 1 day | ⏳ Pending |
-| Plausible Analytics | Medium | 2-3 days | ⏳ Pending |
-| Pino Logger | Medium | 0.5 day | ⏳ Pending |
-| Redis Cache | Medium | 1-2 days | ⏳ Pending |
-| Postman Collection | Low | 0.5 day | ⏳ Pending |
-| Sentry Backend | Medium | 0.5 day | ⏳ Pending |
+| Tool                  | Priority | Effort   | Status     |
+| --------------------- | -------- | -------- | ---------- |
+| Vercel Analytics      | High     | 0 days   | ⏳ Pending |
+| Vercel Speed Insights | High     | 0 days   | ⏳ Pending |
+| Sentry Frontend       | High     | 1 day    | ⏳ Pending |
+| Pino Logger           | Medium   | 0.5 day  | ⏳ Pending |
+| Redis Cache           | Medium   | 1-2 days | ⏳ Pending |
+| Postman Collection    | Low      | 0.5 day  | ⏳ Pending |
+| Sentry Backend        | Medium   | 0.5 day  | ⏳ Pending |
 
 **Total Effort:** 5-7 days
 
 ## Key Features
 
 ### Sentry Frontend
+
 - Real-time error tracking
 - Session replay (10% of sessions, 100% of errors)
 - Performance monitoring
@@ -47,12 +49,14 @@ Comprehensive logging, error tracking, and performance monitoring stack for the 
 - Structured logging with breadcrumbs
 
 ### Redis Caching
+
 - API response caching (5-15 min TTL)
 - Rate limiting (100 req/min per IP)
 - Session storage
 - Background job queues (Bull/BullMQ)
 
 ### Pino Logger
+
 - Structured JSON logs (production)
 - Pretty-printed logs (development)
 - Request/response serialization
@@ -64,8 +68,6 @@ Comprehensive logging, error tracking, and performance monitoring stack for the 
 # Frontend
 PUBLIC_SENTRY_DSN=https://xxxxx@sentry.io/xxxxx
 PUBLIC_VERCEL_ANALYTICS_ID=xxxxx
-PUBLIC_PLAUSIBLE_DOMAIN=yourdomain.com
-PUBLIC_PLAUSIBLE_API_HOST=https://analytics.yourdomain.com
 
 # Backend
 SENTRY_DSN=https://xxxxx@sentry.io/xxxxx
@@ -92,7 +94,7 @@ strapi.log.info({
   method: 'GET',
   path: '/api/compositions',
   status: 200,
-  duration: '45ms'
+  duration: '45ms',
 });
 ```
 
@@ -107,6 +109,6 @@ strapi.log.info({
 ---
 
 **Related Documentation:**
+
 - [ROADMAP.md - Full Implementation Details](../../ROADMAP.md#320-logging--monitoring-infrastructure-)
 - [Phase 0: Infrastructure](../phase-0-infrastructure.md)
-- [Plausible Analytics Setup](./plausible-analytics.md)
