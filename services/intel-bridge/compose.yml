@@ -12,5 +12,7 @@ services:
     environment:
       - PYTHONUNBUFFERED=1
       - INTERNAL_INGEST_URL=http://host.docker.internal:8080/api/ingest
-      - STRAPI_URL=http://aazucena-cms:1337
+      - BRIDGE_ENV=development
+      - HEARTBEAT_INTERVAL=300
+      - MONITORS=${MONITORS:-[]}
     restart: unless-stopped
