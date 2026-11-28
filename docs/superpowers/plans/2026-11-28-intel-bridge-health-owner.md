@@ -28,6 +28,7 @@
   - Commit locally, one concern per commit, staging explicit paths. Subjects start with an emoji: `<emoji> type(scope): lower-case subject`, under 100 characters.
   - No AI attribution. Never push.
   - Never stage `apps/cms/src/extensions/documentation/documentation/1.0.0/full_documentation.json`.
+- **API docs:** FastAPI's `/docs`, `/redoc` and `/openapi.json` are served only in development (`BRIDGE_ENV=development`, `ENGINE_ENV=development`). The committed `openapi.json` in each service is the contract, kept current by a test.
 - **Production is the owner's:** no Railway or Vercel changes. The owner steps go in the README.
 
 ## Review Focus
@@ -299,7 +300,7 @@ git commit -m "✨ feat(intel-bridge): check every monitor each cycle and report
 
 **Files:**
 
-- Create: `services/intel-bridge/forwarder.py`, `tests/test_forwarder.py`, `tests/test_routes.py`
+- Create: `services/intel-bridge/forwarder.py`, `export_openapi.py`, `openapi.json`, `tests/test_forwarder.py`, `tests/test_routes.py`, `tests/test_openapi.py`
 - Modify: `services/intel-bridge/main.py`
 
 **Interfaces:**
@@ -373,6 +374,45 @@ git commit -m "✨ feat(intel-bridge): validate pulse names and list every monit
 ```
 
 Write the forwarder change first and commit it, then write the validation and pages. If the two can't be separated cleanly in `main.py`, make one commit, `✨ feat(intel-bridge): forward with failure counts and list every monitor on health and status`, and ledger it.
+
+**The API contract (Steps 6–9).** The bridge's callers deploy separately from it, so its spec is committed and checked. The live docs routes (`/docs`, `/redoc`, `/openapi.json`) are served only when `BRIDGE_ENV=development`.
+
+- **Produces:** `export_openapi.py`, a script that writes `json.dumps(app.openapi(), indent=2, sort_keys=True) + "\n"` to `services/intel-bridge/openapi.json`. It builds the app with `create_app(load_settings({"BRIDGE_ENV": "development"}), run_heartbeat=False)`.
+
+- [ ] **Step 6: Write the failing tests** in `tests/test_openapi.py`:
+
+```python
+def test_committed_spec_matches_the_app():
+    app = create_app(make_settings(), run_heartbeat=False)
+    committed = json.loads(Path("openapi.json").read_text())
+    assert app.openapi() == committed, "openapi.json is stale: run .venv/bin/python export_openapi.py"
+def test_spec_documents_the_pulse_contract():   # "/pulse/health" and "/pulse/ai" in paths; X-Bridge-Secret named in a description
+def test_docs_routes_are_off_in_production():   # create_app(make_settings(env="production", inbound_secret="s")) -> GET /docs, /redoc, /openapi.json all 404
+def test_docs_routes_are_on_in_development():   # make_settings() -> GET /docs 200
+```
+
+- [ ] **Step 7: Run the tests and watch them fail**
+
+Run: `.venv/bin/pytest tests/test_openapi.py -q`
+Expected: FAIL. `openapi.json` doesn't exist, and `/docs` answers 200 in production.
+
+- [ ] **Step 8: Implement**
+
+- In `create_app`, pass `docs_url`, `redoc_url` and `openapi_url` as `None` unless `settings.is_development`. `app.openapi()` still works with `openapi_url=None`.
+- Give the two pulse routes a `summary`, and a description that names the `X-Bridge-Secret` header and the canonical ids.
+- Write `export_openapi.py` and run it.
+
+- [ ] **Step 9: Run the whole suite and commit**
+
+Run: `.venv/bin/pytest -q`
+Expected: all pass.
+
+```bash
+git add services/intel-bridge/{main.py,export_openapi.py,openapi.json,tests/test_openapi.py}
+git commit -m "📝 feat(intel-bridge): commit the openapi contract and serve docs only in development"
+```
+
+Any later task that changes a route reruns `export_openapi.py` and commits `openapi.json` with it.
 
 ### Task 5: Every reporter uses a canonical id, the secret and the 5-minute cadence
 
@@ -639,6 +679,83 @@ git commit -m "📝 docs: intel-bridge owns health"
 
 ---
 
+### Task 8: intel-engine's API contract
+
+**Files:**
+
+- Create:
+  - `services/intel-engine/export_openapi.py`, `openapi.json`
+  - `tests/conftest.py`, `tests/test_openapi.py`
+- Modify:
+  - `services/intel-engine/main.py`
+  - `services/intel-engine/compose.yml` (add `ENGINE_ENV=development`)
+  - `services/intel-engine/README.md` (an "API contract" section)
+  - `.circleci/config.yml` (an `intel_engine_tests` job)
+
+**Interfaces:**
+
+- Consumes: nothing from earlier tasks. It follows the same pattern as Task 4, Steps 6–9.
+- Produces: `ENGINE_ENV` (default `production`; docs routes only when `development`), and `export_openapi.py`, which writes `json.dumps(main.app.openapi(), indent=2, sort_keys=True) + "\n"` to `openapi.json`.
+
+**Importing the app in a test.** `main.py` imports the full stack at module level: it builds SQLAlchemy async engines in `app/core/database.py` and runs `IntelBrain()` and `KnowledgeIndexer()`.
+
+- **Setup:** `tests/conftest.py` sets placeholder values before any import:
+  - `DATABASE_URL` pointing at `127.0.0.1:1`
+  - fake `ANTHROPIC_API_KEY` and `VOYAGE_API_KEY`
+  - `ENGINE_ENV=development`
+
+  Creating an engine does not connect, and the lifespan doesn't run unless a `TestClient` is entered as a context manager.
+
+- **If an import still opens a connection or calls an API,** move that call into the lifespan or behind first use, and ledger it. No test may reach the network.
+
+- [ ] **Step 1: Write the failing tests** in `tests/test_openapi.py`:
+
+```python
+def test_committed_spec_matches_the_app():
+    import main
+    committed = json.loads((ENGINE_DIR / "openapi.json").read_text())
+    assert main.app.openapi() == committed, "openapi.json is stale: run .venv/bin/python export_openapi.py"
+def test_docs_routes_follow_engine_env(monkeypatch):
+    # build the app twice through a small factory or importlib.reload with ENGINE_ENV=production / development:
+    # production -> GET /docs, /redoc, /openapi.json are 404 (TestClient without the context manager); development -> /docs is 200
+```
+
+- [ ] **Step 2: Set up a full 3.11 environment and watch the tests fail**
+
+Run:
+
+- `cd services/intel-engine && uv venv -p 3.11 .venv --clear`
+- `.venv/bin/pip install -r requirements.txt -r requirements-dev.txt httpx`
+- `.venv/bin/pytest -q`
+
+Expected: `test_sage.py` and Task 5's tests pass. The new tests fail: `openapi.json` doesn't exist, and `/docs` answers 200 in production. If `httpx` is missing from `requirements-dev.txt`, add it, pinned to `0.29.0`.
+
+- [ ] **Step 3: Implement**
+
+- Read `ENGINE_ENV` once in `main.py`. Pass `docs_url`, `redoc_url` and `openapi_url` as `None` outside development.
+- Write `export_openapi.py` and run it.
+- Add the CI job:
+  - a `cimg/python:3.11` docker executor
+  - commands: `cd services/intel-engine && pip install -r requirements.txt -r requirements-dev.txt && pytest -q`
+  - put it in `quality_gate` next to `intel_bridge_tests`
+- Add the README section: the committed spec is the contract; rerun `export_openapi.py` after changing a route.
+
+- [ ] **Step 4: Run the whole suite**
+
+Run: `.venv/bin/pytest -q` and validate `.circleci/config.yml` as in Task 7, Step 1.
+Expected: all pass, and the config is valid.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add services/intel-engine/{main.py,export_openapi.py,openapi.json,compose.yml,README.md,requirements-dev.txt,tests/conftest.py,tests/test_openapi.py}
+git commit -m "📝 feat(intel-engine): commit the openapi contract and serve docs only in development"
+git add .circleci/config.yml
+git commit -m "👷 ci(intel-engine): run the engine tests on main"
+```
+
+---
+
 ## Calls made in this plan (author's, for the owner to check)
 
 - **DEGRADED above 2 s.** The websocket heartbeat used 500 ms. A cold Vercel function often takes longer than that, which would flap the status page.
@@ -649,3 +766,5 @@ git commit -m "📝 docs: intel-bridge owns health"
 - **No `websocket` entry in the example list** until the websocket service has `/health`.
 - **A silent bridge is shown as DOWN.** On the status page, a window with rows but no `intel-bridge` row shows intel-bridge as DOWN, so a missing pulse is never read as "quiet".
 - **The spec's local 30-minute run is replaced.** In its place: the `summarizeHealth` tests, plus the 30-minute check on the live status page in owner runbook step 3. A local run needs the whole stack (CMS, ClickHouse, Redis, both apps), which this machine can't hold at once.
+- **Each FastAPI service commits its `openapi.json`, and the live docs are off in production.** The repo is public, so the spec isn't secret. Turning the routes off removes an interactive "try it out" console pointed at production, and stops advertising every endpoint to scanners. Strapi's documentation plugin is left as it is, by owner decision (2026-11-28).
+- **An `intel_engine_tests` CI job is added.** intel-engine's tests currently run nowhere in CI. The job installs the full LangChain stack, so expect a few minutes per run on `main`.
