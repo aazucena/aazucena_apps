@@ -405,6 +405,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🧪 Tests
 
+- _(clickhouse)_ Pin the minio image to one release
 - _(clickhouse)_ Ingest reaches the rollups after restore and apply
 - _(clickhouse)_ Walk the upgrade test through the owner runbook in order
 - _(portfolio)_ Cover watermark sizing

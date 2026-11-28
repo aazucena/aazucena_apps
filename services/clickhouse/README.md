@@ -52,7 +52,7 @@ To add one, create `Vnnn__name.sql` and run `apply`. Never edit an applied file;
 
 It connects with `CLICKHOUSE_USER` / `CLICKHOUSE_PASSWORD` from the environment (that user needs access management: `CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1`) and records each file with its checksum in `analytics.schema_migrations`. `apply` refuses to run when an applied file has changed, and refuses a volume that has tables but no records until `adopt` has checked it. `adopt` records each baseline file whose tables all exist with the baseline columns (or a known legacy shape), leaves files whose tables are missing for `apply`, and stops without recording anything when a table has any other shape. Take a backup before running it on production.
 
-Every materialized view runs with `SQL SECURITY DEFINER` as `mv_definer`, a user that cannot log in (`HOST NONE`, random password), which `apply` creates; `grants.sql` gives it SELECT on the views' source tables and INSERT on their rollups. `telemetry_ingest` therefore needs INSERT only. `V006` switches views made by the old init scripts, which checked the inserting user's rights and so rejected ingest into every table with a view. A new view adds its source and rollup to the `mv_definer` grants, and every new view is created with `DEFINER = mv_definer SQL SECURITY DEFINER` (a test enforces it).
+Every materialized view runs with `SQL SECURITY DEFINER` as `mv_definer`, a user that cannot log in (`HOST NONE`, random password), which `apply` creates; `grants.sql` gives it SELECT on the views' source tables and INSERT on their rollups. `telemetry_ingest` therefore needs INSERT only. `V006` switches the views made by the old init scripts. Those views check the inserting user's rights, so every ingest insert into a table with a view fails: `ai_intelligence`, `music_playback`, `form_submissions`, `easter_egg_completions` and `telemetry_events`. On 24.12 the source row is lost along with its rollup, and since the app does not wait for async inserts, nobody sees an error. `V006` stops that loss. A new view adds its source and rollup to the `mv_definer` grants, and every new view is created with `DEFINER = mv_definer SQL SECURITY DEFINER` (a test enforces it).
 
 A 24.12 volume attaches on 26.8 with its rows intact; the upgrade test proves it, and no compatibility setting is needed.
 
@@ -98,13 +98,13 @@ The two previous passwords were committed in plaintext, and git history still ho
 
 ## 🧪 Tests
 
-`bash services/clickhouse/tests/run.sh` runs every `tests/*.test.sh` (Docker required). `migrations.test.sh` covers the runner; `upgrade.test.sh` builds a volume on 24.12 with the old init scripts (`tests/fixtures/legacy-init`), starts the pinned image on it, then runs `adopt` and `apply`. `backup.test.sh` runs backup, retention and restore against a local MinIO; `inserts.test.sh`, `session-index.test.sh`, `content.test.sh` and `memory-and-version.test.sh` cover V007–V010, the memory cap and the pinned tag. `no-committed-secrets.test.sh` fails when a file outside `tests/` (Markdown aside) holds a literal `IDENTIFIED ... BY '...'` password.
+`bash services/clickhouse/tests/run.sh` runs every `tests/*.test.sh` (Docker required). `migrations.test.sh` covers the runner; `upgrade.test.sh` follows the owner runbook below: a volume made on 24.12 by the old init scripts (`tests/fixtures/legacy-init`), step 1 there, the pinned image on the same volume, `adopt`, `apply --to V009`, then the buffer drop. `backup.test.sh` runs backup, retention and restore against a local MinIO, then `apply` on the restored server; `inserts.test.sh`, `session-index.test.sh`, `content.test.sh` and `memory-and-version.test.sh` cover V007–V010, the memory cap and the pinned tag. `no-committed-secrets.test.sh` fails when a file outside `tests/` (Markdown aside) holds a literal `IDENTIFIED ... BY '...'` password.
 
 ## 🧭 Owner runbook: moving production onto this setup
 
-Do these in order. Step 1 changes users and one grant; the schema changes only in step 6.
+Merging this branch to `main` deploys the analytics app on Vercel, and that app needs ClickHouse on the 26.8 image with migrations up to `V009`. Its ingest route writes `telemetry_events` directly, which the legacy views on 24.12 refuse (the route does not wait for async inserts, so those rows would vanish with no error), and its journeys route joins `analytics.content` (`V009`). The ClickHouse service deploys separately on Railway. So ClickHouse moves first, from this branch, and the merge comes after it. Do these in order; `upgrade.test.sh` runs the same sequence against a copy of the 24.12 volume.
 
-1. **Rotate both passwords now, by hand, on the current 24.12 image.** `migrate.sh` is not on that image and `apply` would refuse the unadopted volume, so do not use the rotation section yet. Run `clickhouse-client` on the Railway service as the admin user:
+1. **On the current 24.12 image, rotate both passwords and add one grant, by hand.** `migrate.sh` is not on that image yet. Run `clickhouse-client` on the Railway service as the admin user:
 
    ```sql
    ALTER USER telemetry_ingest IDENTIFIED WITH sha256_password BY '<new ingest password>';
@@ -112,13 +112,48 @@ Do these in order. Step 1 changes users and one grant; the schema changes only i
    GRANT INSERT ON analytics.telemetry_events TO telemetry_ingest;
    ```
 
-   Then set the new values as `CLICKHOUSE_INGEST_PASSWORD` and `CLICKHOUSE_VIEWER_PASSWORD` on the Railway service and in the analytics app's Vercel environment, and redeploy analytics. The `GRANT` closes the gap for step 5: the new ingest route writes `telemetry_events` as `telemetry_ingest`, so it can deploy before the image switch. The later `apply` (step 6) keeps passwords and grants in sync with these variables.
+   Set the new values as `CLICKHOUSE_INGEST_PASSWORD` and `CLICKHOUSE_VIEWER_PASSWORD` on the Railway ClickHouse service and in the analytics app's Vercel environment, and redeploy the analytics app that is live now (from `main`; only its passwords change). It keeps writing the Buffer table. Every later `apply` sets the passwords from these variables, so they stay in sync.
 
-2. **Send the production schema dump before any migration runs:** `SHOW CREATE TABLE` for every table in `analytics`, `system.users`, `system.grants`, and rows and bytes per table (`system.parts`, active parts). Say how the ClickHouse service deploys on Railway (auto from a branch, or manual). `adopt` stops safely when production's `form_submissions` has the shape script 06 made, so the dump settles that first.
-3. **Set up backups.** Create the Railway bucket and its credentials, set the `BACKUP_S3_*` variables, add a Railway cron service that runs `backup.sh` daily on this image, and pick `BACKUP_RETENTION_DAYS`. Run one backup by hand and check the `.complete` object exists.
-4. **Set the Railway memory limit to about 2 GB** (the 1.5 GB cap in `memory.xml` sits inside it) and set `CLICKHOUSE_CONTENT_WRITER_PASSWORD` on the ClickHouse service.
-5. **Deploy the analytics app to Vercel first.** Its new ingest route writes `telemetry_events` directly. Only after that deploys, switch the ClickHouse service to the 26.8 image.
-6. **Right after the image switch, run `migrate.sh adopt`, then `migrate.sh apply`** on the service (`railway ssh`). Do not wait: on 26.8 the Buffer table needs the grant `apply` adds, and `V006` ends the silent rollup data loss. `V008` builds an index on the 90-day telemetry table, so run `apply` off-peak. Finish with `migrate.sh status` (exit 0).
-7. **If `V010` refuses** because the Buffer table still holds rows, run `OPTIMIZE TABLE analytics.telemetry_events_buffer` and run `apply` again.
+2. **Send the production schema dump, and compare it before `adopt`.** Send `SHOW CREATE TABLE` for every table in `analytics`, `system.users`, `system.grants`, and rows and bytes per table (`system.parts`, active parts). Compare the columns against the baseline:
+
+   ```sql
+   SELECT table, name, type FROM system.columns WHERE database = 'analytics' ORDER BY table, position FORMAT TSV
+   ```
+
+   Diff that output against `migrations/baseline-columns.tsv`. The legacy rollups match `migrations/legacy-columns.tsv` instead, and `adopt` accepts them. Any other difference (for example `form_submissions` in the shape script 06 made) makes `adopt` stop without recording anything, so settle it before step 4. Also say how the ClickHouse service deploys on Railway (automatically from a branch, or by hand); step 4 depends on it.
+
+3. **Railway settings and the first backup.**
+   - Set the ClickHouse service's memory limit to about 2 GB (the 1.5 GB cap in `memory.xml` sits inside it).
+   - Set `CLICKHOUSE_CONTENT_WRITER_PASSWORD` on the ClickHouse service.
+   - Create the Railway bucket and its credentials. Add a cron service built from this directory's `Dockerfile` (this branch), with the start command `/opt/clickhouse-migrations/backup.sh` and a daily schedule. Give it the `BACKUP_S3_*` variables, `BACKUP_RETENTION_DAYS`, `CLICKHOUSE_USER` and `CLICKHOUSE_PASSWORD` (the admin user), and `CLICKHOUSE_HOST` set to the ClickHouse service's private hostname (`<service>.railway.internal`).
+   - Run the cron service once by hand and check that `clickhouse/analytics-<timestamp>/.complete` exists in the bucket. Do not go on without a complete backup.
+
+4. **Off-peak, deploy the ClickHouse service from this branch, then migrate right away.** Deploy the service from this branch (point the Railway service's source branch at it, or run `railway up` from `services/clickhouse` on this branch). As soon as the 26.8 image is up, run on the service (`railway ssh`):
+
+   ```bash
+   /opt/clickhouse-migrations/migrate.sh adopt
+   /opt/clickhouse-migrations/migrate.sh apply --to V009
+   /opt/clickhouse-migrations/migrate.sh status   # exit 2: only V010 is pending
+   ```
+
+   Keep the gap between the image switch and `apply` to minutes. The live app's Buffer rows survive it (the upgrade test checks this), but until `V006` runs, inserts into the tables with a view (`ai_intelligence`, `music_playback`, `form_submissions`, `easter_egg_completions`) keep failing, as they do on 24.12 today. `V008` builds the session index over the 90-day telemetry table and `apply` waits for the build. That is why this step runs off-peak, and why migration files run with a one-hour client `receive_timeout`. If the client still times out, the server keeps building. Wait until `SELECT count() FROM system.mutations WHERE database = 'analytics' AND table = 'telemetry_events' AND is_done = 0` returns 0, then run `apply --to V009` again.
+
+5. **Only now merge this branch to `main`. The merge deploys the analytics app on Vercel**: the ingest route that writes `telemetry_events` directly, and the journeys route that joins `analytics.content`. After the deploy, run this twice a few minutes apart and check that the count rises:
+
+   ```sql
+   SELECT count() FROM analytics.telemetry_events WHERE timestamp > now() - INTERVAL 10 MINUTE
+   ```
+
+6. **At least 10 minutes after that deploy, drop the Buffer table:**
+
+   ```bash
+   clickhouse-client --query "OPTIMIZE TABLE analytics.telemetry_events_buffer"
+   /opt/clickhouse-migrations/migrate.sh apply
+   /opt/clickhouse-migrations/migrate.sh status   # exit 0
+   ```
+
+   `V010` refuses while the buffer holds rows, or while `system.query_log` shows an insert into it in the last 10 minutes (something, such as an old deployment, still writes it). Find and stop the writer, wait, run `OPTIMIZE` again and re-run `apply`.
+
+**If ClickHouse cannot deploy from this branch.** If Railway deploys the ClickHouse service only from `main` and you would rather not deploy it from the branch, step 4 cannot come before the merge, and the merge would ship the new routes to a 24.12 server. The alternative, not built, is to make the analytics app safe on the old schema first: an environment variable for the ingest table (the buffer until `apply --to V009` has run, then `telemetry_events`), and a journeys route that leaves titles empty while `analytics.content` does not exist. With those, the merge can come first, then steps 4 and 6, with the variable switched in between.
 
 Known gap: production's legacy rollup tables (AggregatingMergeTree with plain columns outside the sorting key) still lose counts on merge. It is a backlog item; a later migration rebuilds them.
