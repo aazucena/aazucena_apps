@@ -300,6 +300,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(clickhouse)_ Versioned migrations with an owner-triggered runner
 - _(portfolio)_ Animate the chat window's size changes
 - _(portfolio)_ Give Rin's suggestion chips four series borders
 - _(portfolio)_ Make the hero stars white again

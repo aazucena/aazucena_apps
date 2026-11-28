@@ -221,6 +221,17 @@ jobs:
           name: Building Strapi CMS
           command: pnpm turbo build --filter="cms"
 
+  clickhouse_migrations:
+    # Docker is needed to boot ClickHouse (24.12 for the upgrade test, then the
+    # pinned image), so this runs on a machine executor, not in a container.
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - run:
+          name: Boot ClickHouse and run its migration tests
+          command: bash services/clickhouse/tests/run.sh
+
   verify_changesets:
     executor: node-large-executor
     steps:
@@ -274,6 +285,7 @@ workflows:
           requires: [ build_analytics ]
       - build_cms:
           requires: [ build_packages ]
+      - clickhouse_migrations
       - verify_changesets:
           requires: [ setup ]
           filters:
