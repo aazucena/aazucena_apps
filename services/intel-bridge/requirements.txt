@@ -1,7 +1,7 @@
-fastapi==0.115.0
-uvicorn==0.30.6
-requests==2.32.3
-pydantic==2.9.2
+fastapi==0.165.0
+uvicorn==0.55.0
+httpx==0.29.0
+pydantic==2.14.4
 python-dotenv==1.0.1
-redis==5.0.8
-clickhouse-connect==0.8.9
+redis==8.2.0
+clickhouse-connect==1.13.0
