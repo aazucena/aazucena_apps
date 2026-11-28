@@ -32,6 +32,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### ⚡ Performance
 
+- _(analytics)_ Write telemetry with async inserts and retire the buffer table
 - _(retriever)_ Blend recency into vector similarity ranking
 
 ### 🐛 Bug Fixes
