@@ -23,7 +23,6 @@ echo "$out" | grep -q BACKUP_S3_SECRET_ACCESS_KEY || fail "missing credential: o
 out="$(ch_backup_script backup.sh -e BACKUP_S3_SECRET_ACCESS_KEY=wrongsecret99999 2>&1)"; rc=$?
 [ "$rc" != 0 ] || fail "wrong credential: backup.sh exited 0"
 [ -z "$(minio_markers)" ] || fail "wrong credential: a .complete marker exists"
-echo "$out" | grep -q "$MINIO_SECRET_KEY" && fail "output prints the real secret"
 
 # --- round trip ---
 ch_query "INSERT INTO analytics.telemetry_events (event, sessionId) SELECT 'PageView', concat('s', toString(number)) FROM numbers(1000)" \
@@ -34,6 +33,18 @@ out="$(ch_backup_script backup.sh 2>&1)"; rc=$?
 first="$(minio_markers)"
 [ "$(echo "$first" | grep -c .)" = 1 ] || fail "round trip: want one marker, got: $first"
 stamp="${first#analytics-}"
+echo "$out" | grep -q "$MINIO_SECRET_KEY" && fail "backup.sh output prints the real secret"
+
+# The real secret was used by that run: it must be in neither the query log nor
+# the server's log files.
+ch_query "SYSTEM FLUSH LOGS" || fail "flush logs"
+[ "$(ch_query "SELECT count() FROM system.query_log WHERE query ILIKE '%BACKUP%' AND type = 'QueryFinish'")" -ge 1 ] \
+  || fail "query_log has no finished BACKUP (the secret check would be vacuous)"
+leaks="$(ch_query "SELECT count() FROM system.query_log WHERE position(query, '$MINIO_SECRET_KEY') > 0 AND position(query, 'system.query_log') = 0")"
+[ "$leaks" = 0 ] || fail "the S3 secret appears in $leaks query_log rows"
+docker exec "$CH_NAME" sh -c 'ls /var/log/clickhouse-server/*.log >/dev/null 2>&1' || fail "no server log files to check"
+docker exec "$CH_NAME" grep -rlF "$MINIO_SECRET_KEY" /var/log/clickhouse-server >/dev/null 2>&1 \
+  && fail "the S3 secret appears in the server log files"
 
 # Restore into an empty server on the same network.
 ch_stop
@@ -52,7 +63,10 @@ sleep 2
 out="$(ch_backup_script backup.sh -e BACKUP_RETENTION_DAYS=14 2>&1)" || fail "second backup: $out"
 sleep 2
 [ "$(minio_markers | grep -c .)" = 2 ] || fail "retention: want 2 backups before the last run, got: $(minio_markers)"
-out="$(ch_backup_script backup.sh -e BACKUP_RETENTION_DAYS=0 2>&1)" || fail "third backup: $out"
+# A page size of 1 makes the pruning follow continuation tokens for every object.
+objects="$(docker exec "$MINIO_NAME" ls -R "/data/$MINIO_BUCKET/clickhouse/$first" | grep -c '^/.*:$')"
+[ "$objects" -gt 3 ] || fail "retention: the backup has only $objects objects, paging is not exercised"
+out="$(ch_backup_script backup.sh -e BACKUP_RETENTION_DAYS=0 -e BACKUP_LIST_PAGE_SIZE=1 2>&1)" || fail "third backup: $out"
 left="$(minio_markers)"
 [ "$(echo "$left" | grep -c .)" = 1 ] || fail "retention: want only the newest, got: $left"
 [ "$left" != "$first" ] || fail "retention: the oldest backup survived"

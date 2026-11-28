@@ -77,15 +77,48 @@ header = "x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934c
 CFG
 }
 
+urlencode() {
+  local i c out=""
+  for ((i = 0; i < ${#1}; i++)); do
+    c="${1:i:1}"
+    case "$c" in
+      [A-Za-z0-9._~-]) out+="$c" ;;
+      *) out+="$(printf '%%%02X' "'$c")" ;;
+    esac
+  done
+  printf '%s' "$out"
+}
+
+# Every key under a backup, following continuation tokens until the listing is
+# complete. BACKUP_LIST_PAGE_SIZE (default 1000, the S3 maximum) is internal;
+# tests lower it to prove the paging.
+list_keys() {
+  local n="$1" page token="" more="true" query
+  while [ "$more" = true ]; do
+    query="list-type=2&max-keys=${BACKUP_LIST_PAGE_SIZE:-1000}&prefix=$(urlencode "$PREFIX/$n/")"
+    [ -z "$token" ] || query+="&continuation-token=$(urlencode "$token")"
+    page="$(s3curl GET "/$BUCKET?$query")" || return 1
+    grep -o '<Key>[^<]*</Key>' <<<"$page" | sed -e 's#<Key>##' -e 's#</Key>##' || true
+    if grep -q '<IsTruncated>true</IsTruncated>' <<<"$page"; then
+      token="$(grep -o '<NextContinuationToken>[^<]*</NextContinuationToken>' <<<"$page" | sed -e 's#<[^>]*>##g' -e 's/&amp;/\&/g')"
+      [ -n "$token" ] || return 1
+    else
+      more=false
+    fi
+  done
+}
+
+# Data objects first, the .complete marker last: until every object is gone the
+# backup stays listed, and a failed delete stops here and leaves it so.
 delete_backup() {
-  local n="$1" listing key
-  listing="$(s3curl GET "/$BUCKET?list-type=2&prefix=$PREFIX/$n/")" || die "cannot list $n"
-  # Delete the marker first: a half-deleted backup is then never counted good.
-  s3curl DELETE "/$BUCKET/$PREFIX/$n/.complete" >/dev/null || die "cannot delete the marker of $n"
+  local n="$1" keys key
+  keys="$(list_keys "$n")" || die "cannot list $n"
   while read -r key; do
     [ -n "$key" ] || continue
-    s3curl DELETE "/$BUCKET/$key" >/dev/null || die "cannot delete $key"
-  done < <(grep -o '<Key>[^<]*</Key>' <<<"$listing" | sed -e 's#<Key>##' -e 's#</Key>##')
+    [ "$key" != "$PREFIX/$n/.complete" ] || continue
+    s3curl DELETE "/$BUCKET/$key" >/dev/null || die "cannot delete $key (marker kept)"
+  done <<<"$keys"
+  s3curl DELETE "/$BUCKET/$PREFIX/$n/.complete" >/dev/null || die "cannot delete the marker of $n"
   echo "backup: removed $n"
 }
 

@@ -306,6 +306,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(clickhouse)_ Backups to an s3 bucket with retention and restore
 - _(analytics)_ Journey steps show the content they visited
 - _(clickhouse)_ Versioned migrations with an owner-triggered runner
 - _(portfolio)_ Animate the chat window's size changes
