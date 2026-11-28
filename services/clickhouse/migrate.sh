@@ -115,7 +115,21 @@ cmd_status() {
 # Hook for checks that must pass before a given version runs; exit non-zero
 # from here to stop the run before that file is applied.
 precheck() {
+  local n
   case "$1" in
+    V008)
+      # A Buffer table holds rows in memory until it flushes; dropping it
+      # discards them. Nothing to check when it is already gone.
+      table_exists telemetry_events_buffer || return 0
+      # count() and system.tables.total_rows on a Buffer table both include
+      # the destination's rows. StorageBufferRows is what every Buffer table on
+      # the server holds unflushed; this is the only one.
+      n="$(q "SELECT value FROM system.metrics WHERE metric = 'StorageBufferRows'")"
+      if [ "$n" != 0 ]; then
+        echo "analytics.telemetry_events_buffer has $n unflushed rows; run OPTIMIZE TABLE analytics.telemetry_events_buffer and re-run apply" >&2
+        return 1
+      fi
+      ;;
     *) return 0 ;;
   esac
 }

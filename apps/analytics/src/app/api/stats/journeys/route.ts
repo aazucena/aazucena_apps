@@ -30,11 +30,8 @@ export async function GET(req: NextRequest) {
         abort_signal: req.signal,
       });
 
-      const rawEvents = (await resultSet.json()) as any[];
-      const events = rawEvents.map((ev) => ({
-        ...ev,
-        data: ev.data && typeof ev.data === 'string' ? JSON.parse(ev.data) : ev.data,
-      }));
+      // data is Map(String, String): it arrives as an object.
+      const events = (await resultSet.json()) as any[];
 
       return NextResponse.json({
         success: true,

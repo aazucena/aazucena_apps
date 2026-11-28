@@ -36,6 +36,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(clickhouse)_ Migrate status fails on a lost connection instead of listing everything pending
 - _(clickhouse)_ Run materialized views with definer rights
 - _(clickhouse)_ Cap memory at 1.5 gb and pin one image tag
 - _(clickhouse)_ Take user passwords from the environment

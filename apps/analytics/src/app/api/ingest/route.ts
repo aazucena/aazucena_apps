@@ -117,7 +117,7 @@ export async function POST(req: NextRequest) {
       case 'telemetry_event': {
         const telemetryPayload: TelemetryEventPayload = payload;
         await ingestClickhouseClient.insert({
-          table: 'analytics.telemetry_events_buffer', // Insert into buffer table for efficienc
+          table: 'analytics.telemetry_events', // the client sends async_insert=1, which batches server-side
           values: [
             {
               ...enrichedData,

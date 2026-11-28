@@ -16,7 +16,8 @@ trap ch_down EXIT
 tables() { ch_query "SELECT name, engine FROM system.tables WHERE database = 'analytics' AND name != 'schema_migrations' ORDER BY name FORMAT TSV"; }
 counts() {
   local t
-  for t in $(ch_query "SELECT name FROM system.tables WHERE database = 'analytics' AND engine != 'MaterializedView' AND name != 'schema_migrations' ORDER BY name"); do
+  # Not the Buffer table: it mirrors telemetry_events and V008 drops it.
+  for t in $(ch_query "SELECT name FROM system.tables WHERE database = 'analytics' AND engine NOT IN ('MaterializedView', 'Buffer') AND name != 'schema_migrations' ORDER BY name"); do
     printf '%s\t%s\n' "$t" "$(ch_query "SELECT count() FROM analytics.$t")"
   done
 }
@@ -75,6 +76,8 @@ for t in daily_performance_vitals daily_egg_summary; do
 done
 [ "$(ch_query "SELECT count(DISTINCT version) FROM analytics.schema_migrations")" = 5 ] || fail "adopt did not record the 5 baseline files: $out"
 after_adopt_counts="$(counts)"
+# Rows written on 24.12 may still sit in the buffer; V008 waits for a flush.
+ch_query "OPTIMIZE TABLE analytics.telemetry_events_buffer" || fail "buffer flush"
 out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply on the upgraded volume exited $rc: $out"
 ch_migrate status >/dev/null 2>&1; rc=$?
@@ -83,15 +86,13 @@ ch_migrate status >/dev/null 2>&1; rc=$?
 [ "$(ch_query "SELECT count() FROM analytics.telemetry_events WHERE sessionId = 'before'")" = 2 ] \
   || fail "rows written on 24.12 are gone"
 
-# On 26.x an insert into the Buffer table also needs INSERT on telemetry_events
-# (24.12 did not check), so ingest through the buffer works only once apply has
-# re-applied grants.sql.
+# Ingest writes telemetry_events directly; apply dropped the buffer (V008) and
+# re-applied grants.sql, which carries the INSERT grant 26.x needs.
 docker exec "$CH_NAME" clickhouse-client --user telemetry_ingest --password "$CH_INGEST_PASSWORD" \
-  --query "INSERT INTO analytics.telemetry_events_buffer (event, sessionId) VALUES ('PageView', 'ingest')" \
-  || fail "telemetry_ingest cannot write through the buffer after apply"
-ch_query "OPTIMIZE TABLE analytics.telemetry_events_buffer" || fail "buffer flush"
+  --query "INSERT INTO analytics.telemetry_events (event, sessionId) SETTINGS async_insert=1, wait_for_async_insert=1 VALUES ('PageView', 'ingest')" \
+  || fail "telemetry_ingest cannot write telemetry_events after apply"
 [ "$(ch_query "SELECT count() FROM analytics.telemetry_events WHERE sessionId = 'ingest'")" = 1 ] \
-  || fail "the buffered row did not reach telemetry_events"
+  || fail "the ingested row is missing from telemetry_events"
 echo "ok: adopt + apply on the upgraded volume"
 
 [ "$(ch_query "SELECT count() FROM system.tables WHERE database = 'analytics' AND engine = 'MaterializedView' AND create_table_query NOT LIKE '%SQL SECURITY DEFINER%'")" = 0 ] \
