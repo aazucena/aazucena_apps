@@ -97,7 +97,15 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
             task.cancel()
         await http.aclose()
 
-    app = FastAPI(title="AAZUCENA_INTEL_BRIDGE", lifespan=lifespan)
+    docs = settings.is_development  # live docs only in development; openapi.json is committed
+    app = FastAPI(
+        title="AAZUCENA_INTEL_BRIDGE",
+        summary="Forwards pulses to the analytics ingest route and owns health checks.",
+        lifespan=lifespan,
+        docs_url="/docs" if docs else None,
+        redoc_url="/redoc" if docs else None,
+        openapi_url="/openapi.json" if docs else None,
+    )
     app.state.settings = settings
     app.state.forwarder = forwarder
     app.state.last_results = {}
@@ -118,7 +126,16 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
         if not hmac.compare_digest(given.encode(), settings.inbound_secret.encode()):
             raise HTTPException(status_code=401, detail="Unauthorized")
 
-    @app.post("/pulse/ai")
+    secret_note = (
+        "Send the shared secret in the `X-Bridge-Secret` header (the caller's `INTEL_BRIDGE_SECRET`, "
+        "the bridge's `BRIDGE_INBOUND_SECRET`); a missing or wrong secret is a 401. "
+    )
+
+    @app.post(
+        "/pulse/ai",
+        summary="Report one AI inference",
+        description=secret_note + "The event is forwarded to the analytics ingest route as an `ai_event`.",
+    )
     async def pulse_ai(event: AiTelemetryEvent, background_tasks: BackgroundTasks,
                        _: None = Depends(verify_bridge_secret)):
         payload = {
@@ -134,7 +151,14 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
         background_tasks.add_task(forward, payload)
         return {"status": "queued", "agent": event.agent_name}
 
-    @app.post("/pulse/health")
+    @app.post(
+        "/pulse/health",
+        summary="Report a service's health",
+        description=secret_note
+        + "`service` must be a canonical id: "
+        + ", ".join(SERVICE_IDS)
+        + ". `status` is UP, DEGRADED or DOWN. Anything else is a 422.",
+    )
     async def pulse_health(event: SystemIntegrityEvent, background_tasks: BackgroundTasks,
                            _: None = Depends(verify_bridge_secret)):
         payload = {
