@@ -1,3 +1,4 @@
+"""Manual live smoke test: calls the real Voyage and gateway APIs, run only on the owner's go."""
 import os
 import sys
 
@@ -6,7 +7,7 @@ ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
 
 if not VOYAGE_API_KEY or not ANTHROPIC_API_KEY:
     print("❌ Missing env vars. Run with:")
-    print("   VOYAGE_API_KEY=... ANTHROPIC_API_KEY=... python3 test_integrations.py")
+    print("   VOYAGE_API_KEY=... ANTHROPIC_API_KEY=... python3 scripts/live_smoke.py")
     sys.exit(1)
 
 # --- Test 1: Voyage AI embeddings ---
