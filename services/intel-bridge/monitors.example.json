@@ -1,0 +1,18 @@
+[
+  { "id": "cms", "check": "http", "url": "http://cms.railway.internal:1337/_health" },
+  {
+    "id": "clickhouse",
+    "check": "clickhouse",
+    "host": "clickhouse.railway.internal",
+    "port": 8123,
+    "expect_migration": "V010"
+  },
+  { "id": "redis", "check": "redis", "host": "redis.railway.internal" },
+  {
+    "id": "intel-engine",
+    "check": "http_json",
+    "url": "http://intel-engine.railway.internal:8000/health"
+  },
+  { "id": "portfolio", "check": "http_json", "url": "https://aazucena.com/api/health" },
+  { "id": "analytics", "check": "http_json", "url": "https://analytics.example.com/api/health" }
+]

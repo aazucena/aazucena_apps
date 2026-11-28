@@ -1,0 +1,10 @@
+[
+  "cms",
+  "clickhouse",
+  "redis",
+  "intel-bridge",
+  "intel-engine",
+  "portfolio",
+  "analytics",
+  "websocket"
+]

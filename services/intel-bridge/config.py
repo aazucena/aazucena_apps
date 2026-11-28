@@ -7,6 +7,10 @@ fails loudly in its log instead of running open or forwarding nowhere.
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from monitors import Monitor
 
 DEFAULT_CORS_ORIGINS = "http://localhost:3000,http://localhost:4321"
 HEARTBEAT_MIN_S = 60
@@ -26,7 +30,7 @@ class Settings:
     ingest_secret: str
     cors_origins: tuple[str, ...]
     heartbeat_interval: int
-    monitors_raw: str
+    monitors: tuple["Monitor", ...]
     redis_password: str | None
     clickhouse_user: str
     clickhouse_password: str
@@ -51,6 +55,12 @@ def _heartbeat(raw: str | None) -> int:
     return value
 
 
+def _monitors(raw: str) -> "tuple[Monitor, ...]":
+    from monitors import parse_monitors  # monitors imports ConfigError from here
+
+    return parse_monitors(raw)
+
+
 def load_settings(env: Mapping[str, str]) -> Settings:
     settings = Settings(
         env=env.get("BRIDGE_ENV", "production") or "production",
@@ -61,7 +71,7 @@ def load_settings(env: Mapping[str, str]) -> Settings:
             o.strip() for o in env.get("BRIDGE_CORS_ORIGINS", DEFAULT_CORS_ORIGINS).split(",") if o.strip()
         ),
         heartbeat_interval=_heartbeat(env.get("HEARTBEAT_INTERVAL")),
-        monitors_raw=env.get("MONITORS", "[]") or "[]",
+        monitors=_monitors(env.get("MONITORS", "[]") or "[]"),
         redis_password=env.get("REDIS_PASSWORD") or None,
         clickhouse_user=env.get("CLICKHOUSE_USER", "dashboard_viewer") or "dashboard_viewer",
         clickhouse_password=env.get("CLICKHOUSE_PASSWORD", ""),
@@ -74,6 +84,8 @@ def load_settings(env: Mapping[str, str]) -> Settings:
             "INGESTION_SECRET_KEY": settings.ingest_secret,
         }
         missing = [name for name, value in required.items() if not value]
+        if not settings.monitors:
+            missing.append("MONITORS (a non-empty list)")
         if missing:
             raise ConfigError(
                 "intel-bridge refuses to start: set " + ", ".join(missing)
