@@ -21,7 +21,7 @@ This service provides the high-performance OLAP (Online Analytical Processing) b
 - `migrations/baseline-columns.tsv`: columns of a fresh `apply`, which `adopt` compares against (a test keeps it current).
 - `migrations/legacy-columns.tsv`: the rollup shapes the old init scripts made on 24.12, which `adopt` accepts as "legacy shape kept".
 - `migrate.sh`: the owner-triggered runner (copied to `/opt/clickhouse-migrations/` in the image).
-- `backup.sh`: Automated native database backups.
+- `backup.sh` / `restore.sh <timestamp>`: native backups of `analytics` to an S3 bucket (`BACKUP_S3_*`, `BACKUP_RETENTION_DAYS`), with a `.complete` marker and retention.
 
 ## 🗂️ Migrations
 

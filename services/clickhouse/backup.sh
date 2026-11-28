@@ -1,31 +1,100 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Full backup of the analytics database to an S3-compatible bucket (a Railway
+# storage bucket in production), then retention. Runs wherever clickhouse-client
+# and curl can reach the server and the bucket (a Railway cron service).
+#
+# Connection: CLICKHOUSE_HOST (default localhost), CLICKHOUSE_USER,
+# CLICKHOUSE_PASSWORD (read by clickhouse-client from the environment).
+# Bucket: BACKUP_S3_ENDPOINT (https://host, path style), BACKUP_S3_BUCKET,
+# BACKUP_S3_ACCESS_KEY_ID, BACKUP_S3_SECRET_ACCESS_KEY, BACKUP_RETENTION_DAYS
+# (default 14), BACKUP_S3_REGION (default us-east-1).
+#
+# Layout: <endpoint>/<bucket>/clickhouse/analytics-<UTC timestamp>/ holds the
+# backup; the ".complete" object inside is written only after BACKUP succeeded.
+# A backup without it is never counted as good, and the newest complete backup
+# is never removed. Secrets travel on stdin, never on a command line.
+set -euo pipefail
+shopt -s inherit_errexit
 
-# 💾 AZUCENA_LYTICS // ClickHouse Automated Backup Script
-# Performs a full native backup of the 'analytics' database.
+die() { echo "backup: $*" >&2; exit 1; }
 
-set -e
+for v in BACKUP_S3_ENDPOINT BACKUP_S3_BUCKET BACKUP_S3_ACCESS_KEY_ID BACKUP_S3_SECRET_ACCESS_KEY; do
+  [ -n "${!v:-}" ] || die "missing $v"
+done
+RETENTION="${BACKUP_RETENTION_DAYS:-14}"
+[[ "$RETENTION" =~ ^[0-9]+$ ]] || die "BACKUP_RETENTION_DAYS must be a whole number"
+REGION="${BACKUP_S3_REGION:-us-east-1}"
+ENDPOINT="${BACKUP_S3_ENDPOINT%/}"
+BUCKET="$BACKUP_S3_BUCKET"
+CH_HOST="${CLICKHOUSE_HOST:-localhost}"
+PREFIX="clickhouse"
+for v in "$ENDPOINT" "$BUCKET"; do
+  [[ "$v" =~ ^[A-Za-z0-9:/._-]+$ ]] || die "endpoint or bucket has characters that are not allowed"
+done
+[[ "$BACKUP_S3_ACCESS_KEY_ID$BACKUP_S3_SECRET_ACCESS_KEY" != *[\'\\\"]* ]] \
+  || die "credentials contain a quote or backslash"
 
-# Configuration
-DB_NAME="analytics"
-BACKUP_DIR="/var/lib/clickhouse/backups"
-TIMESTAMP=$(date +%Y%m%d_%H%M%S)
-BACKUP_NAME="backup_${DB_NAME}_${TIMESTAMP}"
+now="$(date -u +%s)"
+cutoff_epoch=$((now - RETENTION * 86400))
+cutoff="$(date -u -d "@$cutoff_epoch" '+%Y-%m-%d %H:%M:%S')"
+cutoff_name="analytics-$(date -u -d "@$cutoff_epoch" +%Y%m%dT%H%M%SZ)"
+stamp="$(date -u -d "@$now" +%Y%m%dT%H%M%SZ)"
+name="analytics-$stamp"
+url="$ENDPOINT/$BUCKET/$PREFIX/$name"
+creds="'$BACKUP_S3_ACCESS_KEY_ID', '$BACKUP_S3_SECRET_ACCESS_KEY'"
 
-echo "🚀 [Backup] Starting backup for database: ${DB_NAME}..."
-echo "📂 [Backup] Target: ${BACKUP_DIR}/${BACKUP_NAME}"
+# SQL goes through stdin so the credentials never reach argv.
+sql() { clickhouse-client --host "$CH_HOST" --multiquery; }
 
-# Execute native backup command via clickhouse-client
-# We use 'admin' user to perform this operation.
-docker exec -i aazucena-clickhouse clickhouse-client -u admin --password "${CLICKHOUSE_PASSWORD:-password}" -q \
-"BACKUP DATABASE ${DB_NAME} TO File('${BACKUP_NAME}')"
+echo "backup: analytics -> $BUCKET/$PREFIX/$name"
+sql <<SQL || die "BACKUP failed (no .complete marker written)"
+BACKUP DATABASE analytics TO S3('$url', $creds)
+SQL
 
-echo "✅ [Backup] COMPLETED: ${BACKUP_NAME}"
+sql <<SQL || die "backup finished but the .complete marker could not be written"
+INSERT INTO FUNCTION s3('$url/.complete', $creds, 'TSVRaw') SETTINGS s3_truncate_on_insert = 1 SELECT 'complete'
+SQL
+echo "backup: complete $name"
 
-# Retention: Keep only the last 7 backups locally
-echo "🧹 [Backup] Cleaning up old backups (keeping last 7)..."
-# List backups in the container's directory and delete oldest if count > 7
-# (Note: This logic assumes backups are stored as individual files/folders in the mount)
-docker exec -i aazucena-clickhouse bash -c "cd ${BACKUP_DIR} && ls -t | tail -n +8 | xargs rm -rf --"
+# --- retention -------------------------------------------------------------
+# Complete backups are the ones with a marker; list them through the s3 table
+# function (the marker's _time is its upload time).
+list_complete() {
+  sql <<SQL
+SELECT splitByChar('/', _path)[-2] AS name, toString(_time) AS t
+FROM s3('$ENDPOINT/$BUCKET/$PREFIX/analytics-*/.complete', $creds, 'TSVRaw', 'x String')
+ORDER BY name FORMAT TSV
+SQL
+}
 
-echo "🏁 [Backup] Process finished."
+# curl signs with SigV4; its config comes from stdin to keep the secret off argv.
+s3curl() {
+  local method="$1" path="$2"
+  shift 2
+  curl -fsS --aws-sigv4 "aws:amz:$REGION:s3" -K - -X "$method" "$@" "$ENDPOINT$path" <<CFG
+user = "$BACKUP_S3_ACCESS_KEY_ID:$BACKUP_S3_SECRET_ACCESS_KEY"
+header = "x-amz-content-sha256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+CFG
+}
 
+delete_backup() {
+  local n="$1" listing key
+  listing="$(s3curl GET "/$BUCKET?list-type=2&prefix=$PREFIX/$n/")" || die "cannot list $n"
+  # Delete the marker first: a half-deleted backup is then never counted good.
+  s3curl DELETE "/$BUCKET/$PREFIX/$n/.complete" >/dev/null || die "cannot delete the marker of $n"
+  while read -r key; do
+    [ -n "$key" ] || continue
+    s3curl DELETE "/$BUCKET/$key" >/dev/null || die "cannot delete $key"
+  done < <(grep -o '<Key>[^<]*</Key>' <<<"$listing" | sed -e 's#<Key>##' -e 's#</Key>##')
+  echo "backup: removed $n"
+}
+
+complete="$(list_complete)" || die "cannot list backups"
+newest="$(cut -f1 <<<"$complete" | tail -n 1)"
+while IFS=$'\t' read -r n t; do
+  [ -n "$n" ] || continue
+  [ "$n" != "$newest" ] || continue
+  [[ "$n" < "$cutoff_name" && "$t" < "$cutoff" ]] || continue
+  delete_backup "$n"
+done <<<"$complete"
+echo "backup: done"

@@ -56,7 +56,7 @@ ch_start() {
     # image; the migrations replace them. (Removed with the container.)
     mounts+=(--tmpfs /docker-entrypoint-initdb.d)
   fi
-  docker run -d --name "$CH_NAME" \
+  docker run -d --name "$CH_NAME" ${CH_NETWORK:+--network "$CH_NETWORK"} \
     -v "$CH_VOLUME:/var/lib/clickhouse" \
     "${mounts[@]}" \
     -e CLICKHOUSE_USER="$CH_ADMIN_USER" \
@@ -137,4 +137,58 @@ easter_egg_completions|sessionId, egg_id, egg_name, trigger_type|'s', 'e1', 'Kon
 telemetry_events|event, sessionId|'PageView', 's'|daily_event_summary|total_events
 ROWS
   return "$failed"
+}
+
+# A throwaway MinIO as the S3 bucket for backup tests, on a Docker network that
+# the ClickHouse container joins (set CH_NETWORK before ch_up). Throwaway
+# credentials, never used anywhere else.
+MINIO_NAME="ch-test-minio-$CH_RUN_ID"
+MINIO_NET="ch-test-net-$CH_RUN_ID"
+MINIO_BUCKET=backups
+MINIO_ACCESS_KEY=testaccesskey
+MINIO_SECRET_KEY=testsecretkey1234
+
+minio_up() {
+  docker network create "$MINIO_NET" >/dev/null || return 1
+  CH_NETWORK="$MINIO_NET"
+  # A directory under /data is a bucket.
+  docker run -d --name "$MINIO_NAME" --network "$MINIO_NET" \
+    -e MINIO_ROOT_USER="$MINIO_ACCESS_KEY" -e MINIO_ROOT_PASSWORD="$MINIO_SECRET_KEY" \
+    --entrypoint sh minio/minio:latest \
+    -c "mkdir -p /data/$MINIO_BUCKET && exec minio server /data" >/dev/null || return 1
+  local i
+  for i in $(seq 1 60); do
+    docker exec "$MINIO_NAME" curl -fs http://localhost:9000/minio/health/ready >/dev/null 2>&1 && return 0
+    docker exec "$MINIO_NAME" sh -c 'wget -q -O- http://localhost:9000/minio/health/ready' >/dev/null 2>&1 && return 0
+    sleep 1
+  done
+  echo "minio did not become ready" >&2
+  return 1
+}
+
+minio_down() {
+  docker rm -f "$MINIO_NAME" >/dev/null 2>&1 || true
+  docker network rm "$MINIO_NET" >/dev/null 2>&1 || true
+  return 0
+}
+
+# Names of the backups that have a given object (default .complete) in the bucket.
+minio_markers() {
+  docker exec "$MINIO_NAME" sh -c "ls -d /data/$MINIO_BUCKET/clickhouse/analytics-*/${1:-.complete} 2>/dev/null" | sed -e 's#.*/\(analytics-[^/]*\)/.*#\1#'
+}
+
+# Run backup.sh / restore.sh inside the ClickHouse container with the bucket's
+# settings: ch_backup_script <script> [-e NAME=value ...] [-- script args].
+# A later -e overrides the default (an empty value counts as unset).
+ch_backup_script() {
+  local script="$1" flags=() args=()
+  shift
+  while [ "$#" -gt 0 ] && [ "$1" != -- ]; do flags+=("$1"); shift; done
+  [ "${1:-}" = -- ] && shift
+  args=("$@")
+  docker exec \
+    -e CLICKHOUSE_USER="$CH_ADMIN_USER" -e CLICKHOUSE_PASSWORD="$CH_ADMIN_PASSWORD" \
+    -e BACKUP_S3_ENDPOINT="http://$MINIO_NAME:9000" -e BACKUP_S3_BUCKET="$MINIO_BUCKET" \
+    -e BACKUP_S3_ACCESS_KEY_ID="$MINIO_ACCESS_KEY" -e BACKUP_S3_SECRET_ACCESS_KEY="$MINIO_SECRET_KEY" \
+    "${flags[@]}" "$CH_NAME" "/opt/clickhouse-migrations/$script" "${args[@]}"
 }

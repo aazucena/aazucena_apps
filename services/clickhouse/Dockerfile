@@ -17,3 +17,8 @@ COPY migrations/ /opt/clickhouse-migrations/migrations/
 COPY --chmod=755 migrate.sh /opt/clickhouse-migrations/migrate.sh
 
 # ipv4-only.xml intentionally excluded — Docker bridge workaround, not needed on Railway
+
+# Backups: backup.sh / restore.sh run in this image too (a cron service on
+# Railway). curl signs the S3 deletes of retention.
+RUN apk add --no-cache curl bash
+COPY --chmod=755 backup.sh restore.sh /opt/clickhouse-migrations/
