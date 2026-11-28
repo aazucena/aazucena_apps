@@ -1,0 +1,131 @@
+#!/usr/bin/env bash
+# Versioned migrations and the owner-triggered runner: migrate.sh status|apply|adopt.
+set -u
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+root="$(dirname "$dir")"
+# shellcheck source=lib.sh
+source "$dir/lib.sh"
+
+fail() { echo "FAIL: $*"; exit 1; }
+trap ch_down EXIT
+
+rows() { ch_query "SELECT count() FROM $1"; }
+exists() { [ "$(ch_query "EXISTS TABLE analytics.$1")" = 1 ]; }
+recorded() { ch_query "SELECT arrayStringConcat(groupArray(version), ' ') FROM (SELECT DISTINCT version FROM analytics.schema_migrations ORDER BY version)"; }
+as_user() { docker exec "$CH_NAME" clickhouse-client --user "$1" --password "$2" --query "$3"; }
+
+# ── apply on an empty volume ─────────────────────────────────────────────────
+ch_up || fail "container did not start"
+
+out="$(ch_migrate apply 2>&1)"; rc=$?
+[ "$rc" = 0 ] || fail "apply on an empty volume exited $rc: $out"
+ch_migrate status >/dev/null 2>&1; rc=$?
+[ "$rc" = 0 ] || fail "status after apply exited $rc"
+[ "$(rows analytics.schema_migrations)" = 5 ] || fail "schema_migrations has $(rows analytics.schema_migrations) rows, want 5"
+[ "$(recorded)" = "V001 V002 V003 V004 V005" ] || fail "recorded versions: $(recorded)"
+for t in telemetry_events form_submissions raw_ingest; do
+  exists "$t" || fail "analytics.$t missing after apply"
+done
+as_user telemetry_ingest "$CH_INGEST_PASSWORD" \
+  "INSERT INTO analytics.system_integrity (service, status, latency_ms) VALUES ('test', 'ok', 1)" \
+  || fail "telemetry_ingest cannot insert into analytics.system_integrity"
+echo "ok: apply on an empty volume"
+
+# The committed column baseline equals a fresh generation.
+fresh="$(ch_query "SELECT table, name, type FROM system.columns WHERE database = 'analytics' AND table != 'schema_migrations' ORDER BY table, position FORMAT TSV")"
+if [ "$fresh" != "$(cat "$root/migrations/baseline-columns.tsv")" ]; then
+  diff <(echo "$fresh") "$root/migrations/baseline-columns.tsv"
+  fail "migrations/baseline-columns.tsv differs from a fresh apply"
+fi
+echo "ok: baseline-columns.tsv is current"
+
+# The rewritten AggregatingMergeTree rollups keep their counts through merges.
+for s in a b; do
+  ch_query "INSERT INTO analytics.telemetry_events (event, sessionId, data) VALUES ('PerformanceMetric', '$s', map('metric_name', 'LCP', 'value', '900', 'rating', 'good'))"
+  ch_query "INSERT INTO analytics.easter_egg_completions (sessionId, egg_id, egg_name, trigger_type) VALUES ('$s', 'e1', 'Konami', 'konami')"
+done
+ch_query "OPTIMIZE TABLE analytics.daily_performance_vitals FINAL"
+ch_query "OPTIMIZE TABLE analytics.daily_egg_summary FINAL"
+got="$(ch_query "SELECT count(), sum(total_samples), sum(good_samples) FROM analytics.daily_performance_vitals FORMAT TSV")"
+[ "$got" = "$(printf '1\t2\t2')" ] || fail "daily_performance_vitals after merge: $got"
+got="$(ch_query "SELECT count(), sum(completions) FROM analytics.daily_egg_summary FORMAT TSV")"
+[ "$got" = "$(printf '1\t2')" ] || fail "daily_egg_summary after merge: $got"
+echo "ok: rollups keep counts through merges"
+
+# ── apply twice ──────────────────────────────────────────────────────────────
+out="$(ch_migrate apply 2>&1)"; rc=$?
+[ "$rc" = 0 ] || fail "second apply exited $rc: $out"
+echo "$out" | grep -q '^applied V' && fail "second apply applied something: $out"
+[ "$(rows analytics.schema_migrations)" = 5 ] || fail "second apply changed schema_migrations"
+echo "ok: apply twice"
+
+# ── rotation ─────────────────────────────────────────────────────────────────
+out="$(ch_migrate -e CLICKHOUSE_INGEST_PASSWORD=rotated-ingest-pass apply 2>&1)"; rc=$?
+[ "$rc" = 0 ] || fail "apply with a rotated password exited $rc: $out"
+as_user telemetry_ingest rotated-ingest-pass "SELECT 1" >/dev/null 2>&1 \
+  || fail "rotated ingest password does not authenticate"
+as_user telemetry_ingest "$CH_INGEST_PASSWORD" "SELECT 1" >/dev/null 2>&1 \
+  && fail "old ingest password still authenticates"
+echo "$out" | grep -q 'rotated-ingest-pass' && fail "apply printed the password"
+echo "ok: rotation"
+
+# ── checksum mismatch ────────────────────────────────────────────────────────
+docker exec "$CH_NAME" sh -c 'echo "-- edited after apply" >> /opt/clickhouse-migrations/migrations/V001__analytics_schema.sql'
+out="$(ch_migrate apply 2>&1)"; rc=$?
+[ "$rc" = 1 ] || fail "apply after an edit exited $rc, want 1: $out"
+out="$(ch_migrate status 2>&1)"; rc=$?
+[ "$rc" = 2 ] || fail "status after an edit exited $rc, want 2: $out"
+echo "$out" | grep -q 'V001' || fail "status does not name V001: $out"
+echo "ok: checksum mismatch"
+
+# ── adopt a v01-v04 volume ───────────────────────────────────────────────────
+ch_down
+ch_up || fail "container did not start (v01-v04)"
+ch_query_file "$dir/fixtures/v01-v04.sql" || fail "fixture v01-v04.sql did not load"
+ch_query "INSERT INTO analytics.telemetry_events (event, sessionId) VALUES ('PageView', 'adopt-row')"
+
+out="$(ch_migrate apply 2>&1)"; rc=$?
+[ "$rc" = 1 ] || fail "apply on an unadopted volume exited $rc, want 1: $out"
+echo "$out" | grep -q 'adopt' || fail "apply refusal does not point to adopt: $out"
+[ "$(rows analytics.schema_migrations)" = 0 ] || fail "refused apply recorded something"
+
+out="$(ch_migrate adopt 2>&1)"; rc=$?
+[ "$rc" = 0 ] || fail "adopt exited $rc: $out"
+[ "$(recorded)" = "V001 V002 V003" ] || fail "adopt recorded '$(recorded)', want V001 V002 V003: $out"
+echo "$out" | grep -q 'legacy shape kept: daily_performance_vitals' \
+  || fail "adopt did not report the legacy daily_performance_vitals: $out"
+ch_migrate status >/dev/null 2>&1; rc=$?
+[ "$rc" = 2 ] || fail "status with V004 and V005 pending exited $rc, want 2"
+
+out="$(ch_migrate apply 2>&1)"; rc=$?
+[ "$rc" = 0 ] || fail "apply after adopt exited $rc: $out"
+for t in form_submissions easter_egg_completions daily_egg_summary raw_ingest; do
+  exists "$t" || fail "analytics.$t missing after adopt + apply"
+done
+[ "$(recorded)" = "V001 V002 V003 V004 V005" ] || fail "after apply: $(recorded)"
+[ "$(ch_query "SELECT count() FROM analytics.telemetry_events WHERE sessionId = 'adopt-row'")" = 1 ] \
+  || fail "the row inserted before adopt is gone"
+as_user telemetry_ingest "$CH_INGEST_PASSWORD" "INSERT INTO analytics.raw_ingest (event_type, raw_payload) VALUES ('test', '{}')" \
+  || fail "telemetry_ingest cannot insert into raw_ingest after apply"
+echo "ok: adopt a v01-v04 volume"
+
+# ── adopt stops on a different shape ─────────────────────────────────────────
+ch_down
+ch_up || fail "container did not start (different shape)"
+ch_query "CREATE DATABASE IF NOT EXISTS analytics"
+ch_query "CREATE TABLE analytics.form_submissions (
+  timestamp DateTime('UTC') DEFAULT now(), sessionId String, url String, ip_address IPv4,
+  userAgent String, device_type LowCardinality(String), os LowCardinality(String),
+  browser LowCardinality(String), country LowCardinality(String), city String,
+  latitude Float32, longitude Float32, form_type LowCardinality(String),
+  source LowCardinality(String), intent LowCardinality(String) DEFAULT '',
+  sentiment LowCardinality(String) DEFAULT '', summary String DEFAULT '',
+  tags Nullable(String)
+) ENGINE = MergeTree ORDER BY (form_type, source, timestamp)"
+out="$(ch_migrate adopt 2>&1)"; rc=$?
+[ "$rc" != 0 ] || fail "adopt accepted a different shape: $out"
+echo "$out" | grep -q 'form_submissions tags' || fail "adopt report does not name 'form_submissions tags': $out"
+[ "$(rows analytics.schema_migrations)" = 0 ] || fail "adopt recorded something despite the mismatch"
+echo "ok: adopt stops on a different shape"
+
+echo "migrations ok"

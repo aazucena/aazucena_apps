@@ -12,14 +12,16 @@ services:
       - CLICKHOUSE_USER=${CLICKHOUSE_USER:-admin}
       - CLICKHOUSE_PASSWORD=${CLICKHOUSE_PASSWORD:-password}
       - CLICKHOUSE_DB=${CLICKHOUSE_DB:-analytics}
-      # Read by scripts/03_rbac_security.sh on first boot; no defaults on purpose.
+      # Read by migrate.sh apply (users and rotation); no defaults on purpose.
       - CLICKHOUSE_INGEST_PASSWORD=${CLICKHOUSE_INGEST_PASSWORD:-}
       - CLICKHOUSE_VIEWER_PASSWORD=${CLICKHOUSE_VIEWER_PASSWORD:-}
     volumes:
       - clickhouse-data:/var/lib/clickhouse
       - clickhouse-logs:/var/log/clickhouse-server
       - clickhouse-backups:/var/lib/clickhouse/backups
-      - ./scripts:/docker-entrypoint-initdb.d
+      # Schema migrations, run by hand: docker exec aazucena-clickhouse /opt/clickhouse-migrations/migrate.sh apply
+      - ./migrations:/opt/clickhouse-migrations/migrations:ro
+      - ./migrate.sh:/opt/clickhouse-migrations/migrate.sh:ro
       - ./logs.xml:/etc/clickhouse-server/config.d/logs.xml:ro
       # This makes ClickHouse bind to IPv4 only, since Docker doesn't enable IPv6 in bridge networks by default.
       # Fixes "Listen [::]:9000 failed: Address family for hostname not supported" warnings.

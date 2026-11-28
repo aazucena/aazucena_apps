@@ -1,0 +1,13 @@
+daily_egg_summary	event_date	Date
+daily_egg_summary	egg_id	String
+daily_egg_summary	egg_name	LowCardinality(String)
+daily_egg_summary	trigger_type	LowCardinality(String)
+daily_egg_summary	completions	UInt64
+daily_egg_summary	avg_ms	AggregateFunction(avg, UInt32)
+daily_egg_summary	avg_attempts	AggregateFunction(avg, UInt16)
+daily_performance_vitals	event_date	Date
+daily_performance_vitals	metric_name	LowCardinality(String)
+daily_performance_vitals	vitals_state	AggregateFunction(quantiles(0.75, 0.9, 0.99), Float64)
+daily_performance_vitals	avg_latency	AggregateFunction(avg, Float64)
+daily_performance_vitals	total_samples	UInt64
+daily_performance_vitals	good_samples	UInt64

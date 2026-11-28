@@ -16,10 +16,24 @@ This service provides the high-performance OLAP (Online Analytical Processing) b
 
 ## 📁 Key Files
 
-- `scripts/01_init_analytics_schema.sql`: Core table definitions.
-- `scripts/02_materialized_views.sql`: Performance aggregation layer.
-- `scripts/03_rbac_security.sh`: User and permission management (passwords from the environment).
+- `migrations/V001__analytics_schema.sql` … `V005__bronze_layer.sql`: the baseline schema (from the old init scripts 01, 02, 04, 05, 07).
+- `migrations/grants.sql`: grants for the service users, re-applied on every `apply`.
+- `migrations/baseline-columns.tsv`: columns of a fresh `apply`, which `adopt` compares against (a test keeps it current).
+- `migrations/legacy-columns.tsv`: the rollup shapes the old init scripts made on 24.12, which `adopt` accepts as "legacy shape kept".
+- `migrate.sh`: the owner-triggered runner (copied to `/opt/clickhouse-migrations/` in the image).
 - `backup.sh`: Automated native database backups.
+
+## 🗂️ Migrations
+
+Nothing runs at startup. The owner runs the runner inside the container (Railway shell, or `docker exec aazucena-clickhouse` locally):
+
+```bash
+/opt/clickhouse-migrations/migrate.sh status   # exit 0 up to date, 2 pending or changed
+/opt/clickhouse-migrations/migrate.sh adopt    # once, on a volume made by the old init scripts
+/opt/clickhouse-migrations/migrate.sh apply    # pending files, then users and grants
+```
+
+It connects with `CLICKHOUSE_USER` / `CLICKHOUSE_PASSWORD` from the environment (that user needs access management: `CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1`) and records each file with its checksum in `analytics.schema_migrations`. `apply` refuses to run when an applied file has changed, and refuses a volume that has tables but no records until `adopt` has checked it. `adopt` records each baseline file whose tables all exist with the baseline columns (or a known legacy shape), leaves files whose tables are missing for `apply`, and stops without recording anything when a table has any other shape. Take a backup before running it on production.
 
 ## 🔗 Integration
 
@@ -28,20 +42,14 @@ This service provides the high-performance OLAP (Online Analytical Processing) b
 
 ## 🔑 User passwords and rotation
 
-`telemetry_ingest` and `dashboard_viewer` are created on first boot by `scripts/03_rbac_security.sh`, which reads `CLICKHOUSE_INGEST_PASSWORD` and `CLICKHOUSE_VIEWER_PASSWORD` and aborts if either is unset. No password lives in the repo.
+`migrate.sh apply` creates `telemetry_ingest` and `dashboard_viewer` and sets their passwords from `CLICKHOUSE_INGEST_PASSWORD` and `CLICKHOUSE_VIEWER_PASSWORD` (it aborts if either is unset). No password lives in the repo.
 
-The two previous passwords were committed in plaintext, and git history still holds them. Rotation is required:
+The two previous passwords were committed in plaintext, and git history still holds them. To rotate:
 
 1. Set `CLICKHOUSE_INGEST_PASSWORD` and `CLICKHOUSE_VIEWER_PASSWORD` to new values on the Railway service.
-2. Apply them to the running database (init scripts do not run on an existing volume) through `clickhouse-client` on the service:
-
-   ```sql
-   ALTER USER telemetry_ingest IDENTIFIED WITH sha256_password BY '<new ingest password>';
-   ALTER USER dashboard_viewer IDENTIFIED WITH sha256_password BY '<new viewer password>';
-   ```
-
+2. Run `/opt/clickhouse-migrations/migrate.sh apply` on the service.
 3. Set the same values as `CLICKHOUSE_INGEST_PASSWORD` and `CLICKHOUSE_VIEWER_PASSWORD` in the analytics app's Vercel environment and redeploy.
 
 ## 🧪 Tests
 
-`bash services/clickhouse/tests/run.sh` runs every `tests/*.test.sh`. `no-committed-secrets.test.sh` fails when a file outside `tests/` (Markdown aside) holds a literal `IDENTIFIED ... BY '...'` password.
+`bash services/clickhouse/tests/run.sh` runs every `tests/*.test.sh` (Docker required). `migrations.test.sh` covers the runner; `upgrade.test.sh` builds a volume on 24.12 with the old init scripts (`tests/fixtures/legacy-init`), starts the pinned image on it, then runs `adopt` and `apply`. `no-committed-secrets.test.sh` fails when a file outside `tests/` (Markdown aside) holds a literal `IDENTIFIED ... BY '...'` password.
