@@ -1,6 +1,6 @@
 # ClickHouse practices and intel-bridge (design)
 
-Date: 2026-11-27. Branch: `phase-5/next-release`. Status: brainstormed with the owner; not yet planned or built.
+Date: 2026-11-27. Branch: `phase-5/next-release`. Status: built on this branch. ClickHouse half: `docs/superpowers/plans/2026-11-28-clickhouse-practices.md`; intel-bridge half: `docs/superpowers/plans/2026-11-28-intel-bridge-health-owner.md`.
 
 ## Intent
 

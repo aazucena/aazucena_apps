@@ -170,6 +170,8 @@ pnpm dlx playwright test --headed
 
 **Tailwind `@custom-variant` with a comma media list needs the block form** (`@custom-variant x { @media (a), (b) { @slot; } }`). The one-line shorthand drops comma media lists.
 
+**intel-bridge owns health.** It checks every service on its `MONITORS` list (JSON in the environment; `services/intel-bridge/monitors.example.json`) every 5 minutes and reports each under a canonical id from `services/intel-bridge/service-ids.json`, mirrored in `apps/analytics/src/lib/service-ids.ts` (a test keeps them equal; old names map onto them for the status page). A failed check is DOWN, never skipped, so the status page shows a silent bridge as DOWN; ClickHouse reads DEGRADED while migrations are pending. Pulses need `X-Bridge-Secret`, and the bridge refuses to start in production without its secret, ingest target and monitors. Each FastAPI service (intel-bridge, intel-engine) commits a generated `openapi.json` checked by a test, and serves live docs only in development. Owner runbook: `services/intel-bridge/README.md`.
+
 **Storybook visual tests run on Argos.** `argosVitestPlugin` in `apps/storybook/vitest.config.ts` screenshots every story the Vitest run renders. It uploads only when `CI` is set, using `ARGOS_TOKEN` (a CircleCI project env var, never committed); local runs write `apps/storybook/screenshots/` (gitignored). CI runs on main only, so the latest main build is the baseline and changes are reviewed after merge.
 
 ```typescript
