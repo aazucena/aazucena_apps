@@ -4,18 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { Shield } from '@aazucena/icons';
 import { Panel, Skeleton } from '@aazucena/ui';
 import { cn } from '@/lib/utils';
-
-// Map raw service names (from system_integrity table) to human-readable display names.
-// Add entries here whenever a service name in the DB doesn't match what you want shown.
-const SERVICE_DISPLAY_NAMES: Record<string, string> = {
-  // ClickHouse — main analytics OLAP database
-  clickhouse: 'Analytics DB',
-  'clickhouse-olap': 'ClickHouse OLAP',
-};
-
-function getDisplayName(name: string): string {
-  return SERVICE_DISPLAY_NAMES[name] ?? name;
-}
+import { serviceDisplayName } from '@/lib/service-ids';
 
 const DAYS = 90;
 
@@ -182,8 +171,8 @@ export default function PublicStatusPage() {
                     key={name}
                     className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4rem_8rem] items-center gap-4 px-5 py-3 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_4rem_9rem]"
                   >
-                    <span className="truncate text-sm font-medium">{getDisplayName(name)}</span>
-                    <UptimeBar name={getDisplayName(name)} tone={tone} />
+                    <span className="truncate text-sm font-medium">{serviceDisplayName(name)}</span>
+                    <UptimeBar name={serviceDisplayName(name)} tone={tone} />
                     <span className="text-right font-mono text-xs tabular-nums text-muted-foreground">
                       {svc.latency}ms
                     </span>

@@ -1,5 +1,6 @@
 import { mainClickhouseClient as clickhouse } from '@/lib/services';
 import { NextResponse } from 'next/server';
+import { summarizeHealth, type HealthRow } from '@/lib/health-summary';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'edge';
@@ -10,58 +11,29 @@ export const runtime = 'edge';
  */
 export async function GET() {
   try {
+    // Latest row per reported name in the window. Grouping (not LIMIT) keeps every
+    // service however many rows the window holds; summarizeHealth folds old names.
     const healthQuery = `
       SELECT
         service,
-        status,
-        latency_ms,
-        timestamp
+        argMax(status, timestamp) AS status,
+        argMax(latency_ms, timestamp) AS latency_ms,
+        max(timestamp) AS timestamp
       FROM analytics.system_integrity
       WHERE timestamp >= subtractMinutes(now(), 15)
-      ORDER BY timestamp DESC
-      LIMIT 20
+      GROUP BY service
     `;
 
     const resultSet = await clickhouse.query({ query: healthQuery, format: 'JSONEachRow' });
-    const rawData = (await resultSet.json()) as any[];
-
-    // Sanitize and group by service (show only latest status per service)
-    const services: Record<string, any> = {};
-    rawData.forEach((item) => {
-      if (!services[item.service]) {
-        services[item.service] = {
-          status: item.status,
-          latency: item.latency_ms,
-          last_pulse: item.timestamp,
-        };
-      }
-    });
-
-    // No rows within the window = monitoring gap, not "all good"
-    const serviceCount = Object.keys(services).length;
-    const allUp = serviceCount > 0 && Object.values(services).every((s) => s.status === 'UP');
-    const someDown = Object.values(services).some((s) => s.status === 'DOWN');
+    const rows = (await resultSet.json()) as HealthRow[];
+    const { overall, label, services } = summarizeHealth(rows);
 
     return NextResponse.json(
       {
         success: true,
         system: {
-          overall:
-            serviceCount === 0
-              ? 'MAINTENANCE'
-              : someDown
-                ? 'DEGRADED'
-                : allUp
-                  ? 'OPERATIONAL'
-                  : 'MAINTENANCE',
-          label:
-            serviceCount === 0
-              ? 'No Signal — Monitoring Gap'
-              : someDown
-                ? 'Partial Outage'
-                : allUp
-                  ? 'All Systems Functional'
-                  : 'Under Observation',
+          overall,
+          label,
           timestamp: new Date().toISOString(),
         },
         services,
