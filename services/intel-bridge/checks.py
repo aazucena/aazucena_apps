@@ -11,8 +11,11 @@ from collections.abc import Awaitable, Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
+import clickhouse_connect
 import httpx
+import redis
 
+from config import Settings
 from monitors import SELF_ID, Monitor
 
 Status = Literal["UP", "DEGRADED", "DOWN"]
@@ -44,6 +47,43 @@ class Clients:
 
     def reset(self, monitor_id: str) -> None:
         self.on_reset(monitor_id)
+
+
+def production_clients(settings: Settings, http: httpx.AsyncClient) -> Clients:
+    """Real Redis and ClickHouse clients, one per monitor, each bounded by the
+    monitor's timeout on connect and on every request."""
+    cache: dict[str, Any] = {}
+
+    def redis_for(monitor: Monitor) -> Any:
+        if monitor.id not in cache:
+            cache[monitor.id] = redis.Redis(
+                host=monitor.host,
+                port=monitor.port,
+                password=settings.redis_password,
+                socket_timeout=monitor.timeout_s,
+                socket_connect_timeout=monitor.timeout_s,
+            )
+        return cache[monitor.id]
+
+    def clickhouse_for(monitor: Monitor) -> Any:
+        if monitor.id not in cache:
+            cache[monitor.id] = clickhouse_connect.get_client(
+                host=monitor.host,
+                port=monitor.port,
+                username=settings.clickhouse_user,
+                password=settings.clickhouse_password,
+                secure=settings.clickhouse_secure,
+                connect_timeout=monitor.timeout_s,
+                send_receive_timeout=monitor.timeout_s,
+            )
+        return cache[monitor.id]
+
+    return Clients(
+        http=http,
+        redis_for=redis_for,
+        clickhouse_for=clickhouse_for,
+        on_reset=lambda monitor_id: cache.pop(monitor_id, None),
+    )
 
 
 def to_payload(result: CheckResult) -> dict:
@@ -90,7 +130,9 @@ async def _http(monitor: Monitor, clients: Clients, start: float) -> CheckResult
 
 async def _redis(monitor: Monitor, clients: Clients, start: float) -> CheckResult:
     try:
-        ok = await asyncio.to_thread(clients.redis_for(monitor).ping)
+        # Build and ping in the worker thread: building may connect, and a blocked
+        # build on the event loop would stall every other check and route.
+        ok = await asyncio.to_thread(lambda: clients.redis_for(monitor).ping())
     except Exception as e:
         clients.reset(monitor.id)
         return CheckResult(monitor.id, "DOWN", _ms(start), f"{type(e).__name__}: {e}")
@@ -103,8 +145,9 @@ async def _redis(monitor: Monitor, clients: Clients, start: float) -> CheckResul
 
 async def _clickhouse(monitor: Monitor, clients: Clients, start: float) -> CheckResult:
     try:
-        client = clients.clickhouse_for(monitor)
-        ok = await asyncio.to_thread(client.ping)
+        # get_client connects and queries the server while it builds, so it runs in
+        # the worker thread with the ping (see _redis).
+        client, ok = await asyncio.to_thread(lambda: _probe(clients.clickhouse_for(monitor)))
     except Exception as e:
         clients.reset(monitor.id)
         return CheckResult(monitor.id, "DOWN", _ms(start), f"{type(e).__name__}: {e}")
@@ -135,6 +178,10 @@ async def _clickhouse(monitor: Monitor, clients: Clients, start: float) -> Check
         return CheckResult(monitor.id, "UP", latency, f"applied {applied} is newer than MONITORS expects ({expected})")
     status, message = _slow("UP", latency, f"migrations up to date ({applied})")
     return CheckResult(monitor.id, status, latency, message)
+
+
+def _probe(client: Any) -> tuple[Any, bool]:
+    return client, client.ping()
 
 
 _CHECKS = {"http": _http, "http_json": _http, "redis": _redis, "clickhouse": _clickhouse}

@@ -8,19 +8,17 @@ import time
 from contextlib import asynccontextmanager
 from typing import Any, Dict, Literal, Optional
 
-import clickhouse_connect
 import httpx
-import redis
 from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse, RedirectResponse
 from pydantic import BaseModel, field_validator
 
-from checks import Clients, heartbeat_loop, run_cycle
+from checks import Clients, heartbeat_loop, production_clients, run_cycle
 from status_page import render_status
 from config import Settings, load_settings
 from forwarder import Forwarder
-from monitors import SERVICE_IDS, Monitor
+from monitors import SERVICE_IDS
 
 
 # --- SCHEMAS ---
@@ -54,29 +52,6 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
     forwarder = Forwarder(http, settings.ingest_url, settings.ingest_secret)
     forward = forwarder.forward
 
-    def build_clients(http: httpx.AsyncClient) -> Clients:
-        cache: Dict[str, Any] = {}
-
-        def redis_for(monitor: Monitor):
-            if monitor.id not in cache:
-                cache[monitor.id] = redis.Redis(
-                    host=monitor.host, port=monitor.port, password=settings.redis_password,
-                    socket_timeout=monitor.timeout_s, socket_connect_timeout=monitor.timeout_s,
-                )
-            return cache[monitor.id]
-
-        def clickhouse_for(monitor: Monitor):
-            if monitor.id not in cache:
-                cache[monitor.id] = clickhouse_connect.get_client(
-                    host=monitor.host, port=monitor.port, username=settings.clickhouse_user,
-                    password=settings.clickhouse_password, secure=settings.clickhouse_secure,
-                    connect_timeout=monitor.timeout_s,
-                )
-            return cache[monitor.id]
-
-        return Clients(http=http, redis_for=redis_for, clickhouse_for=clickhouse_for,
-                       on_reset=lambda monitor_id: cache.pop(monitor_id, None))
-
     async def one_cycle(clients: Clients) -> None:
         uptime = int(time.time() - started_at)
         results = await run_cycle(
@@ -88,7 +63,7 @@ def create_app(settings: Settings, *, run_heartbeat: bool = True) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
-        clients = build_clients(http)
+        clients = production_clients(settings, http)
         task = None
         if run_heartbeat:
             task = asyncio.create_task(heartbeat_loop(lambda: one_cycle(clients), settings.heartbeat_interval))

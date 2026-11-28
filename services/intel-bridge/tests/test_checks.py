@@ -243,3 +243,44 @@ def test_cycle_logs_the_message_of_every_failing_check(caplog):
     with caplog.at_level(logging.WARNING, logger="intel_bridge"):
         run([HTTP], clients)
     assert "cms" in caplog.text and "DOWN" in caplog.text and "HTTP 503" in caplog.text
+
+
+def test_a_blocking_client_build_ends_at_the_timeout():
+    # clickhouse_connect.get_client connects while it builds; a server that accepts
+    # and never answers must not block the event loop or outlast timeout_s.
+    def slow_build(monitor):
+        time.sleep(1.5)
+        return FakeClickHouse()
+
+    clients, _ = make_clients(clickhouse=slow_build)
+    monitor = Monitor(id="clickhouse", check="clickhouse", host="ch", port=8123, timeout_s=0.3)
+    results, _ = run([monitor, HTTP], clients)
+    by_id = {r.service: r for r in results}
+    assert by_id["clickhouse"].status == "DOWN"
+    assert by_id["clickhouse"].latency_ms < 1000
+    assert by_id["cms"].status == "UP"
+
+
+def test_production_clickhouse_client_uses_the_check_timeout(monkeypatch, make_settings):
+    import checks as checks_module
+
+    seen = {}
+    monkeypatch.setattr(checks_module.clickhouse_connect, "get_client", lambda **kw: seen.update(kw) or object())
+    clients = checks_module.production_clients(make_settings(clickhouse_password="pw"), httpx.AsyncClient())
+    monitor = Monitor(id="clickhouse", check="clickhouse", host="ch", port=8123, timeout_s=4)
+    first = clients.clickhouse_for(monitor)
+    assert seen["connect_timeout"] == 4 and seen["send_receive_timeout"] == 4
+    assert seen["username"] == "dashboard_viewer" and seen["host"] == "ch" and seen["port"] == 8123
+    assert clients.clickhouse_for(monitor) is first  # cached
+    clients.reset("clickhouse")
+    assert clients.clickhouse_for(monitor) is not first
+
+
+def test_production_redis_client_uses_the_check_timeout(monkeypatch, make_settings):
+    import checks as checks_module
+
+    seen = {}
+    monkeypatch.setattr(checks_module.redis, "Redis", lambda **kw: seen.update(kw) or object())
+    clients = checks_module.production_clients(make_settings(redis_password="pw"), httpx.AsyncClient())
+    clients.redis_for(Monitor(id="redis", check="redis", host="r", port=6379, timeout_s=2))
+    assert seen["socket_timeout"] == 2 and seen["socket_connect_timeout"] == 2 and seen["password"] == "pw"
