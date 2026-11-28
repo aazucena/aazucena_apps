@@ -39,6 +39,8 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(portfolio)_ Show unknown for a system status the badge doesn't know
+- _(assistant)_ Render rin markdown as plain markdown
 - _(clickhouse)_ Compare backup marker times in utc for retention
 - _(clickhouse)_ Drop the buffer only after 10 minutes without an insert (V010)
 - _(clickhouse)_ Stop on a badly named or duplicate migration file

@@ -141,46 +141,46 @@ ROWS
   return "$failed"
 }
 
-# A throwaway MinIO as the S3 bucket for backup tests, on a Docker network that
-# the ClickHouse container joins (set CH_NETWORK before ch_up). Throwaway
-# credentials, never used anywhere else.
-# One exact release, never latest: the release the tests have run against.
-# Docker Hub's minio/minio refused pulls when this was pinned (2026-11-28), so
-# a machine without the image cached cannot fetch it.
-MINIO_IMAGE=minio/minio:RELEASE.2025-09-07T16-13-09Z
-MINIO_NAME="ch-test-minio-$CH_RUN_ID"
-MINIO_NET="ch-test-net-$CH_RUN_ID"
-MINIO_BUCKET=backups
-MINIO_ACCESS_KEY=testaccesskey
-MINIO_SECRET_KEY=testsecretkey1234
+# A throwaway S3 bucket for backup tests: versitygw serving a plain directory
+# (its posix backend stores each object as the file /data/<bucket>/<key>), on a
+# Docker network that the ClickHouse container joins (set CH_NETWORK before
+# ch_up). Throwaway credentials, never used anywhere else.
+# One exact release, never latest. MinIO was used until 2026-11-28, when Docker
+# Hub and quay.io both stopped serving its image to anonymous pulls.
+S3_IMAGE=versity/versitygw:v1.11.0
+S3_NAME="ch-test-s3-$CH_RUN_ID"
+S3_NET="ch-test-net-$CH_RUN_ID"
+S3_PORT=7070
+S3_BUCKET=backups
+S3_ACCESS_KEY=testaccesskey
+S3_SECRET_KEY=testsecretkey1234
 
-minio_up() {
-  docker network create "$MINIO_NET" >/dev/null || return 1
-  CH_NETWORK="$MINIO_NET"
+s3_up() {
+  docker network create "$S3_NET" >/dev/null || return 1
+  CH_NETWORK="$S3_NET"
   # A directory under /data is a bucket.
-  docker run -d --name "$MINIO_NAME" --network "$MINIO_NET" \
-    -e MINIO_ROOT_USER="$MINIO_ACCESS_KEY" -e MINIO_ROOT_PASSWORD="$MINIO_SECRET_KEY" \
-    --entrypoint sh "$MINIO_IMAGE" \
-    -c "mkdir -p /data/$MINIO_BUCKET && exec minio server /data" >/dev/null || return 1
+  docker run -d --name "$S3_NAME" --network "$S3_NET" \
+    -e ROOT_ACCESS_KEY="$S3_ACCESS_KEY" -e ROOT_SECRET_KEY="$S3_SECRET_KEY" \
+    --entrypoint sh "$S3_IMAGE" \
+    -c "mkdir -p /data/$S3_BUCKET && exec versitygw --port :$S3_PORT --health /health posix /data" >/dev/null || return 1
   local i
   for i in $(seq 1 60); do
-    docker exec "$MINIO_NAME" curl -fs http://localhost:9000/minio/health/ready >/dev/null 2>&1 && return 0
-    docker exec "$MINIO_NAME" sh -c 'wget -q -O- http://localhost:9000/minio/health/ready' >/dev/null 2>&1 && return 0
+    docker exec "$S3_NAME" wget -q -O- "http://localhost:$S3_PORT/health" >/dev/null 2>&1 && return 0
     sleep 1
   done
-  echo "minio did not become ready" >&2
+  echo "the S3 bucket server did not become ready" >&2
   return 1
 }
 
-minio_down() {
-  docker rm -f "$MINIO_NAME" >/dev/null 2>&1 || true
-  docker network rm "$MINIO_NET" >/dev/null 2>&1 || true
+s3_down() {
+  docker rm -f "$S3_NAME" >/dev/null 2>&1 || true
+  docker network rm "$S3_NET" >/dev/null 2>&1 || true
   return 0
 }
 
 # Names of the backups that have a given object (default .complete) in the bucket.
-minio_markers() {
-  docker exec "$MINIO_NAME" sh -c "ls -d /data/$MINIO_BUCKET/clickhouse/analytics-*/${1:-.complete} 2>/dev/null" | sed -e 's#.*/\(analytics-[^/]*\)/.*#\1#'
+s3_markers() {
+  docker exec "$S3_NAME" sh -c "ls -d /data/$S3_BUCKET/clickhouse/analytics-*/${1:-.complete} 2>/dev/null" | sed -e 's#.*/\(analytics-[^/]*\)/.*#\1#'
 }
 
 # Run backup.sh / restore.sh inside the ClickHouse container with the bucket's
@@ -194,7 +194,7 @@ ch_backup_script() {
   args=("$@")
   docker exec \
     -e CLICKHOUSE_USER="$CH_ADMIN_USER" -e CLICKHOUSE_PASSWORD="$CH_ADMIN_PASSWORD" \
-    -e BACKUP_S3_ENDPOINT="http://$MINIO_NAME:9000" -e BACKUP_S3_BUCKET="$MINIO_BUCKET" \
-    -e BACKUP_S3_ACCESS_KEY_ID="$MINIO_ACCESS_KEY" -e BACKUP_S3_SECRET_ACCESS_KEY="$MINIO_SECRET_KEY" \
+    -e BACKUP_S3_ENDPOINT="http://$S3_NAME:$S3_PORT" -e BACKUP_S3_BUCKET="$S3_BUCKET" \
+    -e BACKUP_S3_ACCESS_KEY_ID="$S3_ACCESS_KEY" -e BACKUP_S3_SECRET_ACCESS_KEY="$S3_SECRET_KEY" \
     "${flags[@]}" "$CH_NAME" "/opt/clickhouse-migrations/$script" "${args[@]}"
 }

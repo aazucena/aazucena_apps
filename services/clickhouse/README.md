@@ -98,7 +98,7 @@ The two previous passwords were committed in plaintext, and git history still ho
 
 ## 🧪 Tests
 
-`bash services/clickhouse/tests/run.sh` runs every `tests/*.test.sh` (Docker required). `migrations.test.sh` covers the runner; `upgrade.test.sh` follows the owner runbook below: a volume made on 24.12 by the old init scripts (`tests/fixtures/legacy-init`), step 1 there, the pinned image on the same volume, `adopt`, `apply --to V009`, then the buffer drop. `backup.test.sh` runs backup, retention and restore against a local MinIO, then `apply` on the restored server; `inserts.test.sh`, `session-index.test.sh`, `content.test.sh` and `memory-and-version.test.sh` cover V007–V010, the memory cap and the pinned tag. `no-committed-secrets.test.sh` fails when a file outside `tests/` (Markdown aside) holds a literal `IDENTIFIED ... BY '...'` password.
+`bash services/clickhouse/tests/run.sh` runs every `tests/*.test.sh` (Docker required). `migrations.test.sh` covers the runner; `upgrade.test.sh` follows the owner runbook below: a volume made on 24.12 by the old init scripts (`tests/fixtures/legacy-init`), step 1 there, the pinned image on the same volume, `adopt`, `apply --to V009`, then the buffer drop. `backup.test.sh` runs backup, retention and restore against a local S3 server (versitygw), then `apply` on the restored server; `inserts.test.sh`, `session-index.test.sh`, `content.test.sh` and `memory-and-version.test.sh` cover V007–V010, the memory cap and the pinned tag. `no-committed-secrets.test.sh` fails when a file outside `tests/` (Markdown aside) holds a literal `IDENTIFIED ... BY '...'` password.
 
 ## 🧭 Owner runbook: moving production onto this setup
 
