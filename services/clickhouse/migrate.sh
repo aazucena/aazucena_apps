@@ -135,6 +135,16 @@ precheck() {
       # A Buffer table holds rows in memory until it flushes; dropping it
       # discards them. Nothing to check when it is already gone.
       table_exists telemetry_events_buffer || return 0
+      # Something still writing the buffer (the analytics app from before the
+      # merge) would lose every insert once it is gone, and the app does not
+      # wait for async inserts, so nobody would see the errors. Refuse until
+      # the query log shows no insert into it for 10 minutes.
+      q "SYSTEM FLUSH LOGS" >/dev/null
+      n="$(q "SELECT uniqExact(query_id), toString(max(event_time), 'UTC') FROM system.query_log WHERE event_time >= now() - INTERVAL 10 MINUTE AND query_kind = 'Insert' AND has(tables, 'analytics.telemetry_events_buffer') FORMAT TSV")"
+      if [ "${n%%$'\t'*}" != 0 ]; then
+        echo "analytics.telemetry_events_buffer received ${n%%$'\t'*} inserts in the last 10 minutes (last at ${n#*$'\t'} UTC); something still writes it. Deploy the analytics app that writes telemetry_events, wait until 10 minutes pass without a buffer insert, run OPTIMIZE TABLE analytics.telemetry_events_buffer and re-run apply" >&2
+        return 1
+      fi
       # count() and system.tables.total_rows on a Buffer table both include
       # the destination's rows. StorageBufferRows is what every Buffer table on
       # the server holds unflushed; this is the only one.

@@ -46,7 +46,7 @@ The migrations:
 | `V007`        | `telemetry_ingest` gets INSERT on `telemetry_events`                                         |
 | `V008`        | Session skip index on the 90-day telemetry table; waits for the build (`mutations_sync = 2`) |
 | `V009`        | `content` table and the `content_writer` user (INSERT on `analytics.content` only)           |
-| `V010`        | Drops the Buffer table; refuses while `StorageBufferRows` is not 0                           |
+| `V010`        | Drops the Buffer table; refuses while it holds rows or was written in the last 10 minutes    |
 
 To add one, create `Vnnn__name.sql` and run `apply`. Never edit an applied file; `apply` refuses on a changed checksum.
 
