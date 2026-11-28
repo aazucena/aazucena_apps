@@ -78,7 +78,7 @@ async def test_rewrite_replaces_only_the_same_models_rows(db):
     async with AsyncSessionLocal() as session:
         await _write(session, voyage)
         await _write(session, gateway)
-        await _write(session, gateway, text_="# Guide\n\nshort")
+        await _write(session, gateway, text_="# Guide\n\nshort", content_hash=_hash(LONG_TEXT))
     voyage_rows = await _rows(db, "embedding_model = 'voyage-3'")
     gateway_rows = await _rows(db, "embedding_model = 'alibaba/qwen3-embedding-0.6b'")
     assert len(voyage_rows) > 1
@@ -123,3 +123,47 @@ async def test_backfill_tags_existing_rows_without_reembedding(db, monkeypatch):
     assert public["visibility"] == "public"
     assert internal["visibility"] == "internal"
     assert public["url"] == "https://github.com/o/r/blob/main/docs/CONTEXT.md"
+
+
+async def test_content_change_drops_other_models_stale_rows(db):
+    voyage, gateway = FakeEmbedder("voyage-3"), FakeEmbedder("alibaba/qwen3-embedding-0.6b")
+    async with AsyncSessionLocal() as session:
+        await _write(session, voyage)
+        await _write(session, gateway)  # same content: voyage rows stay
+    assert await _rows(db, "embedding_model = 'voyage-3'")
+    async with AsyncSessionLocal() as session:
+        await _write(session, gateway, text_="# Guide\n\nnew content")
+    assert not await _rows(db, "embedding_model = 'voyage-3'")
+    assert len(await _rows(db, "embedding_model = 'alibaba/qwen3-embedding-0.6b'")) == 1
+
+
+class ShortEmbedder(FakeEmbedder):
+    def embed_documents(self, texts):
+        return super().embed_documents(texts)[:-1]
+
+
+@pytest.mark.parametrize("embedder", [ShortEmbedder("voyage-3"), FakeEmbedder("voyage-3", dimensions=768)])
+async def test_malformed_embedding_reply_keeps_the_old_rows(db, embedder):
+    async with AsyncSessionLocal() as session:
+        await _write(session, FakeEmbedder("voyage-3"))
+    before = await _rows(db)
+    async with AsyncSessionLocal() as session:
+        with pytest.raises(EmbeddingError):
+            await _write(session, embedder, text_=LONG_TEXT + " more")
+    assert [r["slug"] for r in await _rows(db)] == [r["slug"] for r in before]
+
+
+async def test_backfill_skips_rows_without_a_vector(db):
+    async with db.begin() as conn:
+        await conn.execute(text(
+            "INSERT INTO knowledge_items (title, slug, content, source, type) "
+            "VALUES ('t', 'novec', 'c', 'cms/x', 'project')"
+        ))
+        await conn.execute(
+            text("INSERT INTO knowledge_items (title, slug, content, source, type, embedding) "
+                 "VALUES ('t', 'withvec', 'c', 'cms/y', 'project', :v)"),
+            {"v": "[" + ",".join(["0.5"] * 1024) + "]"},
+        )
+    await KnowledgeIndexer().init_vector_store()
+    models = {r["slug"]: r["embedding_model"] for r in await _rows(db)}
+    assert models == {"novec": None, "withvec": "voyage-3"}

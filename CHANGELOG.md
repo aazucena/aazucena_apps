@@ -325,6 +325,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(intel-engine)_ Tag every vector with its model, visibility and source link
 - _(intel-engine)_ One embedder interface for voyage and the ai gateway
 - _(intel-engine)_ Commit the openapi contract and serve docs only in development
 - _(analytics)_ Canonical service ids with a map for the old names

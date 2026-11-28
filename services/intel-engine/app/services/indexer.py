@@ -14,7 +14,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sqlalchemy import text
 from sqlalchemy import text as sa_text
 from app.core.database import engine, AsyncSessionLocal, KnowledgeChunk
-from app.services.embedder import Embedder, VECTOR_COLUMN_DIMENSIONS, get_embedder
+from app.services.embedder import Embedder, EmbeddingError, VECTOR_COLUMN_DIMENSIONS, get_embedder
 from app.services.sources import classify_visibility, doc_title, doc_url
 
 GITHUB_REPO = os.getenv("GITHUB_REPO", "")
@@ -59,11 +59,22 @@ async def write_source(
     """
     chunks = [c.strip() for c in _splitter.split_text(text) if c.strip()]
     vectors = await asyncio.to_thread(embedder.embed_documents, chunks) if chunks else []
+    if len(vectors) != len(chunks) or any(len(v) != VECTOR_COLUMN_DIMENSIONS for v in vectors):
+        raise EmbeddingError(
+            f"{embedder.model_id} returned {len(vectors)} vectors for {len(chunks)} chunks, "
+            f"or one that is not {VECTOR_COLUMN_DIMENSIONS} wide"
+        )
     now = datetime.now(timezone.utc).replace(tzinfo=None)  # the columns are naive UTC
     try:
         await session.execute(
             sa_text("DELETE FROM knowledge_items WHERE source = :source AND embedding_model = :model"),
             {"source": source, "model": embedder.model_id},
+        )
+        # Other models' rows at a different hash hold old content; they rebuild on their next sync.
+        await session.execute(
+            sa_text("DELETE FROM knowledge_items WHERE source = :source AND embedding_model != :model "
+                    "AND file_hash IS DISTINCT FROM :hash"),
+            {"source": source, "model": embedder.model_id, "hash": content_hash},
         )
         stem = os.path.basename(source).lower().replace(".", "-")
         for index, (content, vector) in enumerate(zip(chunks, vectors)):
@@ -169,7 +180,8 @@ class KnowledgeIndexer:
 
             # Backfill without re-embedding: every earlier vector came from voyage-3.
             await conn.execute(
-                text("UPDATE knowledge_items SET embedding_model = :model WHERE embedding_model IS NULL"),
+                text("UPDATE knowledge_items SET embedding_model = :model "
+                     "WHERE embedding_model IS NULL AND embedding IS NOT NULL"),
                 {"model": LEGACY_EMBEDDING_MODEL},
             )
             untagged = await conn.execute(text(
