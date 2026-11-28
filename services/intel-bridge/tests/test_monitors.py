@@ -119,3 +119,14 @@ def test_expect_migration_in_example_is_the_latest_migration_file():
     latest = max(p.name[:4] for p in files)
     clickhouse = next(m for m in parse_monitors(EXAMPLE) if m.id == "clickhouse")
     assert clickhouse.expect_migration == latest
+
+
+def test_env_example_reaches_the_example_clickhouse_over_plain_http():
+    # The example targets ClickHouse's private plain-HTTP port (8123); TLS there
+    # would leave ClickHouse DOWN on the status page.
+    from dotenv import dotenv_values
+
+    settings = load_settings(dotenv_values(BRIDGE_DIR / ".env.example"))
+    clickhouse = next(m for m in settings.monitors if m.id == "clickhouse")
+    assert clickhouse.port == 8123
+    assert settings.clickhouse_secure is False
