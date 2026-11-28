@@ -321,6 +321,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(intel-engine)_ Commit the openapi contract and serve docs only in development
 - _(analytics)_ Canonical service ids with a map for the old names
 - _(intel-bridge)_ Commit the openapi contract and serve docs only in development
 - _(intel-bridge)_ Validate pulse names and list every monitor on health and status

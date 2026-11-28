@@ -243,6 +243,17 @@ jobs:
           name: Run the intel-bridge tests
           command: cd services/intel-bridge && pip install -r requirements.txt -r requirements-dev.txt && pytest -q
 
+  intel_engine_tests:
+    # Installs the full LangChain stack, so it takes a few minutes; the tests
+    # themselves use placeholder keys and never reach the network.
+    docker:
+      - image: cimg/python:3.11
+    steps:
+      - checkout
+      - run:
+          name: Run the intel-engine tests
+          command: cd services/intel-engine && pip install -r requirements.txt -r requirements-dev.txt && pytest -q
+
   verify_changesets:
     executor: node-large-executor
     steps:
@@ -298,6 +309,7 @@ workflows:
           requires: [ build_packages ]
       - clickhouse_migrations
       - intel_bridge_tests
+      - intel_engine_tests
       - verify_changesets:
           requires: [ setup ]
           filters:
