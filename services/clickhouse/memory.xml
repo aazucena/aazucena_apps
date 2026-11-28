@@ -1,0 +1,5 @@
+<clickhouse>
+    <!-- Ceiling for the server process: 1.5 GB inside the 2 GB container limit.
+         https://clickhouse.com/docs/en/operations/server-configuration-parameters/settings#max_server_memory_usage -->
+    <max_server_memory_usage>1610612736</max_server_memory_usage>
+</clickhouse>

@@ -1,6 +1,6 @@
 services:
   clickhouse:
-    image: clickhouse/clickhouse-server:latest
+    image: clickhouse/clickhouse-server:26.8.49.6-alpine
     container_name: aazucena-clickhouse
     # Ensure backup directory has correct permissions before starting
     entrypoint: /bin/bash -c "mkdir -p /var/lib/clickhouse/backups && chown clickhouse:clickhouse /var/lib/clickhouse/backups && exec /entrypoint.sh"
@@ -20,8 +20,6 @@ services:
       - clickhouse-logs:/var/log/clickhouse-server
       - clickhouse-backups:/var/lib/clickhouse/backups
       - ./scripts:/docker-entrypoint-initdb.d
-      - ./data:/var/lib/clickhouse
-      - ./logs:/var/log/clickhouse-server
       - ./logs.xml:/etc/clickhouse-server/config.d/logs.xml:ro
       # This makes ClickHouse bind to IPv4 only, since Docker doesn't enable IPv6 in bridge networks by default.
       # Fixes "Listen [::]:9000 failed: Address family for hostname not supported" warnings.
@@ -29,6 +27,7 @@ services:
       # The following configuration files make ClickHouse consume less resources, which is useful for small setups.
       # https://clickhouse.com/docs/en/operations/tips#using-less-than-16gb-of-ram
       - ./low-resources.xml:/etc/clickhouse-server/config.d/low-resources.xml:ro
+      - ./memory.xml:/etc/clickhouse-server/config.d/memory.xml:ro
       - ./default-profile-low-resources-overrides.xml:/etc/clickhouse-server/users.d/default-profile-low-resources-overrides.xml:ro
       - ./z_admin_rbac.xml:/etc/clickhouse-server/users.d/z_admin_rbac.xml:ro
     ulimits:

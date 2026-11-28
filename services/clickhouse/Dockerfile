@@ -1,8 +1,9 @@
-FROM clickhouse/clickhouse-server:24.12-alpine
+FROM clickhouse/clickhouse-server:26.8.49.6-alpine
 
 # Custom logging and low-resource configs
 COPY logs.xml /etc/clickhouse-server/config.d/logs.xml
 COPY low-resources.xml /etc/clickhouse-server/config.d/low-resources.xml
+COPY memory.xml /etc/clickhouse-server/config.d/memory.xml
 
 # User profile overrides
 COPY default-profile-low-resources-overrides.xml /etc/clickhouse-server/users.d/default-profile-low-resources-overrides.xml
