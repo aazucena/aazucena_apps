@@ -8,13 +8,12 @@ import hashlib
 import fnmatch
 import asyncio
 import requests
-import voyageai
-from typing import List
 from datetime import datetime
 from langchain_community.document_loaders import TextLoader, PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sqlalchemy import text, select
 from app.core.database import engine, AsyncSessionLocal, KnowledgeChunk
+from app.services.embedder import Embedder, VECTOR_COLUMN_DIMENSIONS, get_embedder
 
 GITHUB_REPO = os.getenv("GITHUB_REPO", "")
 GITHUB_BRANCH = os.getenv("GITHUB_BRANCH", "main")
@@ -22,14 +21,20 @@ GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 
 class KnowledgeIndexer:
     def __init__(self):
-        self.voyage_client = voyageai.Client()  # reads VOYAGE_API_KEY from env
-        self.model = "voyage-3"
+        self._embedder: Embedder | None = None
         self.config_path = "intel.config.json"
         
         self.text_splitter = RecursiveCharacterTextSplitter(
             chunk_size=1000,
             chunk_overlap=100
         )
+
+    @property
+    def embedder(self) -> Embedder:
+        """Resolved on first use so importing this module never needs provider keys."""
+        if self._embedder is None:
+            self._embedder = get_embedder()
+        return self._embedder
 
     def _load_config(self):
         """Loads indexing configuration from JSON."""
@@ -86,25 +91,22 @@ class KnowledgeIndexer:
             except Exception:
                 pass
 
-            # Migrate embedding dimension if changed (e.g. nomic 768 → voyage-3 1024)
+            # A column of another width is left alone: the embedders are
+            # limited to VECTOR_COLUMN_DIMENSIONS, and truncating would drop the index.
             result = await conn.execute(text(
                 "SELECT atttypmod FROM pg_attribute "
                 "JOIN pg_class ON pg_attribute.attrelid = pg_class.oid "
                 "WHERE relname = 'knowledge_items' AND attname = 'embedding'"
             ))
             row = result.fetchone()
-            if row and row[0] != 1024:
-                print(f"⚠️ [Vector Store] Embedding dimension mismatch ({row[0]} → 1024) — clearing stale data...")
-                await conn.execute(text("TRUNCATE TABLE knowledge_items CASCADE"))
-                await conn.execute(text("ALTER TABLE knowledge_items ALTER COLUMN embedding TYPE vector(1024)"))
-                print("✅ [Vector Store] Dimension migration complete.")
+            if row and row[0] != VECTOR_COLUMN_DIMENSIONS:
+                print(
+                    f"❌ [Vector Store] knowledge_items.embedding is vector({row[0]}) but the "
+                    f"engine embeds {VECTOR_COLUMN_DIMENSIONS}-wide vectors. Nothing was changed; "
+                    "migrate the column by hand."
+                )
 
             print("✅ Vector Store: Initialized and persistent")
-
-    def _get_embedding(self, text_input: str) -> List[float]:
-        """Calls Voyage AI for embeddings."""
-        result = self.voyage_client.embed([text_input], model=self.model, input_type="document")
-        return result.embeddings[0]
 
     @staticmethod
     def _glob_to_regex(pattern: str) -> re.Pattern:
@@ -206,11 +208,13 @@ class KnowledgeIndexer:
                     chunks = self.text_splitter.split_documents([doc])
                     filename = os.path.basename(path)
 
-                    for j, chunk in enumerate(chunks):
+                    kept = [(j, c) for j, c in enumerate(chunks) if c.page_content.strip()]
+                    vectors = await asyncio.to_thread(
+                        self.embedder.embed_documents,
+                        [c.page_content.strip() for _, c in kept],
+                    )
+                    for (j, chunk), vector in zip(kept, vectors):
                         content = chunk.page_content.strip()
-                        if not content:
-                            continue
-                        vector = self._get_embedding(content)
                         session.add(KnowledgeChunk(
                             document_id=self._generate_document_id(),
                             title=f"{filename} - Part {j+1}",
@@ -314,12 +318,14 @@ class KnowledgeIndexer:
                     chunks = self.text_splitter.split_documents(loader.load())
                     
                     filename = os.path.basename(file_path)
-                    for j, chunk in enumerate(chunks):
+                    kept = [(j, c) for j, c in enumerate(chunks) if c.page_content.strip()]
+                    vectors = await asyncio.to_thread(
+                        self.embedder.embed_documents,
+                        [c.page_content.strip() for _, c in kept],
+                    )
+                    for (j, chunk), vector in zip(kept, vectors):
                         content = chunk.page_content.strip()
-                        if not content: continue
 
-                        vector = self._get_embedding(content)
-                        
                         new_chunk = KnowledgeChunk(
                             document_id=self._generate_document_id(),
                             title=f"{filename} - Part {j+1}",
