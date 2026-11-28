@@ -11,7 +11,7 @@
   {
     "id": "intel-engine",
     "check": "http_json",
-    "url": "http://intel-engine.railway.internal:8000/health"
+    "url": "http://intel-engine.railway.internal:3003/health"
   },
   { "id": "portfolio", "check": "http_json", "url": "https://aazucena.com/api/health" },
   { "id": "analytics", "check": "http_json", "url": "https://analytics.example.com/api/health" }
