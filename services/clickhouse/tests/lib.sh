@@ -25,6 +25,7 @@ CH_ADMIN_USER=admin
 CH_ADMIN_PASSWORD=test-admin-pass
 CH_INGEST_PASSWORD=test-ingest-pass
 CH_VIEWER_PASSWORD=test-viewer-pass
+CH_CONTENT_WRITER_PASSWORD=test-content-writer-pass
 
 ch_build() {
   docker build -q -t "$CH_IMAGE" "$CH_ROOT" >/dev/null
@@ -63,6 +64,7 @@ ch_start() {
     -e CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT=1 \
     -e CLICKHOUSE_INGEST_PASSWORD="$CH_INGEST_PASSWORD" \
     -e CLICKHOUSE_VIEWER_PASSWORD="$CH_VIEWER_PASSWORD" \
+    -e CLICKHOUSE_CONTENT_WRITER_PASSWORD="$CH_CONTENT_WRITER_PASSWORD" \
     "$image" >/dev/null || return 1
   # The entrypoint may start a temporary server for init scripts, then execs
   # the final server as PID 1; wait until PID 1 is the server and it answers.

@@ -21,8 +21,8 @@ out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply on an empty volume exited $rc: $out"
 ch_migrate status >/dev/null 2>&1; rc=$?
 [ "$rc" = 0 ] || fail "status after apply exited $rc"
-[ "$(rows analytics.schema_migrations)" = 9 ] || fail "schema_migrations has $(rows analytics.schema_migrations) rows, want 9"
-[ "$(recorded)" = "V001 V002 V003 V004 V005 V006 V007 V008 V009" ] || fail "recorded versions: $(recorded)"
+[ "$(rows analytics.schema_migrations)" = 10 ] || fail "schema_migrations has $(rows analytics.schema_migrations) rows, want 10"
+[ "$(recorded)" = "V001 V002 V003 V004 V005 V006 V007 V008 V009 V010" ] || fail "recorded versions: $(recorded)"
 for t in telemetry_events form_submissions raw_ingest; do
   exists "$t" || fail "analytics.$t missing after apply"
 done
@@ -32,8 +32,9 @@ as_user telemetry_ingest "$CH_INGEST_PASSWORD" \
 echo "ok: apply on an empty volume"
 
 # The committed column baseline equals a fresh generation.
-fresh="$(ch_query "SELECT table, name, type FROM system.columns WHERE database = 'analytics' AND table != 'schema_migrations' ORDER BY table, position FORMAT TSV")"
+fresh="$(ch_query "SELECT table, name, type FROM system.columns WHERE database = 'analytics' AND table NOT IN ('schema_migrations', 'content') ORDER BY table, position FORMAT TSV")"
 # V008 drops telemetry_events_buffer, which the baseline (V001) still creates.
+# content (V010) is newer than the baseline.
 baseline="$(grep -v '^telemetry_events_buffer	' "$root/migrations/baseline-columns.tsv")"
 if [ "$fresh" != "$baseline" ]; then
   diff <(echo "$fresh") <(echo "$baseline")
@@ -77,14 +78,14 @@ for cmd in status apply adopt; do
   [ "$rc" = 1 ] || fail "$cmd with failing queries exited $rc, want 1: $out"
   echo "$out" | grep -qE '^(pending|applied|adopted) ' && fail "$cmd with failing queries reported migrations: $out"
 done
-[ "$(rows analytics.schema_migrations)" = 9 ] || fail "a failed connection changed schema_migrations"
+[ "$(rows analytics.schema_migrations)" = 10 ] || fail "a failed connection changed schema_migrations"
 echo "ok: lost connection exits 1"
 
 # ── apply twice ──────────────────────────────────────────────────────────────
 out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "second apply exited $rc: $out"
 echo "$out" | grep -q '^applied V' && fail "second apply applied something: $out"
-[ "$(rows analytics.schema_migrations)" = 9 ] || fail "second apply changed schema_migrations"
+[ "$(rows analytics.schema_migrations)" = 10 ] || fail "second apply changed schema_migrations"
 echo "ok: apply twice"
 
 # ── rotation ─────────────────────────────────────────────────────────────────
@@ -123,14 +124,14 @@ out="$(ch_migrate adopt 2>&1)"; rc=$?
 echo "$out" | grep -q 'legacy shape kept: daily_performance_vitals' \
   || fail "adopt did not report the legacy daily_performance_vitals: $out"
 ch_migrate status >/dev/null 2>&1; rc=$?
-[ "$rc" = 2 ] || fail "status with V004..V009 pending exited $rc, want 2"
+[ "$rc" = 2 ] || fail "status with V004..V010 pending exited $rc, want 2"
 
 out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply after adopt exited $rc: $out"
 for t in form_submissions easter_egg_completions daily_egg_summary raw_ingest; do
   exists "$t" || fail "analytics.$t missing after adopt + apply"
 done
-[ "$(recorded)" = "V001 V002 V003 V004 V005 V006 V007 V008 V009" ] || fail "after apply: $(recorded)"
+[ "$(recorded)" = "V001 V002 V003 V004 V005 V006 V007 V008 V009 V010" ] || fail "after apply: $(recorded)"
 [ "$(ch_query "SELECT count() FROM analytics.telemetry_events WHERE sessionId = 'adopt-row'")" = 1 ] \
   || fail "the row inserted before adopt is gone"
 as_user telemetry_ingest "$CH_INGEST_PASSWORD" "INSERT INTO analytics.raw_ingest (event_type, raw_payload) VALUES ('test', '{}')" \

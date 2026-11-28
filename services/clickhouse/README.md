@@ -44,7 +44,7 @@ Every materialized view runs with `SQL SECURITY DEFINER` as `mv_definer`, a user
 
 ## 🔑 User passwords and rotation
 
-`migrate.sh apply` creates `telemetry_ingest` and `dashboard_viewer` and sets their passwords from `CLICKHOUSE_INGEST_PASSWORD` and `CLICKHOUSE_VIEWER_PASSWORD` (it aborts if either is unset). No password lives in the repo.
+`migrate.sh apply` creates `telemetry_ingest`, `dashboard_viewer` and `content_writer` (insert-only on `analytics.content`) and sets their passwords from `CLICKHOUSE_INGEST_PASSWORD`, `CLICKHOUSE_VIEWER_PASSWORD` and `CLICKHOUSE_CONTENT_WRITER_PASSWORD` (it aborts if any is unset). No password lives in the repo.
 
 The two previous passwords were committed in plaintext, and git history still holds them. To rotate:
 

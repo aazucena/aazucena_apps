@@ -313,7 +313,17 @@ export default function JourneyPage() {
                               // {isError && '▲ '}
                               {ev.event}
                             </div>
-                            <div className="truncate font-mono text-[13px]">{ev.url || EMPTY}</div>
+                            <div className="truncate font-mono text-[13px]">
+                              {ev.title || ev.url || EMPTY}
+                              {ev.title && ev.content_type && (
+                                <span className="text-muted-foreground"> · {ev.content_type}</span>
+                              )}
+                            </div>
+                            {ev.title && ev.url && (
+                              <div className="text-muted-foreground truncate font-mono text-xs">
+                                {ev.url}
+                              </div>
+                            )}
                             {data && (
                               <div className="text-muted-foreground truncate font-mono text-xs">
                                 {data}

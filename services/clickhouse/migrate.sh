@@ -13,8 +13,8 @@
 # Connection: CLICKHOUSE_USER, CLICKHOUSE_PASSWORD (read by clickhouse-client
 # from the environment, never put on the command line), CLICKHOUSE_HOST
 # (default localhost). User passwords: CLICKHOUSE_INGEST_PASSWORD,
-# CLICKHOUSE_VIEWER_PASSWORD. The server never runs this on its own; a
-# mismatch here never blocks startup.
+# CLICKHOUSE_VIEWER_PASSWORD, CLICKHOUSE_CONTENT_WRITER_PASSWORD. The server
+# never runs this on its own; a mismatch here never blocks startup.
 set -euo pipefail
 # A failed query inside $(...) stops the run instead of reading as empty.
 shopt -s inherit_errexit
@@ -135,9 +135,10 @@ precheck() {
 }
 
 ensure_users() {
-  local ingest viewer
+  local ingest viewer writer
   ingest="$(sql_literal "$CLICKHOUSE_INGEST_PASSWORD")"
   viewer="$(sql_literal "$CLICKHOUSE_VIEWER_PASSWORD")"
+  writer="$(sql_literal "$CLICKHOUSE_CONTENT_WRITER_PASSWORD")"
   # Sent on stdin so the passwords never appear in the process list.
   # CREATE ... IF NOT EXISTS keeps an existing user; ALTER sets the password,
   # so changing a variable and re-running apply rotates it.
@@ -146,6 +147,8 @@ CREATE USER IF NOT EXISTS telemetry_ingest IDENTIFIED WITH sha256_password BY ${
 ALTER USER telemetry_ingest IDENTIFIED WITH sha256_password BY ${ingest};
 CREATE USER IF NOT EXISTS dashboard_viewer IDENTIFIED WITH sha256_password BY ${viewer};
 ALTER USER dashboard_viewer IDENTIFIED WITH sha256_password BY ${viewer};
+CREATE USER IF NOT EXISTS content_writer IDENTIFIED WITH sha256_password BY ${writer};
+ALTER USER content_writer IDENTIFIED WITH sha256_password BY ${writer};
 SQL
 }
 
@@ -167,6 +170,7 @@ baseline_tables() { cut -f1 "$MIGRATIONS_DIR/baseline-columns.tsv" | sort -u; }
 cmd_apply() {
   : "${CLICKHOUSE_INGEST_PASSWORD:?CLICKHOUSE_INGEST_PASSWORD must be set}"
   : "${CLICKHOUSE_VIEWER_PASSWORD:?CLICKHOUSE_VIEWER_PASSWORD must be set}"
+  : "${CLICKHOUSE_CONTENT_WRITER_PASSWORD:?CLICKHOUSE_CONTENT_WRITER_PASSWORD must be set}"
   ensure_table
   local p f v t applied=0
   p="$(plan)"

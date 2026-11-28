@@ -13,11 +13,12 @@ LEGACY_IMAGE=clickhouse/clickhouse-server:24.12-alpine
 fail() { echo "FAIL: $*"; exit 1; }
 trap ch_down EXIT
 
-tables() { ch_query "SELECT name, engine FROM system.tables WHERE database = 'analytics' AND name != 'schema_migrations' ORDER BY name FORMAT TSV"; }
+tables() { ch_query "SELECT name, engine FROM system.tables WHERE database = 'analytics' AND name NOT IN ('schema_migrations', 'content') ORDER BY name FORMAT TSV"; }
 counts() {
   local t
   # Not the Buffer table: it mirrors telemetry_events and V008 drops it.
-  for t in $(ch_query "SELECT name FROM system.tables WHERE database = 'analytics' AND engine NOT IN ('MaterializedView', 'Buffer') AND name != 'schema_migrations' ORDER BY name"); do
+  # Nor content: V010 adds it after the legacy volume was made.
+  for t in $(ch_query "SELECT name FROM system.tables WHERE database = 'analytics' AND engine NOT IN ('MaterializedView', 'Buffer') AND name NOT IN ('schema_migrations', 'content') ORDER BY name"); do
     printf '%s\t%s\n' "$t" "$(ch_query "SELECT count() FROM analytics.$t")"
   done
 }

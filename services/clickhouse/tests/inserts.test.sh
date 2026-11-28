@@ -13,7 +13,7 @@ ch_up || fail "container did not start"
 
 # Apply everything before V008: copy the runner and migrations aside so the
 # buffer drop stays pending.
-docker exec "$CH_NAME" sh -c 'rm -rf /tmp/m && cp -r /opt/clickhouse-migrations /tmp/m && rm -f /tmp/m/migrations/V008__*.sql /tmp/m/migrations/V009__*.sql'
+docker exec "$CH_NAME" sh -c 'rm -rf /tmp/m && cp -r /opt/clickhouse-migrations /tmp/m && rm -f /tmp/m/migrations/V008__*.sql /tmp/m/migrations/V009__*.sql /tmp/m/migrations/V010__*.sql'
 out="$(docker exec "$CH_NAME" env MIGRATIONS_DIR=/tmp/m/migrations /tmp/m/migrate.sh apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply up to V007 exited $rc: $out"
 [ "$(ch_query "SELECT arrayStringConcat(groupArray(version), ' ') FROM (SELECT DISTINCT version FROM analytics.schema_migrations ORDER BY version)")" = "V001 V002 V003 V004 V005 V006 V007" ] \
