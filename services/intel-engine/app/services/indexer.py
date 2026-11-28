@@ -8,26 +8,95 @@ import hashlib
 import fnmatch
 import asyncio
 import requests
-from datetime import datetime
-from langchain_community.document_loaders import TextLoader, PyPDFLoader
+from datetime import datetime, timezone
+from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from sqlalchemy import text, select
+from sqlalchemy import text
+from sqlalchemy import text as sa_text
 from app.core.database import engine, AsyncSessionLocal, KnowledgeChunk
 from app.services.embedder import Embedder, VECTOR_COLUMN_DIMENSIONS, get_embedder
+from app.services.sources import classify_visibility, doc_title, doc_url
 
 GITHUB_REPO = os.getenv("GITHUB_REPO", "")
 GITHUB_BRANCH = os.getenv("GITHUB_BRANCH", "main")
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
+
+LEGACY_EMBEDDING_MODEL = "voyage-3"  # every vector before the model column came from it
+
+_splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=100)
+
+
+async def is_current(session, *, source: str, content_hash: str, model_id: str) -> bool:
+    """True when `source` is indexed at this hash by this model, with a visibility set."""
+    result = await session.execute(
+        text(
+            "SELECT 1 FROM knowledge_items WHERE source = :source AND file_hash = :hash "
+            "AND embedding_model = :model AND visibility IS NOT NULL LIMIT 1"
+        ),
+        {"source": source, "hash": content_hash, "model": model_id},
+    )
+    return result.first() is not None
+
+
+async def write_source(
+    session,
+    *,
+    source: str,
+    type: str,
+    title: str,
+    url: str | None,
+    visibility: str,
+    text: str,
+    content_hash: str,
+    metadata: dict,
+    embedder: Embedder,
+) -> int:
+    """Replace this model's rows for `source` with freshly embedded chunks.
+
+    Embeds every chunk before touching the table, so a failed embedding leaves
+    the old rows alone. Delete and insert share one transaction. Returns the
+    number of chunks written.
+    """
+    chunks = [c.strip() for c in _splitter.split_text(text) if c.strip()]
+    vectors = await asyncio.to_thread(embedder.embed_documents, chunks) if chunks else []
+    now = datetime.now(timezone.utc).replace(tzinfo=None)  # the columns are naive UTC
+    try:
+        await session.execute(
+            sa_text("DELETE FROM knowledge_items WHERE source = :source AND embedding_model = :model"),
+            {"source": source, "model": embedder.model_id},
+        )
+        stem = os.path.basename(source).lower().replace(".", "-")
+        for index, (content, vector) in enumerate(zip(chunks, vectors)):
+            session.add(KnowledgeChunk(
+                document_id=uuid.uuid4().hex[:24],
+                title=title,
+                slug=f"{stem}-{uuid.uuid4().hex[:8]}",
+                content=content,
+                source=source,
+                embedding=vector,
+                embedding_model=embedder.model_id,
+                visibility=visibility,
+                url=url,
+                extra_metadata={**metadata, "chunk": index},
+                type=type,
+                file_hash=content_hash,
+                locale="en",
+                created_at=now,
+                updated_at=now,
+                published_at=now,
+            ))
+        await session.commit()
+    except Exception:
+        await session.rollback()
+        raise
+    return len(chunks)
+
 
 class KnowledgeIndexer:
     def __init__(self):
         self._embedder: Embedder | None = None
         self.config_path = "intel.config.json"
         
-        self.text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=1000,
-            chunk_overlap=100
-        )
 
     @property
     def embedder(self) -> Embedder:
@@ -91,6 +160,28 @@ class KnowledgeIndexer:
             except Exception:
                 pass
 
+            for column in (
+                "embedding_model VARCHAR(128)",
+                "visibility VARCHAR(16)",
+                "url TEXT",
+            ):
+                await conn.execute(text(f"ALTER TABLE knowledge_items ADD COLUMN IF NOT EXISTS {column}"))
+
+            # Backfill without re-embedding: every earlier vector came from voyage-3.
+            await conn.execute(
+                text("UPDATE knowledge_items SET embedding_model = :model WHERE embedding_model IS NULL"),
+                {"model": LEGACY_EMBEDDING_MODEL},
+            )
+            untagged = await conn.execute(text(
+                "SELECT DISTINCT source FROM knowledge_items WHERE type = 'docs' AND visibility IS NULL"
+            ))
+            for (source,) in untagged.fetchall():
+                await conn.execute(
+                    text("UPDATE knowledge_items SET visibility = :visibility, url = :url "
+                         "WHERE type = 'docs' AND visibility IS NULL AND source = :source"),
+                    {"visibility": classify_visibility(source), "url": doc_url(source), "source": source},
+                )
+
             # A column of another width is left alone: the embedders are
             # limited to VECTOR_COLUMN_DIMENSIONS, and truncating would drop the index.
             result = await conn.execute(text(
@@ -120,14 +211,13 @@ class KnowledgeIndexer:
         escaped = escaped.replace(r'\*', '[^/]*')
         return re.compile(f'^{escaped}$')
 
-    async def index_github_docs(self, force: bool = False):
+    async def index_github_docs(self, force: bool = False, embedder: Embedder | None = None):
         """Fetches docs from GitHub and indexes them directly in memory — no disk writes."""
         if not GITHUB_REPO:
             print("⚠️ [Indexer] GITHUB_REPO not set — skipping GitHub sync")
             return
 
-        from langchain_core.documents import Document
-
+        embedder = embedder or self.embedder
         config = self._load_config()
         include_patterns = config.get("include", ["docs/**/*.md"])
         exclude_patterns = config.get("exclude", [])
@@ -187,52 +277,26 @@ class KnowledgeIndexer:
                     file_content = base64.b64decode(resp_json["content"]).decode("utf-8")
                     content_hash = hashlib.md5(file_content.encode("utf-8")).hexdigest()
 
-                    if not force:
-                        stmt = select(KnowledgeChunk).where(
-                            KnowledgeChunk.source == path,
-                            KnowledgeChunk.file_hash == content_hash
-                        ).limit(1)
-                        result = await session.execute(stmt)
-                        if result.scalars().first():
-                            total_skipped += 1
-                            continue
+                    if not force and await is_current(
+                        session, source=path, content_hash=content_hash, model_id=embedder.model_id
+                    ):
+                        total_skipped += 1
+                        continue
 
                     print(f"📂 [{i+1}/{len(doc_files)}] Processing: {path}")
 
-                    await session.execute(
-                        text("DELETE FROM knowledge_items WHERE source = :source"),
-                        {"source": path}
+                    total_indexed += await write_source(
+                        session,
+                        source=path,
+                        type="docs",
+                        title=doc_title(file_content, path),
+                        url=doc_url(path),
+                        visibility=classify_visibility(path),
+                        text=file_content,
+                        content_hash=content_hash,
+                        metadata={"source": path},
+                        embedder=embedder,
                     )
-
-                    doc = Document(page_content=file_content, metadata={"source": path})
-                    chunks = self.text_splitter.split_documents([doc])
-                    filename = os.path.basename(path)
-
-                    kept = [(j, c) for j, c in enumerate(chunks) if c.page_content.strip()]
-                    vectors = await asyncio.to_thread(
-                        self.embedder.embed_documents,
-                        [c.page_content.strip() for _, c in kept],
-                    )
-                    for (j, chunk), vector in zip(kept, vectors):
-                        content = chunk.page_content.strip()
-                        session.add(KnowledgeChunk(
-                            document_id=self._generate_document_id(),
-                            title=f"{filename} - Part {j+1}",
-                            slug=f"{filename.lower().replace('.', '-')}-{uuid.uuid4().hex[:6]}",
-                            content=content,
-                            source=path,
-                            embedding=vector,
-                            extra_metadata=chunk.metadata,
-                            type="docs",
-                            file_hash=content_hash,
-                            locale="en",
-                            created_at=datetime.utcnow(),
-                            updated_at=datetime.utcnow(),
-                            published_at=datetime.utcnow()
-                        ))
-                        total_indexed += 1
-
-                    await session.commit()
                 except Exception as e:
                     print(f"   └─ ❌ FAILED {path}: {type(e).__name__}: {e}")
                     await session.rollback()
@@ -249,8 +313,9 @@ class KnowledgeIndexer:
 
         print(f"🏁 GITHUB SYNC COMPLETE. Indexed: {total_indexed}, Skipped: {total_skipped}")
 
-    async def index_docs_folder(self, docs_path: str, force: bool = False):
+    async def index_docs_folder(self, docs_path: str, force: bool = False, embedder: Embedder | None = None):
         """Scans, chunks, and indexes files based on configuration."""
+        embedder = embedder or self.embedder
         config = self._load_config()
         include_patterns = config.get("include", ["docs/**/*.md"])
         exclude_patterns = config.get("exclude", [])
@@ -289,62 +354,34 @@ class KnowledgeIndexer:
                     current_sources.append(rel_source)
                     file_hash = self._get_file_hash(file_path)
 
-                    # Check if already indexed with same hash
-                    if not force:
-                        stmt = select(KnowledgeChunk).where(
-                            KnowledgeChunk.source == rel_source,
-                            KnowledgeChunk.file_hash == file_hash
-                        ).limit(1)
-                        result = await session.execute(stmt)
-                        existing = result.scalars().first()
-                        if existing:
-                            total_skipped += 1
-                            continue
+                    if not force and await is_current(
+                        session, source=rel_source, content_hash=file_hash, model_id=embedder.model_id
+                    ):
+                        total_skipped += 1
+                        continue
 
                     print(f"📂 [{i+1}/{len(valid_files)}] Processing: {rel_source}")
-                    
-                    # Clear old chunks for THIS file if re-indexing
-                    await session.execute(
-                        text("DELETE FROM knowledge_items WHERE source = :source"),
-                        {"source": rel_source}
-                    )
 
-                    # Load document
                     if file_path.endswith(".pdf"):
-                        loader = PyPDFLoader(file_path)
+                        pages = await asyncio.to_thread(PyPDFLoader(file_path).load)
+                        file_text = "\n\n".join(page.page_content for page in pages)
                     else:
-                        loader = TextLoader(file_path, encoding='utf-8')
-                        
-                    chunks = self.text_splitter.split_documents(loader.load())
-                    
-                    filename = os.path.basename(file_path)
-                    kept = [(j, c) for j, c in enumerate(chunks) if c.page_content.strip()]
-                    vectors = await asyncio.to_thread(
-                        self.embedder.embed_documents,
-                        [c.page_content.strip() for _, c in kept],
-                    )
-                    for (j, chunk), vector in zip(kept, vectors):
-                        content = chunk.page_content.strip()
-
-                        new_chunk = KnowledgeChunk(
-                            document_id=self._generate_document_id(),
-                            title=f"{filename} - Part {j+1}",
-                            slug=f"{filename.lower().replace('.', '-')}-{uuid.uuid4().hex[:6]}",
-                            content=content,
-                            source=rel_source,
-                            embedding=vector,
-                            extra_metadata=chunk.metadata,
-                            type="docs",
-                            file_hash=file_hash,
-                            locale="en",
-                            created_at=datetime.utcnow(),
-                            updated_at=datetime.utcnow(),
-                            published_at=datetime.utcnow()
+                        file_text = await asyncio.to_thread(
+                            lambda: open(file_path, encoding="utf-8").read()
                         )
-                        session.add(new_chunk)
-                        total_indexed += 1
-                    
-                    await session.commit()
+
+                    total_indexed += await write_source(
+                        session,
+                        source=rel_source,
+                        type="docs",
+                        title=doc_title(file_text, rel_source),
+                        url=doc_url(rel_source),
+                        visibility=classify_visibility(rel_source),
+                        text=file_text,
+                        content_hash=file_hash,
+                        metadata={"source": rel_source},
+                        embedder=embedder,
+                    )
                 except Exception as e:
                     print(f"   └─ ❌ FAILED {file_path}: {e}")
                     await session.rollback()

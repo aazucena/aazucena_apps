@@ -57,6 +57,9 @@ class KnowledgeChunk(Base):
     extra_metadata = Column(JSON, name="metadata") 
     embedding = Column(Vector(1024)) # Matches voyage-3
     file_hash = Column(String(64), nullable=True) # MD5/SHA hash of the original file
+    embedding_model = Column(String(128), nullable=True) # model that made `embedding`
+    visibility = Column(String(16), nullable=True) # 'public' or 'internal'
+    url = Column(Text, nullable=True) # link to the source page
     
     # Strapi v5 Audit & Localization
     locale = Column(String(255), default="en")
