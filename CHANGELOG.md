@@ -39,6 +39,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(analytics)_ Report the websocket broadcast under its canonical id
 - _(intel-engine)_ Sign ai telemetry and pulse every five minutes
 - _(cms)_ Sign the heartbeat and report it as cms every five minutes
 - _(intel-bridge)_ Keep check messages off the public health and status pages
