@@ -13,7 +13,7 @@ This service provides the high-performance OLAP (Online Analytical Processing) b
 - **Engine:** ClickHouse Server 26.8 LTS, one pinned tag (`26.8.49.6-alpine`) in `Dockerfile` and `compose.yml`. Move both together; never `latest`.
 - **Interface:** `clickhouse-connect` (Python) / HTTP (Port 8123)
 - **Memory:** `memory.xml` caps the server process at 1.5 GB (`max_server_memory_usage`) inside a 2 GB container limit.
-- **Inserts:** the ingest route inserts straight into `telemetry_events` with async inserts (`async_insert=1`, `wait_for_async_insert=1`). The old Buffer table is gone (`V008`).
+- **Inserts:** the ingest route inserts straight into `telemetry_events` with async inserts (`async_insert=1`, `wait_for_async_insert=0`). The old Buffer table is gone (`V008`).
 
 ## 📁 Key Files
 
@@ -85,6 +85,8 @@ To restore onto an empty server (no `analytics` database):
 
 `migrate.sh apply` creates `telemetry_ingest`, `dashboard_viewer` and `content_writer` (insert-only on `analytics.content`) and sets their passwords from `CLICKHOUSE_INGEST_PASSWORD`, `CLICKHOUSE_VIEWER_PASSWORD` and `CLICKHOUSE_CONTENT_WRITER_PASSWORD` (it aborts if any is unset). No password lives in the repo.
 
+This section is for rotations after adoption (`migrate.sh` is on the 26.8 image and `adopt` has run). Before adoption, rotate by hand: runbook step 1 below.
+
 The two previous passwords were committed in plaintext, and git history still holds them. To rotate:
 
 1. Set `CLICKHOUSE_INGEST_PASSWORD` and `CLICKHOUSE_VIEWER_PASSWORD` to new values on the Railway service.
@@ -97,9 +99,18 @@ The two previous passwords were committed in plaintext, and git history still ho
 
 ## 🧭 Owner runbook: moving production onto this setup
 
-Do these in order. Steps 1 to 4 change nothing in the schema; step 6 does.
+Do these in order. Step 1 changes users and one grant; the schema changes only in step 6.
 
-1. **Rotate both passwords now.** The old `telemetry_ingest` and `dashboard_viewer` passwords are in git history. Follow "User passwords and rotation" above.
+1. **Rotate both passwords now, by hand, on the current 24.12 image.** `migrate.sh` is not on that image and `apply` would refuse the unadopted volume, so do not use the rotation section yet. Run `clickhouse-client` on the Railway service as the admin user:
+
+   ```sql
+   ALTER USER telemetry_ingest IDENTIFIED WITH sha256_password BY '<new ingest password>';
+   ALTER USER dashboard_viewer IDENTIFIED WITH sha256_password BY '<new viewer password>';
+   GRANT INSERT ON analytics.telemetry_events TO telemetry_ingest;
+   ```
+
+   Then set the new values as `CLICKHOUSE_INGEST_PASSWORD` and `CLICKHOUSE_VIEWER_PASSWORD` on the Railway service and in the analytics app's Vercel environment, and redeploy analytics. The `GRANT` closes the gap for step 5: the new ingest route writes `telemetry_events` as `telemetry_ingest`, so it can deploy before the image switch. The later `apply` (step 6) keeps passwords and grants in sync with these variables.
+
 2. **Send the production schema dump before any migration runs:** `SHOW CREATE TABLE` for every table in `analytics`, `system.users`, `system.grants`, and rows and bytes per table (`system.parts`, active parts). Say how the ClickHouse service deploys on Railway (auto from a branch, or manual). `adopt` stops safely when production's `form_submissions` has the shape script 06 made, so the dump settles that first.
 3. **Set up backups.** Create the Railway bucket and its credentials, set the `BACKUP_S3_*` variables, add a Railway cron service that runs `backup.sh` daily on this image, and pick `BACKUP_RETENTION_DAYS`. Run one backup by hand and check the `.complete` object exists.
 4. **Set the Railway memory limit to about 2 GB** (the 1.5 GB cap in `memory.xml` sits inside it) and set `CLICKHOUSE_CONTENT_WRITER_PASSWORD` on the ClickHouse service.
