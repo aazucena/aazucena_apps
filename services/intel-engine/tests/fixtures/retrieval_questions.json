@@ -1,0 +1,100 @@
+{
+  "questions": [
+    {
+      "id": "clickhouse-migrations",
+      "question": "How are ClickHouse migrations applied?",
+      "expected": ["services/clickhouse/README.md"]
+    },
+    {
+      "id": "plausible-removal",
+      "question": "Why was Plausible removed?",
+      "expected": ["docs/features/plausible-removal.md"]
+    },
+    {
+      "id": "intel-bridge-checks",
+      "question": "What does intel-bridge check?",
+      "expected": ["services/intel-bridge/README.md"]
+    },
+    {
+      "id": "websocket-emit",
+      "question": "How does the websocket service broadcast signals to the dashboards?",
+      "expected": ["services/websocket/README.md"]
+    },
+    {
+      "id": "inquiry-shades",
+      "question": "What does the SHADES analysis score in the inquiry firewall?",
+      "expected": ["docs/features/inquiry-firewall.md"]
+    },
+    {
+      "id": "persona-options",
+      "question": "Which personas can a visitor pick, and how does each change the navigation?",
+      "expected": ["docs/features/persona-selection.md"]
+    },
+    {
+      "id": "screenshot-animations",
+      "question": "How will portfolio screenshots avoid frames caught mid-animation?",
+      "expected": ["docs/features/screenshot-pipeline.md"]
+    },
+    {
+      "id": "release-flag-cache",
+      "question": "How long are feature flags cached before the portfolio sees a change?",
+      "expected": ["docs/features/release-control.md"]
+    },
+    {
+      "id": "embedder-gate",
+      "question": "When does the stack move from Voyage to an open embedding model?",
+      "expected": ["docs/features/retrieval-and-models.md"]
+    },
+    {
+      "id": "rin-os-minigame",
+      "question": "What is the retro minigame on the Rin OS authentication screen?",
+      "expected": ["docs/features/rin-os-auth.md"]
+    },
+    {
+      "id": "github-portfolio",
+      "question": "How will GitHub data appear in the portfolio?",
+      "expected": ["docs/features/github-integration.md"]
+    },
+    {
+      "id": "avra-license",
+      "question": "What license and distribution channels does the Avra design system use?",
+      "expected": ["docs/features/avra-distribution.md"]
+    },
+    {
+      "id": "strapi-role",
+      "question": "Which role did Aldrin hold at Lickly?",
+      "expected": [],
+      "draft": true
+    },
+    {
+      "id": "strapi-project",
+      "question": "What is one of the featured portfolio projects about?",
+      "expected": [],
+      "draft": true
+    },
+    {
+      "id": "strapi-post",
+      "question": "What does a published blog post cover?",
+      "expected": [],
+      "draft": true
+    },
+    {
+      "id": "strapi-service",
+      "question": "Which service does Aldrin offer to clients?",
+      "expected": [],
+      "draft": true
+    },
+    {
+      "id": "strapi-about",
+      "question": "What does the about page say about Aldrin?",
+      "expected": [],
+      "draft": true
+    },
+    {
+      "id": "strapi-project-2",
+      "question": "What is a second portfolio project built with?",
+      "expected": [],
+      "draft": true
+    }
+  ]
+}
