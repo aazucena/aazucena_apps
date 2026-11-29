@@ -329,6 +329,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(intel-engine)_ Route its own model calls through the ai gateway
 - _(constants)_ Offer kimi and qwen next to claude in the chat catalogue
 - _(portfolio)_ Rin names and links the sources behind its answers
 - _(intel-engine)_ A comparison gate that decides the embedder switch
