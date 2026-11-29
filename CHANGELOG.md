@@ -8,6 +8,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### ♻️ Refactor
 
+- _(websocket)_ A testable server with config, json health and no html page
 - _(clickhouse)_ Renumber so the buffer drop comes last (V010)
 - _(intel-engine)_ Sage reads traffic from first-party telemetry
 - _(portfolio)_ Share the footer's platform icon map as PlatformIcon
