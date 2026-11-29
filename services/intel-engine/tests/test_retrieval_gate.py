@@ -160,3 +160,39 @@ def test_script_refuses_without_confirmation(capsys):
         sys.path.remove(scripts)
         sys.modules.pop("retrieval_gate", None)
     assert "bill" in capsys.readouterr().err.lower()
+
+
+async def test_script_searches_without_the_recency_boost(monkeypatch):
+    """Qwen's rows are all fresh during the gate, so a recency boost would bias the verdict."""
+    from unittest.mock import AsyncMock, MagicMock
+
+    import app.services.embedder as embedder_module
+    import app.services.indexer as indexer_module
+    import app.services.retriever as retriever_module
+    import app.services.strapi_source as strapi_module
+
+    class Named:
+        def __init__(self, model_id):
+            self.model_id = model_id
+
+    monkeypatch.setattr(embedder_module, "get_embedder", lambda name: Named(name))
+    monkeypatch.setattr(
+        indexer_module,
+        "indexer",
+        MagicMock(init_vector_store=AsyncMock(), index_github_docs=AsyncMock()),
+    )
+    monkeypatch.setattr(strapi_module, "index_strapi", AsyncMock())
+    search = AsyncMock(return_value=[{"source": "docs/a.md"}])
+    monkeypatch.setattr(retriever_module, "retriever", MagicMock(find_relevant_docs=search))
+
+    scripts = str(ENGINE_DIR / "scripts")
+    sys.path.insert(0, scripts)
+    try:
+        module = __import__("retrieval_gate")
+        questions = [Question("q1", "one", ("docs/a.md",), False)]
+        assert await module._run(questions) == 0
+    finally:
+        sys.path.remove(scripts)
+        sys.modules.pop("retrieval_gate", None)
+    assert search.await_count == 2
+    assert all(call.kwargs["recency_boost"] is False for call in search.await_args_list)

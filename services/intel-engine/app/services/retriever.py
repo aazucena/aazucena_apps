@@ -22,8 +22,13 @@ class KnowledgeRetriever:
         include_internal: bool = False,
         source_type: str | None = None,
         embedder: Embedder | None = None,
+        recency_boost: bool = True,
     ) -> List[Dict[str, Any]]:
-        """Search one embedding model's rows. Rin sees public rows only unless include_internal."""
+        """Search one embedding model's rows. Rin sees public rows only unless include_internal.
+
+        `recency_boost=False` orders by cosine distance alone; the retrieval gate
+        uses it so rows indexed today don't outrank older rows of the other model.
+        """
         embedder = embedder or self.embedder
         query_vector = await asyncio.to_thread(embedder.embed_query, query)
 
@@ -41,6 +46,7 @@ class KnowledgeRetriever:
 
         # Blended score: cosine distance minus a recency boost (max 0.1, decays to 0 over 30 days).
         # Ensures recently re-indexed content surfaces over stale chunks when similarity is close.
+        order_by = "blended_score" if recency_boost else "distance"
         search_query = text(f"""
             SELECT content, source, title, url, type, metadata,
                    (embedding <=> :vector) as distance,
@@ -49,7 +55,7 @@ class KnowledgeRetriever:
                    ) as blended_score
             FROM knowledge_items
             WHERE {" AND ".join(filters)}
-            ORDER BY blended_score ASC
+            ORDER BY {order_by} ASC
             LIMIT :limit
         """)
 

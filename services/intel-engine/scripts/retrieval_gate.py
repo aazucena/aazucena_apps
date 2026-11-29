@@ -31,9 +31,10 @@ async def _run(questions) -> int:
         await indexer.index_github_docs(embedder=embedder)
         await index_strapi(embedder=embedder)
 
+    # No recency boost: the gateway's rows are all indexed now, Voyage's are older.
     async def search(question: str, embedder) -> list[str]:
         rows = await retriever.find_relevant_docs(
-            question, top_k=5, include_internal=False, embedder=embedder
+            question, top_k=5, include_internal=False, embedder=embedder, recency_boost=False
         )
         return [row["source"] for row in rows]
 
