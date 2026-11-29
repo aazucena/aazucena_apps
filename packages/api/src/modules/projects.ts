@@ -5,10 +5,12 @@ import { transformProjects, DEFAULT_PROJECTS } from '../transformers/projects';
 import type { Project } from '@aazucena/types';
 
 /**
- * Fetch projects from Strapi CMS
+ * Fetch projects from Strapi CMS. Replies are cached in-process for 5 minutes;
+ * `{ fresh: true }` skips that cache (the knowledge export needs current rows).
  */
 export async function getProjects(
   displayFilter: 'all' | 'listed' | 'featured' | 'home' = 'all',
+  options: { fresh?: boolean } = {},
 ): Promise<Project[]> {
   try {
     const filters: any = {};
@@ -33,7 +35,7 @@ export async function getProjects(
         sort: ['sort:asc'],
         pagination: { pageSize: 100 },
       },
-      cache: 'force-cache',
+      cache: options.fresh ? 'no-store' : 'force-cache',
     });
 
     const validated = StrapiProjectsResponseSchema.parse(response);

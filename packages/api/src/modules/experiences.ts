@@ -5,9 +5,10 @@ import { transformExperiences, DEFAULT_EXPERIENCES } from '../transformers/exper
 import type { Experience } from '@aazucena/types';
 
 /**
- * Fetches all experiences from Strapi CMS
+ * Fetches all experiences from Strapi CMS. Replies are cached in-process for 5
+ * minutes; `{ fresh: true }` skips that cache (the knowledge export needs current rows).
  */
-export async function getExperiences(): Promise<Experience[]> {
+export async function getExperiences(options: { fresh?: boolean } = {}): Promise<Experience[]> {
   try {
     const response = await fetchStrapi('experiences', {
       query: {
@@ -25,7 +26,7 @@ export async function getExperiences(): Promise<Experience[]> {
           pageSize: 100,
         },
       },
-      cache: 'force-cache',
+      cache: options.fresh ? 'no-store' : 'force-cache',
     });
 
     const validatedData = StrapiExperiencesResponseSchema.parse(response);

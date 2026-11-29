@@ -36,10 +36,11 @@ export const GET: APIRoute = async ({ request }) => {
 
   const [projects, posts, servicesData, experiences, about] = await Promise.all(
     [
-      getProjects("listed"),
+      // fresh: skip the in-process cache, which could still list a just-hidden project.
+      getProjects("listed", { fresh: true }),
       getPosts(),
       getServices(),
-      getExperiences(),
+      getExperiences({ fresh: true }),
       getAbout(),
     ],
   );

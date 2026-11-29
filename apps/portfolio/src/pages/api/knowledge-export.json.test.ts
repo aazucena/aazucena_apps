@@ -65,7 +65,9 @@ describe("GET /api/knowledge-export.json", () => {
     const res = await call("secret");
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
-    expect(api.getProjects).toHaveBeenCalledWith("listed");
+    // The in-process Strapi cache could hold a project hidden minutes ago.
+    expect(api.getProjects).toHaveBeenCalledWith("listed", { fresh: true });
+    expect(api.getExperiences).toHaveBeenCalledWith({ fresh: true });
     const body = await res.json();
     expect(body.entries).toHaveLength(1);
     expect(body.entries[0].url).toBe("/projects/atlas");
