@@ -40,6 +40,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(analytics)_ Resume the live feed when a session starts
 - _(analytics)_ Report a failed broadcast to sentry, not as a down health row
 - _(websocket)_ Exit within ten seconds even if close hangs
 - _(websocket)_ Emit to one room only, with a constant-time secret and a size cap

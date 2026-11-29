@@ -286,6 +286,9 @@ importers:
       eslint-config-next:
         specifier: 16.4.6
         version: 16.4.6(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
+      socket.io:
+        specifier: ^4.8.4
+        version: 4.8.4
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -25223,11 +25226,11 @@ snapshots:
       '@babel/eslint-parser': 7.28.6(@babel/core@7.29.13)(eslint@9.39.4(jiti@2.7.0))
       '@babel/preset-react': 7.28.5(@babel/core@7.29.13)
       eslint: 9.39.4(jiti@2.7.0)
-      eslint-config-airbnb: 19.0.4(eslint-plugin-import@2.32.0)(eslint-plugin-jsx-a11y@6.10.2(eslint@9.39.4(jiti@2.7.0)))(eslint-plugin-react-hooks@4.6.2(eslint@9.39.4(jiti@2.7.0)))(eslint-plugin-react@7.37.5(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0))
-      eslint-config-airbnb-base: 15.0.0(eslint-plugin-import@2.32.0)(eslint@9.39.4(jiti@2.7.0))
+      eslint-config-airbnb: 19.0.4(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(eslint-plugin-jsx-a11y@6.10.2(eslint@9.39.4(jiti@2.7.0)))(eslint-plugin-react-hooks@4.6.2(eslint@9.39.4(jiti@2.7.0)))(eslint-plugin-react@7.37.5(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0))
+      eslint-config-airbnb-base: 15.0.0(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0))
       eslint-config-prettier: 8.10.2(eslint@9.39.4(jiti@2.7.0))
-      eslint-config-react-app: 7.0.1(@babel/plugin-syntax-flow@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-react-jsx@7.28.6(@babel/core@7.29.13))(eslint-import-resolver-webpack@0.13.11)(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
-      eslint-import-resolver-webpack: 0.13.11(eslint-plugin-import@2.32.0)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32))
+      eslint-config-react-app: 7.0.1(@babel/plugin-syntax-flow@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-react-jsx@7.28.6(@babel/core@7.29.13))(eslint-import-resolver-webpack@0.13.11(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32)))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
+      eslint-import-resolver-webpack: 0.13.11(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32))
       eslint-loader: 4.0.2(eslint@9.39.4(jiti@2.7.0))(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32))
       eslint-plugin-babel: 5.3.1(eslint@9.39.4(jiti@2.7.0))
       eslint-plugin-import: 2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-webpack@0.13.11)(eslint@9.39.4(jiti@2.7.0))
@@ -30739,7 +30742,7 @@ snapshots:
       eslint: 9.39.4(jiti@2.7.0)
       semver: 7.8.6
 
-  eslint-config-airbnb-base@15.0.0(eslint-plugin-import@2.32.0)(eslint@9.39.4(jiti@2.7.0)):
+  eslint-config-airbnb-base@15.0.0(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0)):
     dependencies:
       confusing-browser-globals: 1.0.11
       eslint: 9.39.4(jiti@2.7.0)
@@ -30748,10 +30751,10 @@ snapshots:
       object.entries: 1.1.9
       semver: 6.3.2
 
-  eslint-config-airbnb@19.0.4(eslint-plugin-import@2.32.0)(eslint-plugin-jsx-a11y@6.10.2(eslint@9.39.4(jiti@2.7.0)))(eslint-plugin-react-hooks@4.6.2(eslint@9.39.4(jiti@2.7.0)))(eslint-plugin-react@7.37.5(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0)):
+  eslint-config-airbnb@19.0.4(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(eslint-plugin-jsx-a11y@6.10.2(eslint@9.39.4(jiti@2.7.0)))(eslint-plugin-react-hooks@4.6.2(eslint@9.39.4(jiti@2.7.0)))(eslint-plugin-react@7.37.5(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0)):
     dependencies:
       eslint: 9.39.4(jiti@2.7.0)
-      eslint-config-airbnb-base: 15.0.0(eslint-plugin-import@2.32.0)(eslint@9.39.4(jiti@2.7.0))
+      eslint-config-airbnb-base: 15.0.0(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(eslint@9.39.4(jiti@2.7.0))
       eslint-plugin-import: 2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-webpack@0.13.11)(eslint@9.39.4(jiti@2.7.0))
       eslint-plugin-jsx-a11y: 6.10.2(eslint@9.39.4(jiti@2.7.0))
       eslint-plugin-react: 7.37.5(eslint@9.39.4(jiti@2.7.0))
@@ -30791,7 +30794,7 @@ snapshots:
     dependencies:
       eslint: 9.39.4(jiti@2.7.0)
 
-  eslint-config-react-app@7.0.1(@babel/plugin-syntax-flow@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-react-jsx@7.28.6(@babel/core@7.29.13))(eslint-import-resolver-webpack@0.13.11)(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3):
+  eslint-config-react-app@7.0.1(@babel/plugin-syntax-flow@7.29.7(@babel/core@7.29.13))(@babel/plugin-transform-react-jsx@7.28.6(@babel/core@7.29.13))(eslint-import-resolver-webpack@0.13.11(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32)))(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3):
     dependencies:
       '@babel/core': 7.29.13
       '@babel/eslint-parser': 7.28.6(@babel/core@7.29.13)(eslint@9.39.4(jiti@2.7.0))
@@ -30851,7 +30854,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint-import-resolver-webpack@0.13.11(eslint-plugin-import@2.32.0)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32)):
+  eslint-import-resolver-webpack@0.13.11(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32)):
     dependencies:
       debug: 3.2.7
       enhanced-resolve: 0.9.1
@@ -30884,14 +30887,14 @@ snapshots:
       schema-utils: 2.7.1
       webpack: 5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32)
 
-  eslint-module-utils@2.12.1(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-webpack@0.13.11)(eslint@9.39.4(jiti@2.7.0)):
+  eslint-module-utils@2.12.1(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-webpack@0.13.11(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32)))(eslint@9.39.4(jiti@2.7.0)):
     dependencies:
       debug: 3.2.7
     optionalDependencies:
       '@typescript-eslint/parser': 5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3)
       eslint: 9.39.4(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-import-resolver-webpack: 0.13.11(eslint-plugin-import@2.32.0)(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32))
+      eslint-import-resolver-webpack: 0.13.11(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32))
     transitivePeerDependencies:
       - supports-color
 
@@ -30966,7 +30969,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 9.39.4(jiti@2.7.0)
       eslint-import-resolver-node: 0.3.10
-      eslint-module-utils: 2.12.1(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-webpack@0.13.11)(eslint@9.39.4(jiti@2.7.0))
+      eslint-module-utils: 2.12.1(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint-import-resolver-node@0.3.10)(eslint-import-resolver-webpack@0.13.11(eslint-plugin-import@2.32.0(@typescript-eslint/parser@5.62.0(eslint@9.39.4(jiti@2.7.0))(typescript@5.9.3))(eslint@9.39.4(jiti@2.7.0)))(webpack@5.109.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(esbuild@0.27.7)(lightningcss@1.33.0)(postcss@8.5.32)))(eslint@9.39.4(jiti@2.7.0))
       hasown: 2.0.4
       is-core-module: 2.18.0
       is-glob: 4.0.3

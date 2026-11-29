@@ -6,13 +6,11 @@ import { useRouter } from 'next/navigation';
 import { Shield, Eye, EyeOff } from '@aazucena/icons';
 import { Button, Input, Panel, PanelBody, PanelHeader } from '@aazucena/ui';
 import { useInertOutside } from '@/hooks/useInertOutside';
-import { announceSessionStarted } from '@/lib/realtime-events';
+import { LAST_LOGIN_KEY, announceSessionStarted } from '@/lib/realtime-events';
 import { ThemeToggle } from './ThemeToggle';
 import { IntegrityBadge } from './IntegrityBadge';
 
 const noopSubscribe = () => () => {};
-
-const LAST_LOGIN_KEY = 'az_last_login';
 
 function formatLastLogin(iso: string): string {
   const diff = Date.now() - new Date(iso).getTime();
