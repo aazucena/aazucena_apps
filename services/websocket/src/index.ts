@@ -1,7 +1,12 @@
-console.log('🌐 Starting AZUCENA_LYTICS Infrastructure Services...');
+import { loadConfig } from './config';
+import { createRealtimeServer } from './server';
 
-// 1. Start the Socket.IO Broadcast Bridge
-import './bridge';
+const config = loadConfig(process.env);
+const server = createRealtimeServer(config);
 
-// 2. Start the System Integrity Heartbeat Monitor
+server.listen(config.port).then((port) => {
+  console.log(`[WS] listening on ${port} (${config.env})`);
+});
+
+// System Integrity Heartbeat Monitor
 import './heartbeat';
