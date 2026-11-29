@@ -104,6 +104,17 @@ describe("renderMarkdown", () => {
     }
   });
 
+  it("renders a cited relative link as a link", () => {
+    expect(renderMarkdown("[Atlas](/projects/atlas)")).toContain(
+      '<a href="/projects/atlas">Atlas</a>',
+    );
+  });
+
+  it("still drops a javascript: link", () => {
+    const html = renderMarkdown("[Atlas](javascript:alert(1))");
+    expect(html).not.toMatch(/href="[^"]*script/i);
+  });
+
   it("keeps query strings in links intact", () => {
     expect(renderMarkdown("[t](https://a.test/?a=1&b=2)")).toContain(
       'href="https://a.test/?a=1&amp;b=2"',

@@ -23,8 +23,18 @@ export async function fetchRagContext(query: string): Promise<string> {
     );
     if (!res.ok) return "";
     const { results } = await res.json();
-    return (results as Array<{ source: string; content: string }>)
-      .map((r) => `SOURCE: ${r.source}\n${r.content}`)
+    return (
+      results as Array<{
+        source: string;
+        content: string;
+        title?: string | null;
+        url?: string | null;
+      }>
+    )
+      .map((r) => {
+        const label = r.title && r.url ? `${r.title} (${r.url})` : r.source;
+        return `SOURCE: ${label}\n${r.content}`;
+      })
       .join("\n\n");
   } catch {
     return "";

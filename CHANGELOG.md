@@ -327,6 +327,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(intel-engine)_ A comparison gate that decides the embedder switch
 - _(intel-engine)_ Index the public cms content next to the docs
 - _(portfolio)_ Export public cms content as plain text for the knowledge index
 - _(intel-engine)_ Search one model at a time and return public sources with links
