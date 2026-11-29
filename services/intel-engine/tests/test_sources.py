@@ -13,6 +13,11 @@ from app.services.sources import classify_visibility, doc_title, doc_url
         ("docs/CONTEXT.md", "public"),
         ("services/clickhouse/README.md", "public"),
         ("docs/securityless.md", "public"),
+        ("docs/SECURITY_CHECKLIST.md", "internal"),
+        ("docs/security-notes.md", "internal"),
+        ("docs/ecosystem/10-security-deployment.md", "internal"),
+        ("docs/notes.security.md", "internal"),
+        ("docs/insecurity.md", "public"),
     ],
 )
 def test_classify_visibility(path, expected):

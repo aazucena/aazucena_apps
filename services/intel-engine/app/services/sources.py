@@ -8,11 +8,15 @@ INTERNAL_PREFIXES = ("docs/incidents/", "docs/audits/")
 
 
 def classify_visibility(path: str) -> Literal["public", "internal"]:
-    """Incidents, audits, SECURITY.md and any `security` path segment stay internal."""
+    """Incidents, audits, SECURITY.md, any `security` path segment and any file
+    name with the word `security` (split on `_`, `-` and `.`) stay internal."""
     normalized = path.replace("\\", "/").lstrip("/")
     if normalized.startswith(INTERNAL_PREFIXES) or normalized == "SECURITY.md":
         return "internal"
     if any(segment.lower() == "security" for segment in normalized.split("/")):
+        return "internal"
+    stem = os.path.splitext(os.path.basename(normalized))[0]
+    if "security" in re.split(r"[_.-]", stem.lower()):
         return "internal"
     return "public"
 
