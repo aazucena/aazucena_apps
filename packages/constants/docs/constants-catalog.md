@@ -420,18 +420,20 @@ localStorage.removeItem(STORAGE_KEYS.AUTH_TOKEN);
 ## 🤖 AI
 
 **Files:** `ai.ts`, `ai-models.ts`
-**Purpose:** the Claude model catalogue, the AI price table (USD per 1M tokens), neural map
+**Purpose:** the chat model catalogue, the AI price table (USD per 1M tokens), neural map
 configuration. Prices are checked against the Vercel AI Gateway model list.
 
-### CLAUDE_MODELS
+### CHAT_MODELS
 
-The chat models the apps offer, in role order.
+The chat models the apps offer, in role order, Claude first within a role. All go through the Vercel AI Gateway.
 
-| ID                            | Name              | Role    | Input | Output |
-| ----------------------------- | ----------------- | ------- | ----- | ------ |
-| `anthropic/claude-opus-5.5`   | Claude Opus 5.5   | deep    | 4.00  | 20.00  |
-| `anthropic/claude-sonnet-5.5` | Claude Sonnet 5.5 | default | 2.00  | 10.00  |
-| `anthropic/claude-haiku-5.5`  | Claude Haiku 5.5  | fast    | 0.10  | 0.50   |
+| ID                            | Name              | Provider   | Role    | Input | Output |
+| ----------------------------- | ----------------- | ---------- | ------- | ----- | ------ |
+| `anthropic/claude-opus-5.5`   | Claude Opus 5.5   | anthropic  | deep    | 4.00  | 20.00  |
+| `anthropic/claude-sonnet-5.5` | Claude Sonnet 5.5 | anthropic  | default | 2.00  | 10.00  |
+| `moonshotai/kimi-k3.1-pro`    | Kimi K3.1 Pro     | moonshotai | default | 2.00  | 10.00  |
+| `anthropic/claude-haiku-5.5`  | Claude Haiku 5.5  | anthropic  | fast    | 0.10  | 0.50   |
+| `alibaba/qwen3.8-flash`       | Qwen 3.8 Flash    | alibaba    | fast    | 0.15  | 0.47   |
 
 `DEFAULT_CHAT_MODEL` is Sonnet 5.5. `isChatModel(id)` checks an id against this list; the
 analytics chat route rejects anything else.
@@ -441,8 +443,7 @@ analytics chat route rejects anything else.
 ### MODEL_PRICES, priceFor, isPriced
 
 `MODEL_PRICES` holds the catalogue plus retired models (Claude 4.x and 3.x, OpenAI, Google, Voyage
-embeddings, `local/brain`), so stored history still gets a cost. Retired models are priced, never
-offered. `priceFor(model)` looks an id up case-insensitively and returns `{ in: 0, out: 0 }` for an
+embeddings, `local/brain`), so stored history still gets a cost. Retired models are priced, never offered. The Qwen embedding model (`alibaba/qwen3-embedding-0.6b`) is priced so embedding spend gets a cost. `priceFor(model)` looks an id up case-insensitively and returns `{ in: 0, out: 0 }` for an
 unknown id; `isPriced(model)` tells you whether it was known.
 
 **Example:**
@@ -455,10 +456,11 @@ const cost = calculateAiCost(DEFAULT_CHAT_MODEL, 500_000, 250_000);
 console.log(`Cost: $${cost.toFixed(4)}`); // Cost: $3.5000
 ```
 
-**Adding a model:** add it to `CLAUDE_MODELS` in `src/ai-models.ts` with its gateway id and price.
-The catalogue test in `packages/utils/src/__tests__/ai-models.test.ts` checks it is priced.
-`services/intel-engine` (Python) sets its own model (`claude-haiku-4-5-20251001`) outside the
-catalogue.
+**Adding a model:** add it to `CHAT_MODELS` in `src/ai-models.ts` with its gateway id, its
+`provider` (the id's prefix) and the price from the gateway list. The catalogue test
+(`packages/utils/src/__tests__/ai-models.test.ts`) checks that every catalogue model is priced and
+that `provider` matches the id. `services/intel-engine` (Python) configures its model with
+`ENGINE_CHAT_MODEL`, outside this catalogue.
 
 ---
 

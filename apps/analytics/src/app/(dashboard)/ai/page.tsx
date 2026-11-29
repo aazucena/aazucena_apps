@@ -14,7 +14,7 @@ import {
   Skeleton,
   Textarea,
 } from '@aazucena/ui';
-import { CLAUDE_MODELS, DEFAULT_CHAT_MODEL, type ChatModelId } from '@aazucena/constants';
+import { CHAT_MODELS, DEFAULT_CHAT_MODEL, type ChatModelId } from '@aazucena/constants';
 import { cn } from '@/lib/utils';
 import { MarkdownRenderer } from '@/components/common/MarkdownRenderer';
 import { useDispatch, useSelector } from 'react-redux';
@@ -101,7 +101,7 @@ function AiTerminalContent() {
   }, [q, isLoading, isMounted, sendQuery, searchParams, router]);
 
   const liveIdx = messages[messages.length - 1]?.role === 'assistant' ? messages.length - 1 : -1;
-  const activeModel = CLAUDE_MODELS.find((m) => m.id === selectedModel);
+  const activeModel = CHAT_MODELS.find((m) => m.id === selectedModel);
   const isDisabled = isLoading || (isMounted && !activeConversationId);
 
   const renderMessage = (m: (typeof messages)[number]) => {
@@ -273,7 +273,7 @@ function AiTerminalContent() {
                 onChange={(e) => setSelectedModel(e.target.value as ChatModelId)}
                 className="border border-rule-strong h-control-sm rounded-control text-foreground focus-visible:outline-signal bg-transparent px-3 text-sm outline-none focus-visible:outline-1"
               >
-                {CLAUDE_MODELS.map((model) => (
+                {CHAT_MODELS.map((model) => (
                   <option key={model.id} value={model.id} className="bg-panel">
                     {model.name} · {model.role}
                   </option>
@@ -378,7 +378,7 @@ function AiTerminalContent() {
               onChange={(e) => setSelectedModel(e.target.value as ChatModelId)}
               className="border border-rule-strong h-control rounded-control text-foreground focus-visible:outline-signal bg-transparent px-3 text-sm outline-none focus-visible:outline-1"
             >
-              {CLAUDE_MODELS.map((model) => (
+              {CHAT_MODELS.map((model) => (
                 <option key={model.id} value={model.id} className="bg-panel">
                   {model.name} · {model.role}
                 </option>

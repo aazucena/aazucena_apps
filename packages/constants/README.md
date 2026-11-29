@@ -411,28 +411,30 @@ localStorage.removeItem(STORAGE_KEYS.TERMINAL_HISTORY);
 
 ### 4. ai.ts and ai-models.ts
 
-**Purpose:** the Claude model catalogue (the chat models the apps offer), the price table every AI
+**Purpose:** the chat model catalogue (the chat models the apps offer), the price table every AI
 cost is computed from, and neural map configuration. Prices are USD per 1,000,000 tokens, checked
 against the Vercel AI Gateway model list (`https://ai-gateway.vercel.sh/v1/models`).
 
-**Chat models (`CLAUDE_MODELS`):**
+**Chat models (`CHAT_MODELS`):**
 
-| ID                            | Name              | Role    | Input | Output |
-| ----------------------------- | ----------------- | ------- | ----- | ------ |
-| `anthropic/claude-opus-5.5`   | Claude Opus 5.5   | deep    | 4.00  | 20.00  |
-| `anthropic/claude-sonnet-5.5` | Claude Sonnet 5.5 | default | 2.00  | 10.00  |
-| `anthropic/claude-haiku-5.5`  | Claude Haiku 5.5  | fast    | 0.10  | 0.50   |
+| ID                            | Name              | Provider   | Role    | Input | Output |
+| ----------------------------- | ----------------- | ---------- | ------- | ----- | ------ |
+| `anthropic/claude-opus-5.5`   | Claude Opus 5.5   | anthropic  | deep    | 4.00  | 20.00  |
+| `anthropic/claude-sonnet-5.5` | Claude Sonnet 5.5 | anthropic  | default | 2.00  | 10.00  |
+| `moonshotai/kimi-k3.1-pro`    | Kimi K3.1 Pro     | moonshotai | default | 2.00  | 10.00  |
+| `anthropic/claude-haiku-5.5`  | Claude Haiku 5.5  | anthropic  | fast    | 0.10  | 0.50   |
+| `alibaba/qwen3.8-flash`       | Qwen 3.8 Flash    | alibaba    | fast    | 0.15  | 0.47   |
 
 **Key Exports:**
 
-- `CLAUDE_MODELS`, `ChatModelId`, `ModelRole`, `ModelPrice`
+- `CHAT_MODELS` (`CLAUDE_MODELS` is a deprecated alias), `ChatModelId`, `ModelRole`, `ModelProvider`, `ModelPrice`
 - `DEFAULT_CHAT_MODEL` (`anthropic/claude-sonnet-5.5`)
 - `SAVINGS_BASELINE_MODEL` (`anthropic/claude-opus-5.5`): savings are measured against the deep tier.
   The analytics ingest stores `cost_usd` and `savings_usd` per event when it arrives, so rows from
   before the 2026-11 catalogue keep the old baseline (Opus 4.7) and old prices; totals that span that
   date step down for the same usage.
 - `MODEL_PRICES`: the catalogue plus retired models (Claude 4.x and 3.x, OpenAI, Google, Voyage
-  embeddings), so history still gets a cost. Retired models are priced, never offered.
+  embeddings), so history still gets a cost. Retired models are priced, never offered. The Qwen embedding model (`alibaba/qwen3-embedding-0.6b`) is priced so embedding spend gets a cost.
 - `isChatModel(id)`, `priceFor(model)` (case-insensitive; unknown ids cost 0), `isPriced(model)`
 - `NEURAL_MAP_FALLBACK_NODES`
 
@@ -440,20 +442,21 @@ Cost maths lives in `@aazucena/utils`: `calculateAiCost(model, inputTokens, outp
 `calculateAiSavings(...)`. The analytics chat route accepts only catalogue ids (`resolveChatModel`
 in `@aazucena/utils`).
 
-**Adding a model:** add it to `CLAUDE_MODELS` in `src/ai-models.ts` with its gateway id and the
-price from the gateway list. The catalogue test (`packages/utils/src/__tests__/ai-models.test.ts`)
-checks that every catalogue model is priced. `services/intel-engine` (Python) sets its own model
-(`claude-haiku-4-5-20251001`) outside this catalogue.
+**Adding a model:** add it to `CHAT_MODELS` in `src/ai-models.ts` with its gateway id, its
+`provider` (the id's prefix) and the price from the gateway list. The catalogue test
+(`packages/utils/src/__tests__/ai-models.test.ts`) checks that every catalogue model is priced and
+that `provider` matches the id. `services/intel-engine` (Python) configures its model with
+`ENGINE_CHAT_MODEL`, outside this catalogue.
 
 **Example:**
 
 ```typescript
-import { CLAUDE_MODELS, DEFAULT_CHAT_MODEL } from '@aazucena/constants';
+import { CHAT_MODELS, DEFAULT_CHAT_MODEL } from '@aazucena/constants';
 import { calculateAiCost } from '@aazucena/utils';
 
 const cost = calculateAiCost(DEFAULT_CHAT_MODEL, 500_000, 250_000);
 console.log(`Cost: $${cost.toFixed(4)}`); // Cost: $3.5000
-const options = CLAUDE_MODELS.map((m) => `${m.name} · ${m.role}`);
+const options = CHAT_MODELS.map((m) => `${m.name} · ${m.role}`);
 ```
 
 ---
@@ -803,7 +806,7 @@ const snowParticles = initializeParticleSystem('snow');
 
 ```typescript
 // ✅ GOOD - Named imports (tree-shakeable)
-import { ROUTES, STORAGE_KEYS, CLAUDE_MODELS } from '@aazucena/constants';
+import { ROUTES, STORAGE_KEYS, CHAT_MODELS } from '@aazucena/constants';
 
 // ❌ BAD - Namespace import (includes entire module)
 import * as Constants from '@aazucena/constants';

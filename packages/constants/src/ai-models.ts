@@ -1,12 +1,12 @@
 /**
- * [Constants] : Claude_Model_Catalogue
+ * [Constants] : Chat_Model_Catalogue
  * The one list of chat models the apps offer, and the price table every AI cost is computed from.
  * Prices are USD per 1,000,000 tokens, checked against the Vercel AI Gateway model list
  * (https://ai-gateway.vercel.sh/v1/models) on 2026-11-20.
  *
- * To add a model: add it to CLAUDE_MODELS with its gateway id and price; the catalogue test
- * (packages/utils/src/__tests__/ai-models.test.ts) checks it is priced.
- * services/intel-engine (Python) sets its own model (claude-haiku-4-5-20251001) outside this list.
+ * To add a model: add it to CHAT_MODELS with its gateway id, provider (the id's prefix) and price;
+ * the catalogue test (packages/utils/src/__tests__/ai-models.test.ts) checks it is priced.
+ * services/intel-engine (Python) configures its model with ENGINE_CHAT_MODEL, outside this list.
  */
 
 export type ModelRole = 'deep' | 'default' | 'fast';
@@ -17,36 +17,60 @@ export interface ModelPrice {
   out: number;
 }
 
+/** The gateway id's prefix. */
+export type ModelProvider = 'anthropic' | 'moonshotai' | 'alibaba';
+
 export interface ChatModel {
   id: string;
+  provider: ModelProvider;
   name: string;
   role: ModelRole;
   price: ModelPrice;
 }
 
-/** The chat models the apps offer, in role order: deep, default, fast. */
-export const CLAUDE_MODELS = [
+/** The chat models the apps offer, in role order: deep, default, fast (Claude first within a role). */
+export const CHAT_MODELS = [
   {
     id: 'anthropic/claude-opus-5.5',
+    provider: 'anthropic',
     name: 'Claude Opus 5.5',
     role: 'deep',
     price: { in: 4.0, out: 20.0 },
   },
   {
     id: 'anthropic/claude-sonnet-5.5',
+    provider: 'anthropic',
     name: 'Claude Sonnet 5.5',
     role: 'default',
     price: { in: 2.0, out: 10.0 },
   },
   {
+    id: 'moonshotai/kimi-k3.1-pro',
+    provider: 'moonshotai',
+    name: 'Kimi K3.1 Pro',
+    role: 'default',
+    price: { in: 2.0, out: 10.0 },
+  },
+  {
     id: 'anthropic/claude-haiku-5.5',
+    provider: 'anthropic',
     name: 'Claude Haiku 5.5',
     role: 'fast',
     price: { in: 0.1, out: 0.5 },
   },
+  {
+    id: 'alibaba/qwen3.8-flash',
+    provider: 'alibaba',
+    name: 'Qwen 3.8 Flash',
+    role: 'fast',
+    price: { in: 0.15, out: 0.47 },
+  },
 ] as const satisfies readonly ChatModel[];
 
-export type ChatModelId = (typeof CLAUDE_MODELS)[number]['id'];
+export type ChatModelId = (typeof CHAT_MODELS)[number]['id'];
+
+/** @deprecated Use CHAT_MODELS. */
+export const CLAUDE_MODELS = CHAT_MODELS;
 
 export const DEFAULT_CHAT_MODEL: ChatModelId = 'anthropic/claude-sonnet-5.5';
 
@@ -83,17 +107,19 @@ const LEGACY_PRICES: Record<string, ModelPrice> = {
   'voyage-multimodal-3': { in: 0.12, out: 0 },
   'voyage-finance-2': { in: 0.12, out: 0 },
   'voyage-law-2': { in: 0.12, out: 0 },
+  // Alibaba — embeddings only (no output tokens)
+  'alibaba/qwen3-embedding-0.6b': { in: 0.01, out: 0 },
   // Local
   'local/brain': { in: 0, out: 0 },
 };
 
 /** Every priced model: the catalogue first, then legacy ids. Keys are lower-case. */
 export const MODEL_PRICES: Readonly<Record<string, ModelPrice>> = {
-  ...Object.fromEntries(CLAUDE_MODELS.map((m) => [m.id, m.price])),
+  ...Object.fromEntries(CHAT_MODELS.map((m) => [m.id, m.price])),
   ...LEGACY_PRICES,
 };
 
-const CHAT_MODEL_IDS: ReadonlySet<string> = new Set(CLAUDE_MODELS.map((m) => m.id));
+const CHAT_MODEL_IDS: ReadonlySet<string> = new Set(CHAT_MODELS.map((m) => m.id));
 
 export function isChatModel(id: unknown): id is ChatModelId {
   return typeof id === 'string' && CHAT_MODEL_IDS.has(id);

@@ -1,4 +1,5 @@
 import {
+  CHAT_MODELS,
   CLAUDE_MODELS,
   DEFAULT_CHAT_MODEL,
   SAVINGS_BASELINE_MODEL,
@@ -9,14 +10,51 @@ import {
 import { describe, expect, it } from 'vitest';
 import { calculateAiCost, calculateAiSavings } from '../math';
 
-describe('Claude model catalogue', () => {
-  it('offers three Claude models, one per role', () => {
-    expect(CLAUDE_MODELS.map((m) => m.role)).toEqual(['deep', 'default', 'fast']);
-    for (const m of CLAUDE_MODELS) expect(m.id.startsWith('anthropic/')).toBe(true);
+describe('Chat model catalogue', () => {
+  it('keeps one Claude model per role, in role order', () => {
+    const claude = CHAT_MODELS.filter((m) => m.provider === 'anthropic');
+    expect(claude.map((m) => m.role)).toEqual(['deep', 'default', 'fast']);
+  });
+
+  it('offers Kimi and Qwen through the gateway', () => {
+    expect(CHAT_MODELS.find((m) => m.id === 'moonshotai/kimi-k3.1-pro')).toMatchObject({
+      role: 'default',
+      price: { in: 2.0, out: 10.0 },
+    });
+    expect(CHAT_MODELS.find((m) => m.id === 'alibaba/qwen3.8-flash')).toMatchObject({
+      role: 'fast',
+      price: { in: 0.15, out: 0.47 },
+    });
+  });
+
+  it('lists the models in role order, Claude first within a role', () => {
+    expect(CHAT_MODELS.map((m) => m.name)).toEqual([
+      'Claude Opus 5.5',
+      'Claude Sonnet 5.5',
+      'Kimi K3.1 Pro',
+      'Claude Haiku 5.5',
+      'Qwen 3.8 Flash',
+    ]);
+  });
+
+  it('derives each provider from the gateway id', () => {
+    for (const m of CHAT_MODELS) expect(m.id.startsWith(`${m.provider}/`)).toBe(true);
+  });
+
+  it('keeps Claude Sonnet as the default chat model', () => {
+    expect(DEFAULT_CHAT_MODEL).toBe('anthropic/claude-sonnet-5.5');
+  });
+
+  it('prices the qwen embedding model', () => {
+    expect(priceFor('alibaba/qwen3-embedding-0.6b')).toEqual({ in: 0.01, out: 0 });
+  });
+
+  it('keeps CLAUDE_MODELS as a deprecated alias', () => {
+    expect(CLAUDE_MODELS).toBe(CHAT_MODELS);
   });
 
   it('prices every catalogue model', () => {
-    for (const m of CLAUDE_MODELS) {
+    for (const m of CHAT_MODELS) {
       expect(isPriced(m.id)).toBe(true);
       expect(priceFor(m.id)).toEqual(m.price);
     }

@@ -138,10 +138,10 @@ const duration = ANIMATION_TIMING.SECTION_TRANSITION;
 **Best for:** Related constants from same module.
 
 ```typescript
-import { CLAUDE_MODELS, DEFAULT_CHAT_MODEL, priceFor } from '@aazucena/constants';
+import { CHAT_MODELS, DEFAULT_CHAT_MODEL, priceFor } from '@aazucena/constants';
 
 const defaultPrice = priceFor(DEFAULT_CHAT_MODEL);
-const labels = CLAUDE_MODELS.map((m) => `${m.name} · ${m.role}`);
+const labels = CHAT_MODELS.map((m) => `${m.name} · ${m.role}`);
 ```
 
 **Pros:**
@@ -325,10 +325,10 @@ function formatMetric(metric: MetricKey, value: number): string {
 **Use Case:** Derive values from base constants.
 
 ```typescript
-import { CLAUDE_MODELS } from '@aazucena/constants';
+import { CHAT_MODELS } from '@aazucena/constants';
 
 // Compute model efficiency (tokens per dollar) for the chat models
-const MODEL_EFFICIENCY = CLAUDE_MODELS.reduce(
+const MODEL_EFFICIENCY = CHAT_MODELS.reduce(
   (acc, { id: model, price: pricing }) => {
     const avgCostPer1M = (pricing.in + pricing.out) / 2;
     const tokensPerDollar = 1_000_000 / avgCostPer1M;
@@ -536,7 +536,7 @@ const customCounts = {
 **Pattern:** Use constants to generate complex objects.
 
 ```typescript
-import { CLAUDE_MODELS, priceFor } from '@aazucena/constants';
+import { CHAT_MODELS, priceFor } from '@aazucena/constants';
 
 interface ModelMetadata {
   provider: string;
@@ -560,7 +560,7 @@ function createModelMetadata(modelKey: string): ModelMetadata {
 }
 
 // Generate metadata for all models
-const allModels = CLAUDE_MODELS.map((m) => createModelMetadata(m.id));
+const allModels = CHAT_MODELS.map((m) => createModelMetadata(m.id));
 ```
 
 ---
@@ -684,7 +684,7 @@ function createHealthCheckMiddleware() {
 ### Test Pattern 1: Constant Value Tests
 
 ```typescript
-import { ROUTES, STORAGE_KEYS, CLAUDE_MODELS } from '@aazucena/constants';
+import { ROUTES, STORAGE_KEYS, CHAT_MODELS } from '@aazucena/constants';
 
 describe('Constants Integrity', () => {
   test('ROUTES should have unique values', () => {
@@ -700,9 +700,9 @@ describe('Constants Integrity', () => {
     });
   });
 
-  test('CLAUDE_MODELS ids follow provider/model format', () => {
-    CLAUDE_MODELS.forEach(({ id }) => {
-      expect(id).toMatch(/^anthropic\/[\w.-]+$/);
+  test('CHAT_MODELS ids follow provider/model format', () => {
+    CHAT_MODELS.forEach(({ id }) => {
+      expect(id).toMatch(/^[a-z]+\/[\w.-]+$/);
     });
   });
 });
