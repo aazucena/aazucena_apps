@@ -116,7 +116,7 @@ Pin every package exactly, bring FastAPI, uvicorn, pydantic, SQLAlchemy, LangCha
 
 ## Owner decision (2026-11-27): repo docs in Rin's answers
 
-Rin may quote and link the repo's docs to visitors, linked to GitHub, **except** incident write-ups (`docs/incidents/**`), audits (`docs/audits/**`) and security notes (`SECURITY.md`, anything under a `security` path). Those stay in the index for intel-engine's own use but are filtered out of what `/knowledge/search` returns to Rin (a `visibility` field on each chunk: `public` or `internal`). Doc chunks carry a GitHub URL at `main` as their source link.
+Rin may quote and link the repo's docs to visitors, linked to GitHub, **except** incident write-ups (`docs/incidents/**`), audits (`docs/audits/**`) and security notes (`SECURITY.md`, anything under a `security` path, any file whose name has the word `security`, such as `SECURITY_CHECKLIST.md`). Those stay in the index for intel-engine's own use but are filtered out of what `/knowledge/search` returns to Rin (a `visibility` field on each chunk: `public` or `internal`). Doc chunks carry a GitHub URL at `main` as their source link.
 
 ## Calls made after the builder check (author's, for the owner to check)
 
