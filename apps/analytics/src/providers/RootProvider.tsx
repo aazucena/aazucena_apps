@@ -4,9 +4,7 @@ import { MotionConfig } from 'framer-motion';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
 import { ReduxStoreProvider } from '@/store';
-import { SocketProvider } from './SocketProvider';
 import { ConfirmationProvider } from './ConfirmationProvider';
-import { useSocketListener } from '@/hooks/useSocketListener';
 import { TelemetryProvider } from '@aazucena/context/telemetry';
 import { Toaster } from '@aazucena/ui';
 import { NewFormWatcher } from '@/components/common/NewFormWatcher';
@@ -16,11 +14,6 @@ const telemetryConfig = {
   secretKey: process.env.ANALYTICS_SECRET_KEY,
   defaultPollingInterval: 30000, // 30s (was 15s — too aggressive on constrained hardware)
 };
-
-function SocketListener() {
-  useSocketListener();
-  return null;
-}
 
 export function RootProvider({ children }: { children: React.ReactNode }) {
   // TanStack Query Client
@@ -45,14 +38,11 @@ export function RootProvider({ children }: { children: React.ReactNode }) {
       <TelemetryProvider config={telemetryConfig}>
         <ReduxStoreProvider>
           <QueryClientProvider client={queryClient}>
-            <SocketProvider>
-              <ConfirmationProvider>
-                <SocketListener />
-                <NewFormWatcher />
-                {children}
-                <Toaster richColors closeButton />
-              </ConfirmationProvider>
-            </SocketProvider>
+            <ConfirmationProvider>
+              <NewFormWatcher />
+              {children}
+              <Toaster richColors closeButton />
+            </ConfirmationProvider>
             {/* DevTools: only bundled and rendered in development */}
             {process.env.NODE_ENV === 'development' && (
               <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-right" />

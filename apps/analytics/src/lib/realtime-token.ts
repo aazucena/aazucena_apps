@@ -1,6 +1,7 @@
 import { createHmac } from 'node:crypto';
+import { REALTIME_ROOMS } from './realtime-rooms';
 
-export const REALTIME_ROOMS = ['visitors', 'health', 'ai', 'activity'] as const;
+export { REALTIME_ROOMS };
 export const TOKEN_TTL_S = 300;
 
 /**

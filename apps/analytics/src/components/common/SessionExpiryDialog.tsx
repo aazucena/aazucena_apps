@@ -13,6 +13,7 @@ import {
   Button,
 } from '@aazucena/ui';
 import { clearAllHistory } from '@/store';
+import { useRealtime } from '@/providers/SocketProvider';
 import { SESSION_WARN_MS, formatRemaining, readClientExpiry } from '@/lib/session';
 
 /** Screen-reader wording, read once when the dialog opens. */
@@ -31,6 +32,7 @@ function spokenRemaining(ms: number): string {
 export function SessionExpiryDialog() {
   const router = useRouter();
   const dispatch = useDispatch();
+  const { disconnect } = useRealtime();
   const [remaining, setRemaining] = useState<number | null>(null);
   const [pending, setPending] = useState<'renew' | 'signout' | null>(null);
   const [renewFailed, setRenewFailed] = useState(false);
@@ -77,10 +79,11 @@ export function SessionExpiryDialog() {
   const signOut = useCallback(async () => {
     setPending('signout');
     dispatch(clearAllHistory());
+    disconnect();
     await fetch('/api/auth', { method: 'DELETE' }).catch(() => undefined);
     setPending(null);
     router.refresh();
-  }, [dispatch, router]);
+  }, [dispatch, disconnect, router]);
 
   return (
     <AlertDialog open={open}>

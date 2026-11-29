@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useQueryClient } from '@tanstack/react-query';
 import { RootState, toggleLiveMode, clearAllHistory } from '@/store';
 import { useConfirmation } from '@/providers/ConfirmationProvider';
+import { useRealtime } from '@/providers/SocketProvider';
 
 // --- Menu rows ---
 
@@ -40,6 +41,7 @@ export function AdminMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
   const dispatch = useDispatch();
+  const { disconnect } = useRealtime();
   const queryClient = useQueryClient();
   const isLive = useSelector((state: RootState) => state.dashboard.status.isLive);
   const { confirm } = useConfirmation();
@@ -51,6 +53,7 @@ export function AdminMenu() {
 
   const handleTerminateSession = async () => {
     dispatch(clearAllHistory());
+    disconnect();
     await fetch('/api/auth', { method: 'DELETE' });
     router.refresh(); // re-runs AuthGate on the server — cookie gone → overlay appears
   };

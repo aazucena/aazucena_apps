@@ -9,6 +9,7 @@ import { useNotifications } from '@/hooks/useNotifications';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from './ThemeToggle';
 import { AdminMenu } from './AdminMenu';
+import { RealtimeStatus } from './RealtimeStatus';
 import { SYSTEM_NAV, INTELLIGENCE_NAV } from './Sidebar';
 
 function pageName(pathname: string): string {
@@ -63,6 +64,8 @@ export function Header() {
           />
           {isLive ? 'CORE_OPERATIONAL' : 'CORE_SUSPENDED'}
         </button>
+
+        <RealtimeStatus />
 
         <div className="text-muted-foreground hidden items-center gap-2 xl:flex">
           <ClockCircle size={14} />

@@ -1,11 +1,12 @@
 import { AuthGate } from '@/components/common/AuthGate';
 import { CommandPalette } from '@/components/common/CommandPalette';
+import { RealtimeBoundary } from '@/components/common/RealtimeBoundary';
 import { Header } from '@/components/common/Header';
 import { Sidebar } from '@/components/common/Sidebar';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
-    <>
+    <RealtimeBoundary>
       <AuthGate />
       <CommandPalette />
       <div className="flex h-screen w-full overflow-hidden">
@@ -23,6 +24,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </main>
         </div>
       </div>
-    </>
+    </RealtimeBoundary>
   );
 }
