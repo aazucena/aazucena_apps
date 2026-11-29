@@ -4,6 +4,9 @@ import { fetchStrapi } from '../services/strapi';
 import { DEFAULT_SERVICES, transformServices } from '../transformers/services';
 import { StrapiServicesResponseSchema } from '../validators/services';
 
+/** What getServices returns when the CMS fails; compare by reference to tell an outage apart. */
+export { DEFAULT_SERVICES };
+
 export async function getServices(): Promise<ServicesData> {
   try {
     const response = await fetchStrapi('services', {

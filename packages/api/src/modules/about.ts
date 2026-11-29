@@ -4,6 +4,9 @@ import { StrapiAboutSchema } from '../validators/about';
 import { transformAbout, DEFAULT_ABOUT } from '../transformers/about';
 import type { AboutData } from '@aazucena/types';
 
+/** What getAbout returns when the CMS fails; compare by reference to tell an outage apart. */
+export { DEFAULT_ABOUT };
+
 /**
  * Fetch about section configuration
  */

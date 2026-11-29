@@ -1,6 +1,18 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 const api = vi.hoisted(() => ({
+  DEFAULT_SERVICES: {
+    services: [
+      {
+        id: 0,
+        title: "Default service",
+        shortDescription: "s",
+        description: "d",
+        features: [],
+      },
+    ],
+  },
+  DEFAULT_ABOUT: { tagline: "Default", descriptions: [], highlights: [] },
   getProjects: vi.fn(async () => [
     {
       id: 1,
@@ -57,5 +69,43 @@ describe("GET /api/knowledge-export.json", () => {
     const body = await res.json();
     expect(body.entries).toHaveLength(1);
     expect(body.entries[0].url).toBe("/projects/atlas");
+  });
+
+  it("leaves out services and about when the CMS is down and the defaults come back", async () => {
+    vi.stubEnv("INTEL_ENGINE_API_KEY", "secret");
+    api.getServices.mockResolvedValueOnce(api.DEFAULT_SERVICES as never);
+    api.getAbout.mockResolvedValueOnce(api.DEFAULT_ABOUT as never);
+    const body = await (await call("secret")).json();
+    const types = body.entries.map(
+      (e: { source_type: string }) => e.source_type,
+    );
+    expect(types).not.toContain("service");
+    expect(types).not.toContain("about");
+    expect(types).toContain("project");
+  });
+
+  it("exports services and about from the CMS", async () => {
+    vi.stubEnv("INTEL_ENGINE_API_KEY", "secret");
+    api.getServices.mockResolvedValueOnce({
+      services: [
+        {
+          id: 7,
+          title: "Real service",
+          shortDescription: "s",
+          description: "d",
+          features: [],
+        },
+      ],
+    } as never);
+    api.getAbout.mockResolvedValueOnce({
+      tagline: "Real",
+      descriptions: [],
+      highlights: [],
+    } as never);
+    const body = await (await call("secret")).json();
+    const types = body.entries.map(
+      (e: { source_type: string }) => e.source_type,
+    );
+    expect(types).toEqual(["project", "service", "about"]);
   });
 });

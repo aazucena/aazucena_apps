@@ -1,6 +1,8 @@
 import type { APIRoute } from "astro";
 import { timingSafeEqual } from "node:crypto";
 import {
+  DEFAULT_ABOUT,
+  DEFAULT_SERVICES,
   getAbout,
   getExperiences,
   getPosts,
@@ -42,12 +44,14 @@ export const GET: APIRoute = async ({ request }) => {
     ],
   );
 
+  // On a CMS failure getServices and getAbout return their defaults. Leaving
+  // those types out makes the engine keep its existing rows for them.
   const entries = buildKnowledgeEntries({
     projects,
     posts,
-    services: servicesData.services,
+    services: servicesData === DEFAULT_SERVICES ? [] : servicesData.services,
     experiences,
-    about,
+    about: about === DEFAULT_ABOUT ? null : about,
   });
   return Response.json({ entries }, { headers });
 };
