@@ -167,3 +167,28 @@ async def test_backfill_skips_rows_without_a_vector(db):
     await KnowledgeIndexer().init_vector_store()
     models = {r["slug"]: r["embedding_model"] for r in await _rows(db)}
     assert models == {"novec": None, "withvec": "voyage-3"}
+
+
+async def test_a_long_title_is_cut_to_the_strapi_column_width(db):
+    """Strapi creates knowledge_items with varchar(255) title and source columns."""
+    async with AsyncSessionLocal() as session:
+        await _write(session, FakeEmbedder("voyage-3"), title="T" * 300)
+    rows = await _rows(db)
+    assert rows
+    assert {len(row["title"]) for row in rows} == {255}
+    assert all(len(row["slug"]) <= 255 for row in rows)
+
+
+async def test_a_source_too_long_for_the_column_is_refused_before_embedding(db):
+    class Recording(FakeEmbedder):
+        calls = 0
+
+        def embed_documents(self, texts):
+            Recording.calls += 1
+            return super().embed_documents(texts)
+
+    async with AsyncSessionLocal() as session:
+        with pytest.raises(ValueError, match="255"):
+            await _write(session, Recording("voyage-3"), source="docs/" + "a" * 300 + ".md")
+    assert Recording.calls == 0
+    assert await _rows(db) == []

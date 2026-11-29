@@ -39,6 +39,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(intel-engine)_ A docs failure at boot no longer skips the strapi sync
 - _(intel-engine)_ One sync per target at a time, so overlapping syncs never duplicate chunks
 - _(intel-engine)_ The retrieval gate ranks by cosine distance without the recency boost
 - _(intel-engine)_ Build the gateway model lazily and never fall back to an openai key

@@ -24,6 +24,9 @@ GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 
 LEGACY_EMBEDDING_MODEL = "voyage-3"  # every vector before the model column came from it
 
+# Strapi creates knowledge_items with varchar(255) title, slug and source columns.
+STRAPI_STRING_MAX = 255
+
 _splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=100)
 
 
@@ -56,8 +59,12 @@ async def write_source(
 
     Embeds every chunk before touching the table, so a failed embedding leaves
     the old rows alone. Delete and insert share one transaction. Returns the
-    number of chunks written.
+    number of chunks written. A title longer than the Strapi column is cut; a
+    longer source is refused before anything is embedded, since it is the row's key.
     """
+    if len(source) > STRAPI_STRING_MAX:
+        raise ValueError(f"source is {len(source)} characters; the column holds {STRAPI_STRING_MAX}")
+    title = title[:STRAPI_STRING_MAX]
     chunks = [c.strip() for c in _splitter.split_text(text) if c.strip()]
     vectors = await asyncio.to_thread(embedder.embed_documents, chunks) if chunks else []
     if len(vectors) != len(chunks) or any(len(v) != VECTOR_COLUMN_DIMENSIONS for v in vectors):
@@ -77,7 +84,7 @@ async def write_source(
                     "AND file_hash IS DISTINCT FROM :hash"),
             {"source": source, "model": embedder.model_id, "hash": content_hash},
         )
-        stem = os.path.basename(source).lower().replace(".", "-")
+        stem = os.path.basename(source).lower().replace(".", "-")[: STRAPI_STRING_MAX - 9]
         for index, (content, vector) in enumerate(zip(chunks, vectors)):
             session.add(KnowledgeChunk(
                 document_id=uuid.uuid4().hex[:24],
