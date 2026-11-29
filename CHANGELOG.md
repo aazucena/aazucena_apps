@@ -39,6 +39,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(intel-engine)_ Docs whose file name has the word security stay internal
 - _(intel-engine)_ Cut titles to the 255-character strapi column and refuse longer sources
 - _(intel-engine)_ A docs failure at boot no longer skips the strapi sync
 - _(intel-engine)_ One sync per target at a time, so overlapping syncs never duplicate chunks

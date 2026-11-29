@@ -2,6 +2,7 @@
 import hashlib
 import logging
 import os
+from urllib.parse import urlsplit
 
 import httpx
 from sqlalchemy import text
@@ -16,10 +17,21 @@ logger = logging.getLogger(__name__)
 EXPORT_PATH = "/api/knowledge-export.json"
 SOURCE_TYPES = {"project", "post", "service", "experience", "about"}
 _REQUIRED_STRINGS = ("source_type", "key", "title", "url", "text")
+LOCAL_HOSTS = {"localhost", "127.0.0.1"}
 
 
 class StrapiSyncError(Exception):
     """The export could not be fetched or trusted; the index is left as it was."""
+
+
+def _check_portfolio_url(base_url: str) -> None:
+    """The engine sends its API key to this URL: https only, plain http for a local site."""
+    parts = urlsplit(base_url)
+    if parts.scheme == "https" and parts.hostname:
+        return
+    if parts.scheme == "http" and parts.hostname in LOCAL_HOSTS:
+        return
+    raise StrapiSyncError("PORTFOLIO_URL must be an https URL (plain http only for localhost or 127.0.0.1)")
 
 
 def _valid_entry(entry: object) -> bool:
@@ -84,6 +96,7 @@ async def _index_strapi(
     base_url = os.getenv("PORTFOLIO_URL", "")
     if not base_url:
         raise StrapiSyncError("PORTFOLIO_URL is not set")
+    _check_portfolio_url(base_url)
     api_key = os.getenv("INTEL_ENGINE_API_KEY", "")
 
     if http is None:
