@@ -7,6 +7,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse
 from contextlib import asynccontextmanager
 from app.core.database import reflect_db
 from app.services.indexer import indexer
+from app.services.strapi_source import index_strapi
 from app.core.brain import brain
 from app.api.router import api_router
 
@@ -58,6 +59,15 @@ async def lifespan(app: FastAPI):
         else:
             await indexer.index_docs_folder("/app/data")
         
+        # 5. Public CMS content, never fatal: the docs index stands without it.
+        if os.getenv("PORTFOLIO_URL"):
+            try:
+                print(f"📰 [Indexer] Strapi sync: {await index_strapi()}")
+            except Exception as e:
+                print(f"⚠️ [Indexer] Strapi sync failed, index left as it was: {type(e).__name__}: {e}")
+        else:
+            print("📰 [Indexer] PORTFOLIO_URL not set — skipping Strapi sync")
+
         print("✅ [Vector Store] Handshake Complete.")
     except Exception as e:
         print(f"❌ [Vector Store] FATAL INITIALIZATION ERROR: {e}")

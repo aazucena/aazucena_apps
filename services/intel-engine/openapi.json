@@ -530,7 +530,7 @@
     },
     "/knowledge/sync": {
       "post": {
-        "description": "Triggers a knowledge re-sync: GitHub in production, local /app/data in dev.\n\n`embedder` builds rows for that embedder instead of the current one, so a new\nmodel's rows can exist before it becomes current.",
+        "description": "Triggers a knowledge re-sync of the docs (GitHub in production, local /app/data in dev),\nthe public CMS content (the portfolio's knowledge export), or both.\n\n`embedder` builds rows for that embedder instead of the current one, so a new\nmodel's rows can exist before it becomes current.",
         "operationId": "sync_knowledge_knowledge_sync_post",
         "parameters": [
           {

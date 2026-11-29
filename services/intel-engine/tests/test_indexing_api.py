@@ -56,15 +56,35 @@ def test_sync_rejects_an_unknown_target_or_embedder(client, monkeypatch):
     indexing.indexer.index_github_docs.assert_not_awaited()
 
 
-def test_sync_strapi_is_not_available_yet(client):
-    response = client.post("/knowledge/sync", params={"target": "strapi"})
-    assert response.status_code == 422
-    assert "strapi sync not available yet" in response.text
-
-
 def test_sync_reports_an_embedder_that_cannot_start(client, monkeypatch):
     monkeypatch.setattr(indexing, "get_embedder", MagicMock(side_effect=EmbeddingError("needs AI_GATEWAY_API_KEY")))
     response = client.post("/knowledge/sync", params={"embedder": "gateway"})
     assert response.status_code == 400
     assert "AI_GATEWAY_API_KEY" in response.text
     indexing.indexer.index_github_docs.assert_not_awaited()
+
+
+def test_sync_strapi_queues_the_strapi_sync_only(client, monkeypatch):
+    run = AsyncMock()
+    monkeypatch.setattr(indexing, "index_strapi", run)
+    response = client.post("/knowledge/sync", params={"target": "strapi", "force": "true"})
+    assert response.status_code == 200
+    run.assert_awaited_once_with(force=True, embedder=None)
+    indexing.indexer.index_github_docs.assert_not_awaited()
+
+
+def test_sync_all_queues_docs_and_strapi_with_the_named_embedder(client, monkeypatch):
+    fake = object()
+    monkeypatch.setattr(indexing, "get_embedder", MagicMock(return_value=fake))
+    run = AsyncMock()
+    monkeypatch.setattr(indexing, "index_strapi", run)
+    assert client.post("/knowledge/sync", params={"embedder": "gateway"}).status_code == 200
+    indexing.indexer.index_github_docs.assert_awaited_once_with(force=False, embedder=fake)
+    run.assert_awaited_once_with(force=False, embedder=fake)
+
+
+def test_sync_docs_does_not_run_the_strapi_sync(client, monkeypatch):
+    run = AsyncMock()
+    monkeypatch.setattr(indexing, "index_strapi", run)
+    assert client.post("/knowledge/sync", params={"target": "docs"}).status_code == 200
+    run.assert_not_awaited()

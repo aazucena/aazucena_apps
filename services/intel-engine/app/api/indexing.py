@@ -5,6 +5,7 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException
 from app.services.embedder import EmbeddingError, get_embedder
 from app.services.indexer import indexer
 from app.services.retriever import retriever
+from app.services.strapi_source import index_strapi
 from app.api.schemas import KnowledgeSearchRequest, KnowledgeSyncResponse
 
 router = APIRouter()
@@ -30,20 +31,28 @@ async def sync_knowledge(
     target: Literal["docs", "strapi", "all"] = "all",
     embedder: Literal["voyage", "gateway"] | None = None,
 ):
-    """Triggers a knowledge re-sync: GitHub in production, local /app/data in dev.
+    """Triggers a knowledge re-sync of the docs (GitHub in production, local /app/data in dev),
+    the public CMS content (the portfolio's knowledge export), or both.
 
     `embedder` builds rows for that embedder instead of the current one, so a new
     model's rows can exist before it becomes current.
     """
-    if target == "strapi":
-        raise HTTPException(status_code=422, detail="strapi sync not available yet")
     try:
         chosen = get_embedder(embedder) if embedder else None
     except EmbeddingError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
+    if target == "strapi":
+        background_tasks.add_task(index_strapi, force=force, embedder=chosen)
+        return {"status": "indexing_queued", "target": "strapi"}
+
     if os.getenv("GITHUB_REPO"):
         background_tasks.add_task(indexer.index_github_docs, force=force, embedder=chosen)
-        return {"status": "indexing_queued", "target": "github"}
-    background_tasks.add_task(indexer.index_docs_folder, "/app/data", force=force, embedder=chosen)
-    return {"status": "indexing_queued", "target": "/app/data"}
+        docs_target = "github"
+    else:
+        background_tasks.add_task(indexer.index_docs_folder, "/app/data", force=force, embedder=chosen)
+        docs_target = "/app/data"
+    if target == "all":
+        background_tasks.add_task(index_strapi, force=force, embedder=chosen)
+        return {"status": "indexing_queued", "target": f"{docs_target}+strapi"}
+    return {"status": "indexing_queued", "target": docs_target}
