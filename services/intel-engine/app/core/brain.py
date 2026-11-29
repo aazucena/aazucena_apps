@@ -56,12 +56,7 @@ class IntelBrain:
         self.pool = None
         self.checkpointer = None
 
-        self.llm = get_chat_model(
-            self.config.temperature,
-            model=self.config.model,
-            max_tokens=self.config.max_tokens,
-            timeout=120.0,
-        )
+        self._llm = None
         
         # Expert Registry
         self.experts = [
@@ -474,6 +469,18 @@ class IntelBrain:
         try: rl_agent._send_step(state['trajectory_id'], state['steps_count'], {"experts": [e['id'] for e in active]}, "EXPERT_DISPATCHER", 0.4, state['session_id'], observation=observation)
         except: pass
         return {"expert_context": expert_context, "steps_count": state['steps_count'] + 1}
+
+    @property
+    def llm(self):
+        """Built on first use so importing the engine needs no gateway key."""
+        if self._llm is None:
+            self._llm = get_chat_model(
+                self.config.temperature,
+                model=self.config.model,
+                max_tokens=self.config.max_tokens,
+                timeout=120.0,
+            )
+        return self._llm
 
     async def node_retrieve_knowledge(self, state: AgentState):
         """Vector RAG."""
