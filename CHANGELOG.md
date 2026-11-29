@@ -345,6 +345,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(websocket)_ Close gracefully on sigterm
 - _(websocket)_ Token-only connections, room subscriptions and token refresh
 - _(websocket)_ A short-lived signed token shared by analytics and the service
 - _(intel-engine)_ Route its own model calls through the ai gateway
