@@ -38,7 +38,15 @@ export type RealtimeServer = {
   close(): Promise<void>;
 };
 
-export function createRealtimeServer(config: Config): RealtimeServer {
+export type RealtimeServerOptions = {
+  /** Milliseconds `close()` waits before dropping remaining connections. */
+  closeDeadlineMs?: number;
+};
+
+export function createRealtimeServer(
+  config: Config,
+  { closeDeadlineMs = CLOSE_DEADLINE_MS }: RealtimeServerOptions = {},
+): RealtimeServer {
   const httpServer = http.createServer((req, res) => {
     if (req.url === '/health' && req.method === 'GET') {
       res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -181,6 +189,8 @@ export function createRealtimeServer(config: Config): RealtimeServer {
     });
   });
 
+  let closing: Promise<void> | undefined;
+
   return {
     httpServer,
     io,
@@ -195,18 +205,20 @@ export function createRealtimeServer(config: Config): RealtimeServer {
       });
     },
     close() {
-      return new Promise((resolve) => {
+      // One shutdown, however many callers.
+      closing ??= new Promise<void>((resolve) => {
         // Tell every client first, so each sees 'io server disconnect' and
         // reconnects to the next instance instead of reading a dropped transport.
         io.disconnectSockets(true);
         // Keep-alive HTTP connections can hold the server open past the deadline.
-        const force = setTimeout(() => httpServer.closeAllConnections(), CLOSE_DEADLINE_MS);
+        const force = setTimeout(() => httpServer.closeAllConnections(), closeDeadlineMs);
         // io.close() also closes the underlying http server.
         io.close(() => {
           clearTimeout(force);
           resolve();
         });
       });
+      return closing;
     },
   };
 }

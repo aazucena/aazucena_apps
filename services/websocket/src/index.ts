@@ -1,5 +1,6 @@
 import { ConfigError, loadConfig } from './config';
 import { createRealtimeServer } from './server';
+import { createShutdown } from './shutdown';
 
 function fail(message: string): never {
   console.error(`[WS] ${message}`);
@@ -24,19 +25,7 @@ server.listen(config.port).then(
   (err: Error) => fail(`failed to listen: ${err.message}`),
 );
 
-let closing = false;
-function shutdown(signal: string) {
-  if (closing) return;
-  closing = true;
-  console.log(`[WS] ${signal} received, closing`);
-  server.close().then(
-    () => {
-      console.log('[WS] closed');
-      process.exit(0);
-    },
-    (err: Error) => fail(`failed to close: ${err.message}`),
-  );
-}
+const shutdown = createShutdown({ close: () => server.close(), exit: process.exit });
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
 
