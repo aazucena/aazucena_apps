@@ -27,3 +27,12 @@ describe('nextState', () => {
     expect(nextState('offline', 'connect')).toBe('live');
   });
 });
+
+describe('nextState on session_started', () => {
+  it('goes offline → connecting and leaves the other states alone', () => {
+    expect(nextState('offline', 'session_started')).toBe('connecting');
+    for (const from of ['connecting', 'live', 'reconnecting'] as const) {
+      expect(nextState(from, 'session_started')).toBe(from);
+    }
+  });
+});

@@ -13,6 +13,7 @@ import {
   Button,
 } from '@aazucena/ui';
 import { clearAllHistory } from '@/store';
+import { announceSessionStarted } from '@/lib/realtime-events';
 import { useRealtime } from '@/providers/SocketProvider';
 import { SESSION_WARN_MS, formatRemaining, readClientExpiry } from '@/lib/session';
 
@@ -68,6 +69,7 @@ export function SessionExpiryDialog() {
     try {
       const res = await fetch('/api/auth', { method: 'PATCH' });
       if (!res.ok) throw new Error(String(res.status));
+      announceSessionStarted();
       setRemaining(null);
     } catch {
       setRenewFailed(true);

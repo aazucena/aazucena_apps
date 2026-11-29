@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { io, type Socket } from 'socket.io-client';
 import { REALTIME_ROOMS } from '@/lib/realtime-rooms';
+import { SESSION_STARTED_EVENT } from '@/lib/realtime-events';
 import { nextState, type RealtimeEvent, type RealtimeState } from '@/lib/realtime-state';
 
 interface RealtimeValue {
@@ -54,6 +55,25 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
   const [socket, setSocket] = useState<Socket | null>(null);
   const [state, setState] = useState<RealtimeState>('connecting');
   const closeRef = useRef<() => void>(noop);
+  const stateRef = useRef<RealtimeState>(state);
+  // Bumping it re-runs the connect effect, which builds a fresh socket.
+  const [generation, setGeneration] = useState(0);
+
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  useEffect(() => {
+    const onSessionStarted = () => {
+      // Only an offline feed restarts; a live or connecting one keeps its socket.
+      if (stateRef.current !== 'offline') return;
+      setSocket(null);
+      setState((s) => nextState(s, 'session_started'));
+      setGeneration((g) => g + 1);
+    };
+    window.addEventListener(SESSION_STARTED_EVENT, onSessionStarted);
+    return () => window.removeEventListener(SESSION_STARTED_EVENT, onSessionStarted);
+  }, []);
 
   useEffect(() => {
     const WS_SERVER = process.env.NEXT_PUBLIC_WS_SERVER;
@@ -139,7 +159,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
       s.disconnect();
       closeRef.current = noop;
     };
-  }, []);
+  }, [generation]);
 
   const disconnect = useCallback(() => closeRef.current(), []);
 

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Shield, Eye, EyeOff } from '@aazucena/icons';
 import { Button, Input, Panel, PanelBody, PanelHeader } from '@aazucena/ui';
 import { useInertOutside } from '@/hooks/useInertOutside';
+import { announceSessionStarted } from '@/lib/realtime-events';
 import { ThemeToggle } from './ThemeToggle';
 import { IntegrityBadge } from './IntegrityBadge';
 
@@ -100,6 +101,7 @@ export function LoginOverlay() {
 
       localStorage.setItem(LAST_LOGIN_KEY, new Date().toISOString());
       // Re-render server component tree — AuthGate finds valid cookie → overlay unmounts
+      announceSessionStarted();
       router.refresh();
     } catch {
       setError({ code: 'NETWORK_ERROR', message: 'Could not reach the auth service.' });

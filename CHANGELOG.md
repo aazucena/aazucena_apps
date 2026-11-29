@@ -347,6 +347,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(analytics)_ A live feed that reconnects, refreshes its token and shows its state
 - _(analytics)_ Issue realtime tokens to logged-in sessions only
 - _(websocket)_ Close gracefully on sigterm
 - _(websocket)_ Token-only connections, room subscriptions and token refresh
