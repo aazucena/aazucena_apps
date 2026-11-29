@@ -40,38 +40,41 @@ async def lifespan(app: FastAPI):
     # Start heartbeat task
     heartbeat_task = asyncio.create_task(start_heartbeat())
     
+    # Each step is logged and never fatal, and a failed step never skips the next one.
     try:
         # 1. Initialize DB and pgVector extension
         print("🔗 [Database] Connecting to Postgres and ensuring pgvector...")
         await indexer.init_vector_store()
-        
+
         # 2. Reflect Strapi Schema for Librarian
         await reflect_db()
 
         # 3. Ensure Prompts Table & Defaults
         print("🧠 [Brain] Syncing Prompts Schema...")
         await brain.sync_prompts_to_strapi()
+        print("✅ [Vector Store] Handshake Complete.")
+    except Exception as e:
+        print(f"❌ [Vector Store] FATAL INITIALIZATION ERROR: {e}")
 
-        # 4. Automated Knowledge Sync (Internal RAG)
+    # 4. Automated Knowledge Sync (Internal RAG)
+    try:
         print("📚 [Indexer] Starting Automated Knowledge Sync...")
         if os.getenv("GITHUB_REPO"):
             await indexer.index_github_docs()
         else:
             await indexer.index_docs_folder("/app/data")
-        
-        # 5. Public CMS content, never fatal: the docs index stands without it.
-        if os.getenv("PORTFOLIO_URL"):
-            try:
-                print(f"📰 [Indexer] Strapi sync: {await index_strapi()}")
-            except Exception as e:
-                print(f"⚠️ [Indexer] Strapi sync failed, index left as it was: {type(e).__name__}: {e}")
-        else:
-            print("📰 [Indexer] PORTFOLIO_URL not set — skipping Strapi sync")
-
-        print("✅ [Vector Store] Handshake Complete.")
     except Exception as e:
-        print(f"❌ [Vector Store] FATAL INITIALIZATION ERROR: {e}")
-    
+        print(f"⚠️ [Indexer] Docs sync failed, index left as it was: {type(e).__name__}: {e}")
+
+    # 5. Public CMS content: the docs index stands without it, and it stands without the docs.
+    if os.getenv("PORTFOLIO_URL"):
+        try:
+            print(f"📰 [Indexer] Strapi sync: {await index_strapi()}")
+        except Exception as e:
+            print(f"⚠️ [Indexer] Strapi sync failed, index left as it was: {type(e).__name__}: {e}")
+    else:
+        print("📰 [Indexer] PORTFOLIO_URL not set — skipping Strapi sync")
+
     yield
     # Cleanup
     heartbeat_task.cancel()
