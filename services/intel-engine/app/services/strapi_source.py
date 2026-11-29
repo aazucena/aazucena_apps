@@ -9,6 +9,7 @@ from sqlalchemy import text
 from app.core.database import AsyncSessionLocal
 from app.services.embedder import Embedder, get_embedder
 from app.services.indexer import is_current, write_source
+from app.services.sync_lock import sync_lock
 
 logger = logging.getLogger(__name__)
 
@@ -64,13 +65,22 @@ async def index_strapi(
     embedder: Embedder | None = None,
     http: httpx.AsyncClient | None = None,
 ) -> dict[str, int]:
-    """Fetch the export and sync `type='strapi'` rows with it.
+    """Fetch the export and sync `type='strapi'` rows with it, one sync at a time.
 
     Returns counts for `indexed`, `skipped`, `removed` and `kept_types`. A failed
     fetch raises before the table is touched. `@aazucena/api` returns `[]` when
     Strapi fails, so a source type with no entries in the export keeps its rows
     (counted in `kept_types`) instead of being read as "all deleted".
     """
+    async with sync_lock("strapi"):
+        return await _index_strapi(force=force, embedder=embedder, http=http)
+
+
+async def _index_strapi(
+    force: bool,
+    embedder: Embedder | None,
+    http: httpx.AsyncClient | None,
+) -> dict[str, int]:
     base_url = os.getenv("PORTFOLIO_URL", "")
     if not base_url:
         raise StrapiSyncError("PORTFOLIO_URL is not set")

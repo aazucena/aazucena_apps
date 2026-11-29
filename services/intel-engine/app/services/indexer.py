@@ -16,6 +16,7 @@ from sqlalchemy import text as sa_text
 from app.core.database import engine, AsyncSessionLocal, KnowledgeChunk
 from app.services.embedder import Embedder, EmbeddingError, VECTOR_COLUMN_DIMENSIONS, get_embedder
 from app.services.sources import classify_visibility, doc_title, doc_url
+from app.services.sync_lock import sync_lock
 
 GITHUB_REPO = os.getenv("GITHUB_REPO", "")
 GITHUB_BRANCH = os.getenv("GITHUB_BRANCH", "main")
@@ -224,7 +225,14 @@ class KnowledgeIndexer:
         return re.compile(f'^{escaped}$')
 
     async def index_github_docs(self, force: bool = False, embedder: Embedder | None = None):
-        """Fetches docs from GitHub and indexes them directly in memory — no disk writes."""
+        """Fetches docs from GitHub and indexes them directly in memory — no disk writes.
+
+        Waits for any other docs sync to finish first.
+        """
+        async with sync_lock("docs"):
+            return await self._index_github_docs(force=force, embedder=embedder)
+
+    async def _index_github_docs(self, force: bool = False, embedder: Embedder | None = None):
         if not GITHUB_REPO:
             print("⚠️ [Indexer] GITHUB_REPO not set — skipping GitHub sync")
             return
@@ -326,7 +334,14 @@ class KnowledgeIndexer:
         print(f"🏁 GITHUB SYNC COMPLETE. Indexed: {total_indexed}, Skipped: {total_skipped}")
 
     async def index_docs_folder(self, docs_path: str, force: bool = False, embedder: Embedder | None = None):
-        """Scans, chunks, and indexes files based on configuration."""
+        """Scans, chunks, and indexes files based on configuration.
+
+        Waits for any other docs sync to finish first.
+        """
+        async with sync_lock("docs"):
+            return await self._index_docs_folder(docs_path, force=force, embedder=embedder)
+
+    async def _index_docs_folder(self, docs_path: str, force: bool = False, embedder: Embedder | None = None):
         embedder = embedder or self.embedder
         config = self._load_config()
         include_patterns = config.get("include", ["docs/**/*.md"])
