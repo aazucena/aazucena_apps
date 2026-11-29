@@ -83,7 +83,8 @@ A reply with too few vectors or the wrong width is refused before any row is wri
 
 Every row records its `embedding_model`, `visibility` and `url`. Search filters to the current model and, on every HTTP route and in the brain, to `public` rows. A guard test forbids `include_internal=True` anywhere in `app/`.
 
-- **Internal docs:** anything under `docs/incidents/` or `docs/audits/`, `SECURITY.md`, and any path with a `security` segment (any case). Internal rows are indexed but never returned.
+- **Internal docs:** anything under `docs/incidents/` or `docs/audits/`, `SECURITY.md`, any path with a `security` segment, and any file whose name has the word `security` split on `_`, `-` or `.` (`SECURITY_CHECKLIST.md`, `10-security-deployment.md`; not `securityless.md`), in any case. Internal rows are indexed but never returned.
+- **Visibility at boot:** every boot recomputes the visibility of each docs row from its path, in SQL with no re-embedding, so a rule change never leaves a row public.
 - **Doc links:** `https://github.com/{GITHUB_REPO}/blob/main/{path}`. With `GITHUB_REPO` unset, rows have no URL. A doc's title is its first heading.
 - **Strapi rows:** all `public`, linked to the page a visitor sees: `/projects/{slug}`, the post's own URL, `/#services`, `/experiences/{slug}`, `/about`. An entry with no public page is not indexed.
 - **Changed content:** when a file's content changes, rows from other models with an older hash are deleted, so stale text never lingers beside the new.
@@ -98,7 +99,12 @@ Safety rules:
 
 - A failed fetch, a bad shape or zero entries changes nothing.
 - A source type that comes back empty keeps its rows, because `@aazucena/api` returns `[]` when Strapi fails. A deleted last entry of a type therefore stays until you remove its rows by hand.
-- Known gap: during a CMS outage the export still carries the portfolio's default services and about entry, so those two types can be replaced by defaults until the next good sync.
+- `getServices` and `getAbout` return built-in defaults when Strapi fails. The export leaves those types out when it gets the defaults, so the rule above keeps their rows.
+- The export reads projects and experiences with `{ fresh: true }`, past `@aazucena/api`'s 5-minute in-process cache, so a project hidden a minute ago is not re-indexed.
+- Services are keyed by Strapi's `documentId`, which survives a re-publish.
+- A title longer than 255 characters is cut to fit the column Strapi created.
+- Two syncs of the same target never run at once: the second waits for the first. A docs sync and a Strapi sync may run together.
+- `PORTFOLIO_URL` must be https, since the engine sends its key there. Plain http is allowed only for `localhost` and `127.0.0.1`.
 
 `POST /knowledge/sync` takes:
 
@@ -106,7 +112,7 @@ Safety rules:
 - `embedder=voyage|gateway`: build rows for that embedder instead of the current one, so a new model's index exists before it becomes current.
 - `force=true`: re-embed even when the hash is unchanged.
 
-At boot the engine syncs docs, then Strapi. Strapi is skipped when `PORTFOLIO_URL` is unset, and a Strapi failure never stops boot.
+At boot the engine syncs docs, then Strapi. Each step is logged and never stops boot, and a docs failure (GitHub down) does not skip the Strapi sync. Strapi is skipped when `PORTFOLIO_URL` is unset.
 
 ## The comparison gate
 
@@ -116,6 +122,8 @@ At boot the engine syncs docs, then Strapi. Strapi is skipped when `PORTFOLIO_UR
 
 - **hit@5:** the share of questions with an expected source in the top 5.
 - **MRR:** the mean of 1 / rank of the first expected source.
+
+The gate ranks by cosine distance alone, with no recency boost: every gateway row is indexed during the run, while Voyage's rows are older, and the boost would favour the fresh ones.
 
 The rule: **switch** when the gateway model's hit@5 is no lower than Voyage's and its MRR trails by at most 0.05. Otherwise the verdict is **try-4b**: stay on Voyage and plan the migration for the 4B model.
 
@@ -139,8 +147,13 @@ Without `TEST_DATABASE_URL` the db tests skip; with `REQUIRE_DB_TESTS=1` they fa
 
 ## Owner runbook: retrieval and models cutover
 
-1. **Set the new variables.** On intel-engine (Railway): `AI_GATEWAY_API_KEY` (before the deploy: the brain and a gateway embedder need it), `PORTFOLIO_URL`, and optionally `ENGINE_CHAT_MODEL`. Leave `EMBEDDER` unset. The portfolio already has `INTEL_ENGINE_API_KEY`, which now also guards the export.
-2. **Merge and deploy.** Boot backfills the old rows as `voyage-3` and indexes docs and Strapi content with Voyage. Rin starts citing sources.
+1. **Set the new variables.** On intel-engine (Railway): `AI_GATEWAY_API_KEY` (before the deploy: the brain and a gateway embedder need it), `PORTFOLIO_URL`, and optionally `ENGINE_CHAT_MODEL`. `PORTFOLIO_URL` is the portfolio's exact canonical https origin, the one that answers without a redirect (check with `curl -s -o /dev/null -w '%{http_code}' {PORTFOLIO_URL}/api/knowledge-export.json`: 401 or 503, never 301, 307 or 308). The engine refuses plain http except for localhost. Leave `EMBEDDER` unset. The portfolio already has `INTEL_ENGINE_API_KEY`, which now also guards the export.
+2. **Merge and deploy.** Boot backfills the old rows as `voyage-3`, recomputes docs visibility, and indexes docs and Strapi content with Voyage. Rin starts citing sources. The boot's Strapi sync fails, logged and harmless, if the portfolio export is not live yet. Once the portfolio deploy with the export is live on Vercel:
+   - Run `POST /knowledge/sync?target=strapi` to index the CMS content.
+   - Run `POST /knowledge/sync?target=docs&force=true` once, to give the legacy docs rows their headings as titles. It re-embeds the docs with Voyage, which costs cents. Visibility needs no sync: boot refreshes it.
+
+   Both calls take the `X-API-Key: {INTEL_ENGINE_API_KEY}` header, for example `curl -X POST -H "X-API-Key: $INTEL_ENGINE_API_KEY" "{engine}/knowledge/sync?target=strapi"`.
+
 3. **Add the Strapi webhook.** Strapi admin, Settings, Webhooks:
    - URL: `{engine}/knowledge/sync?target=strapi`
    - Header: `X-API-Key: {INTEL_ENGINE_API_KEY}`
@@ -148,7 +161,7 @@ Without `TEST_DATABASE_URL` the db tests skip; with `REQUIRE_DB_TESTS=1` they fa
 4. **Fill in the six draft Strapi questions** in `tests/fixtures/retrieval_questions.json` from the export's keys, commit them, merge to main and let Railway redeploy intel-engine. The script reads the file from the deployed image, so until then the service still has the drafts and the gate refuses to run. Alternative: run the gate from a local checkout with the production `DATABASE_URL` and keys set.
 5. **On your go, run `python scripts/retrieval_gate.py --confirm-live`** on the intel-engine service (`railway ssh`). It embeds the corpus with both models, which costs cents, and prints hit@5, MRR and the verdict.
 6. **Act on the verdict.**
-   - **switch:** set `EMBEDDER=gateway` and redeploy. Confirm `/knowledge/search` returns results. On the Railway Postgres service, run `SELECT embedding_model, count(*) FROM knowledge_items GROUP BY 1` and check that the gateway model's count is close to Voyage's. Then run `DELETE FROM knowledge_items WHERE embedding_model = 'voyage-3'`. The delete removes the rollback path: until then, unsetting `EMBEDDER` returns to Voyage. Then remove `VOYAGE_API_KEY`, and schedule the small follow-up that deletes `VoyageEmbedder` and `voyageai`.
+   - **switch:** set `EMBEDDER=gateway` and redeploy. Confirm `/knowledge/search` returns results. On the Railway Postgres service, run `SELECT embedding_model, count(*) FROM knowledge_items GROUP BY 1` and check that the gateway model's count is close to Voyage's. Then run `DELETE FROM knowledge_items WHERE embedding_model = 'voyage-3'`. Before the delete, unsetting `EMBEDDER` returns to Voyage at once. After it, rolling back means unsetting `EMBEDDER` and letting boot re-embed the whole corpus with Voyage, which works only while `VOYAGE_API_KEY` is set and `voyageai` is installed. Then remove `VOYAGE_API_KEY`, and schedule the small follow-up that deletes `VoyageEmbedder` and `voyageai`; from then on, a rollback needs both back.
    - **try-4b:** stay on Voyage. Record the numbers in the spec. The 4B model needs its own column migration plan.
 7. **Remove `ANTHROPIC_API_KEY` from Railway** once the deploy is healthy. Nothing in intel-engine reads it any more.
 
