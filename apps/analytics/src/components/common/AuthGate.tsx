@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import dynamic from 'next/dynamic';
+import { SESSION_COOKIE, isValidSession } from '@/lib/session';
 import { SessionExpiryDialog } from './SessionExpiryDialog';
 
 // Lazy-load the overlay — only downloaded and compiled by the client
@@ -15,9 +16,8 @@ const LoginOverlay = dynamic(() =>
  */
 export async function AuthGate() {
   const cookieStore = await cookies();
-  const session = cookieStore.get('az_session')?.value;
-  const isAuthenticated = !!process.env.ADMIN_SECRET && session === process.env.ADMIN_SECRET;
+  const session = cookieStore.get(SESSION_COOKIE)?.value;
 
-  if (isAuthenticated) return <SessionExpiryDialog />;
+  if (isValidSession(session)) return <SessionExpiryDialog />;
   return <LoginOverlay />;
 }

@@ -1,6 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { SESSION_COOKIE, SESSION_EXP_COOKIE, writeSessionCookies } from '@/lib/session';
+import {
+  SESSION_COOKIE,
+  SESSION_EXP_COOKIE,
+  isValidSession,
+  writeSessionCookies,
+} from '@/lib/session';
 
 export async function POST(req: NextRequest) {
   const { password } = await req.json();
@@ -25,7 +30,7 @@ export async function PATCH() {
   const cookieStore = await cookies();
   const session = cookieStore.get(SESSION_COOKIE)?.value;
 
-  if (!process.env.ADMIN_SECRET || session !== process.env.ADMIN_SECRET) {
+  if (!process.env.ADMIN_SECRET || !isValidSession(session)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

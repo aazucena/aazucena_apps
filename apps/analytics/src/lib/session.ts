@@ -7,6 +7,8 @@
  * ends. Both are written and cleared together.
  */
 
+import { timingSafeEqual } from 'node:crypto';
+
 export const SESSION_COOKIE = 'az_session';
 export const SESSION_EXP_COOKIE = 'az_session_exp';
 export const SESSION_MAX_AGE_S = 60 * 60 * 24 * 7; // 7 days
@@ -39,6 +41,18 @@ export function writeSessionCookies(store: CookieWriter, secret: string): number
   store.set(SESSION_COOKIE, secret, { ...base, httpOnly: true });
   store.set(SESSION_EXP_COOKIE, String(expiresAt), { ...base, httpOnly: false });
   return expiresAt;
+}
+
+/**
+ * True only when `ADMIN_SECRET` is set and the cookie value matches it.
+ * The one place that compares a session cookie (AuthGate, auth PATCH, token route).
+ */
+export function isValidSession(value: string | undefined): boolean {
+  const secret = process.env.ADMIN_SECRET;
+  if (!secret || value === undefined) return false;
+  const a = Buffer.from(value);
+  const b = Buffer.from(secret);
+  return a.length === b.length && timingSafeEqual(a, b);
 }
 
 /** Parses the expiry cookie value; returns null when missing or malformed. */
