@@ -39,6 +39,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(intel-engine)_ Build the gateway model lazily and never fall back to an openai key
 - _(intel-engine)_ The chronicler quotes published cms rows only
 - _(intel-engine)_ The librarian reads public indexed content, not raw cms tables
 - _(intel-engine)_ Report the embedding model the retriever really uses

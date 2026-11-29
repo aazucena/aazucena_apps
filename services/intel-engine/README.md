@@ -5,29 +5,38 @@ The primary intelligence orchestrator for the portfolio, using LangGraph and RAG
 ## 🚀 Role
 
 - **Agentic Brain:** Orchestrates 7 specialized expert nodes (Librarian, Architect, Fiscal, etc.) via LangGraph.
-- **Internal RAG:** Performs automated document indexing and vector search using `pgVector` and `Ollama`.
+- **Internal RAG:** Indexes the repo docs and the portfolio's public CMS content, and searches them with `pgVector`.
 - **Telemetry Generation:** Emits detailed AI trajectories and token spend data to ClickHouse via `intel-bridge`.
 - **System Sync:** Harmonizes prompts between Strapi CMS and LangSmith Hub.
 
 ## 🛠️ Tech Stack
 
-- **Framework:** FastAPI / LangChain / LangGraph
-- **LLM Runner:** Ollama (Llama 3.2 / Nomic-Embed-Text)
+- **Framework:** FastAPI / LangChain / LangGraph, Python 3.13 with exact pins (`requirements.in` compiled to `requirements.txt` with uv)
+- **Chat models:** Vercel AI Gateway (`app/core/llm.py`, `ENGINE_CHAT_MODEL`)
+- **Embeddings:** Voyage or the gateway, behind one interface (see Embeddings)
 - **Vector DB:** PostgreSQL + `pgVector`
 - **Observability:** LangSmith
 
 ## 📁 Key Files
 
 - `app/core/brain.py`: The LangGraph state machine and expert registry.
+- `app/core/llm.py`: The chat model, built on first use through the gateway.
+- `app/services/embedder.py`: The `Embedder` interface and its two implementations.
 - `app/services/indexer.py`: Document-to-vector synchronization.
-- `app/services/librarian.py`: Structured data retrieval from Strapi.
+- `app/services/strapi_source.py`: The Strapi sync.
+- `app/services/retriever.py`: Vector search.
+- `app/services/retrieval_gate.py`, `scripts/retrieval_gate.py`: The comparison gate.
+- `app/services/librarian.py`: Retrieval of public CMS content for the brain.
 
 ## 📡 Endpoints
 
 - `POST /brain/think`: Streaming SSE (Server-Sent Events) for AI reasoning.
-- `POST /knowledge/sync`: Triggers re-indexing of `/app/data`. Supports `?force=true` for full re-sync.
+- `GET|POST /knowledge/search`: Vector search over public rows only.
+- `POST /knowledge/sync`: Re-indexes. See The Strapi sync for its parameters.
 - `POST /brain/sync`: Syncs local default prompts to LangSmith Hub.
 - `GET /status`: Cognitive state and knowledge inventory UI.
+
+The `/knowledge` and `/brain` routes need `X-API-Key: {INTEL_ENGINE_API_KEY}`.
 
 ## 📜 API contract
 
@@ -39,17 +48,11 @@ The primary intelligence orchestrator for the portfolio, using LangGraph and RAG
 
 `tests/test_openapi.py` fails when it no longer matches, so rerun the script and commit `openapi.json` with any route change. The live docs (`/docs`, `/redoc`, `/openapi.json`) are served only when `ENGINE_ENV=development`; production leaves it unset.
 
-Tests run in a Python 3.11 environment with the full requirements (no network; `tests/conftest.py` sets placeholder keys):
+## ⚙️ Configuration
 
-```bash
-uv venv -p 3.11 .venv-tests
-uv pip install -p .venv-tests/bin/python -r requirements.txt -r requirements-dev.txt
-.venv-tests/bin/pytest -q
-```
+`.env.example` lists every variable the engine reads, one comment each; `tests/test_env_example.py` fails when the engine reads one the file lacks. Secrets come from the environment (Railway), never the repo.
 
-## ⚙️ Configuration (`intel.config.json`)
-
-You can control the scope of the Knowledge Base Indexing (KBI) using `intel.config.json`:
+The indexing scope for docs lives in `intel.config.json`:
 
 ```json
 {
@@ -60,10 +63,96 @@ You can control the scope of the Knowledge Base Indexing (KBI) using `intel.conf
 }
 ```
 
-- **Differential Sync:** The engine uses MD5 hashing to skip unchanged files, significantly reducing startup overhead.
-- **Support:** Markdown (`.md`) and PDF (`.pdf`) files are supported for indexing.
+- **Differential sync:** the engine hashes each file's content and skips unchanged ones for the current embedding model.
+- **Docs source:** `GITHUB_REPO` set reads the repo from GitHub; unset reads `/app/data`. Markdown is indexed.
+
+## Embeddings
+
+`Embedder` (`app/services/embedder.py`) has `embed_documents`, `embed_query` and a `model_id`. Two implementations exist:
+
+| `EMBEDDER` | Model                                                     | Needs                |
+| ---------- | --------------------------------------------------------- | -------------------- |
+| `voyage`   | `voyage-3` (the default until the gate passes)            | `VOYAGE_API_KEY`     |
+| `gateway`  | `EMBEDDING_MODEL`, default `alibaba/qwen3-embedding-0.6b` | `AI_GATEWAY_API_KEY` |
+
+Widths: `voyage-3` 1024, `alibaba/qwen3-embedding-0.6b` 1024, `alibaba/qwen3-embedding-4b` 2560, `alibaba/qwen3-embedding-8b` 4096. The `knowledge_items.embedding` column is `vector(1024)`, so the 4B and 8B models are refused when the embedder is built. Nothing migrates or truncates the column, because that would wipe the index on a model change. A wider model needs its own migration plan.
+
+A reply with too few vectors or the wrong width is refused before any row is written. Qwen queries carry an instruction prefix; documents go in raw.
+
+## Sources and visibility
+
+Every row records its `embedding_model`, `visibility` and `url`. Search filters to the current model and, on every HTTP route and in the brain, to `public` rows. A guard test forbids `include_internal=True` anywhere in `app/`.
+
+- **Internal docs:** anything under `docs/incidents/` or `docs/audits/`, `SECURITY.md`, and any path with a `security` segment (any case). Internal rows are indexed but never returned.
+- **Doc links:** `https://github.com/{GITHUB_REPO}/blob/main/{path}`. With `GITHUB_REPO` unset, rows have no URL. A doc's title is its first heading.
+- **Strapi rows:** all `public`, linked to the page a visitor sees: `/projects/{slug}`, the post's own URL, `/#services`, `/experiences/{slug}`, `/about`. An entry with no public page is not indexed.
+- **Changed content:** when a file's content changes, rows from other models with an older hash are deleted, so stale text never lingers beside the new.
+- **Citations:** Rin cites with `SOURCE: title (url)` and a fixed citation rule.
+- **Chronicler and librarian:** the librarian reads the public index; the chronicler (journeys, awards, educations) reads published CMS rows only.
+
+## The Strapi sync
+
+The engine does not talk to Strapi. It fetches the portfolio's `GET /api/knowledge-export.json` with `X-API-Key: {INTEL_ENGINE_API_KEY}`. The portfolio builds the export from the same selectors the site uses, so "what a visitor can see" is decided in one place. The export answers 503 when `INTEL_ENGINE_API_KEY` is unset on the portfolio.
+
+Safety rules:
+
+- A failed fetch, a bad shape or zero entries changes nothing.
+- A source type that comes back empty keeps its rows, because `@aazucena/api` returns `[]` when Strapi fails. A deleted last entry of a type therefore stays until you remove its rows by hand.
+- Known gap: during a CMS outage the export still carries the portfolio's default services and about entry, so those two types can be replaced by defaults until the next good sync.
+
+`POST /knowledge/sync` takes:
+
+- `target=docs|strapi|all` (default `all`).
+- `embedder=voyage|gateway`: build rows for that embedder instead of the current one, so a new model's index exists before it becomes current.
+- `force=true`: re-embed even when the hash is unchanged.
+
+At boot the engine syncs docs, then Strapi. Strapi is skipped when `PORTFOLIO_URL` is unset, and a Strapi failure never stops boot.
+
+## The comparison gate
+
+`EMBEDDER` flips to `gateway` only when the gate says so. `tests/fixtures/retrieval_questions.json` holds 18 questions: 12 about the docs with exact expected sources, and 6 Strapi drafts the owner fills in from the export's keys.
+
+`scripts/retrieval_gate.py` indexes the corpus with both models, searches each question for the top 5 chunks (what Rin receives), and scores:
+
+- **hit@5:** the share of questions with an expected source in the top 5.
+- **MRR:** the mean of 1 / rank of the first expected source.
+
+The rule: **switch** when the gateway model's hit@5 is no lower than Voyage's and its MRR trails by at most 0.05. Otherwise the verdict is **try-4b**: stay on Voyage and plan the migration for the 4B model.
+
+The script refuses to run without `--confirm-live` (both APIs bill) and while any draft question remains. It never changes `EMBEDDER`.
+
+## Tests
+
+No network. `tests/conftest.py` sets placeholder keys. The db tests need a real pgvector database, since "search never mixes models" is a SQL property:
+
+```bash
+uv venv -p 3.13 .venv-tests
+uv pip install -p .venv-tests/bin/python -r requirements.txt -r requirements-dev.txt
+
+docker run -d --rm --name ie-pg -e POSTGRES_PASSWORD=test -p 55432:5432 pgvector/pgvector:0.8.1-pg16
+TEST_DATABASE_URL=postgresql://postgres:test@127.0.0.1:55432/postgres REQUIRE_DB_TESTS=1 \
+  .venv-tests/bin/pytest -q
+docker rm -f ie-pg
+```
+
+Without `TEST_DATABASE_URL` the db tests skip; with `REQUIRE_DB_TESTS=1` they fail instead.
+
+## Owner runbook: retrieval and models cutover
+
+1. **Set the new variables.** On intel-engine (Railway): `AI_GATEWAY_API_KEY` (before the deploy: the brain and a gateway embedder need it), `PORTFOLIO_URL`, and optionally `ENGINE_CHAT_MODEL`. Leave `EMBEDDER` unset. The portfolio already has `INTEL_ENGINE_API_KEY`, which now also guards the export.
+2. **Merge and deploy.** Boot backfills the old rows as `voyage-3` and indexes docs and Strapi content with Voyage. Rin starts citing sources.
+3. **Add the Strapi webhook.** Strapi admin, Settings, Webhooks:
+   - URL: `{engine}/knowledge/sync?target=strapi`
+   - Header: `X-API-Key: {INTEL_ENGINE_API_KEY}`
+   - Events: entry publish, unpublish, update and delete.
+4. **Fill in the six draft Strapi questions** in `tests/fixtures/retrieval_questions.json` from the export's keys, and commit them.
+5. **On your go, run `python scripts/retrieval_gate.py --confirm-live`** on the intel-engine service (`railway ssh`). It embeds the corpus with both models, which costs cents, and prints hit@5, MRR and the verdict.
+6. **Act on the verdict.**
+   - **switch:** set `EMBEDDER=gateway` and redeploy. Confirm `/knowledge/search` returns results. Then run `DELETE FROM knowledge_items WHERE embedding_model = 'voyage-3'`, remove `VOYAGE_API_KEY`, and schedule the small follow-up that deletes `VoyageEmbedder` and `voyageai`.
+   - **try-4b:** stay on Voyage. Record the numbers in the spec. The 4B model needs its own column migration plan.
+7. **Remove `ANTHROPIC_API_KEY` from Railway** once the deploy is healthy. Nothing in intel-engine reads it any more.
 
 ## 🔗 Integration
 
-- **Source:** Reads documentation from root `/docs` and structured data from `aazucena-db`.
-- **Target:** Connects to `aazucena-ollama` for local inference.
+- **Source:** Reads documentation from GitHub (or `/app/data`), the portfolio's knowledge export, and `aazucena-db`.
+- **Target:** Chat and gateway embeddings go to the Vercel AI Gateway; Voyage embeddings to Voyage until the cutover.
