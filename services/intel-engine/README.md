@@ -145,10 +145,10 @@ Without `TEST_DATABASE_URL` the db tests skip; with `REQUIRE_DB_TESTS=1` they fa
    - URL: `{engine}/knowledge/sync?target=strapi`
    - Header: `X-API-Key: {INTEL_ENGINE_API_KEY}`
    - Events: entry publish, unpublish, update and delete.
-4. **Fill in the six draft Strapi questions** in `tests/fixtures/retrieval_questions.json` from the export's keys, and commit them.
+4. **Fill in the six draft Strapi questions** in `tests/fixtures/retrieval_questions.json` from the export's keys, commit them, merge to main and let Railway redeploy intel-engine. The script reads the file from the deployed image, so until then the service still has the drafts and the gate refuses to run. Alternative: run the gate from a local checkout with the production `DATABASE_URL` and keys set.
 5. **On your go, run `python scripts/retrieval_gate.py --confirm-live`** on the intel-engine service (`railway ssh`). It embeds the corpus with both models, which costs cents, and prints hit@5, MRR and the verdict.
 6. **Act on the verdict.**
-   - **switch:** set `EMBEDDER=gateway` and redeploy. Confirm `/knowledge/search` returns results. Then run `DELETE FROM knowledge_items WHERE embedding_model = 'voyage-3'`, remove `VOYAGE_API_KEY`, and schedule the small follow-up that deletes `VoyageEmbedder` and `voyageai`.
+   - **switch:** set `EMBEDDER=gateway` and redeploy. Confirm `/knowledge/search` returns results. On the Railway Postgres service, run `SELECT embedding_model, count(*) FROM knowledge_items GROUP BY 1` and check that the gateway model's count is close to Voyage's. Then run `DELETE FROM knowledge_items WHERE embedding_model = 'voyage-3'`. The delete removes the rollback path: until then, unsetting `EMBEDDER` returns to Voyage. Then remove `VOYAGE_API_KEY`, and schedule the small follow-up that deletes `VoyageEmbedder` and `voyageai`.
    - **try-4b:** stay on Voyage. Record the numbers in the spec. The 4B model needs its own column migration plan.
 7. **Remove `ANTHROPIC_API_KEY` from Railway** once the deploy is healthy. Nothing in intel-engine reads it any more.
 
