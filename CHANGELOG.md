@@ -39,6 +39,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(intel-engine)_ Recompute docs visibility at boot so a rule change never fails open
 - _(intel-engine)_ Refuse a non-https PORTFOLIO_URL unless it is localhost
 - _(intel-engine)_ Docs whose file name has the word security stay internal
 - _(intel-engine)_ Cut titles to the 255-character strapi column and refuse longer sources

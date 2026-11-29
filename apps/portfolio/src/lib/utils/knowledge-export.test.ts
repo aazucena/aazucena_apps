@@ -169,4 +169,39 @@ describe("toPlainText", () => {
     ).toBe("One\n\nTwo!");
     expect(toPlainText(42)).toBe("");
   });
+
+  it("puts each list item on its own line and keeps paragraphs apart", () => {
+    expect(
+      toPlainText([
+        { type: "paragraph", children: [{ type: "text", text: "Intro" }] },
+        {
+          type: "list",
+          format: "unordered",
+          children: [
+            { type: "list-item", children: [{ type: "text", text: "One" }] },
+            {
+              type: "list-item",
+              children: [
+                { type: "text", text: "Two " },
+                { type: "text", text: "parts", bold: true },
+              ],
+            },
+          ],
+        },
+        { type: "paragraph", children: [{ type: "text", text: "Outro" }] },
+      ]),
+    ).toBe("Intro\n\nOne\nTwo parts\n\nOutro");
+    expect(toPlainText("Intro\n\n- one\n- two\n* three")).toBe(
+      "Intro\n\none\ntwo\nthree",
+    );
+  });
+
+  it("strips emphasis markers but keeps underscores inside words", () => {
+    expect(toPlainText("AZUCENA_LYTICS reads snake_case_names")).toBe(
+      "AZUCENA_LYTICS reads snake_case_names",
+    );
+    expect(
+      toPlainText("_italic_, *also*, **bold**, __strong__ and `code`"),
+    ).toBe("italic, also, bold, strong and code");
+  });
 });

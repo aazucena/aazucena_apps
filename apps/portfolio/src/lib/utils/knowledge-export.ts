@@ -26,22 +26,35 @@ export interface KnowledgeInput {
   about: AboutData | null;
 }
 
-type Block = { text?: unknown; children?: unknown };
+type Block = { type?: unknown; text?: unknown; children?: unknown };
 
+// A list's items each take a line; inline children (text, links) run together.
 function blockText(node: unknown): string {
   if (!node || typeof node !== "object") return "";
-  const { text, children } = node as Block;
+  const { type, text, children } = node as Block;
   if (typeof text === "string") return text;
-  if (Array.isArray(children)) return children.map(blockText).join("");
-  return "";
+  if (!Array.isArray(children)) return "";
+  if (type === "list") {
+    return children
+      .map(blockText)
+      .filter((part) => part.length > 0)
+      .join("\n");
+  }
+  return children.map(blockText).join("");
 }
 
+// Emphasis markers go; an underscore inside a word (AZUCENA_LYTICS, snake_case) stays.
 function markdownText(value: string): string {
   return value
     .replace(/```[^\n]*\n?/g, "")
     .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
-    .replace(/^\s{0,3}#{1,6}\s+/gm, "")
-    .replace(/(\*\*|__|\*|_|`)/g, "")
+    .replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, "")
+    .replace(/^[ \t]*[-*+][ \t]+/gm, "")
+    .replace(/\*\*(.+?)\*\*/g, "$1")
+    .replace(/(^|[^\w])__(.+?)__(?![\w])/g, "$1$2")
+    .replace(/\*([^*\s](?:[^*]*?[^*\s])?)\*/g, "$1")
+    .replace(/(^|[^\w])_([^_\s](?:[^_]*?[^_\s])?)_(?![\w])/g, "$1$2")
+    .replace(/`/g, "")
     .trim();
 }
 
