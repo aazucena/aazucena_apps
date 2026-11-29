@@ -24,6 +24,9 @@ function secretMatches(header: string | string[] | undefined, config: Config): b
   return given.length === expected.length && timingSafeEqual(given, expected);
 }
 
+/** After this, `close()` drops whatever connections remain. */
+const CLOSE_DEADLINE_MS = 8_000;
+
 type SocketData = { rooms: Room[]; exp: number; expiryTimer?: NodeJS.Timeout };
 
 const nowS = () => Math.floor(Date.now() / 1000);
@@ -193,8 +196,16 @@ export function createRealtimeServer(config: Config): RealtimeServer {
     },
     close() {
       return new Promise((resolve) => {
+        // Tell every client first, so each sees 'io server disconnect' and
+        // reconnects to the next instance instead of reading a dropped transport.
+        io.disconnectSockets(true);
+        // Keep-alive HTTP connections can hold the server open past the deadline.
+        const force = setTimeout(() => httpServer.closeAllConnections(), CLOSE_DEADLINE_MS);
         // io.close() also closes the underlying http server.
-        io.close(() => resolve());
+        io.close(() => {
+          clearTimeout(force);
+          resolve();
+        });
       });
     },
   };
