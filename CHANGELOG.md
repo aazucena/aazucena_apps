@@ -39,6 +39,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(intel-engine)_ Keep internal docs out of the brain's answers to visitors
 - _(intel-engine)_ Drop stale rows of other models and refuse a short embedding reply
 - _(intel-bridge)_ Report degraded health when forwards stop reaching analytics
 - _(analytics)_ Canonical health rows win over the old heartbeat's legacy names

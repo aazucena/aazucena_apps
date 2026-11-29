@@ -1,0 +1,172 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildKnowledgeEntries,
+  toPlainText,
+  type KnowledgeEntry,
+} from "./knowledge-export";
+
+const empty = {
+  projects: [],
+  posts: [],
+  services: [],
+  experiences: [],
+  about: null,
+};
+
+const build = (input: Record<string, unknown>) =>
+  buildKnowledgeEntries({ ...empty, ...input } as never);
+
+describe("buildKnowledgeEntries", () => {
+  it("links listed projects to their page", () => {
+    const [entry] = build({
+      projects: [
+        {
+          id: 1,
+          slug: "atlas",
+          title: "Atlas",
+          shortDescription: "A map tool",
+          description: "Built with care",
+          techStack: [{ name: "Astro", category: "web" }],
+          updatedAt: new Date("2026-01-02T00:00:00.000Z"),
+        },
+      ],
+    });
+    expect(entry).toMatchObject({
+      source_type: "project",
+      key: "atlas",
+      title: "Atlas",
+      url: "/projects/atlas",
+      updated_at: "2026-01-02T00:00:00.000Z",
+    });
+    expect(entry!.text).toContain("A map tool");
+    expect(entry!.text).toContain("Astro");
+  });
+
+  it("drops planned posts and keeps external links", () => {
+    const entries = build({
+      posts: [
+        {
+          id: 1,
+          slug: "later",
+          title: "Later",
+          status: "Planned",
+          url: "/blog/later",
+          isExternal: false,
+          description: "",
+          tags: [],
+        },
+        {
+          id: 2,
+          slug: "out",
+          title: "Out",
+          status: "Completed",
+          url: "https://example.com/p",
+          isExternal: true,
+          description: "x",
+          tags: [{ label: "ts" }],
+        },
+      ],
+    });
+    expect(entries).toHaveLength(1);
+    expect(entries[0]).toMatchObject({
+      source_type: "post",
+      url: "https://example.com/p",
+    });
+    expect(entries[0]!.text).toContain("ts");
+  });
+
+  it("drops disabled services", () => {
+    const entries = build({
+      services: [
+        {
+          id: 1,
+          title: "On",
+          shortDescription: "s",
+          description: "d",
+          features: ["f1"],
+          enable: true,
+        },
+        {
+          id: 2,
+          title: "Off",
+          shortDescription: "s",
+          description: "d",
+          features: [],
+          enable: false,
+        },
+      ],
+    });
+    expect(entries.map((e: KnowledgeEntry) => e.title)).toEqual(["On"]);
+    expect(entries[0]).toMatchObject({ key: "1", url: "/#services" });
+  });
+
+  it("titles experiences by role and company", () => {
+    const [entry] = build({
+      experiences: [
+        {
+          id: 3,
+          slug: "acme",
+          position: "Engineer",
+          company: "Acme",
+          description: "Did things",
+        },
+      ],
+    });
+    expect(entry).toMatchObject({
+      source_type: "experience",
+      title: "Engineer at Acme",
+      url: "/experiences/acme",
+      updated_at: null,
+    });
+  });
+
+  it("builds one about entry", () => {
+    const entries = build({
+      about: { tagline: "Hi", descriptions: "Bio", highlights: [] },
+    });
+    expect(entries[0]).toMatchObject({
+      source_type: "about",
+      key: "about",
+      url: "/about",
+    });
+    expect(entries[0]!.title).toMatch(/^About /);
+  });
+
+  it("drops an entry that needs a slug and has none", () => {
+    const entries = build({
+      projects: [
+        {
+          id: 1,
+          slug: "",
+          title: "P",
+          shortDescription: "",
+          description: "",
+          techStack: [],
+        },
+      ],
+      experiences: [
+        { id: 2, slug: "", position: "E", company: "C", description: "" },
+      ],
+    });
+    expect(entries).toEqual([]);
+  });
+});
+
+describe("toPlainText", () => {
+  it("flattens markdown and blocks to plain text", () => {
+    expect(toPlainText("## Hi **there** [docs](/x)")).toBe("Hi there docs");
+    expect(
+      toPlainText([
+        { type: "paragraph", children: [{ type: "text", text: "One" }] },
+        {
+          type: "paragraph",
+          children: [
+            { type: "text", text: "Two" },
+            { type: "link", children: [{ type: "text", text: "!" }] },
+          ],
+        },
+      ]),
+    ).toBe("One\n\nTwo!");
+    expect(toPlainText(42)).toBe("");
+  });
+});
