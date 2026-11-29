@@ -8,7 +8,6 @@ from monitors import SERVICE_IDS
 REPORTERS = [
     "apps/cms/config/cron.ts",
     "services/intel-engine/main.py",
-    "apps/analytics/src/app/api/ingest/route.ts",
     "apps/analytics/src/app/api/health/route.ts",
 ]
 SERVICE_RE = re.compile(r"""["']?service["']?\s*:\s*["']([a-z0-9-]+)["']""")

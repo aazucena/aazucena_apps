@@ -11,6 +11,7 @@ import {
   FormSubmissionPayload,
   EasterEggCompletionPayload,
 } from '@/lib/schemas';
+import { reportBroadcastFailure } from '@/lib/ws-broadcast';
 import { ingestClickhouseClient, calculateAiCost, calculateHypotheticalCost } from '@/lib/services'; // Adjust path if needed
 
 export const runtime = 'edge';
@@ -330,29 +331,7 @@ export async function POST(req: NextRequest) {
         event: payload.type === 'telemetry_event' ? payload.event : payload.type,
         data: broadcastData,
       }),
-    }).catch(async (err) => {
-      console.error('[WS-Bridge] Emission failed:', err.message);
-
-      // SELF-REPORT: Log bridge failure to ClickHouse
-      try {
-        await ingestClickhouseClient.insert({
-          table: 'analytics.system_integrity',
-          values: [
-            {
-              ...enrichedData,
-              service: 'websocket',
-              status: 'DOWN',
-              latency_ms: 0,
-              error_count: 1,
-              message: `Connection Failed: ${err.message}`,
-            },
-          ],
-          format: 'JSONEachRow',
-        });
-      } catch (chError) {
-        console.error('[WS-Bridge] Critical: Failed to self-report bridge failure:', chError);
-      }
-    });
+    }).catch(reportBroadcastFailure);
 
     const endTime = performance.now();
     const durationMs = endTime - startTime;
