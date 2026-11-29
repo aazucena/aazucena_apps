@@ -328,6 +328,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(constants)_ Offer kimi and qwen next to claude in the chat catalogue
 - _(portfolio)_ Rin names and links the sources behind its answers
 - _(intel-engine)_ A comparison gate that decides the embedder switch
 - _(intel-engine)_ Index the public cms content next to the docs

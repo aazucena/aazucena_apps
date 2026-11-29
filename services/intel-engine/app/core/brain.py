@@ -483,9 +483,10 @@ class IntelBrain:
         # Increased top_k to 5 to catch relevant docs that might be slightly lower ranked
         docs = await retriever.find_relevant_docs(state['query'], top_k=5)
         latency = int((time.time() - start_time) * 1000)
+        embedding_model = retriever.embedder.model_id
         observation = json.dumps({
             "vector_engine": "pgVector",
-            "embedding_model": "nomic-embed-text",
+            "embedding_model": embedding_model,
             "top_k": 5,
             "retrieved_documents": [
                 {
@@ -498,7 +499,7 @@ class IntelBrain:
             "total_tokens_retrieved": sum(len(d.get("content", "").split()) for d in docs)
         })
         try:
-            rl_agent._send_ai_event("nomic-embed-text", "vector_retriever", self._estimate_tokens(state['query']), 0, latency, state['session_id'], state['trajectory_id'])
+            rl_agent._send_ai_event(embedding_model, "vector_retriever", self._estimate_tokens(state['query']), 0, latency, state['session_id'], state['trajectory_id'])
             rl_agent._send_step(state['trajectory_id'], state['steps_count'], {"found": len(docs)}, "RETRIEVE_CONTEXT", 0.5, state['session_id'], observation=observation)
         except: pass
         return {"context": docs, "steps_count": state['steps_count'] + 1}
