@@ -65,4 +65,20 @@ describe("buildSystemPrompt", () => {
       "When you use a fact from a SOURCE block or from a page summary above, name it and link it in markdown, e.g. [Atlas](/projects/atlas). If neither covers the question, say you don't know and point to [/contact](/contact). Never invent a source or a link.",
     );
   });
+
+  it("names a cited source on the current page without linking it", () => {
+    const prompt = buildSystemPrompt(
+      {} as never,
+      {} as never,
+      [] as never,
+      [] as never,
+      [] as never,
+      { services: [] } as never,
+      "/projects/atlas",
+    );
+    expect(prompt).toContain(
+      "- Never link to the page the visitor is already on (current pathname: /projects/atlas), unless it is the source of the fact you are citing; then name it without a link",
+    );
+    expect(prompt).toContain("Never invent a source or a link.");
+  });
 });
