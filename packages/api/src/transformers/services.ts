@@ -137,6 +137,7 @@ function transformCta(data: {
 export function transformService(data: StrapiService): Service {
   return {
     id: data.id,
+    ...(data.documentId ? { documentId: data.documentId } : {}),
     title: data.title,
     shortDescription: data.shortDescription ?? '',
     description: typeof data.description === 'string' ? data.description : '',

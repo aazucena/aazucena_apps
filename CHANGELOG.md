@@ -39,6 +39,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(portfolio)_ The knowledge export reads projects and experiences past the strapi cache
 - _(portfolio)_ The knowledge export leaves out default services and about during a cms outage
 - _(portfolio)_ Plain-text export keeps list lines and underscores inside words
 - _(intel-engine)_ Recompute docs visibility at boot so a rule change never fails open

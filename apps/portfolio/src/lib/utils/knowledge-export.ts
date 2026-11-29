@@ -131,7 +131,8 @@ export function buildKnowledgeEntries(input: KnowledgeInput): KnowledgeEntry[] {
     if ((s as { enable?: boolean }).enable === false) continue;
     entries.push({
       source_type: "service",
-      key: String(s.id),
+      // documentId survives a re-publish; the row id changes with it.
+      key: s.documentId || String(s.id),
       ...documentId(s),
       title: s.title,
       url: "/#services",

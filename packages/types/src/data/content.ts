@@ -595,6 +595,8 @@ export interface ServiceCta {
 
 export interface Service {
   id: number;
+  /** Strapi's stable id; unlike `id`, it survives a re-publish. */
+  documentId?: string;
   title: string;
   shortDescription: string;
   description: string;

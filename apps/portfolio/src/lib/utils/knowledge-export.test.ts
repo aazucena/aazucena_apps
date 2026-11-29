@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { transformServices } from "@aazucena/api/transformers/services";
 import {
   buildKnowledgeEntries,
   toPlainText,
@@ -98,6 +99,42 @@ describe("buildKnowledgeEntries", () => {
     });
     expect(entries.map((e: KnowledgeEntry) => e.title)).toEqual(["On"]);
     expect(entries[0]).toMatchObject({ key: "1", url: "/#services" });
+  });
+
+  it("keys services by their Strapi documentId, which survives a re-publish", () => {
+    const services = transformServices([
+      {
+        id: 41,
+        documentId: "svc-doc-a",
+        title: "With document id",
+        category: "engineering",
+        shortDescription: "s",
+        description: "d",
+        features: [],
+        sort: 1,
+        enable: true,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+      {
+        id: 42,
+        title: "Without",
+        category: "engineering",
+        shortDescription: "s",
+        description: "d",
+        features: [],
+        sort: 2,
+        enable: true,
+        createdAt: "2026-01-01T00:00:00.000Z",
+        updatedAt: "2026-01-01T00:00:00.000Z",
+      },
+    ] as never);
+    const entries = build({ services });
+    expect(entries.map((e: KnowledgeEntry) => e.key)).toEqual([
+      "svc-doc-a",
+      "42",
+    ]);
+    expect(entries[0]!.document_id).toBe("svc-doc-a");
   });
 
   it("titles experiences by role and company", () => {
