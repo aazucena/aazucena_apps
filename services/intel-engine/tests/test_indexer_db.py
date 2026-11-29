@@ -192,3 +192,29 @@ async def test_a_source_too_long_for_the_column_is_refused_before_embedding(db):
             await _write(session, Recording("voyage-3"), source="docs/" + "a" * 300 + ".md")
     assert Recording.calls == 0
     assert await _rows(db) == []
+
+
+async def test_boot_recomputes_docs_visibility_when_the_rule_changes(db):
+    """Rows indexed under an older rule must not stay public: init fixes the label without re-embedding."""
+    embedder = FakeEmbedder("voyage-3")
+    async with AsyncSessionLocal() as session:
+        await _write(session, embedder, source="docs/SECURITY_CHECKLIST.md", visibility="public")
+        await _write(session, embedder, source="docs/CONTEXT.md", visibility="public")
+        await _write(session, embedder, source="strapi:project:security", type="strapi", visibility="public")
+
+    await KnowledgeIndexer().init_vector_store()
+    rows = await _rows(db)
+    visibility = {row["source"]: row["visibility"] for row in rows}
+    assert visibility == {
+        "docs/SECURITY_CHECKLIST.md": "internal",
+        "docs/CONTEXT.md": "public",
+        "strapi:project:security": "public",
+    }
+
+    async with db.connect() as conn:
+        before = (await conn.execute(text("SELECT id, updated_at, embedding::text FROM knowledge_items ORDER BY id"))).all()
+    await KnowledgeIndexer().init_vector_store()
+    async with db.connect() as conn:
+        after = (await conn.execute(text("SELECT id, updated_at, embedding::text FROM knowledge_items ORDER BY id"))).all()
+    assert after == before
+    assert {row["source"]: row["visibility"] for row in await _rows(db)} == visibility

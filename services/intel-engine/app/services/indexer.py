@@ -202,6 +202,20 @@ class KnowledgeIndexer:
                     {"visibility": classify_visibility(source), "url": doc_url(source), "source": source},
                 )
 
+            # Relabel docs rows when the visibility rule changes, so a row indexed
+            # as public under an older rule never stays public. SQL only; a no-op
+            # when every label already matches.
+            docs_sources = await conn.execute(
+                text("SELECT DISTINCT source FROM knowledge_items WHERE type = 'docs'")
+            )
+            for (source,) in docs_sources.fetchall():
+                await conn.execute(
+                    text("UPDATE knowledge_items SET visibility = :visibility "
+                         "WHERE type = 'docs' AND source = :source "
+                         "AND visibility IS DISTINCT FROM :visibility"),
+                    {"visibility": classify_visibility(source), "source": source},
+                )
+
             # A column of another width is left alone: the embedders are
             # limited to VECTOR_COLUMN_DIMENSIONS, and truncating would drop the index.
             result = await conn.execute(text(
