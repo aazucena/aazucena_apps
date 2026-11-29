@@ -25,7 +25,11 @@ class Chronicler:
                 
                 try:
                     # Pull entries
-                    stmt = select(table).limit(limit)
+                    # Only published rows may reach an answer; a table with no
+                    # published_at column cannot prove that, so skip it.
+                    if "published_at" not in table.c:
+                        continue
+                    stmt = select(table).where(table.c.published_at.isnot(None)).limit(limit)
                     result = await session.execute(stmt)
                     rows = result.mappings().all()
                     

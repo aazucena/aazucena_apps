@@ -39,6 +39,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(intel-engine)_ The librarian reads public indexed content, not raw cms tables
 - _(intel-engine)_ Report the embedding model the retriever really uses
 - _(portfolio)_ Name a cited source on the current page instead of dropping it
 - _(intel-engine)_ Keep internal docs out of the brain's answers to visitors
