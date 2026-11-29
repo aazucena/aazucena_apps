@@ -1,6 +1,6 @@
 # Build from the repo root: docker build -f services/websocket/Dockerfile .
 FROM node:22.23.4-alpine AS build
-RUN corepack enable && corepack prepare pnpm@10.33.4 --activate
+RUN corepack enable
 WORKDIR /repo
 
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./

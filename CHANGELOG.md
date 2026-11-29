@@ -40,6 +40,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(websocket)_ Exit within ten seconds even if close hangs
 - _(websocket)_ Emit to one room only, with a constant-time secret and a size cap
 - _(portfolio)_ Key exported services by strapi documentId instead of the row id
 - _(portfolio)_ The knowledge export reads projects and experiences past the strapi cache
