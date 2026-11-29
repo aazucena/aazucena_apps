@@ -1,5 +1,7 @@
 # Retrieval and models for the next release (design)
 
+Status: planned; plan in [2026-11-28-retrieval-and-models.md](../superpowers/plans/2026-11-28-retrieval-and-models.md). Built 2026-11-28; the owner runbook is open (see the intel-engine README).
+
 Date: 2026-11-27. Branch: `phase-5/next-release`. Owner-approved approach: C (gateway now, embedder behind one interface, Modal later).
 
 ## Intent

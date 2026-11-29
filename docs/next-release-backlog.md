@@ -82,6 +82,8 @@ Phase 5 testing plus the work that piled up during a ~5 month break: analytics U
 
 ## Features
 
+- [ ] **Retrieval and models cutover (owner runbook).** The code is built and committed (plan: [2026-11-28-retrieval-and-models.md](./superpowers/plans/2026-11-28-retrieval-and-models.md)). Remaining owner steps, in order, with the details in `services/intel-engine/README.md`: set `AI_GATEWAY_API_KEY` and `PORTFOLIO_URL` on intel-engine, merge and deploy, add the Strapi webhook (`/knowledge/sync?target=strapi`), fill the six draft Strapi questions in `tests/fixtures/retrieval_questions.json`, run `scripts/retrieval_gate.py --confirm-live` on your go, then act on the verdict (`switch`: `EMBEDDER=gateway`, delete the `voyage-3` rows, remove `VOYAGE_API_KEY` and schedule the `VoyageEmbedder` removal; `try-4b`: stay on Voyage). Last, remove `ANTHROPIC_API_KEY` from Railway.
+
 _To be filled in from the feature list._
 
 ## Maintenance
