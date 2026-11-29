@@ -14,15 +14,13 @@ annotated-doc==0.0.7
     # via fastapi
 annotated-types==0.8.0
     # via pydantic
-anthropic==2.14.0
-    # via langchain-anthropic
 anyio==4.16.0
     # via
-    #   anthropic
     #   fastapi
     #   httpx
     #   httpx2
     #   langsmith
+    #   openai
     #   sse-starlette
     #   starlette
 asyncpg==0.32.0
@@ -37,6 +35,7 @@ certifi==2026.11.20
     #   httpcore
     #   httpx
     #   langchain-core
+    #   langchain-openai
     #   requests
 charset-normalizer==3.5.3
     # via requests
@@ -48,8 +47,6 @@ clickhouse-connect==1.13.0
     # via -r requirements.in
 distro==1.9.0
     # via langsmith
-docstring-parser==0.18.0
-    # via anthropic
 fastapi==0.165.0
     # via -r requirements.in
 filelock==4.3.2
@@ -82,9 +79,9 @@ httpx-sse==0.4.3
     # via langchain-community
 httpx2==2.16.2
     # via
-    #   anthropic
     #   huggingface-hub
     #   langsmith
+    #   openai
 huggingface-hub==2.5.0
     # via tokenizers
 idna==3.20
@@ -95,14 +92,12 @@ idna==3.20
     #   requests
     #   yarl
 jiter==0.19.0
-    # via anthropic
+    # via openai
 jsonpatch==1.48
     # via langchain-core
 jsonpointer==3.12
     # via jsonpatch
 langchain==1.5.2
-    # via -r requirements.in
-langchain-anthropic==1.7.13
     # via -r requirements.in
 langchain-classic==1.1.0
     # via langchain-community
@@ -112,15 +107,17 @@ langchain-core==1.8.5
     # via
     #   -r requirements.in
     #   langchain
-    #   langchain-anthropic
     #   langchain-classic
     #   langchain-community
+    #   langchain-openai
     #   langchain-postgres
     #   langchain-text-splitters
     #   langgraph
     #   langgraph-checkpoint
     #   langgraph-prebuilt
     #   langgraph-sdk
+langchain-openai==1.8.5
+    # via -r requirements.in
 langchain-postgres==0.0.19
     # via -r requirements.in
 langchain-protocol==0.0.22
@@ -165,10 +162,10 @@ numpy==2.5.5
     #   langchain-postgres
     #   pgvector
     #   voyageai
+openai==3.60.0
+    # via langchain-openai
 opentelemetry-api==1.45.2
-    # via
-    #   anthropic
-    #   fastapi
+    # via fastapi
 orjson==3.13.0
     # via
     #   langgraph-checkpoint-postgres
@@ -206,14 +203,13 @@ psycopg-pool==3.3.3
 pydantic==2.14.4
     # via
     #   -r requirements.in
-    #   anthropic
     #   fastapi
     #   langchain
-    #   langchain-anthropic
     #   langchain-classic
     #   langchain-core
     #   langgraph
     #   langsmith
+    #   openai
     #   pydantic-settings
     #   voyageai
 pydantic-core==2.50.5
@@ -232,6 +228,8 @@ pyyaml==6.0.4
     #   langchain-classic
     #   langchain-community
     #   langchain-core
+regex==2026.11.25
+    # via tiktoken
 requests==2.34.2
     # via
     #   -r requirements.in
@@ -239,13 +237,14 @@ requests==2.34.2
     #   langchain-community
     #   langsmith
     #   requests-toolbelt
+    #   tiktoken
     #   voyageai
 requests-toolbelt==1.0.0
     # via langsmith
 sniffio==1.3.1
     # via
-    #   anthropic
     #   langsmith
+    #   openai
 sqlalchemy==2.1.9
     # via
     #   -r requirements.in
@@ -263,6 +262,8 @@ tenacity==9.2.1
     #   langchain-community
     #   langchain-core
     #   voyageai
+tiktoken==0.14.0
+    # via langchain-openai
 tokenizers==0.23.3
     # via voyageai
 tqdm==4.70.1
@@ -273,13 +274,13 @@ truststore==0.10.5
     #   httpx2
 typing-extensions==4.16.0
     # via
-    #   anthropic
     #   anyio
     #   fastapi
     #   huggingface-hub
     #   langchain-core
     #   langchain-protocol
     #   langsmith
+    #   openai
     #   opentelemetry-api
     #   psycopg-pool
     #   pydantic

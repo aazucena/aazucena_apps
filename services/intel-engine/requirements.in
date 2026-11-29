@@ -20,4 +20,4 @@ sse-starlette
 pypdf
 voyageai
 httpx
-langchain-anthropic
+langchain-openai

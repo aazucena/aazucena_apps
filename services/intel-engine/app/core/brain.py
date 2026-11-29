@@ -10,9 +10,9 @@ from langgraph.graph import StateGraph, END
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from psycopg_pool import AsyncConnectionPool
 from langsmith import Client
-from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, SystemMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
+from app.core.llm import engine_chat_model_id, get_chat_model
 from app.services.retriever import retriever
 from app.core.rl_agent import rl_agent
 from app.services.librarian import librarian
@@ -27,7 +27,7 @@ from sqlalchemy import select, insert, text, update, delete
 
 # --- Engine Configuration (vLLM Style) ---
 class EngineConfig(BaseModel):
-    model: str = "claude-haiku-4-5-20251001"
+    model: str = Field(default_factory=engine_chat_model_id)
     temperature: float = 0
     max_tokens: int = 2048
     top_p: float = 0.9
@@ -56,12 +56,11 @@ class IntelBrain:
         self.pool = None
         self.checkpointer = None
 
-        self.llm = ChatAnthropic(
+        self.llm = get_chat_model(
+            self.config.temperature,
             model=self.config.model,
-            temperature=self.config.temperature,
             max_tokens=self.config.max_tokens,
-            top_p=self.config.top_p,
-            timeout=120.0
+            timeout=120.0,
         )
         
         # Expert Registry
@@ -508,7 +507,7 @@ class IntelBrain:
         """Synthesis."""
         print(f"✍️ [Brain] Generating final response...")
         start_time = time.time()
-        doc_context = "\n".join([f"SOURCE: {d['source']}\nCONTENT: {d['content']}" for d in state['context']])
+        doc_context = "\n".join([f"SOURCE: {d.get('title') or d['source']} ({d.get('url') or d['source']})\nCONTENT: {d['content']}" for d in state['context']])
         combined_context = f"--- TRUTH ---\n{state['expert_context']}\n\n--- DOCS ---\n{doc_context}"
         template = self._get_prompt("portfolio-assistant", self.SYSTEM_PROMPTS["portfolio_assistant"])
         history = state.get("messages", [])[:-1]

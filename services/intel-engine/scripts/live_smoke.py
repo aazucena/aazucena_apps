@@ -3,11 +3,11 @@ import os
 import sys
 
 VOYAGE_API_KEY = os.getenv("VOYAGE_API_KEY")
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+AI_GATEWAY_API_KEY = os.getenv("AI_GATEWAY_API_KEY")
 
-if not VOYAGE_API_KEY or not ANTHROPIC_API_KEY:
+if not VOYAGE_API_KEY or not AI_GATEWAY_API_KEY:
     print("❌ Missing env vars. Run with:")
-    print("   VOYAGE_API_KEY=... ANTHROPIC_API_KEY=... python3 scripts/live_smoke.py")
+    print("   VOYAGE_API_KEY=... AI_GATEWAY_API_KEY=... python3 scripts/live_smoke.py")
     sys.exit(1)
 
 # --- Test 1: Voyage AI embeddings ---
@@ -19,11 +19,12 @@ embedding = result.embeddings[0]
 assert len(embedding) == 1024, f"Expected 1024 dims, got {len(embedding)}"
 print(f"   ✅ Embedding OK — dimension: {len(embedding)}")
 
-# --- Test 2: Claude Haiku ---
-print("2. Testing Claude (claude-haiku-4-5-20251001)...")
-from langchain_anthropic import ChatAnthropic
+# --- Test 2: the engine's chat model through the AI Gateway ---
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from app.core.llm import engine_chat_model_id, get_chat_model
 from langchain_core.messages import HumanMessage
-llm = ChatAnthropic(model="claude-haiku-4-5-20251001", max_tokens=32)
+print(f"2. Testing the gateway chat model ({engine_chat_model_id()})...")
+llm = get_chat_model(max_tokens=32)
 res = llm.invoke([HumanMessage(content="Reply with only the word: READY")])
 print(f"   ✅ LLM OK — response: {res.content.strip()}")
 
