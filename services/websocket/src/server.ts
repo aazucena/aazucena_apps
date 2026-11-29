@@ -1,11 +1,28 @@
+import { timingSafeEqual } from 'crypto';
 import http from 'http';
 import { Server } from 'socket.io';
-import { ROOMS, type Room } from './channels';
+import { channelFor, ROOMS, type Room } from './channels';
 import type { Config } from './config';
 import { verifyToken } from './token';
 
 /** Caps a handshake or message so an oversized token is never HMACed at length. */
 const MAX_BUFFER_BYTES = 65_536;
+
+/** Largest `/emit` body, counted as it streams. */
+const MAX_EMIT_BYTES = 65_536;
+
+/**
+ * Constant-time check of `x-internal-secret`. A missing header or a length
+ * mismatch fails. An empty configured secret (development only, loadConfig
+ * refuses it in production) is the one open case.
+ */
+function secretMatches(header: string | string[] | undefined, config: Config): boolean {
+  if (!config.internalSecret) return config.env === 'development';
+  if (typeof header !== 'string') return false;
+  const given = Buffer.from(header);
+  const expected = Buffer.from(config.internalSecret);
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
 
 type SocketData = { rooms: Room[]; exp: number; expiryTimer?: NodeJS.Timeout };
 
@@ -34,25 +51,49 @@ export function createRealtimeServer(config: Config): RealtimeServer {
     }
 
     if (req.url === '/emit' && req.method === 'POST') {
-      if (config.internalSecret && req.headers['x-internal-secret'] !== config.internalSecret) {
+      if (!secretMatches(req.headers['x-internal-secret'], config)) {
         res.writeHead(401);
         res.end('Unauthorized');
         return;
       }
 
-      let body = '';
-      req.on('data', (chunk) => {
-        body += chunk.toString();
+      const chunks: Buffer[] = [];
+      let size = 0;
+      let tooLarge = false;
+      req.on('data', (chunk: Buffer) => {
+        if (tooLarge) return;
+        size += chunk.length;
+        if (size > MAX_EMIT_BYTES) {
+          tooLarge = true;
+          chunks.length = 0;
+          res.writeHead(413, { Connection: 'close' });
+          res.end('Payload Too Large', () => req.destroy());
+          return;
+        }
+        chunks.push(chunk);
       });
       req.on('end', () => {
+        if (tooLarge) return;
+        let body: unknown;
         try {
-          io.emit('telemetry_signal', JSON.parse(body));
-          res.writeHead(200);
-          res.end('OK');
+          body = JSON.parse(Buffer.concat(chunks).toString('utf8'));
         } catch {
           res.writeHead(400);
           res.end('Invalid Payload');
+          return;
         }
+        const room =
+          body !== null && typeof body === 'object' && !Array.isArray(body)
+            ? channelFor((body as { type?: unknown }).type)
+            : null;
+        if (!room) {
+          res.writeHead(400);
+          res.end('Invalid Payload');
+          return;
+        }
+        io.to(room).emit('telemetry_signal', body);
+        res.writeHead(200);
+        res.end('OK');
       });
       return;
     }

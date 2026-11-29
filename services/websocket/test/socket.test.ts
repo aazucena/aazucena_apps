@@ -1,36 +1,8 @@
-import { createHmac } from 'node:crypto';
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Config } from '../src/config';
 import { createRealtimeServer } from '../src/server';
-
-const SECRET = 'test-token-secret';
-const ALL_ROOMS = ['visitors', 'health', 'ai', 'activity'];
-
-const config: Config = {
-  env: 'production',
-  port: 0,
-  internalSecret: 'test-internal-secret',
-  tokenSecret: SECRET,
-  corsOrigins: ['http://localhost:3000'],
-};
-
-/** Signs `v1.<payload>.<signature>` itself, so the tests pin the wire format. */
-function mint(opts: { ttlS?: number; rooms?: string[]; secret?: string; sub?: string } = {}) {
-  const iat = Math.floor(Date.now() / 1000);
-  const payload = Buffer.from(
-    JSON.stringify({
-      sub: opts.sub ?? 'admin',
-      rooms: opts.rooms ?? ALL_ROOMS,
-      iat,
-      exp: iat + (opts.ttlS ?? 300),
-    }),
-  ).toString('base64url');
-  const signature = createHmac('sha256', opts.secret ?? SECRET)
-    .update(`v1.${payload}`)
-    .digest('base64url');
-  return `v1.${payload}.${signature}`;
-}
+import { ALL_ROOMS, config, mint, SECRET } from './helpers';
 
 let server: ReturnType<typeof createRealtimeServer> | undefined;
 let clients: Socket[] = [];
