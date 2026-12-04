@@ -74,7 +74,7 @@ The order keeps every caller accepted and every pulse delivered, whether Railway
 **The merge:**
 
 4. **If step 1 made a new secret, set `BRIDGE_INBOUND_SECRET` on the bridge right before merging.** The old CMS cron and old intel-engine telemetry send no header, so until their new versions are live (a few minutes) their pulses get 401 and those minutes of AI telemetry are lost. With a reused secret there is no gap.
-5. **Turn off automatic deploys on the websocket service (Railway).** The merge must not deploy it: that build removes the old heartbeat before the bridge's checks are live. The websocket runbook (`services/websocket/README.md`) deploys it after this runbook's check.
+5. **Turn off automatic deploys on the websocket service (Railway),** unless an earlier runbook's merge already did (step 1 of `services/websocket/README.md`). The merge must not deploy it: that build removes the old heartbeat before the bridge's checks are live. Change no other websocket setting: applying a staged change in Railway deploys it. The websocket runbook deploys it after this runbook's check in step 7.
 6. **Merge to `main`.** Railway deploys the CMS, intel-engine and the bridge (if they deploy by hand, deploy the CMS and intel-engine first, then the bridge). Vercel deploys analytics, whose status page now shows a silent bridge as DOWN, so the new bridge should be live within minutes. If a setting is missing, the bridge's deploy log names it and the service doesn't start.
 
 **After the merge:**

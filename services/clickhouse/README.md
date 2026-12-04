@@ -138,7 +138,7 @@ Merging this branch to `main` deploys the analytics app on Vercel, and that app 
 
    Keep the gap between the image switch and `apply` to minutes. The live app's Buffer rows survive it (the upgrade test checks this), but until `V006` runs, inserts into the tables with a view (`ai_intelligence`, `music_playback`, `form_submissions`, `easter_egg_completions`) keep failing, as they do on 24.12 today. `V008` builds the session index over the 90-day telemetry table and `apply` waits for the build. That is why this step runs off-peak, and why migration files run with a one-hour client `receive_timeout`. If the client still times out, the server keeps building. Wait until `SELECT count() FROM system.mutations WHERE database = 'analytics' AND table = 'telemetry_events' AND is_done = 0` returns 0, then run `apply --to V009` again, still off-peak: the re-run materializes the index a second time.
 
-5. **Only now merge this branch to `main`. The merge deploys the analytics app on Vercel**: the ingest route that writes `telemetry_events` directly, and the journeys route that joins `analytics.content`. After the deploy, run this twice a few minutes apart and check that the count rises:
+5. **Only now merge this branch to `main`.** First, if no earlier runbook did it, turn off auto-deploy on the websocket service (step 1 of `services/websocket/README.md`): the merge must not deploy it. **The merge deploys the analytics app on Vercel**: the ingest route that writes `telemetry_events` directly, and the journeys route that joins `analytics.content`. After the deploy, run this twice a few minutes apart and check that the count rises:
 
    ```sql
    SELECT count() FROM analytics.telemetry_events WHERE timestamp > now() - INTERVAL 10 MINUTE
