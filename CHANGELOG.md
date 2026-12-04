@@ -41,6 +41,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(analytics)_ Time the token refresh from receipt, not the browser clock
 - _(analytics)_ Fetch the realtime token before opening any transport
 - _(analytics)_ Issue realtime tokens to same-origin requests only
 - _(analytics)_ Report non-2xx /emit responses from the ingest broadcast

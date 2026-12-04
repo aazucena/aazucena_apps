@@ -9,8 +9,17 @@ services:
       - "3001:3001"
     extra_hosts:
       - "host.docker.internal:host-gateway"
+    # The two secrets come from env files only. An `environment` entry, even
+    # `${WS_INTERNAL_SECRET:-}`, would override the root compose's env_file
+    # (apps/cms/.env) with an empty value. Standalone, put them in
+    # services/websocket/.env (see .env.example); WS_TOKEN_SECRET must equal
+    # analytics' value or every connection is refused.
+    env_file:
+      - path: .env
+        required: false
     environment:
       - WS_PORT=3001
-      - WS_INTERNAL_SECRET=${WS_INTERNAL_SECRET:-}
+      # Local only: lets the service start without the secrets. Railway leaves it unset.
+      - WS_ENV=${WS_ENV:-development}
       - WS_CORS_ORIGINS=${WS_CORS_ORIGINS:-http://localhost:3000}
     restart: unless-stopped
