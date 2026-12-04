@@ -41,6 +41,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(icons)_ Pair styles only within one source and tag custom icons by name
 - _(websocket)_ Pass the secrets through env files so compose stops blanking them
 - _(analytics)_ Time the token refresh from receipt, not the browser clock
 - _(analytics)_ Fetch the realtime token before opening any transport
