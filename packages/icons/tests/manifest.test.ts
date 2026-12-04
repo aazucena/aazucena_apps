@@ -1,0 +1,79 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import * as MynaIcons from '@mynaui/icons-react';
+import { describe, expect, it } from 'vitest';
+import { getIconComponent, isValidIconName } from '../src/registry';
+import { buildManifest } from '../scripts/manifest/build';
+import { kebabToPascal } from '../src/names';
+import type { IconEntry, IconManifest } from '../scripts/manifest/types';
+
+const CMS_MANIFEST = resolve(__dirname, '../../../apps/cms/src/icon-field/icon-manifest.json');
+const META = JSON.parse(
+  readFileSync(resolve(__dirname, '../node_modules/@mynaui/icons/meta.json'), 'utf8'),
+) as Record<string, { tags: string[] }>;
+
+const manifest: IconManifest = buildManifest();
+const render = (name: string) => renderToStaticMarkup(createElement(getIconComponent(name)));
+const byName = (name: string): IconEntry | undefined =>
+  manifest.icons.find((icon) => icon.name === name);
+
+describe('icon manifest', () => {
+  it('committed manifest is fresh', () => {
+    expect(JSON.parse(readFileSync(CMS_MANIFEST, 'utf8'))).toEqual(manifest);
+  });
+
+  it('every mynaui name is an icons-react export', () => {
+    for (const icon of manifest.icons.filter((entry) => entry.source === 'mynaui')) {
+      expect(Object.keys(MynaIcons), icon.name).toContain(icon.name);
+    }
+  });
+
+  it('every preview is what the site draws', () => {
+    const fallback = render('__not_an_icon__');
+    for (const icon of manifest.icons) {
+      expect(isValidIconName(icon.name), icon.name).toBe(true);
+      expect(icon.svg, icon.name).toBe(render(icon.name));
+      if (icon.name !== 'Code') expect(icon.svg, icon.name).not.toBe(fallback);
+    }
+  });
+
+  it('shadowed names show the custom drawing', () => {
+    for (const name of ['Bug', 'Download', 'Image', 'Twitter']) {
+      expect(byName(name)?.source, name).toBe('custom');
+    }
+  });
+
+  it('pairs styles into one group', () => {
+    expect(byName('Heart')).toMatchObject({ group: 'Heart', style: 'regular' });
+    expect(byName('HeartSolid')).toMatchObject({ group: 'Heart', style: 'solid' });
+  });
+
+  it('custom icons get name words as tags', () => {
+    expect(byName('ClickHouse')?.tags).toEqual(['click', 'house']);
+  });
+
+  it('sorts by name and keeps names unique', () => {
+    const names = manifest.icons.map((icon) => icon.name);
+    expect(names).toEqual([...names].sort());
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('counts', () => {
+    const owned = manifest.icons.filter((icon) => ['mynaui', 'custom'].includes(icon.source));
+    expect(owned.length).toBeGreaterThanOrEqual(2620);
+    const names = new Set(manifest.icons.map((icon) => icon.name));
+    for (const key of Object.keys(META)) {
+      expect(names.has(kebabToPascal(key)), key).toBe(true);
+      expect(names.has(`${kebabToPascal(key)}Solid`), key).toBe(true);
+    }
+  });
+});
+
+describe('kebabToPascal', () => {
+  it('converts kebab-case', () => {
+    expect(kebabToPascal('a-arrow-down')).toBe('AArrowDown');
+    expect(kebabToPascal('heart')).toBe('Heart');
+  });
+});

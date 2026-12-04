@@ -40,6 +40,9 @@ const ALIASES: Record<string, IconComponent> = {
   Chip: MynaIcons.Microchip as IconComponent,
 };
 
+/** Every alias name, for the CMS icon manifest generator. */
+export const ICON_ALIAS_NAMES: readonly string[] = Object.keys(ALIASES);
+
 /**
  * Resolves an icon name string to its React component.
  *

@@ -1,3 +1,6 @@
 
 # Generated API contracts: written by each service's export_openapi.py
 services/*/openapi.json
+
+# Generated icon list: written by packages/icons `pnpm manifest`, one icon per line
+apps/cms/src/icon-field/icon-manifest.json
