@@ -85,7 +85,8 @@ Strapi 5 documents app-level custom fields (registered in the global `register` 
 - One app-level custom field, `global::icon`, registered in `src/index.ts` (server) and `src/admin/app.tsx` (admin). Its code lives in `apps/cms/src/icon-field/` (`server/`, `admin/`, `shared/`).
 - **Stored as Strapi type `text`**, the same type the old plugin registers, so switching the 15 attributes never changes the column. (`string` would be `varchar(255)`: Strapi could narrow the column and cut stored SVGs before the migration reads them.)
 - **Value**: the resolver name the portfolio already understands: a mynaui export name (`Heart`, `ArrowRight`, `HeartSolid` for the solid style) or a custom icon name (`Kofi`). No SVG is stored.
-- **Server**: an admin-only route, `GET /icon-field/icons`, serves the manifest, loaded once at boot. Save validation uses the same list (rules in "Calls made after the builder check": a value equal to what is stored is accepted, so legacy entries still save).
+- **Server**: an admin-only route, `GET /icon-field/icons`, serves the manifest. The server code **imports** the JSON (`resolveJsonModule`), so `strapi build` emits it into `dist/`; a path-based `fs` read could miss it after the build. It is loaded once and kept in memory.
+- **Save validation is a document middleware** (`strapi.documents.use`): Strapi custom fields have no save hook of their own, so the middleware checks every `global::icon` attribute (including inside components and dynamic zones) on create and update. Save validation uses the same list (rules in "Calls made after the builder check": a value equal to what is stored is accepted, so legacy entries still save).
 
 ### The picker
 
@@ -113,6 +114,7 @@ Strapi 5 documents app-level custom fields (registered in the global `register` 
   - mynaui names come from `@mynaui/icons/meta.json` (kebab-case to PascalCase, `Solid` suffix for the solid style, matching `@mynaui/icons-react` exports). `@mynaui/icons` becomes a **dev dependency of `packages/icons`**, pinned to the same version as `@mynaui/icons-react`, used only for names and tags;
   - custom names and aliases come from the package's own exports;
   - each name is rendered to static SVG with React server rendering, so a name a custom icon or alias shadows (`Bug`, `Download`, `Image`, `Twitter`…) shows the custom drawing, exactly as the site does. SimpleIcons-backed custom icons render the same way.
+- **No npm package**: the manifest is a committed file, `@aazucena/icons` stays private and unpublished, and the field is app code, not a plugin package. The only dependency change in the CMS is dropping `@mynaui/icons`.
 - **Output**: `apps/cms/src/icon-field/icon-manifest.json`, committed: `{ version, icons: [{ name, source: 'mynaui' | 'custom', style: 'regular' | 'solid', tags, svg }] }`, with `version` recording the mynaui and SimpleIcons versions it was built from. About 1.5 MB.
 - The CMS drops `@mynaui/icons`; `icons.sh` and `public/icons` retire. The picker can't be empty after a deploy because Railway builds nothing for it.
 
