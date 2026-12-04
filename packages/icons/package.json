@@ -12,19 +12,25 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,md,json}\"",
-    "type-check": "tsc --noEmit"
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "manifest": "tsx scripts/generate-manifest.ts"
   },
   "dependencies": {
-    "@icons-pack/react-simple-icons": "^13.15.1",
-    "@mynaui/icons-react": "^0.4.11"
+    "@icons-pack/react-simple-icons": "13.16.0",
+    "@mynaui/icons-react": "0.4.12"
   },
   "devDependencies": {
     "@aazucena/config": "workspace:*",
     "@aazucena/design-system": "workspace:*",
     "@aazucena/types": "workspace:*",
     "@aazucena/utils": "workspace:*",
+    "@mynaui/icons": "0.4.12",
     "react": "^19.3.1",
-    "typescript": "^5.9.3"
+    "react-dom": "^19.3.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.0"
   },
   "sideEffects": false
 }
