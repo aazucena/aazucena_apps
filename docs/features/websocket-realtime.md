@@ -1,6 +1,6 @@
 # Websocket realtime service (design)
 
-Date: 2026-11-27. Branch: `phase-5/next-release`. Status: built 2026-11-29 (service, analytics token route and client, intel-bridge monitor). Open: the owner runbook in `services/websocket/README.md` and the websocket deploy that ships the heartbeat removal (it waits for intel-bridge to be confirmed live). The code removal is done (2026-12-03).
+Date: 2026-11-27. Branch: `phase-5/next-release`. Status: built 2026-11-29 (service, analytics token route and client, intel-bridge monitor). The heartbeat code removal is done (2026-12-03); the deploy that ships it is pending and waits for intel-bridge to be confirmed live (owner runbook in `services/websocket/README.md`). Final-review fixes (2026-12-03): the token route answers same-origin requests only and returns `ttlMs`, the client fetches its token before opening a transport and times the refresh from the lifetime, a non-2xx `/emit` response is reported, and `/health` counts authenticated sockets.
 
 ## Intent
 
@@ -90,7 +90,7 @@ The owner wants the live feed for three things: watching visitors arrive in real
 
 ## Decisions after the builder check (owner, 2026-11-27)
 
-1. **Order**: the websocket heartbeat is reporting in production today. intel-bridge's monitor list (with every service the heartbeat covers) ships and is confirmed on the status page **before** `heartbeat.ts` is removed.
+1. **Order**: the websocket heartbeat reports in production until the held websocket deploy ships (the code removal is done; the deploy is pending). intel-bridge's monitor list (with every service the heartbeat covers) ships and is confirmed on the status page **before** the deploy that removes `heartbeat.ts`.
 2. **Logout** (author's suggestion, owner to object if not): three layers. (a) `SocketProvider` moves out of the root layout into the logged-in dashboard, so no socket opens on `/status` or behind the login overlay. (b) Logout closes the socket immediately. (c) Server backstop: tokens last about 5 minutes; the client refreshes before expiry through the token route, which needs a valid session; the server disconnects any socket whose token has expired.
 3. **Two-way features are for the owner only.** The token carries a fixed subject (`admin`) and all rooms; CORS admits only the analytics origin. No anonymous rooms.
 4. **pnpm**, not npm: `services/*` is already in the pnpm workspace and `services/websocket` is in the root lockfile. Build in Docker from the workspace (`pnpm deploy` or a filtered install). CONTEXT.md's line that services are outside the workspace gets corrected.
