@@ -358,6 +358,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(cms)_ Serve brand icons, accept them on save and compress responses
 - _(icons)_ Generate a brand icon list from simple-icons
 - _(cms)_ Register the icon field, its route and the save check
 - _(icons)_ Diff icon manifests and fail on removed names
