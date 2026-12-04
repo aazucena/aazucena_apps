@@ -45,16 +45,29 @@ export function buildManifest(): IconManifest {
   for (const name of ICON_ALIAS_NAMES) offered.add(name);
 
   const mynaExports = MynaIcons as Record<string, unknown>;
-  const icons: IconEntry[] = [...offered].sort().map((name) => {
-    const component = getIconComponent(name);
+  const names = [...offered].sort();
+  const resolved = new Map(
+    names.map((name) => {
+      const component = getIconComponent(name);
+      const source: IconEntry['source'] = component === mynaExports[name] ? 'mynaui' : 'custom';
+      return [name, { component, source }] as const;
+    }),
+  );
+
+  const icons: IconEntry[] = names.map((name) => {
+    const { component, source } = resolved.get(name)!;
     const base = name.endsWith('Solid') ? name.slice(0, -'Solid'.length) : name;
-    const paired = base !== name && offered.has(base);
+    const hasBase = base !== name && offered.has(base);
+    // A solid joins its base only when both draw from the same source, so the
+    // Regular/Solid switch never jumps between two different shapes.
+    const paired = hasBase && resolved.get(base)!.source === source;
     return {
       name,
       group: paired ? base : name,
-      source: component === mynaExports[name] ? 'mynaui' : 'custom',
-      style: paired ? 'solid' : 'regular',
-      tags: tagsByName.get(name) ?? nameWords(name),
+      source,
+      style: hasBase ? 'solid' : 'regular',
+      // meta.json describes mynaui drawings only; custom icons (and shadowed names) use their name.
+      tags: (source === 'mynaui' ? tagsByName.get(name) : undefined) ?? nameWords(name),
       svg: renderToStaticMarkup(createElement(component)),
     };
   });

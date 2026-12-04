@@ -50,6 +50,23 @@ describe('icon manifest', () => {
     expect(byName('HeartSolid')).toMatchObject({ group: 'Heart', style: 'solid' });
   });
 
+  it('does not pair a custom regular with a mynaui solid', () => {
+    for (const name of ['X', 'Download']) {
+      const regular = byName(name);
+      const solid = byName(`${name}Solid`);
+      expect(regular?.source, name).toBe('custom');
+      expect(solid?.source, `${name}Solid`).toBe('mynaui');
+      expect(regular?.group, name).not.toBe(solid?.group);
+      expect(solid?.group, `${name}Solid`).toBe(`${name}Solid`);
+      expect(solid?.style, `${name}Solid`).toBe('solid');
+    }
+  });
+
+  it('shadowed names get name words as tags', () => {
+    expect(byName('X')?.tags).toEqual(['x']);
+    expect(byName('Bug')?.tags).toEqual(['bug']);
+  });
+
   it('custom icons get name words as tags', () => {
     expect(byName('ClickHouse')?.tags).toEqual(['click', 'house']);
   });
