@@ -7,25 +7,7 @@ export default ({ env }: ConfigContext) => ({
   'advanced-fields': {
     enabled: true,
   },
-  combobox: {
-    enabled: true,
-  },
-  'liquid-templates': {
-    enabled: true,
-  },
-  'multiselect-field': {
-    enabled: true,
-  },
   'sortable-entries': {
-    enabled: true,
-  },
-  'strapi-code-editor-custom-field': {
-    enabled: true,
-  },
-  'strapi-country-select': {
-    enabled: true,
-  },
-  'strapi-location-picker': {
     enabled: true,
   },
   'strapi-phone-validator-5': {
@@ -37,18 +19,6 @@ export default ({ env }: ConfigContext) => ({
   // 'strapi-reservations': {
   //   enabled: true,
   // },
-  'table-field': {
-    enabled: true,
-  },
-  tagsinput: {
-    enabled: true,
-  },
-  'timezone-select': {
-    enabled: true,
-  },
-  'video-field': {
-    enabled: true,
-  },
   'icons-field': {
     enabled: true,
     config: {
@@ -56,9 +26,6 @@ export default ({ env }: ConfigContext) => ({
     },
   },
   'color-picker': {
-    enabled: true,
-  },
-  'multi-select': {
     enabled: true,
   },
 
@@ -70,25 +37,6 @@ export default ({ env }: ConfigContext) => ({
     config: {
       restrictedAccess: false, // Set to true in production with auth
     },
-  },
-  graphql: {
-    enabled: true,
-    config: {
-      endpoint: '/graphql',
-      shadowCRUD: true,
-      depthLimit: 10,
-      amountLimit: 100,
-      apolloServer: {
-        tracing: false,
-      },
-    },
-  },
-
-  // ========================================
-  // SEO & Metadata Plugins
-  // ========================================
-  seo: {
-    enabled: false,
   },
 
   // ========================================
@@ -147,9 +95,6 @@ export default ({ env }: ConfigContext) => ({
         },
       ],
       allowedLevels: 2,
-      gql: {
-        navigationItemRelated: [],
-      },
     },
   },
   'preview-button': {
@@ -177,13 +122,6 @@ export default ({ env }: ConfigContext) => ({
   },
 
   // ========================================
-  // Utility Plugins
-  // ========================================
-  'strapi-advanced-uuid': {
-    enabled: true,
-  },
-
-  // ========================================
   // Monitoring & Error Tracking
   // ========================================
   sentry: {
@@ -192,13 +130,6 @@ export default ({ env }: ConfigContext) => ({
       dsn: env('NODE_ENV') === 'production' ? env('SENTRY_DSN') : null,
       sendMetadata: true,
     },
-  },
-
-  // ========================================
-  // Cloud & Deployment
-  // ========================================
-  cloud: {
-    enabled: false, // Enable only if using Strapi Cloud
   },
 
   // ========================================

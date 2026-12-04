@@ -1,9 +1,6 @@
-import { mergeConfig, type UserConfig } from 'vite';
-import monacoEditorPlugin from 'vite-plugin-monaco-editor';
+import { type UserConfig } from 'vite';
 
 export default (config: UserConfig) => {
   // Important: always return the modified config
-  return mergeConfig(config, {
-    plugins: [monacoEditorPlugin({})],
-  });
+  return config;
 };

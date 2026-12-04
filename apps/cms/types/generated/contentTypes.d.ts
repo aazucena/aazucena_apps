@@ -3888,85 +3888,6 @@ export interface PluginI18NLocale extends Struct.CollectionTypeSchema {
   };
 }
 
-export interface PluginLiquidTemplatesLiquidBaseTemplate extends Struct.CollectionTypeSchema {
-  collectionName: 'liquid_base_templates';
-  info: {
-    displayName: 'Liquid Base Email Templates';
-    pluralName: 'liquid-base-templates';
-    singularName: 'liquid-base-template';
-  };
-  options: {
-    draftAndPublish: true;
-  };
-  pluginOptions: {
-    'content-manager': {
-      visible: false;
-    };
-    'content-type-builder': {
-      visible: false;
-    };
-  };
-  attributes: {
-    bodyHtml: Schema.Attribute.Text;
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'plugin::liquid-templates.liquid-base-template'
-    > &
-      Schema.Attribute.Private;
-    name: Schema.Attribute.String;
-    publishedAt: Schema.Attribute.DateTime;
-    referenceId: Schema.Attribute.String & Schema.Attribute.Required & Schema.Attribute.Unique;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private;
-  };
-}
-
-export interface PluginLiquidTemplatesLiquidTemplate extends Struct.CollectionTypeSchema {
-  collectionName: 'liquid_templates';
-  info: {
-    displayName: 'Liquid Email Templates';
-    pluralName: 'liquid-templates';
-    singularName: 'liquid-template';
-  };
-  options: {
-    draftAndPublish: true;
-  };
-  pluginOptions: {
-    'content-manager': {
-      visible: false;
-    };
-    'content-type-builder': {
-      visible: false;
-    };
-  };
-  attributes: {
-    baseTemplate: Schema.Attribute.Relation<
-      'oneToOne',
-      'plugin::liquid-templates.liquid-base-template'
-    >;
-    bodyHtml: Schema.Attribute.Text;
-    bodyText: Schema.Attribute.Text;
-    createdAt: Schema.Attribute.DateTime;
-    createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private;
-    locale: Schema.Attribute.String & Schema.Attribute.Private;
-    localizations: Schema.Attribute.Relation<
-      'oneToMany',
-      'plugin::liquid-templates.liquid-template'
-    > &
-      Schema.Attribute.Private;
-    name: Schema.Attribute.String;
-    publishedAt: Schema.Attribute.DateTime;
-    referenceId: Schema.Attribute.String & Schema.Attribute.Required & Schema.Attribute.Unique;
-    sampleData: Schema.Attribute.Text;
-    subject: Schema.Attribute.String;
-    updatedAt: Schema.Attribute.DateTime;
-    updatedBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> & Schema.Attribute.Private;
-  };
-}
-
 export interface PluginNavigationAudience extends Struct.CollectionTypeSchema {
   collectionName: 'audience';
   info: {
@@ -4471,8 +4392,6 @@ declare module '@strapi/strapi' {
       'plugin::content-releases.release': PluginContentReleasesRelease;
       'plugin::content-releases.release-action': PluginContentReleasesReleaseAction;
       'plugin::i18n.locale': PluginI18NLocale;
-      'plugin::liquid-templates.liquid-base-template': PluginLiquidTemplatesLiquidBaseTemplate;
-      'plugin::liquid-templates.liquid-template': PluginLiquidTemplatesLiquidTemplate;
       'plugin::navigation.audience': PluginNavigationAudience;
       'plugin::navigation.navigation': PluginNavigationNavigation;
       'plugin::navigation.navigation-item': PluginNavigationNavigationItem;
