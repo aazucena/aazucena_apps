@@ -72,5 +72,7 @@ describe('GET /api/realtime/token', () => {
     expect(body.token).toMatch(/^v1\.[\w-]+\.[\w-]+$/);
     expect(body.expiresAt).toBeGreaterThanOrEqual(before + 299_000);
     expect(body.expiresAt).toBeLessThanOrEqual(Date.now() + 301_000);
+    // The lifetime lets the browser time the refresh without trusting its own clock.
+    expect(body.ttlMs).toBe(300_000);
   });
 });

@@ -4,7 +4,10 @@ import type { RealtimeEvent } from './realtime-state';
 
 export interface TokenResult {
   token: string;
-  expiresAt: number;
+  /** Lifetime in ms. The refresh is timed from receipt, not from `expiresAt`. */
+  ttlMs: number;
+  /** Expiry on the server's clock (epoch ms). Informational only. */
+  expiresAt?: number;
 }
 
 export type TokenFetcher = () => Promise<TokenResult | 'unauthorized' | null>;
@@ -17,6 +20,10 @@ export interface RealtimeConnectionOptions {
   onConnected?(socket: Socket): void;
   backoffBaseMs?: number;
   backoffMaxMs?: number;
+  /** How long before expiry to refresh. Default 60 s. */
+  refreshLeadMs?: number;
+  /** Floor for the refresh delay, so a short or odd lifetime never loops. Default 30 s. */
+  minRefreshDelayMs?: number;
 }
 
 export interface RealtimeConnection {
@@ -29,6 +36,7 @@ const BACKOFF_BASE_MS = 1000;
 const BACKOFF_MAX_MS = 30000;
 const RANDOMIZATION = 0.5;
 const REFRESH_LEAD_MS = 60_000;
+const MIN_REFRESH_DELAY_MS = 30_000;
 
 /** Returns the token, `'unauthorized'` on 401, or `null` on any other failure. */
 export async function fetchRealtimeToken(): Promise<TokenResult | 'unauthorized' | null> {
@@ -37,8 +45,8 @@ export async function fetchRealtimeToken(): Promise<TokenResult | 'unauthorized'
     if (res.status === 401) return 'unauthorized';
     if (!res.ok) return null;
     const body = (await res.json()) as Partial<TokenResult>;
-    if (typeof body.token !== 'string' || typeof body.expiresAt !== 'number') return null;
-    return { token: body.token, expiresAt: body.expiresAt };
+    if (typeof body.token !== 'string' || typeof body.ttlMs !== 'number') return null;
+    return { token: body.token, ttlMs: body.ttlMs, expiresAt: body.expiresAt };
   } catch {
     return null;
   }
@@ -56,6 +64,8 @@ export async function fetchRealtimeToken(): Promise<TokenResult | 'unauthorized'
 export function openRealtimeConnection(opts: RealtimeConnectionOptions): RealtimeConnection {
   const baseMs = opts.backoffBaseMs ?? BACKOFF_BASE_MS;
   const maxMs = opts.backoffMaxMs ?? BACKOFF_MAX_MS;
+  const leadMs = opts.refreshLeadMs ?? REFRESH_LEAD_MS;
+  const minDelayMs = opts.minRefreshDelayMs ?? MIN_REFRESH_DELAY_MS;
   let refreshTimer: ReturnType<typeof setTimeout> | undefined;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
   let failedAttempts = 0;
@@ -94,7 +104,7 @@ export function openRealtimeConnection(opts: RealtimeConnectionOptions): Realtim
       return;
     }
     token = result.token;
-    scheduleRefresh(result.expiresAt);
+    scheduleRefresh(result.ttlMs);
     socket.connect();
   }
 
@@ -106,16 +116,21 @@ export function openRealtimeConnection(opts: RealtimeConnectionOptions): Realtim
   };
   const socket = io(opts.url, socketOptions);
 
-  function scheduleRefresh(expiresAt: number) {
+  /**
+   * Times the next refresh from the moment a token arrives, using only its
+   * lifetime. `expiresAt` is on Vercel's clock and `Date.now()` on the
+   * browser's, so subtracting them loops or refreshes too late when they differ.
+   */
+  function scheduleRefresh(ttlMs: number) {
     clearTimeout(refreshTimer);
-    const delay = Math.max(expiresAt - REFRESH_LEAD_MS - Date.now(), 0);
+    const delay = Math.max(minDelayMs, ttlMs - leadMs);
     refreshTimer = setTimeout(() => {
       void opts.fetchToken().then((result) => {
         if (closed || !socket.connected || result === null || result === 'unauthorized') return;
         // A failed refresh needs no handling: the server drops the socket at
         // expiry and the reconnect path fetches a fresh token.
         socket.emit('auth:refresh', { token: result.token });
-        scheduleRefresh(result.expiresAt);
+        scheduleRefresh(result.ttlMs);
       });
     }, delay);
   }

@@ -6,7 +6,7 @@ import { openRealtimeConnection, type TokenResult } from './realtime-connection'
 import type { RealtimeEvent } from './realtime-state';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const GOOD: TokenResult = { token: 'good', expiresAt: Date.now() + 300_000 };
+const GOOD: TokenResult = { token: 'good', ttlMs: 300_000, expiresAt: Date.now() + 300_000 };
 
 let http: HttpServer;
 let ioServer: Server;
@@ -28,12 +28,16 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  vi.restoreAllMocks();
   closers.forEach((c) => c());
   closers = [];
   await new Promise<void>((r) => void ioServer.close(() => r()));
 });
 
-function open(fetchToken: () => Promise<TokenResult | 'unauthorized' | null>) {
+function open(
+  fetchToken: () => Promise<TokenResult | 'unauthorized' | null>,
+  extra: Partial<Parameters<typeof openRealtimeConnection>[0]> = {},
+) {
   const events: RealtimeEvent[] = [];
   const conn = openRealtimeConnection({
     url,
@@ -41,6 +45,7 @@ function open(fetchToken: () => Promise<TokenResult | 'unauthorized' | null>) {
     onEvent: (e) => events.push(e),
     backoffBaseMs: 20,
     backoffMaxMs: 50,
+    ...extra,
   });
   closers.push(conn.close);
   return { conn, events };
@@ -128,5 +133,68 @@ describe('openRealtimeConnection', () => {
     await wait(300);
     expect(fetchToken).not.toHaveBeenCalled();
     expect(ioServer.engine.clientsCount).toBe(0);
+  });
+});
+
+describe('token refresh', () => {
+  const realNow = Date.now.bind(Date);
+
+  it.each([
+    ['10 minutes ahead', 600_000],
+    ['10 minutes behind', -600_000],
+  ])(
+    'schedules the refresh 240 s after receipt with the browser clock %s',
+    async (_label, skew) => {
+      vi.spyOn(Date, 'now').mockImplementation(() => realNow() + skew);
+      const timers = vi.spyOn(globalThis, 'setTimeout');
+      // expiresAt comes from the server's clock, as the token route sends it.
+      const fetchToken = vi.fn(async () => ({
+        token: 'good',
+        ttlMs: 300_000,
+        expiresAt: realNow() + 300_000,
+      }));
+      const { events } = open(fetchToken);
+      await wait(300);
+      expect(events).toEqual(['connect']);
+      expect(timers).toHaveBeenCalledWith(expect.any(Function), 240_000);
+      expect(fetchToken).toHaveBeenCalledTimes(1); // no refresh storm
+    },
+  );
+
+  it('never schedules a refresh sooner than the minimum delay', async () => {
+    const timers = vi.spyOn(globalThis, 'setTimeout');
+    const fetchToken = vi.fn(async () => ({ token: 'good', ttlMs: 10_000 }));
+    open(fetchToken);
+    await wait(300);
+    // ttl 10 s minus the 60 s lead would be negative; the 30 s floor holds.
+    expect(timers).toHaveBeenCalledWith(expect.any(Function), 30_000);
+    expect(fetchToken).toHaveBeenCalledTimes(1);
+  });
+
+  it('refreshes over the open socket and stays connected past the token lifetime', async () => {
+    const TTL_MS = 1500;
+    let refreshes = 0;
+    // A server that drops each socket when its token lapses, like the real one.
+    ioServer.on('connection', (socket) => {
+      let expiry = setTimeout(() => socket.disconnect(true), TTL_MS);
+      socket.on('auth:refresh', (payload: { token?: string }) => {
+        if (payload?.token !== 'good') return;
+        refreshes++;
+        clearTimeout(expiry);
+        expiry = setTimeout(() => socket.disconnect(true), TTL_MS);
+      });
+      socket.on('disconnect', () => clearTimeout(expiry));
+    });
+    const fetchToken = vi.fn(async () => ({ token: 'good', ttlMs: TTL_MS }));
+    const { conn, events } = open(fetchToken, { refreshLeadMs: 1000, minRefreshDelayMs: 100 });
+    await wait(200);
+    const id = conn.socket.id;
+
+    await wait(2600); // well past one lifetime: only refreshes keep it up
+    expect(events).toEqual(['connect']);
+    expect(conn.socket.connected).toBe(true);
+    expect(conn.socket.id).toBe(id);
+    expect(refreshes).toBeGreaterThanOrEqual(4);
+    expect(refreshes).toBeLessThanOrEqual(6);
   });
 });
