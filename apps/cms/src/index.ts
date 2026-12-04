@@ -1,4 +1,7 @@
-// import type { Core } from '@strapi/strapi';
+import type { Core } from '@strapi/strapi';
+import { registerIconMiddleware } from './icon-field/server/middleware';
+import { registerIconField } from './icon-field/server/register';
+import { registerIconRoutes } from './icon-field/server/routes';
 
 export default {
   /**
@@ -7,7 +10,11 @@ export default {
    *
    * This gives you an opportunity to extend code.
    */
-  register(/* { strapi }: { strapi: Core.Strapi } */) {},
+  register({ strapi }: { strapi: Core.Strapi }) {
+    registerIconField(strapi);
+    registerIconRoutes(strapi);
+    registerIconMiddleware(strapi);
+  },
 
   /**
    * An asynchronous bootstrap function that runs before

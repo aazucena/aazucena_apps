@@ -327,6 +327,9 @@ importers:
       '@strapi/strapi':
         specifier: 5.65.0
         version: 5.65.0(@babel/preset-env@7.29.2(@babel/core@7.29.13))(@babel/runtime@7.29.13)(@codemirror/autocomplete@6.20.1)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.5)(@codemirror/search@6.6.0)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.4.1)(@emotion/is-prop-valid@1.4.0)(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/helpers@0.5.24)(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@20.19.39)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(codemirror@5.65.21)(date-fns@2.30.0)(esbuild@0.27.7)(jiti@2.7.0)(koa@2.16.4)(lightningcss@1.33.0)(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react-router-dom@6.30.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(redux@5.0.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(terser@5.51.2)(ts-toolbelt@9.6.0)(tsx@4.23.15)(type-fest@4.41.0)(yaml@2.9.1)
+      '@strapi/utils':
+        specifier: 5.65.0
+        version: 5.65.0(ts-toolbelt@9.6.0)
       '@webbycrown/advanced-fields':
         specifier: ^1.0.3
         version: 1.0.9(57655e202d3f379828b9f2885fc2af47)
@@ -576,7 +579,7 @@ importers:
         version: 1.0.2(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@strapi/types':
         specifier: ^5.61.1
-        version: 5.61.1(ts-toolbelt@9.6.0)(typescript@5.9.3)
+        version: 5.61.1(typescript@5.9.3)
       '@tailwindcss/postcss':
         specifier: ^4.2.2
         version: 4.3.5
@@ -25117,10 +25120,10 @@ snapshots:
       - ts-toolbelt
       - utf-8-validate
 
-  '@strapi/database@5.61.1(ts-toolbelt@9.6.0)':
+  '@strapi/database@5.61.1':
     dependencies:
       '@paralleldrive/cuid2': 2.2.2
-      '@strapi/utils': 5.61.1(ts-toolbelt@9.6.0)
+      '@strapi/utils': 5.61.1
       ajv: 8.20.0
       date-fns: 2.30.0
       debug: 4.3.4
@@ -25444,10 +25447,10 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@strapi/permissions@5.61.1(ts-toolbelt@9.6.0)':
+  '@strapi/permissions@5.61.1':
     dependencies:
       '@casl/ability': 6.7.5
-      '@strapi/utils': 5.61.1(ts-toolbelt@9.6.0)
+      '@strapi/utils': 5.61.1
       lodash: 4.18.1
       qs: 6.16.1
       sift: 16.0.1
@@ -25823,15 +25826,15 @@ snapshots:
       - webpack-plugin-serve
       - yaml
 
-  '@strapi/types@5.61.1(ts-toolbelt@9.6.0)(typescript@5.9.3)':
+  '@strapi/types@5.61.1(typescript@5.9.3)':
     dependencies:
       '@casl/ability': 6.7.5
       '@koa/cors': 5.0.0
       '@koa/router': 12.0.2
-      '@strapi/database': 5.61.1(ts-toolbelt@9.6.0)
+      '@strapi/database': 5.61.1
       '@strapi/logger': 5.61.1
-      '@strapi/permissions': 5.61.1(ts-toolbelt@9.6.0)
-      '@strapi/utils': 5.61.1(ts-toolbelt@9.6.0)
+      '@strapi/permissions': 5.61.1
+      '@strapi/utils': 5.61.1
       commander: 8.3.0
       croner: 10.0.1
       json-logic-js: 2.0.5
@@ -26022,7 +26025,7 @@ snapshots:
       - ts-toolbelt
       - typescript
 
-  '@strapi/utils@5.61.1(ts-toolbelt@9.6.0)':
+  '@strapi/utils@5.61.1':
     dependencies:
       '@sindresorhus/slugify': 1.1.0
       date-fns: 2.30.0
@@ -36051,7 +36054,7 @@ snapshots:
     dependencies:
       '@strapi/design-system': 2.2.0(@babel/runtime@7.29.13)(@codemirror/autocomplete@6.20.1)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.5)(@codemirror/search@6.6.0)(@codemirror/state@6.7.6)(@codemirror/theme-one-dark@6.1.3)(@codemirror/view@6.43.15)(@strapi/icons@2.3.1(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)))(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(codemirror@5.65.21)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@strapi/strapi': 5.65.0(@babel/preset-env@7.29.2(@babel/core@7.29.13))(@babel/runtime@7.29.13)(@codemirror/autocomplete@6.20.1)(@codemirror/language@6.13.1)(@codemirror/lint@6.9.5)(@codemirror/search@6.6.0)(@codemirror/theme-one-dark@6.1.3)(@date-fns/tz@1.4.1)(@emotion/is-prop-valid@1.4.0)(@swc/core@1.16.22(@swc/helpers@0.5.24))(@swc/helpers@0.5.24)(@types/hoist-non-react-statics@3.3.7(@types/react@19.3.0))(@types/koa@2.15.2)(@types/node@20.19.39)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(codemirror@5.65.21)(date-fns@2.30.0)(esbuild@0.27.7)(jiti@2.7.0)(koa@2.16.4)(lightningcss@1.33.0)(pg@8.23.1)(react-dom@19.3.1(react@19.3.1))(react-router-dom@6.30.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)(redux@5.0.1)(styled-components@6.6.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(terser@5.51.2)(ts-toolbelt@9.6.0)(tsx@4.23.15)(type-fest@4.41.0)(yaml@2.9.1)
-      '@strapi/utils': 5.61.1(ts-toolbelt@9.6.0)
+      '@strapi/utils': 5.65.0(ts-toolbelt@9.6.0)
       immer: 9.0.21
       lodash: 4.18.1
       qs: 6.17.1

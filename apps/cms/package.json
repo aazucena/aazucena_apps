@@ -35,6 +35,7 @@
     "@strapi/plugin-users-permissions": "5.65.0",
     "@strapi/provider-upload-cloudinary": "5.65.0",
     "@strapi/strapi": "5.65.0",
+    "@strapi/utils": "5.65.0",
     "@webbycrown/advanced-fields": "^1.0.3",
     "axios": "^1.21.1",
     "pg": "8.23.1",
