@@ -55,7 +55,8 @@ export function createRealtimeServer(
           status: 'UP',
           service: 'websocket',
           uptime_s: Math.floor(process.uptime()),
-          clients: io.engine.clientsCount,
+          // Sockets past the token check; an unauthenticated transport doesn't count.
+          clients: io.of('/').sockets.size,
         }),
       );
       return;

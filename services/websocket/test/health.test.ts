@@ -1,6 +1,8 @@
+import { io as connect, type Socket } from 'socket.io-client';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Config } from '../src/config';
 import { createRealtimeServer } from '../src/server';
+import { config, mint } from './helpers';
 
 const devConfig: Config = {
   env: 'development',
@@ -11,14 +13,17 @@ const devConfig: Config = {
 };
 
 let current: ReturnType<typeof createRealtimeServer> | undefined;
+let sockets: Socket[] = [];
 
-async function start() {
-  current = createRealtimeServer(devConfig);
+async function start(cfg: Config = devConfig) {
+  current = createRealtimeServer(cfg);
   const port = await current.listen(0);
   return `http://127.0.0.1:${port}`;
 }
 
 afterEach(async () => {
+  sockets.forEach((s) => s.close());
+  sockets = [];
   await current?.close();
   current = undefined;
 });
@@ -37,6 +42,27 @@ describe('GET /health', () => {
       clients: 0,
     });
     expect(Number.isInteger(body.uptime_s)).toBe(true);
+  });
+
+  it('counts authenticated sockets only, not open transports', async () => {
+    const base = await start(config);
+    // An engine.io session with no namespace handshake: a transport, not a client.
+    const handshake = await fetch(`${base}/socket.io/?EIO=4&transport=polling`);
+    expect(handshake.status).toBe(200);
+    const authed = connect(base, {
+      auth: { token: mint() },
+      reconnection: false,
+      transports: ['websocket'],
+      forceNew: true,
+    });
+    sockets.push(authed);
+    await new Promise<void>((resolve, reject) => {
+      authed.once('connect', () => resolve());
+      authed.once('connect_error', reject);
+    });
+    expect(current!.io.engine.clientsCount).toBe(2);
+    const body = await (await fetch(`${base}/health`)).json();
+    expect(body.clients).toBe(1);
   });
 
   it('answers 404 for / and /status', async () => {
