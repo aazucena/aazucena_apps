@@ -19,12 +19,6 @@ export default ({ env }: ConfigContext) => ({
   // 'strapi-reservations': {
   //   enabled: true,
   // },
-  'icons-field': {
-    enabled: true,
-    config: {
-      publicPath: 'icons',
-    },
-  },
   'color-picker': {
     enabled: true,
   },

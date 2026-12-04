@@ -46,7 +46,6 @@
     "strapi-phone-validator-5": "^1.0.0",
     "strapi-plugin-config-sync": "^3.3.0",
     "strapi-plugin-duplicate-button": "^2.0.0",
-    "strapi-plugin-icons-field": "^1.2.5",
     "strapi-plugin-navigation": "^3.4.2",
     "strapi-plugin-preview-button": "^3.0.2",
     "strapi-plugin-publisher": "^2.0.5",

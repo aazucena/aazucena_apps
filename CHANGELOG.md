@@ -8,6 +8,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### ♻️ Refactor
 
+- _(cms)_ Switch icon attributes to the global icon field
 - _(websocket)_ Remove the health watchdog now that intel-bridge owns health
 - _(websocket)_ A testable server with config, json health and no html page
 - _(clickhouse)_ Renumber so the buffer drop comes last (V010)
