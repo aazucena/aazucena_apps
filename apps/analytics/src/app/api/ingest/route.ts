@@ -11,7 +11,7 @@ import {
   FormSubmissionPayload,
   EasterEggCompletionPayload,
 } from '@/lib/schemas';
-import { reportBroadcastFailure } from '@/lib/ws-broadcast';
+import { reportBroadcastFailure, reportBroadcastResponse } from '@/lib/ws-broadcast';
 import { ingestClickhouseClient, calculateAiCost, calculateHypotheticalCost } from '@/lib/services'; // Adjust path if needed
 
 export const runtime = 'edge';
@@ -331,7 +331,9 @@ export async function POST(req: NextRequest) {
         event: payload.type === 'telemetry_event' ? payload.event : payload.type,
         data: broadcastData,
       }),
-    }).catch(reportBroadcastFailure);
+    })
+      .then(reportBroadcastResponse)
+      .catch((err: unknown) => reportBroadcastFailure(err));
 
     const endTime = performance.now();
     const durationMs = endTime - startTime;

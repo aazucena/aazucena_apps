@@ -41,6 +41,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(websocket)_ Count authenticated sockets in /health, not open transports
 - _(analytics)_ Retry a rejected realtime handshake instead of stalling
 - _(analytics)_ Resume the live feed when a session starts
 - _(analytics)_ Report a failed broadcast to sentry, not as a down health row
