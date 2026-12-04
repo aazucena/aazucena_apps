@@ -45,19 +45,22 @@ export async function fetchRealtimeToken(): Promise<TokenResult | 'unauthorized'
 }
 
 /**
- * Opens the live-feed socket and keeps it connected. Socket.IO retries a lost
- * transport on its own, but it gives up (the socket goes inactive) after a
- * server-side disconnect or a rejected handshake, so those two paths reconnect
- * here with the same backoff. Nothing opens until a deferred `connect()`, so a
- * synchronous teardown (StrictMode, a fast unmount) never touches the network.
+ * Opens the live-feed socket and keeps it connected. Every attempt (the first,
+ * and each reconnect after a server-side disconnect, a dropped transport or a
+ * rejected handshake) fetches a token before it opens a transport, so a page
+ * without a session never opens one. Socket.IO's own reconnection is off for
+ * that reason; the backoff here replaces it. Nothing opens until a deferred
+ * attempt, so a synchronous teardown (StrictMode, a fast unmount) never touches
+ * the network.
  */
 export function openRealtimeConnection(opts: RealtimeConnectionOptions): RealtimeConnection {
   const baseMs = opts.backoffBaseMs ?? BACKOFF_BASE_MS;
   const maxMs = opts.backoffMaxMs ?? BACKOFF_MAX_MS;
   let refreshTimer: ReturnType<typeof setTimeout> | undefined;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
-  let manualAttempts = 0;
+  let failedAttempts = 0;
   let closed = false;
+  let token = '';
 
   const backoff = (attempt: number) => {
     const base = Math.min(baseMs * 2 ** attempt, maxMs);
@@ -66,37 +69,40 @@ export function openRealtimeConnection(opts: RealtimeConnectionOptions): Realtim
   };
 
   const scheduleRetry = () => {
+    if (closed) return;
     clearTimeout(retryTimer);
-    retryTimer = setTimeout(() => socket.connect(), backoff(manualAttempts++));
+    retryTimer = setTimeout(() => {
+      opts.onEvent('reconnect_attempt');
+      void attempt();
+    }, backoff(failedAttempts++));
   };
+
+  async function attempt() {
+    const result = await opts.fetchToken();
+    if (closed) return;
+    if (result === 'unauthorized') {
+      // No session: stay down without opening a transport.
+      closed = true;
+      clearTimeout(refreshTimer);
+      clearTimeout(retryTimer);
+      opts.onEvent('unauthorized');
+      return;
+    }
+    if (result === null) {
+      opts.onEvent('disconnect');
+      scheduleRetry();
+      return;
+    }
+    token = result.token;
+    scheduleRefresh(result.expiresAt);
+    socket.connect();
+  }
 
   const socketOptions: Partial<ManagerOptions & SocketOptions> = {
     autoConnect: false,
-    reconnection: true,
-    reconnectionAttempts: Infinity,
-    reconnectionDelay: baseMs,
-    reconnectionDelayMax: maxMs,
-    randomizationFactor: RANDOMIZATION,
+    reconnection: false,
     withCredentials: false,
-    auth: (cb) => {
-      void opts.fetchToken().then((result) => {
-        if (closed) return;
-        if (result === 'unauthorized') {
-          // No session: skip the doomed handshake and stay down.
-          closed = true;
-          clearTimeout(refreshTimer);
-          opts.onEvent('unauthorized');
-          socket.disconnect();
-          return;
-        }
-        if (result === null) {
-          cb({}); // the server rejects it; connect_error below schedules the retry
-          return;
-        }
-        scheduleRefresh(result.expiresAt);
-        cb({ token: result.token });
-      });
-    },
+    auth: (cb) => cb({ token }),
   };
   const socket = io(opts.url, socketOptions);
 
@@ -115,7 +121,7 @@ export function openRealtimeConnection(opts: RealtimeConnectionOptions): Realtim
   }
 
   socket.on('connect', () => {
-    manualAttempts = 0;
+    failedAttempts = 0;
     opts.onConnected?.(socket);
     opts.onEvent('connect');
     socket.emit('subscribe', { rooms: [...REALTIME_ROOMS] });
@@ -124,19 +130,16 @@ export function openRealtimeConnection(opts: RealtimeConnectionOptions): Realtim
     clearTimeout(refreshTimer);
     if (closed || reason === 'io client disconnect') return;
     opts.onEvent('disconnect');
-    if (reason === 'io server disconnect') scheduleRetry();
+    scheduleRetry();
   });
   socket.on('connect_error', (err) => {
     console.warn('[Socket] Connection failed:', err.message);
-    // A rejected handshake destroys the socket and the Manager never retries it.
-    if (!socket.active && !closed) {
-      opts.onEvent('disconnect');
-      scheduleRetry();
-    }
+    if (closed) return;
+    opts.onEvent('disconnect');
+    scheduleRetry();
   });
-  socket.io.on('reconnect_attempt', () => opts.onEvent('reconnect_attempt'));
 
-  const startTimer = setTimeout(() => socket.connect(), 0);
+  const startTimer = setTimeout(() => void attempt(), 0);
 
   return {
     socket,

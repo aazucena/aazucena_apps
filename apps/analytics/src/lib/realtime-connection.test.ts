@@ -12,10 +12,14 @@ let http: HttpServer;
 let ioServer: Server;
 let url: string;
 let closers: Array<() => void> = [];
+/** Every engine.io connection the server ever accepted, so a brief one counts too. */
+let engineConnections = 0;
 
 beforeEach(async () => {
   http = createServer();
   ioServer = new Server(http);
+  engineConnections = 0;
+  ioServer.engine.on('connection', () => engineConnections++);
   ioServer.use((socket, next) =>
     socket.handshake.auth.token === 'good' ? next() : next(new Error('unauthorized')),
   );
@@ -53,6 +57,57 @@ describe('openRealtimeConnection', () => {
     expect(fetchToken.mock.calls.length).toBeGreaterThanOrEqual(2);
     expect(events).toContain('connect');
     expect(ioServer.engine.clientsCount).toBe(1);
+  });
+
+  it('tries again after the server rejects the token in the handshake', async () => {
+    const fetchToken = vi
+      .fn<() => Promise<TokenResult | 'unauthorized' | null>>()
+      .mockResolvedValueOnce({ ...GOOD, token: 'bad' })
+      .mockResolvedValue(GOOD);
+    const { events } = open(fetchToken);
+    await wait(600);
+    expect(fetchToken.mock.calls.length).toBeGreaterThanOrEqual(2);
+    expect(events).toContain('connect');
+    expect(ioServer.of('/').sockets.size).toBe(1);
+  });
+
+  it('opens no transport at any point when the token route answers 401', async () => {
+    const fetchToken = vi
+      .fn<() => Promise<TokenResult | 'unauthorized' | null>>()
+      .mockResolvedValue('unauthorized');
+    const { events } = open(fetchToken);
+    await wait(400);
+    expect(fetchToken).toHaveBeenCalledTimes(1);
+    expect(events).toEqual(['unauthorized']);
+    expect(engineConnections).toBe(0);
+  });
+
+  it('reconnects by itself after the server disconnects it', async () => {
+    const fetchToken = vi.fn(async () => GOOD as TokenResult | 'unauthorized' | null);
+    const { conn, events } = open(fetchToken);
+    await wait(300);
+    expect(events).toEqual(['connect']);
+    const firstId = conn.socket.id;
+
+    ioServer.disconnectSockets(true); // what a restart or deploy does
+    await wait(500);
+    expect(events.filter((e) => e === 'connect')).toHaveLength(2);
+    expect(events).toContain('disconnect');
+    expect(conn.socket.connected).toBe(true);
+    expect(conn.socket.id).not.toBe(firstId);
+    expect(fetchToken).toHaveBeenCalledTimes(2); // a fresh token for the new attempt
+    expect(ioServer.of('/').sockets.size).toBe(1);
+  });
+
+  it('reconnects with a fresh token after the transport drops', async () => {
+    const fetchToken = vi.fn(async () => GOOD as TokenResult | 'unauthorized' | null);
+    const { conn, events } = open(fetchToken);
+    await wait(300);
+    for (const socket of ioServer.of('/').sockets.values()) socket.conn.close();
+    await wait(500);
+    expect(events.filter((e) => e === 'connect')).toHaveLength(2);
+    expect(conn.socket.connected).toBe(true);
+    expect(fetchToken).toHaveBeenCalledTimes(2);
   });
 
   it('ends offline on a 401 and makes no further attempts', async () => {
