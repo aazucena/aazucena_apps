@@ -2,7 +2,7 @@
   "name": "@aazucena/websocket-bridge",
   "version": "0.0.0",
   "private": true,
-  "description": "Internal broadcast bridge and heartbeat monitor for real-time telemetry",
+  "description": "Internal broadcast bridge for real-time telemetry",
   "scripts": {
     "build": "tsc",
     "start": "node dist/index.js",
@@ -10,12 +10,10 @@
     "test": "vitest run --configLoader runner"
   },
   "dependencies": {
-    "node-cron": "^4.6.0",
     "socket.io": "^4.8.4"
   },
   "devDependencies": {
     "@types/node": "^22",
-    "@types/node-cron": "^3.0.11",
     "socket.io-client": "^4.8.4",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3",

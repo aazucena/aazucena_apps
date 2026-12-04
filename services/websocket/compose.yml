@@ -13,5 +13,4 @@ services:
       - WS_PORT=3001
       - WS_INTERNAL_SECRET=${WS_INTERNAL_SECRET:-}
       - WS_CORS_ORIGINS=${WS_CORS_ORIGINS:-http://localhost:3000}
-      - INTERNAL_INGEST_URL=http://host.docker.internal:8080/api/ingest
     restart: unless-stopped

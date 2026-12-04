@@ -28,6 +28,3 @@ server.listen(config.port).then(
 const shutdown = createShutdown({ close: () => server.close(), exit: process.exit });
 process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('SIGINT', () => shutdown('SIGINT'));
-
-// System Integrity Heartbeat Monitor
-import './heartbeat';
