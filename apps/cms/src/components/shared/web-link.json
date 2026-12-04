@@ -25,7 +25,7 @@
     },
     "icon": {
       "type": "customField",
-      "customField": "plugin::icons-field.icon"
+      "customField": "global::icon"
     },
     "description": {
       "type": "text"

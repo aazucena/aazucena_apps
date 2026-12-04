@@ -14,7 +14,7 @@
     },
     "icon": {
       "type": "customField",
-      "customField": "plugin::icons-field.icon",
+      "customField": "global::icon",
       "options": {
         "selection": []
       }

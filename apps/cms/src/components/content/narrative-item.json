@@ -17,19 +17,11 @@
     },
     "icon": {
       "type": "customField",
-      "customField": "plugin::icons-field.icon"
+      "customField": "global::icon"
     },
     "variant": {
       "type": "enumeration",
-      "enum": [
-        "blue",
-        "orange",
-        "pink",
-        "purple",
-        "green",
-        "cyan",
-        "red"
-      ],
+      "enum": ["blue", "orange", "pink", "purple", "green", "cyan", "red"],
       "default": "blue"
     }
   }

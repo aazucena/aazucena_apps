@@ -14,7 +14,7 @@ export interface ContentAchievement extends Struct.ComponentSchema {
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 300;
       }>;
-    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'plugin::icons-field.icon'>;
+    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'global::icon'>;
     sort: Schema.Attribute.Integer & Schema.Attribute.DefaultTo<0>;
     title: Schema.Attribute.String &
       Schema.Attribute.Required &
@@ -64,7 +64,7 @@ export interface ContentNarrativeItem extends Struct.ComponentSchema {
   };
   attributes: {
     description: Schema.Attribute.Text & Schema.Attribute.Required;
-    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'plugin::icons-field.icon'>;
+    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'global::icon'>;
     title: Schema.Attribute.String & Schema.Attribute.Required;
     variant: Schema.Attribute.Enumeration<
       ['blue', 'orange', 'pink', 'purple', 'green', 'cyan', 'red']
@@ -106,7 +106,7 @@ export interface ContentSection extends Struct.ComponentSchema {
     enabled: Schema.Attribute.Boolean &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<true>;
-    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'plugin::icons-field.icon'>;
+    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'global::icon'>;
     name: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.Unique &
@@ -137,7 +137,7 @@ export interface ContentStats extends Struct.ComponentSchema {
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 100;
       }>;
-    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'plugin::icons-field.icon'>;
+    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'global::icon'>;
     label: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMaxLength<{
@@ -180,7 +180,7 @@ export interface ContentWorkingStyleItem extends Struct.ComponentSchema {
       }>;
     icon: Schema.Attribute.Text &
       Schema.Attribute.Required &
-      Schema.Attribute.CustomField<'plugin::icons-field.icon'>;
+      Schema.Attribute.CustomField<'global::icon'>;
     subtitle: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMaxLength<{
@@ -364,7 +364,7 @@ export interface SharedSocialLinks extends Struct.ComponentSchema {
       }>;
     icon: Schema.Attribute.Text &
       Schema.Attribute.CustomField<
-        'plugin::icons-field.icon',
+        'global::icon',
         {
           preset: 'icons';
         }
@@ -429,7 +429,7 @@ export interface SharedWebLink extends Struct.ComponentSchema {
   };
   attributes: {
     description: Schema.Attribute.Text;
-    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'plugin::icons-field.icon'>;
+    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'global::icon'>;
     openInNewTab: Schema.Attribute.Boolean &
       Schema.Attribute.Required &
       Schema.Attribute.DefaultTo<true>;
@@ -459,7 +459,7 @@ export interface UiCardLink extends Struct.ComponentSchema {
       Schema.Attribute.SetMinMaxLength<{
         maxLength: 255;
       }>;
-    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'plugin::icons-field.icon'>;
+    icon: Schema.Attribute.Text & Schema.Attribute.CustomField<'global::icon'>;
     title: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.SetMinMaxLength<{
@@ -480,7 +480,7 @@ export interface UiCtaButton extends Struct.ComponentSchema {
   attributes: {
     icon: Schema.Attribute.Text &
       Schema.Attribute.CustomField<
-        'plugin::icons-field.icon',
+        'global::icon',
         {
           selection: [];
         }
@@ -555,7 +555,7 @@ export interface UiLoadingStep extends Struct.ComponentSchema {
     icon: Schema.Attribute.Text &
       Schema.Attribute.Required &
       Schema.Attribute.CustomField<
-        'plugin::icons-field.icon',
+        'global::icon',
         {
           selection: [];
         }
@@ -618,7 +618,7 @@ export interface UiTechStackItem extends Struct.ComponentSchema {
   attributes: {
     icon: Schema.Attribute.Text &
       Schema.Attribute.CustomField<
-        'plugin::icons-field.icon',
+        'global::icon',
         {
           selection: [];
         }

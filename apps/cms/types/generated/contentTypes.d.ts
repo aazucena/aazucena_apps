@@ -2149,7 +2149,7 @@ export interface ApiMusicGenreMusicGenre extends Struct.CollectionTypeSchema {
         maxLength: 500;
       }>;
     icon: Schema.Attribute.Text &
-      Schema.Attribute.CustomField<'plugin::icons-field.icon'> &
+      Schema.Attribute.CustomField<'global::icon'> &
       Schema.Attribute.SetPluginOptions<{
         i18n: {
           localized: true;
@@ -3268,7 +3268,7 @@ export interface ApiServiceService extends Struct.CollectionTypeSchema {
       Schema.Attribute.CustomField<'plugin::strapi-plugin-sortable-list.sortable-list'>;
     icon: Schema.Attribute.Text &
       Schema.Attribute.CustomField<
-        'plugin::icons-field.icon',
+        'global::icon',
         {
           outputFormat: 'svg';
         }
@@ -3311,7 +3311,7 @@ export interface ApiSkillCategorySkillCategory extends Struct.CollectionTypeSche
       Schema.Attribute.DefaultTo<'visible'>;
     icon: Schema.Attribute.Text &
       Schema.Attribute.CustomField<
-        'plugin::icons-field.icon',
+        'global::icon',
         {
           selection: [];
         }
@@ -3450,7 +3450,7 @@ export interface ApiSkillSkill extends Struct.CollectionTypeSchema {
     experiences: Schema.Attribute.Relation<'manyToMany', 'api::experience.experience'>;
     icon: Schema.Attribute.Text &
       Schema.Attribute.CustomField<
-        'plugin::icons-field.icon',
+        'global::icon',
         {
           selection: [];
         }

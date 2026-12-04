@@ -13,13 +13,7 @@
     },
     "variant": {
       "type": "enumeration",
-      "enum": [
-        "cyan-blue",
-        "purple-pink",
-        "green-teal",
-        "orange-red",
-        "indigo-violet"
-      ]
+      "enum": ["cyan-blue", "purple-pink", "green-teal", "orange-red", "indigo-violet"]
     },
     "description": {
       "type": "text",
@@ -27,7 +21,7 @@
     },
     "icon": {
       "type": "customField",
-      "customField": "plugin::icons-field.icon"
+      "customField": "global::icon"
     },
     "button": {
       "type": "component",

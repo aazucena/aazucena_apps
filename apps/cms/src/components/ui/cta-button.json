@@ -20,21 +20,12 @@
     "variant": {
       "type": "enumeration",
       "default": "primary",
-      "enum": [
-        "primary",
-        "secondary",
-        "outline",
-        "ghost"
-      ]
+      "enum": ["primary", "secondary", "outline", "ghost"]
     },
     "size": {
       "type": "enumeration",
       "default": "md",
-      "enum": [
-        "sm",
-        "md",
-        "lg"
-      ]
+      "enum": ["sm", "md", "lg"]
     },
     "openInNewTab": {
       "type": "boolean",
@@ -42,7 +33,7 @@
     },
     "icon": {
       "type": "customField",
-      "customField": "plugin::icons-field.icon",
+      "customField": "global::icon",
       "options": {
         "selection": []
       }

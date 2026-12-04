@@ -71,8 +71,8 @@ export default ({ env }: ConfigContext) => ({
           name: 'icon',
           type: 'string',
           label: 'Icon Name',
-          description: 'MynaUI icon name (e.g., "briefcase", "clock-circle")',
-          placeholder: 'briefcase',
+          description: 'Icon name from the icon list (e.g. "Briefcase", "ClockCircle")',
+          placeholder: 'Briefcase',
         },
         {
           name: 'buttonStyle',

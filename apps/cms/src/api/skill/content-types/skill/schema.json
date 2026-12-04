@@ -28,26 +28,16 @@
       "type": "enumeration",
       "required": true,
       "default": "standard",
-      "enum": [
-        "hidden",
-        "standard",
-        "featured",
-        "core"
-      ]
+      "enum": ["hidden", "standard", "featured", "core"]
     },
     "proficiency": {
       "type": "enumeration",
       "required": true,
-      "enum": [
-        "learning",
-        "competent",
-        "proficient",
-        "expert"
-      ]
+      "enum": ["learning", "competent", "proficient", "expert"]
     },
     "icon": {
       "type": "customField",
-      "customField": "plugin::icons-field.icon",
+      "customField": "global::icon",
       "options": {
         "selection": []
       }

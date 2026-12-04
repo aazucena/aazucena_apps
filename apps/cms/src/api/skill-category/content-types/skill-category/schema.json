@@ -26,7 +26,7 @@
     },
     "icon": {
       "type": "customField",
-      "customField": "plugin::icons-field.icon",
+      "customField": "global::icon",
       "options": {
         "selection": []
       }
@@ -35,10 +35,7 @@
       "type": "enumeration",
       "required": false,
       "default": "visible",
-      "enum": [
-        "hidden",
-        "visible"
-      ]
+      "enum": ["hidden", "visible"]
     },
     "variant": {
       "type": "enumeration",

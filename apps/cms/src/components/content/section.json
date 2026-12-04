@@ -32,7 +32,7 @@
     },
     "icon": {
       "type": "customField",
-      "customField": "plugin::icons-field.icon"
+      "customField": "global::icon"
     },
     "sort": {
       "type": "integer",
