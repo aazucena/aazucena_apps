@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as MynaIcons from '@mynaui/icons-react';
+import * as SimpleIcons from '@icons-pack/react-simple-icons';
 import * as CustomIcons from '../../src/custom/index';
 import { kebabToPascal } from '../../src/names';
 import { getIconComponent, ICON_ALIAS_NAMES } from '../../src/registry';
@@ -25,6 +26,39 @@ function isComponent(value: unknown): boolean {
 function nameWords(name: string): string[] {
   const words = name.match(/[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+/g) ?? [name];
   return words.map((word) => word.toLowerCase());
+}
+
+function readVersions(): IconManifest['version'] {
+  return {
+    mynaui: readJson<{ version: string }>(resolve(NODE_MODULES, '@mynaui/icons-react/package.json'))
+      .version,
+    simpleIcons: readJson<{ version: string }>(
+      resolve(NODE_MODULES, '@icons-pack/react-simple-icons/package.json'),
+    ).version,
+  };
+}
+
+/** Every SimpleIcons brand logo the resolver draws, as a separate list from `buildManifest`. */
+export function buildBrandManifest(): IconManifest {
+  const exports = SimpleIcons as Record<string, unknown>;
+  const names = Object.keys(exports)
+    .filter(
+      (name) => /^Si[A-Z0-9]/.test(name) && !name.endsWith('Hex') && isComponent(exports[name]),
+    )
+    // Keep only names the resolver draws from SimpleIcons (an alias or custom icon could shadow one).
+    .filter((name) => getIconComponent(name) === exports[name])
+    .sort();
+
+  const icons: IconEntry[] = names.map((name) => ({
+    name,
+    group: name,
+    source: 'simple-icons',
+    style: 'regular',
+    tags: nameWords(name.slice(2)),
+    svg: renderToStaticMarkup(createElement(getIconComponent(name))),
+  }));
+
+  return { version: readVersions(), icons };
 }
 
 export function buildManifest(): IconManifest {
@@ -72,15 +106,5 @@ export function buildManifest(): IconManifest {
     };
   });
 
-  return {
-    version: {
-      mynaui: readJson<{ version: string }>(
-        resolve(NODE_MODULES, '@mynaui/icons-react/package.json'),
-      ).version,
-      simpleIcons: readJson<{ version: string }>(
-        resolve(NODE_MODULES, '@icons-pack/react-simple-icons/package.json'),
-      ).version,
-    },
-    icons,
-  };
+  return { version: readVersions(), icons };
 }

@@ -47,3 +47,4 @@ src/admin/.tmp/
 
 # Generated icon list: written by packages/icons `pnpm manifest`
 src/icon-field/icon-manifest.json
+src/icon-field/brand-manifest.json

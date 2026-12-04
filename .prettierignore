@@ -4,3 +4,4 @@ services/*/openapi.json
 
 # Generated icon list: written by packages/icons `pnpm manifest`, one icon per line
 apps/cms/src/icon-field/icon-manifest.json
+apps/cms/src/icon-field/brand-manifest.json
