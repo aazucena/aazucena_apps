@@ -1,6 +1,6 @@
 # Websocket realtime service (design)
 
-Date: 2026-11-27. Branch: `phase-5/next-release`. Status: brainstormed with the owner; not yet planned or built.
+Date: 2026-11-27. Branch: `phase-5/next-release`. Status: built 2026-11-29 (service, analytics token route and client, intel-bridge monitor). Open: the owner runbook in `services/websocket/README.md` and removal of the old heartbeat (it waits for intel-bridge to be confirmed live).
 
 ## Intent
 

@@ -98,6 +98,10 @@ _To be filled in from the feature list._
 - [x] **intel-bridge owns health (2026-11-28).** One `MONITORS` list, canonical service ids, 5-minute checks with failures reported as DOWN, signed pulses, a pending-migrations warning, and the status page fixed to one row per service. Plan: [2026-11-28-intel-bridge-health-owner.md](./superpowers/plans/2026-11-28-intel-bridge-health-owner.md).
   - [ ] Owner: the runbook in `services/intel-bridge/README.md` (shared secret on the CMS and intel-engine first, then the bridge's settings, then 30 minutes on the status page). Only after that may the websocket plan remove `heartbeat.ts`.
   - [ ] intel-bridge as the one health owner stays open (not part of this plan).
+- [x] **Websocket realtime built (2026-11-29).** Token-only connections, rooms, a locked `/emit`, `/health`, a non-root container, graceful shutdown, and a reconnecting dashboard client with a header indicator. Design: [websocket-realtime.md](./features/websocket-realtime.md).
+  - [ ] Owner: the runbook in `services/websocket/README.md`, after intel-bridge's (two secrets, `WS_CORS_ORIGINS`, Railway root directory and Dockerfile path, healthcheck path `/health`, then deploy only once intel-bridge's 30-minute status check passes).
+  - [ ] Remove the old watchdog (`heartbeat.ts`, `monitors.json`, `node-cron`) from `services/websocket`; it ships only after intel-bridge is confirmed on the status page.
+  - [ ] Analytics may not initialise Sentry server-side (no `instrumentation.ts` registering the `sentry.server`/`edge` configs), so the broadcast-failure `captureException` in `lib/ws-broadcast.ts` may be a no-op until that's added.
 - [ ] **Rebuild production's legacy rollup tables.** They are AggregatingMergeTree with plain columns outside the sorting key, so merges still lose counts. A later migration rebuilds them with aggregate-function columns.
 - [ ] **Unpatched transitive advisories (after 2026-11 override prune).** No in-major fix; forcing them crosses a major inside a dependency:
   - `adm-zip` <0.6.0 (high) via `strapi-plugin-config-sync` — wait for plugin release.

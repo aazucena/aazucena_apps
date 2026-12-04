@@ -36,10 +36,10 @@ aazucena_apps/
 │   ├── stores/         # Redux slices (interactions, journey)
 │   └── visualizations/ # D3, intelligence, common
 │
-│  ── Docker infrastructure services (not in pnpm workspace) ──
+│  ── Docker infrastructure services (`services/*` is in the pnpm workspace; Python services are not JS packages) ──
 ├── services/
 │   ├── clickhouse/     # OLAP analytics DB (compose + SQL migration scripts 01–07)
-│   ├── websocket/      # Real-time WebSocket server (TypeScript)
+│   ├── websocket/      # Realtime-only Socket.IO server (TypeScript)
 │   ├── intel-engine/   # Python AI/ML engine (LangChain + LangGraph)
 │   ├── intel-bridge/   # Python bridge connecting intel-engine to the stack
 │   └── ollama/         # Local LLM runtime (dropped — compose kept for reference)
@@ -163,6 +163,8 @@ pnpm dlx playwright test --headed
 **Storybook shows where the apps use each component.** Storybook is the general catalog; "Used in" on each component docs page lists the analytics and portfolio files that import it, and `Docs/Component Usage` indexes every module (used ones first, catalog-only collapsed). `.storybook/usage/scan.ts` reads the apps' imports from `@aazucena/ui`, `visualizations`, `layouts` and `forms` when Storybook starts and serves them as `virtual:component-usage` (plugin in `main.ts`), so the data can't go stale and nothing is committed. A page finds its module from `component`, then the title; gallery pages with several components (the charts) list every module their story file imports. Override with `parameters.usage: { module: 'ui/sonner' }` or hide with `{ show: false }`. Local copies of a component in an app don't count; only imports do.
 
 **Retrieval tags every vector with its model.** intel-engine embeds through the `Embedder` interface (`app/services/embedder.py`); `EMBEDDER` picks `voyage` (the default) or `gateway` (Qwen through the Vercel AI Gateway), and a model wider than the `vector(1024)` column is refused, never migrated. Each `knowledge_items` row carries `embedding_model`, `visibility` and `url`, and search filters to the current model and to `public` rows on every HTTP route and in the brain (a guard test forbids `include_internal=True` in `app/`). Strapi content arrives through the portfolio's `GET /api/knowledge-export.json`, the one place that decides what a visitor can see; the sync never deletes on a failed fetch. Only the comparison gate (`services/intel-engine/scripts/retrieval_gate.py`, run on the owner's go) can justify setting `EMBEDDER=gateway`. Details and the cutover runbook: `services/intel-engine/README.md`.
+
+**The websocket service does realtime only.** Connections need a short-lived HMAC token (`v1.<payload>.<signature>`, 300 s) that analytics issues at `GET /api/realtime/token` to a logged-in session; there is no anonymous mode. Clients `subscribe` to rooms (`visitors`, `health`, `ai`, `activity`), and `/emit` maps each event type to one room and delivers there only. `/emit` needs `x-internal-secret` (timing-safe compare) and caps the body at 65,536 bytes. Health is owned by intel-bridge, which polls the service's `/health` as `websocket`; the old heartbeat in `services/websocket` is being removed. The dashboard header shows the connection state through `RealtimeStatus` (`CONNECTING`, `OK LIVE`, `RECONNECTING`, `OFFLINE`); the client reconnects forever with 1 to 30 s backoff and refreshes its token 60 s before expiry. Details and the owner runbook: `services/websocket/README.md`.
 
 **Analytics runs on Avra.** `apps/analytics/src/styles/globals.css` imports `@aazucena/ui/globals.css`, and `packages/design-system/src/utils/analytics-token-usage.test.ts` fails on stock palette, glass, big radii and literal colours in any analytics `.tsx` file.
 
