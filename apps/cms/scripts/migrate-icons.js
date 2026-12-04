@@ -107,15 +107,25 @@ async function ownerLookup(strapi) {
   };
 }
 
+/**
+ * Writes the matched names, one transaction per uid. The write goes to the column directly (the
+ * table and column come from Strapi's metadata) so each row keeps its `updatedAt`: `db.query`
+ * would stamp it, and a draft stamped after its published row shows as "Modified" in the admin.
+ */
 async function applyUpdates(strapi, target, rows, updates) {
   const byId = new Map(rows.map((row) => [row.id, row]));
-  await strapi.db.transaction(async () => {
+  const meta = strapi.db.metadata.get(target.uid);
+  const attribute = target.kind === 'navigation' ? 'additionalFields' : target.field;
+  const column = meta.attributes[attribute].columnName || attribute;
+  await strapi.db.transaction(async ({ trx }) => {
     for (const update of updates) {
-      const data =
+      const value =
         target.kind === 'navigation'
-          ? { additionalFields: { ...byId.get(update.id).additionalFields, icon: update.name } }
-          : { [target.field]: update.name };
-      await strapi.db.query(target.uid).update({ where: { id: update.id }, data });
+          ? JSON.stringify({ ...byId.get(update.id).additionalFields, icon: update.name })
+          : update.name;
+      await trx(meta.tableName)
+        .where({ id: update.id })
+        .update({ [column]: value });
     }
   });
 }
