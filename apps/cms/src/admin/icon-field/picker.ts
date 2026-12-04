@@ -110,6 +110,32 @@ export function pickerView(load: LoadState): 'loading' | 'error' | 'grid' {
   return 'grid';
 }
 
+export type ListView = ReturnType<typeof pickerView>;
+
+/**
+ * - `checking`: a list that could hold the name is still loading;
+ * - `unverified`: a list that could hold the name failed to load, so the picker can't tell.
+ */
+export type SummaryState = StoredValueState['kind'] | 'checking' | 'unverified';
+
+/**
+ * What the summary line says about the stored value. A name missing from the loaded lists is only
+ * `unknown` once every list that could hold it has loaded: the main list, then the brand list
+ * (brand names such as `SiGithub` are only there). A failed load makes it `unverified`, never `unknown`.
+ */
+export function summaryState(
+  value: unknown,
+  lists: { mainView: ListView; brandView: ListView | null; names: ReadonlySet<string> }
+): SummaryState {
+  const stored = describeStoredValue(value, lists.names);
+  if (stored.kind !== 'unknown') return stored.kind;
+  if (lists.mainView === 'error') return 'unverified';
+  if (lists.mainView === 'loading') return 'checking';
+  if (lists.brandView === 'error') return 'unverified';
+  if (lists.brandView === 'grid') return 'unknown';
+  return 'checking';
+}
+
 /** The name to store for a tile: the solid name when asked and available, else the regular one. */
 export function nameFor(tile: IconTile, style: IconStyle): string {
   if (style === 'solid' && tile.solid) return tile.solid.name;

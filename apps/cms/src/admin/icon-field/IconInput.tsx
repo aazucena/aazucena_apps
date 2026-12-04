@@ -19,6 +19,7 @@ import {
   nameFor,
   nextIndex,
   pickerView,
+  summaryState,
   type IconStyle,
   type IconTile,
   type LoadState,
@@ -196,6 +197,9 @@ function IconInput({
 }: IconInputProps) {
   const uid = React.useId();
   const panelId = `${uid}-panel`;
+  // Field.Root gives the label `id="${fieldId}-label"` and `htmlFor={fieldId}`, which targets the trigger.
+  const fieldId = `${uid}-field`;
+  const labelId = `${fieldId}-label`;
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
 
@@ -334,26 +338,39 @@ function IconInput({
   const brandsShown = source === 'simple-icons' || (source === 'all' && brandsWanted);
   const gridReady = source === 'simple-icons' ? brandView === 'grid' : mainView === 'grid';
 
+  const summaryKind = summaryState(value, { mainView, brandView, names });
+  const retryCheck = mainView === 'error' ? main.retry : brands.retry;
+  const rawText = typeof value === 'string' ? value : String(value ?? '');
+
   let summary: React.ReactNode;
-  if (stored.kind === 'empty') {
+  if (summaryKind === 'empty') {
     summary = <Typography textColor="neutral600">No icon selected</Typography>;
-  } else if (stored.kind === 'legacy') {
+  } else if (summaryKind === 'legacy') {
     summary = <Typography textColor="warning700">legacy icon, please re-pick</Typography>;
-  } else if (stored.kind === 'known') {
+  } else if (summaryKind === 'known' && stored.kind === 'known') {
     summary = (
       <Flex gap={2}>
         {storedEntry && <IconSvg svg={storedEntry.svg} />}
         <Typography fontWeight="bold">{stored.name}</Typography>
       </Flex>
     );
-  } else if (mainView !== 'grid' || (valueNeedsBrands && brandView === 'loading')) {
-    summary = <Typography textColor="neutral600">{stored.raw} (checking…)</Typography>;
+  } else if (summaryKind === 'checking') {
+    summary = <Typography textColor="neutral600">{rawText} (checking…)</Typography>;
+  } else if (summaryKind === 'unverified') {
+    summary = (
+      <Flex gap={2} wrap="wrap">
+        <Typography textColor="warning700">{rawText} (could not check the icon list)</Typography>
+        <Button variant="secondary" size="S" onClick={retryCheck}>
+          Retry
+        </Button>
+      </Flex>
+    );
   } else {
-    summary = <Typography textColor="danger600">unknown icon: {stored.raw}</Typography>;
+    summary = <Typography textColor="danger600">unknown icon: {rawText}</Typography>;
   }
 
   return (
-    <Field.Root name={name} id={name} error={error} hint={hint} required={required}>
+    <Field.Root name={name} id={fieldId} error={error} hint={hint} required={required}>
       <Flex direction="column" alignItems="stretch" gap={1}>
         <Field.Label action={labelAction}>{label}</Field.Label>
         <Box
@@ -368,12 +385,28 @@ function IconInput({
             <Box aria-live="polite">{summary}</Box>
             <Flex gap={2}>
               {stored.kind !== 'empty' && !disabled && (
-                <Button variant="ghost" size="S" onClick={() => emit(null)}>
-                  Clear
+                <Button
+                  variant="ghost"
+                  size="S"
+                  onClick={() => emit(null)}
+                  aria-labelledby={`${uid}-clear-text ${labelId}`}
+                >
+                  <span id={`${uid}-clear-text`}>Clear</span>
                 </Button>
               )}
               <Button
                 ref={triggerRef}
+                id={fieldId}
+                // Name: the button text plus the field label ("Change icon Icon"), so several icon
+                // fields in one entry stay distinguishable.
+                aria-labelledby={`${uid}-trigger-text ${labelId}`}
+                aria-describedby={
+                  typeof error === 'string' && error
+                    ? `${fieldId}-error`
+                    : hint
+                      ? `${fieldId}-hint`
+                      : undefined
+                }
                 variant="tertiary"
                 size="S"
                 disabled={disabled}
@@ -381,7 +414,9 @@ function IconInput({
                 aria-controls={panelId}
                 onClick={() => (open ? closePanel() : openPanel())}
               >
-                {open ? 'Close' : stored.kind === 'empty' ? 'Choose icon' : 'Change icon'}
+                <span id={`${uid}-trigger-text`}>
+                  {open ? 'Close' : stored.kind === 'empty' ? 'Choose icon' : 'Change icon'}
+                </span>
               </Button>
             </Flex>
           </Flex>

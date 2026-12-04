@@ -8,6 +8,7 @@ import {
   nextIndex,
   pickerView,
   splitWords,
+  summaryState,
 } from './picker';
 
 function entry(partial: Partial<IconEntry> & Pick<IconEntry, 'name'>): IconEntry {
@@ -187,5 +188,58 @@ describe('nextIndex', () => {
 
   it('returns null for keys it does not handle', () => {
     expect(nextIndex(2, 'a', 10, 4)).toBeNull();
+  });
+});
+
+describe('summaryState', () => {
+  const main = new Set(['Heart', 'HeartSolid']);
+  const both = new Set(['Heart', 'HeartSolid', 'SiGithub']);
+
+  it('a valid name with the main list failed is unverified, not unknown or checking', () => {
+    expect(summaryState('Heart', { mainView: 'error', brandView: null, names: new Set() })).toBe(
+      'unverified'
+    );
+  });
+
+  it('a brand name with the brand list failed is unverified', () => {
+    expect(summaryState('SiGithub', { mainView: 'grid', brandView: 'error', names: main })).toBe(
+      'unverified'
+    );
+  });
+
+  it('a brand name with the brand list loaded is known', () => {
+    expect(summaryState('SiGithub', { mainView: 'grid', brandView: 'grid', names: both })).toBe(
+      'known'
+    );
+  });
+
+  it('an unknown name with both lists loaded is unknown', () => {
+    expect(summaryState('Hart', { mainView: 'grid', brandView: 'grid', names: both })).toBe(
+      'unknown'
+    );
+  });
+
+  it('is checking while a list it needs is loading or not started', () => {
+    expect(summaryState('Heart', { mainView: 'loading', brandView: null, names: new Set() })).toBe(
+      'checking'
+    );
+    expect(summaryState('SiGithub', { mainView: 'grid', brandView: 'loading', names: main })).toBe(
+      'checking'
+    );
+    expect(summaryState('SiGithub', { mainView: 'grid', brandView: null, names: main })).toBe(
+      'checking'
+    );
+  });
+
+  it('passes empty, legacy and known values through whatever the lists do', () => {
+    expect(summaryState('', { mainView: 'error', brandView: null, names: new Set() })).toBe(
+      'empty'
+    );
+    expect(
+      summaryState('<svg></svg>', { mainView: 'error', brandView: null, names: new Set() })
+    ).toBe('legacy');
+    expect(summaryState('Heart', { mainView: 'grid', brandView: 'error', names: main })).toBe(
+      'known'
+    );
   });
 });
