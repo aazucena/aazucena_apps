@@ -14,7 +14,8 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,md,json}\"",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
-    "manifest": "tsx scripts/generate-manifest.ts"
+    "manifest": "tsx scripts/generate-manifest.ts",
+    "manifest:diff": "tsx scripts/manifest-diff.ts"
   },
   "dependencies": {
     "@icons-pack/react-simple-icons": "13.16.0",
