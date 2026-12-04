@@ -297,9 +297,6 @@ importers:
 
   apps/cms:
     dependencies:
-      '@mynaui/icons':
-        specifier: ^0.4.11
-        version: 0.4.11
       '@strapi-community/cloudinary-media-library':
         specifier: ^1.0.3
         version: 1.0.3(e7feee0e395f8fc3f02f1e8053c046c1)
@@ -4691,9 +4688,6 @@ packages:
     resolution: {integrity: sha512-S226sO23FN5RFsGHlsRIcQmJFuDk1cAntm2tM/CWKT97aOBvTfYY9uzyjYOIkeDWM2KQQZZDE/p1uU/kYS0l5Q==}
     peerDependencies:
       react: 19.3.1
-
-  '@mynaui/icons@0.4.11':
-    resolution: {integrity: sha512-n+N2lNLIkaIoeyV8ExBXvpZEoE68SXyOJE7VRZyYJESYTIeQ8MBFMpFPWd6Oc86tt/1/+3zWT1zJFGsOtgrU4Q==}
 
   '@mynaui/icons@0.4.12':
     resolution: {integrity: sha512-TTP2GFcFOWbcuOnxGlK0tZPVt/j2ISRbPKd2LXQhYE7iGmGRw+56wsAbBdX9P+d5/RVUj+2Gvf80h7/jOzZPJQ==}
@@ -21523,8 +21517,6 @@ snapshots:
     dependencies:
       prop-types: 15.8.1
       react: 19.3.1
-
-  '@mynaui/icons@0.4.11': {}
 
   '@mynaui/icons@0.4.12': {}
 

@@ -23,9 +23,6 @@ importers:
 
   .:
     dependencies:
-      '@mynaui/icons':
-        specifier: ^0.4.11
-        version: 0.4.11
       '@strapi-community/cloudinary-media-library':
         specifier: ^1.0.3
         version: 1.0.3(6fc7ac989518fefc386a61a9144e9577)
@@ -2181,9 +2178,6 @@ packages:
 
   '@mux/playback-core@0.27.0':
     resolution: {integrity: sha512-9kzpGRJNXLNMfFV6hvOde2+Uy3HyllwwEt9H5r4gYXOmrivQ6IWIGr9nXrUy7fmNkx6H05W+96zt1GhtBTlSDQ==}
-
-  '@mynaui/icons@0.4.11':
-    resolution: {integrity: sha512-n+N2lNLIkaIoeyV8ExBXvpZEoE68SXyOJE7VRZyYJESYTIeQ8MBFMpFPWd6Oc86tt/1/+3zWT1zJFGsOtgrU4Q==}
 
   '@nicolo-ribaudo/eslint-scope-5-internals@5.1.1-v1':
     resolution: {integrity: sha512-54/JRvkLIzzDWshCWfuhadfrfZVPiElY8Fcgmg1HroEly/EDSszzhBAsarCux+D/kOslTRquNzuyGSmUSTTHGg==}
@@ -12190,8 +12184,6 @@ snapshots:
     dependencies:
       hls.js: 1.5.20
       mux-embed: 5.13.0
-
-  '@mynaui/icons@0.4.11': {}
 
   '@nicolo-ribaudo/eslint-scope-5-internals@5.1.1-v1':
     dependencies:

@@ -25,10 +25,6 @@ pnpm add @strapi/provider-upload-cloudinary \
   @strapi-community/plugin-redis \
   @strapi-community/provider-rest-cache-redis
 
-if [ -f "icons.sh" ]; then
-  chmod +x ./icons.sh && source ./icons.sh
-fi
-
 pnpm i --ignore-workspace
 
 NODE_OPTIONS=--max_old_space_size=4096 pnpm build
