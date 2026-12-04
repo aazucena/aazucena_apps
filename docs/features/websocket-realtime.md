@@ -1,6 +1,6 @@
 # Websocket realtime service (design)
 
-Date: 2026-11-27. Branch: `phase-5/next-release`. Status: built 2026-11-29 (service, analytics token route and client, intel-bridge monitor). Open: the owner runbook in `services/websocket/README.md` and removal of the old heartbeat (it waits for intel-bridge to be confirmed live).
+Date: 2026-11-27. Branch: `phase-5/next-release`. Status: built 2026-11-29 (service, analytics token route and client, intel-bridge monitor). Open: the owner runbook in `services/websocket/README.md` and the websocket deploy that ships the heartbeat removal (it waits for intel-bridge to be confirmed live). The code removal is done (2026-12-03).
 
 ## Intent
 
@@ -18,7 +18,7 @@ The owner wants the live feed for three things: watching visitors arrive in real
 3. A locked-down `/emit` (internal broadcast endpoint).
 4. A dashboard client that stays connected and shows its connection state.
 5. A reproducible, minimal, non-root container with graceful shutdown and a JSON health endpoint.
-6. Remove the watchdog (`heartbeat.ts`, `monitors.json`, `node-cron`) from this service.
+6. Remove the watchdog (`heartbeat.ts`, `monitors.json`, `node-cron`) from this service. Done 2026-12-03; it ships with the held deploy.
 
 ## Non-goals
 
@@ -33,7 +33,7 @@ The owner wants the live feed for three things: watching visitors arrive in real
 
 ## Current state (2026-11-27)
 
-- `services/websocket` (Node 22, Socket.IO 4.8, TypeScript, Railway): `src/index.ts` starts `bridge.ts` (HTTP server + Socket.IO) and `heartbeat.ts` (node-cron health checks every 30 min by default via `PULSE_CRON`; the README says 60 s).
+- `services/websocket` (Node 22, Socket.IO 4.8, TypeScript, Railway): `src/index.ts` starts `bridge.ts` (HTTP server + Socket.IO) and, before 2026-12-03, `heartbeat.ts` (node-cron health checks every 30 min by default via `PULSE_CRON`), now removed.
 - **`POST /emit`**: the analytics ingest route (`apps/analytics/src/app/api/ingest/route.ts`, `WS_URL`, `WS_INTERNAL_SECRET`) posts each event; the service `io.emit('telemetry_signal', payload)` to every client. Open to anyone if `WS_INTERNAL_SECRET` is unset (only a warning); compared with `!==`; no body size limit.
 - **Connections**: no authentication; CORS from `WS_CORS_ORIGINS`. Anyone can connect with a non-browser client and receive every event.
 - **`GET /status`**: HTML page loading Tailwind from a CDN; `/` redirects to it.
@@ -78,7 +78,7 @@ The owner wants the live feed for three things: watching visitors arrive in real
 - `@types/node` matches Node 22; dev tooling moves to `tsx` or stays `ts-node` (builder's call).
 - `GET /health` returns JSON (status, uptime, client count) for Railway's healthcheck and for intel-bridge's monitor list. The HTML `/status` page either goes or renders without the CDN script (builder's call; the JSON endpoint is required).
 - Graceful shutdown on `SIGTERM`: stop accepting connections, tell clients to reconnect, close within a timeout.
-- Remove `heartbeat.ts`, `monitors.json`, `node-cron` and the `INTERNAL_INGEST_URL` / `INGESTION_SECRET_KEY` variables from this service; README updated to "realtime only".
+- Remove `heartbeat.ts`, `monitors.json`, `node-cron` and the `INTERNAL_INGEST_URL` / `INGESTION_SECRET_KEY` variables from this service; README updated to "realtime only". Done 2026-12-03.
 
 ## Verification
 

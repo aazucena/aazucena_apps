@@ -2,7 +2,7 @@
 
 Delivers live events to the AZUCENA_LYTICS dashboard over Socket.IO. It does nothing else. Health checks belong to intel-bridge, which lists this service as `websocket` and polls `/health`.
 
-Heartbeat removal is pending. `src/heartbeat.ts`, `monitors.json` and `node-cron` still run until the watchdog removal ships (see the runbook below for why that waits).
+The old heartbeat is removed: `src/heartbeat.ts`, `monitors.json` and `node-cron` are gone, and a test fails if they come back. The runbook below still holds the deploy, because the build that ships this removal must wait for intel-bridge's checks.
 
 ## Rooms
 
