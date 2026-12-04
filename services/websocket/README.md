@@ -72,9 +72,9 @@ It is multi-stage on `node:22.23.4-alpine`, installs pnpm through corepack from 
 
 ## Owner runbook: switching production to this service
 
-This joins the batched owner runbooks and runs after intel-bridge's (`services/intel-bridge/README.md`).
+This joins the batched owner runbooks and runs after intel-bridge's (`services/intel-bridge/README.md`), except step 1, which comes before that runbook's merge.
 
-1. **Hold the websocket deploy first.** In Railway, turn off auto-deploy for the websocket service before you change any of its settings. A settings change can trigger a build, and the new build removes the old watchdog (Task 9 of the plan), which must not happen before the bridge's checks are live. Leave auto-deploy off until step 7.
+1. **Hold the websocket deploy first, before the intel-bridge runbook's merge to `main`.** If Railway auto-deploys the websocket from `main`, that merge would deploy it. In Railway, turn off auto-deploy for the websocket service before the merge and before you change any of its settings. A settings change can trigger a build, and the new build removes the old watchdog (Task 9 of the plan), which must not happen before the bridge's checks are live. Leave auto-deploy off until step 7.
 2. **Generate two secrets** (`openssl rand -hex 32` each).
    - `WS_TOKEN_SECRET`: set it on the websocket service (Railway) and on analytics (Vercel).
    - `WS_INTERNAL_SECRET`: set it on the websocket service and on analytics. It must equal the value analytics already sends from the ingest route, so reuse that value.
@@ -85,9 +85,9 @@ This joins the batched owner runbooks and runs after intel-bridge's (`services/i
    - Analytics must be redeployed after any of its variables change. Redeploy it after the websocket is live (step 7), so the dashboard doesn't show `OFFLINE` against the old service in between.
 4. **Set `WS_CORS_ORIGINS`** on the websocket service to the analytics origin only: scheme and host, no trailing slash (for example `https://analytics.example.com`). Socket.IO compares origins by exact string.
 5. **Point the Railway service at the new build.** Root directory `/`, Dockerfile path `services/websocket/Dockerfile`. Set the healthcheck path to `/health`. The old `/status` page no longer exists, so a healthcheck left on `/status` fails the deploy.
-6. **Confirm intel-bridge first.** Its runbook's `/status` check (step 6 there) must pass: every monitor UP except `websocket`, which reads DOWN until this service's own deploy because the running service predates `/health`. Don't deploy before that.
+6. **Confirm intel-bridge first.** Its runbook's `/status` check (step 7 there) must pass: every monitor UP except `websocket`, which reads DOWN until this service's own deploy because the running service predates `/health`. Don't deploy before that.
 7. **Deploy the websocket, then redeploy analytics.** Trigger the websocket deploy by hand, then redeploy analytics so it picks up the variables from step 3. You can turn auto-deploy back on afterwards.
 8. **Check after the deploy.**
    - `/health` answers.
    - The dashboard header shows `OK LIVE`.
-   - The status page lists `websocket` as UP. It must turn UP now; that is the final check.
+   - The status page lists `websocket` as UP. Wait one check interval (up to 5 minutes) before judging it. It must turn UP; that is the final check.
