@@ -357,6 +357,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(icons)_ Diff icon manifests and fail on removed names
 - _(icons)_ Generate the cms icon manifest from the resolver
 - _(intel-bridge)_ Check the websocket service's health
 - _(analytics)_ A live feed that reconnects, refreshes its token and shows its state
@@ -473,6 +474,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🧪 Tests
 
+- _(cms)_ Add vitest
 - _(intel-bridge)_ Every health reporter uses a canonical service id
 - _(clickhouse)_ Run the backup bucket on versitygw, which is still pullable
 - _(clickhouse)_ Pin the minio image to one release

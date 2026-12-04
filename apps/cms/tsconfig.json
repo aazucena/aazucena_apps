@@ -40,8 +40,9 @@
 
     // Do not include admin files in the server compilation
     "src/admin/",
-    // Do not include test files
+    // Do not include test files or the test runner config
     "**/*.test.*",
+    "vitest.config.mts",
     // Do not include plugins in the server compilation
     "src/plugins/**",
     // Do not include seed scripts (they use their own tsconfig)

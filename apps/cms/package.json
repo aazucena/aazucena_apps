@@ -5,6 +5,7 @@
   "description": "A Strapi application",
   "scripts": {
     "type-check": "tsc --noEmit",
+    "test": "vitest run",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\" \"!services/clickhouse/**\" --ignore-path .prettierignore",
@@ -64,7 +65,8 @@
     "prettier": "^3.10.0",
     "shx": "^0.4.0",
     "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.0"
   },
   "engines": {
     "node": ">=20.0.0 <=24.x.x",
