@@ -41,6 +41,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(analytics)_ Report non-2xx /emit responses from the ingest broadcast
 - _(websocket)_ Count authenticated sockets in /health, not open transports
 - _(analytics)_ Retry a rejected realtime handshake instead of stalling
 - _(analytics)_ Resume the live feed when a session starts
