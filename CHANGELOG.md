@@ -359,6 +359,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🚀 Features
 
+- _(cms)_ Add the icon migration script with dry run and check
 - _(cms)_ Match legacy icon values to manifest names
 - _(cms)_ Add the icon picker to the admin
 - _(cms)_ Serve brand icons, accept them on save and compress responses

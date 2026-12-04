@@ -3,6 +3,12 @@ import { registerIconMiddleware } from './icon-field/server/middleware';
 import { registerIconField } from './icon-field/server/register';
 import { registerIconRoutes } from './icon-field/server/routes';
 
+// Plugins register before the app, and rest-cache's register builds every API's route validation,
+// which looks up each custom field. So the icon field is registered as soon as Strapi loads this
+// file (createStrapi sets global.strapi first); register() below covers a load without it.
+const loadingStrapi = (globalThis as { strapi?: Core.Strapi }).strapi;
+if (loadingStrapi) registerIconField(loadingStrapi);
+
 export default {
   /**
    * An asynchronous register function that runs before

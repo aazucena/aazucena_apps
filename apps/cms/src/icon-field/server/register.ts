@@ -6,5 +6,6 @@ import type { Core } from '@strapi/strapi';
  * column (a `string` would be varchar(255) and could cut stored SVGs before they are migrated).
  */
 export function registerIconField(strapi: Core.Strapi): void {
+  if (strapi.get('custom-fields').getAll()['global::icon']) return;
   strapi.customFields.register({ name: 'icon', type: 'text' });
 }
