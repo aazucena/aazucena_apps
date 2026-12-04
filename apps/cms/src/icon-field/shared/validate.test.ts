@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { iconNames } from './manifest';
+import { getBrandManifest, iconNames } from './manifest';
 import {
   buildIconPopulate,
   findIconViolations,
@@ -199,5 +199,16 @@ describe('buildIconPopulate', () => {
 
   it('buildIconPopulate returns an empty populate for a top-level icon only', () => {
     expect(buildIconPopulate('blocks.icon-card', getSchema)).toEqual({});
+  });
+});
+
+describe('brand icons', () => {
+  it('iconNames includes a brand name', () => {
+    expect(iconNames.has('SiGithub')).toBe(true);
+    expect(getBrandManifest().icons.length).toBeGreaterThan(3000);
+  });
+
+  it('isAcceptedIconValue accepts a brand name', () => {
+    expect(isAcceptedIconValue('SiGithub', undefined, iconNames)).toBe(true);
   });
 });
