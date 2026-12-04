@@ -1,6 +1,6 @@
 # Strapi update, plugin cleanup and our own icon field (design)
 
-Date: 2026-11-27, revised 2026-12-04. Branch: `phase-5/next-release`. Status: brainstormed with the owner; owner agreed with every recommendation below. Revised 2026-12-04 (owner): `packages/icons` is the single source of the picker's icon list, SimpleIcons joins the grouped update, the field is registered in the app and stored as `text`, and SVG uploads are a later phase. Not yet planned or built.
+Date: 2026-11-27, revised 2026-12-04. Branch: `phase-5/next-release`. Status: brainstormed with the owner; owner agreed with every recommendation below. Revised 2026-12-04 (owner): `packages/icons` is the single source of the picker's icon list, SimpleIcons joins the grouped update, the field is registered in the app and stored as `text`, and SVG uploads are a later phase. Revised again 2026-12-04 (owner, during the build): SimpleIcons brands join the picker through a separate brand list. Plan: `docs/superpowers/plans/2026-12-04-strapi-update-and-icon-field.md`; build in progress.
 
 **Relation to earlier plans:** this is step 1 of [Strapi Plugin Icons Field v2.0](./strapi-plugin-icons-field/README.md) (owner decision, 2026-11-27); that plan's later phases stay future work.
 
@@ -20,7 +20,7 @@ Bring the CMS up to date for the next release and make it smaller and safer. The
 ## Non-goals
 
 - GraphQL for the analytics dashboard (see "Revisit triggers").
-- SimpleIcons brand logos in the picker on their own (author's call; easy to add later). They reach the picker only through the custom icons that re-export them.
+- ~~SimpleIcons brand logos in the picker on their own~~: reversed by the owner on 2026-12-04; brands are in the picker through a separate brand list (see "Brand icons").
 - SVG uploads in this release (designed below as a later phase).
 - Changing any content model other than the icon fields' type.
 
@@ -95,7 +95,7 @@ Strapi 5 documents app-level custom fields (registered in the global `register` 
 │ [♥] Heart                          [Change ▾]  │
 ├────────────────────────────────────────────────┤
 │ 🔍 love_                 Style: (Regular|Solid) │
-│ Source: [All] [Mynaui] [Custom]                │
+│ Source: [All] [Mynaui] [Custom] [Brands]       │
 │ ┌──┐┌──┐┌──┐┌──┐┌──┐┌──┐                       │
 │ │♥ ││♡ ││✚ ││★ ││☺ ││… │   6 of 1,387          │
 │ └──┘└──┘└──┘└──┘└──┘└──┘                       │
@@ -105,7 +105,7 @@ Strapi 5 documents app-level custom fields (registered in the global `register` 
 - Built with Strapi's design system; keyboard reachable (search, arrow keys through the grid, Enter selects, Escape closes).
 - **One tile per shape** with a Regular/Solid switch (author's call, owner did not object): about 1,310 mynaui shapes plus the custom icons, instead of 2,620+. The switch picks `Heart` or `HeartSolid`; icons with one style ignore it.
 - **Search** matches the name and the tags. Mynaui tags come from `meta.json`; custom icons have none, so their names split into words (`ClickHouse` matches "click house").
-- **Source filter**: All, Mynaui, Custom.
+- **Source filter**: All, Mynaui, Custom, Brands. The brand list loads only when Brands is chosen or a search runs under All.
 - An unknown stored value shows "unknown icon" with the raw name; a stored SVG shows "legacy icon, please re-pick". Never a blank.
 
 ### The icon list (`icon-manifest.json`)
@@ -117,6 +117,14 @@ Strapi 5 documents app-level custom fields (registered in the global `register` 
 - **No npm package**: the manifest is a committed file, `@aazucena/icons` stays private and unpublished, and the field is app code, not a plugin package. The only dependency change in the CMS is dropping `@mynaui/icons`.
 - **Output**: `apps/cms/src/icon-field/icon-manifest.json`, committed: `{ version, icons: [{ name, source: 'mynaui' | 'custom', style: 'regular' | 'solid', tags, svg }] }`, with `version` recording the mynaui and SimpleIcons versions it was built from. About 1.5 MB.
 - The CMS drops `@mynaui/icons`; `icons.sh` and `public/icons` retire. The picker can't be empty after a deploy because Railway builds nothing for it.
+
+### Brand icons (`brand-manifest.json`, owner 2026-12-04)
+
+- Every SimpleIcons component (`Si*`, about 3,470) is offered under its resolver name (`SiGithub`), which the portfolio already draws (resolver step 5). Stored values stay bare names.
+- They live in a **second generated file**, `apps/cms/src/icon-field/brand-manifest.json` (same shape, `source: 'simple-icons'`, about 5 MB), so the main list stays about 2.3 MB. Tags are the name words without the `Si` prefix.
+- A second admin route, `GET /icon-field/icons/brands`, serves it; the picker fetches it lazily (Brands filter, or a search under All). Save validation and the migration's `--check` accept names from both files.
+- The CMS turns on response compression (`strapi::compression`), so the two lists cost roughly a quarter of their size over the wire.
+- Guards 1, 3 and 5 cover both files; Renovate regenerates both. A SimpleIcons major that drops brands fails guard 5 for the owner to approve.
 
 ### Later phase: SVG uploads (not in this release)
 
@@ -194,6 +202,7 @@ The field code's internal structure; how the generator enumerates custom names a
 - **Field in the app, list served by the CMS** (approach 1 above).
 - **`packages/icons` is the single source** of the picker's list, generated with the real resolver and committed into the CMS.
 - **SimpleIcons joins the grouped update** with mynaui, since 40 custom icons re-export it.
+- **SimpleIcons brands join the picker** as a separate, lazily loaded brand list with its own route, plus response compression (owner chose this over one combined 7.4 MB list or a hand-picked allow-list).
 - **Renovate approved as a new tool** after reading its docs (https://docs.renovatebot.com/, made by Mend.io, open source, run as the self-hosted CLI from CircleCI; no Mend account). Its setup (GitHub token in CircleCI as `RENOVATE_TOKEN`, the weekly scheduled pipeline, then branch protection) is a manual owner step in the batched pre-release runbook.
 
 ## Production steps (join the batched runbook)

@@ -41,6 +41,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(cms)_ Validate icons when an entry is cloned
 - _(icons)_ Pair styles only within one source and tag custom icons by name
 - _(websocket)_ Pass the secrets through env files so compose stops blanking them
 - _(analytics)_ Time the token refresh from receipt, not the browser clock
