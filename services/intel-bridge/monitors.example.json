@@ -14,5 +14,10 @@
     "url": "http://intel-engine.railway.internal:3003/health"
   },
   { "id": "portfolio", "check": "http_json", "url": "https://aazucena.com/api/health" },
-  { "id": "analytics", "check": "http_json", "url": "https://analytics.example.com/api/health" }
+  { "id": "analytics", "check": "http_json", "url": "https://analytics.example.com/api/health" },
+  {
+    "id": "websocket",
+    "check": "http_json",
+    "url": "http://websocket.railway.internal:3001/health"
+  }
 ]

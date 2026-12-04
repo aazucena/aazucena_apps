@@ -111,7 +111,7 @@ def test_settings_carry_parsed_monitors():
 
 def test_example_file_parses_and_uses_canonical_ids():
     monitors = parse_monitors(EXAMPLE)
-    assert {m.id for m in monitors} == {"cms", "clickhouse", "redis", "intel-engine", "portfolio", "analytics"}
+    assert {m.id for m in monitors} == {"cms", "clickhouse", "redis", "intel-engine", "portfolio", "analytics", "websocket"}
 
 
 def test_expect_migration_in_example_is_the_latest_migration_file():
