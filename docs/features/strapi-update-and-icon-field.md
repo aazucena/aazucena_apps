@@ -194,6 +194,7 @@ The field code's internal structure; how the generator enumerates custom names a
 - **Field in the app, list served by the CMS** (approach 1 above).
 - **`packages/icons` is the single source** of the picker's list, generated with the real resolver and committed into the CMS.
 - **SimpleIcons joins the grouped update** with mynaui, since 40 custom icons re-export it.
+- **Renovate approved as a new tool** after reading its docs (https://docs.renovatebot.com/, made by Mend.io, open source, run as the self-hosted CLI from CircleCI; no Mend account). Its setup (GitHub token in CircleCI as `RENOVATE_TOKEN`, the weekly scheduled pipeline, then branch protection) is a manual owner step in the batched pre-release runbook.
 
 ## Production steps (join the batched runbook)
 
