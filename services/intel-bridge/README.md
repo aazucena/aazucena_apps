@@ -78,7 +78,7 @@ The order keeps every caller accepted and every pulse delivered, whether Railway
 
 **After the merge:**
 
-6. **Check the bridge's own `/status` page:** every monitor UP. That page is the source of truth. On the public status page every service appears under its canonical name. While the websocket heartbeat still runs, its rows for `clickhouse`, `portfolio` and `intel-bridge` share the canonical names and mark anything over 500 ms DEGRADED, so the public page can read "Degraded Performance" for a few minutes after each of its pulses. Judge by the bridge's page, not by that.
+6. **Check the bridge's own `/status` page:** every monitor UP except `websocket`. Expect `websocket` DOWN until its own deploy (the running service predates `/health`, and its runbook in `services/websocket/README.md` waits for this check); judge every other monitor. That page is the source of truth. On the public status page every service appears under its canonical name. While the websocket heartbeat still runs, its rows for `clickhouse`, `portfolio` and `intel-bridge` share the canonical names and mark anything over 500 ms DEGRADED, so the public page can read "Degraded Performance" for a few minutes after each of its pulses. Judge by the bridge's page, not by that.
 7. **Remove the websocket heartbeat** (the websocket plan, its open item 1).
 8. **When a ClickHouse migration ships,** raise `expect_migration` in `MONITORS` to match. A test compares the example list with the latest migration file.
 
