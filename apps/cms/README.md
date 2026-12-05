@@ -186,16 +186,16 @@ It runs self-hosted from CircleCI at no cost: the `renovate` workflow (config in
 
 - One pull request per release, pinned to exact versions, opened at least 7 days after the release (`minimumReleaseAge`).
 - Renovate's post-upgrade step reinstalls, regenerates both manifests and writes a changeset.
-- CircleCI runs `icons_guard` on `renovate/*` branches (`icon_updates` workflow). When it passes, GitHub auto-merges. A removed name fails it, and that pull request waits for you.
+- CircleCI runs `icons_guard` on `renovate/*` branches (`icon_updates` workflow). Renovate merges the pull request itself on a later run, and only when `icons_guard` passed (`platformAutomerge` is off, and Renovate doesn't automerge a branch with no passing status checks). A removed name fails it, and that pull request waits for you.
 - A `renovate/*` branch pushed by hand before this branch is merged fails `icons_guard` at `git show origin/main:...`, because the manifests are not on `main` yet.
 
 ## 🧭 Owner runbook: icon field and the Strapi 5.65 upgrade
 
-This is one of the next-release runbooks (see `docs/next-release-backlog.md`); they run together in one session with one merge. The order matters: GitHub's auto-merge merges a pull request as soon as its required checks pass, and until `icons_guard` is required there are none, so the weekly Renovate schedule starts last.
+This is one of the next-release runbooks (see `docs/next-release-backlog.md`); they run together in one session with one merge. The weekly Renovate schedule starts last, after the migration's `--check` exits 0, so no icon update can land on data that isn't migrated yet.
 
 **Before the merge:**
 
-1. **Back up the production database.** From a shell with the Railway CLI linked to the project: `railway run pg_dump --format=custom --file icons-before.dump "$DATABASE_PUBLIC_URL"` (or any `pg_dump` against the production connection string). Keep the dump until step 9 passes.
+1. **Back up the production database.** From a shell with the Railway CLI linked to the project, run it against the Postgres service, where `DATABASE_PUBLIC_URL` is normally defined: `railway run --service <postgres service> sh -c 'pg_dump --format=custom --file icons-before.dump "$DATABASE_PUBLIC_URL"'`. The single quotes matter: they make the variable expand inside Railway's environment, not in your local shell. `<postgres service>` is whatever you named it in Railway; any `pg_dump` against the production connection string works too. Keep the dump until step 8 passes.
 2. **Add `RENOVATE_TOKEN` to CircleCI.** Create a fine-grained GitHub token limited to the `aazucena/aazucena_apps` repository, with these repository permissions (from [Renovate's GitHub page](https://docs.renovatebot.com/modules/platform/github/), "Running using a fine-grained token"): Contents read and write, Pull requests read and write, Issues read and write, Commit statuses read and write, Dependabot alerts read-only (Metadata read-only comes with every token). Leave Workflows off: the page's table lists it, but its authentication text says the `workflow` scope is only needed to update GitHub Actions files, and this repo has none. If Renovate's push is rejected over a workflow file, add Workflows then. The page's Members permission is organization-level and doesn't apply to a personal repository. Store it as a CircleCI project environment variable named `RENOVATE_TOKEN`. Never put it in a file.
 
 **The merge:** shared with the other runbooks. Railway deploys the CMS on Strapi 5.65 with the new field. Stored values stay as they are, and the save rule accepts them as legacy values.
@@ -227,10 +227,9 @@ This is one of the next-release runbooks (see `docs/next-release-backlog.md`); t
 
    Exit 1 means unmatched values remain.
 
-7. **Refresh what visitors see.** The write bypasses Strapi's REST cache, so purge it: the cache lives in the Redis service (`rest-cache` with the `redis` provider, connection `default`, database `REDIS_DB`, default 0, see `config/plugins.ts`). In a shell on that Redis service run `redis-cli -n 0 FLUSHDB` (use your `REDIS_DB` if you changed it). Entries also expire after one hour. Then trigger the portfolio rebuild the way a content change normally does: the Strapi webhook that calls Vercel (set up in `docs/strapi-content-types-guide.md`, "Webhook Setup"). The migration fires no webhooks, so if Settings, Webhooks has none, redeploy the portfolio on Vercel.
+7. **Refresh what visitors see.** The write bypasses Strapi's REST cache, so purge it: the cache lives in the Redis service (`rest-cache` with the `redis` provider, connection `default`, database `REDIS_DB`, default 0, see `config/plugins.ts`). From a shell that has `redis-cli` and the CMS service's Redis variables, run `redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" -a "$REDIS_PASSWORD" -n "${REDIS_DB:-0}" FLUSHDB` (drop `-a` if `REDIS_PASSWORD` is empty). `FLUSHDB` clears everything in that database; only `rest-cache` uses it. Entries also expire after one hour. Then trigger the portfolio rebuild the way a content change normally does: the Strapi webhook that calls Vercel (set up in `docs/strapi-content-types-guide.md`, "Webhook Setup"). The migration fires no webhooks, so if Settings, Webhooks has none, redeploy the portfolio on Vercel.
 8. **Re-pick the unmatched entries.** Open each one from the report in the admin, choose an icon, save. Re-run `--check` until it exits 0. Production `--check` at 0 is also the signal that the portfolio's inline-SVG branch can go (backlog).
-9. **Turn on the guard.** In GitHub, Settings, Branches, the rule for `main`: require the `icons_guard` check, and allow auto-merge in the repository settings.
-10. **Start Renovate last.** In CircleCI, create a scheduled pipeline, weekly, on `main`, with the parameter `run_renovate: true`. Doing this before step 9 would let the first pull request merge with no check.
+9. **Start Renovate last.** In CircleCI, create a scheduled pipeline, weekly, on `main`, with the parameter `run_renovate: true`. Renovate opens the pull request on one run and merges it on a later run, only when `icons_guard` passed, so a merge lands on the run after the pull request opens.
 
 A Renovate pull request that fails `icons_guard` only because names were removed is reviewed and merged by hand. Check the removed names against the content you have (`--check` after the merge shows a stored value that stopped drawing).
 

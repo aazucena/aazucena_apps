@@ -1,6 +1,6 @@
 # Strapi update, plugin cleanup and our own icon field (design)
 
-Date: 2026-11-27, revised 2026-12-04. Branch: `phase-5/next-release`. Status: brainstormed with the owner; owner agreed with every recommendation below. Revised 2026-12-04 (owner): `packages/icons` is the single source of the picker's icon list, SimpleIcons joins the grouped update, the field is registered in the app and stored as `text`, and SVG uploads are a later phase. Revised again 2026-12-04 (owner, during the build): SimpleIcons brands join the picker through a separate brand list. Plan: `docs/superpowers/plans/2026-12-04-strapi-update-and-icon-field.md`. Built 2026-12-04; the owner runbook (`apps/cms/README.md`) is pending.
+Date: 2026-11-27, revised 2026-12-04. Branch: `phase-5/next-release`. Status: brainstormed with the owner; owner agreed with every recommendation below. Revised 2026-12-04 (owner): `packages/icons` is the single source of the picker's icon list, SimpleIcons joins the grouped update, the field is registered in the app and stored as `text`, and SVG uploads are a later phase. Revised again 2026-12-04 (owner, during the build): SimpleIcons brands join the picker through a separate brand list. Plan: `docs/superpowers/plans/2026-12-04-strapi-update-and-icon-field.md`. Built 2026-12-04; the owner runbook is written (`apps/cms/README.md`) and the production run is pending.
 
 **Relation to earlier plans:** this is step 1 of [Strapi Plugin Icons Field v2.0](./strapi-plugin-icons-field/README.md) (owner decision, 2026-11-27); that plan's later phases stay future work.
 
@@ -152,13 +152,13 @@ A dry run prints the match rate and the unmatched list before anything is writte
 2. **Exact pins**: `@mynaui/icons-react`, `@mynaui/icons` and `@icons-pack/react-simple-icons` use exact versions in every `package.json` that declares them, and the two mynaui packages share one version.
 3. **Every preview is what the site draws**: each manifest entry's SVG equals the render of the component `getIconComponent` returns for its name (not only "not the fallback").
 4. **Every stored icon draws**: a check (run against a Strapi export or the local database) that each stored value resolves; part of the migration report and re-runnable later.
-5. **No icon disappears unnoticed**: CI compares the manifest on the branch with the one on `main` and lists added, redrawn and removed names. A removed name fails the auto-merge check, so the owner approves it by hand whatever the version number says (SimpleIcons majors remove brands for trademark reasons; mynaui is `0.x`, where a minor can break). A removed SimpleIcons brand also breaks the type check of the custom icon re-exporting it.
+5. **No icon disappears unnoticed**: CI compares the manifest on the branch with the one on `main` and lists added, redrawn and removed names. A removed name fails the merge check, so the owner approves it by hand whatever the version number says (SimpleIcons majors remove brands for trademark reasons; mynaui is `0.x`, where a minor can break). A removed SimpleIcons brand also breaks the type check of the custom icon re-exporting it.
 
 ### Renovate (icon packages)
 
 - **One group**: `@mynaui/icons-react`, `@mynaui/icons` and `@icons-pack/react-simple-icons`. Its pull request bumps `packages/icons` and the portfolio, regenerates `icon-manifest.json` in Renovate's post-upgrade step, and adds a patch changeset for `@aazucena/icons`. Only this group is enabled; widening Renovate is a later decision.
-- **Auto-merge** when the type checks and guards pass and no icon name was removed (guard 5); otherwise it waits for the owner.
-- CircleCI runs the guards and the type checks on `renovate/*` branches (today it runs only on `main`). Branch protection requires those checks before auto-merge.
+- **Renovate merges the pull request itself** (`platformAutomerge` off) on a later run, only when the branch's status checks, including the guards, passed and no icon name was removed (guard 5); otherwise it waits for the owner. Renovate does not automerge a branch with no passing checks unless `ignoreTests` is set, and it isn't.
+- CircleCI runs the guards and the type checks on `renovate/*` branches (today it runs only on `main`). Those checks gate Renovate's own merge; they are not required on `main`, because the job doesn't run on other branches.
 - Runs self-hosted from a scheduled CircleCI job and targets `main` (owner decisions below). It starts working after the next-release merge, because `renovate.json`, the generator and the guards land with it.
 
 ### Strapi upgrade and cleanup
@@ -203,11 +203,11 @@ The field code's internal structure; how the generator enumerates custom names a
 - **`packages/icons` is the single source** of the picker's list, generated with the real resolver and committed into the CMS.
 - **SimpleIcons joins the grouped update** with mynaui, since 40 custom icons re-export it.
 - **SimpleIcons brands join the picker** as a separate, lazily loaded brand list with its own route, plus response compression (owner chose this over one combined 7.4 MB list or a hand-picked allow-list).
-- **Renovate approved as a new tool** after reading its docs (https://docs.renovatebot.com/, made by Mend.io, open source, run as the self-hosted CLI from CircleCI; no Mend account). Its setup (GitHub token in CircleCI as `RENOVATE_TOKEN`, the weekly scheduled pipeline, then branch protection) is a manual owner step in the batched pre-release runbook.
+- **Renovate approved as a new tool** after reading its docs (https://docs.renovatebot.com/, made by Mend.io, open source, run as the self-hosted CLI from CircleCI; no Mend account). Its setup (GitHub token in CircleCI as `RENOVATE_TOKEN`, the weekly scheduled pipeline, after the migration's `--check` exits 0) is a manual owner step in the batched pre-release runbook.
 
 ## Production steps (join the batched runbook)
 
-The plan writes these into an owner runbook in `apps/cms/README.md`; listed here so the combined runbook includes them: database backup; migration dry run, then the real run on the owner's go; the Renovate GitHub token in CircleCI; branch protection requiring the guard checks on `main`.
+The plan writes these into an owner runbook in `apps/cms/README.md`; listed here so the combined runbook includes them: database backup; migration dry run, then the real run on the owner's go; the Renovate GitHub token in CircleCI; the weekly Renovate pipeline once `--check` exits 0.
 
 ## Revisit triggers
 
