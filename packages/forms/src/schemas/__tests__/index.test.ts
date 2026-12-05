@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { loginSchema, registrationSchema } from './index';
+import { loginSchema, registrationSchema } from '../index';
 
 describe('form schemas', () => {
   it('reports an invalid email as a readable message', () => {

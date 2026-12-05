@@ -8,6 +8,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### ♻️ Refactor
 
+- _(api)_ Move unit tests into **tests**
 - _(design-system)_ Move unit tests into **tests**
 - _(hooks)_ Name the timer hook file useTimer
 - _(api)_ Read web link icons as bare names
