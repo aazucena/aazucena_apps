@@ -1,4 +1,5 @@
 import aazucenaAstroConfig from "@aazucena/config/eslint/astro.js";
+import { testFilesConfig } from "@aazucena/config/eslint/base.js";
 import type { Linter } from "eslint";
 
 const config: Linter.Config[] = [
@@ -33,6 +34,7 @@ const config: Linter.Config[] = [
       ".shots/",
     ],
   },
+  testFilesConfig as Linter.Config,
 ];
 
 export default config;

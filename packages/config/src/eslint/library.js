@@ -1,4 +1,4 @@
-import baseConfig from "./base.js";
+import baseConfig, { testFilesConfig } from './base.js';
 
 /**
  * Creates a modern ESLint Flat Config for pure TypeScript libraries.
@@ -12,22 +12,25 @@ export function createLibraryConfig(options = {}) {
     ...baseConfig,
     {
       // Apply TS-specific project settings only to TS files
-      files: ["**/*.ts", "**/*.tsx"],
+      files: ['**/*.ts', '**/*.tsx'],
       languageOptions: {
         parserOptions: {
           project: true,
         },
       },
     },
-    ...(isVisualization ? [
-      {
-        files: ['**/*.ts', '**/*.tsx'],
-        rules: {
-          '@typescript-eslint/no-explicit-any': 'off',
-          '@typescript-eslint/no-non-null-assertion': 'off',
-        },
-      }
-    ] : []),
+    ...(isVisualization
+      ? [
+          {
+            files: ['**/*.ts', '**/*.tsx'],
+            rules: {
+              '@typescript-eslint/no-explicit-any': 'off',
+              '@typescript-eslint/no-non-null-assertion': 'off',
+            },
+          },
+        ]
+      : []),
+    testFilesConfig,
   ];
 }
 

@@ -1,4 +1,4 @@
-import baseConfig from './base.js';
+import baseConfig, { testFilesConfig } from './base.js';
 import astroEslintParser from 'astro-eslint-parser';
 import eslintPluginAstro from 'eslint-plugin-astro';
 import eslintPluginReactHooks from 'eslint-plugin-react-hooks';
@@ -58,4 +58,5 @@ export default [
       'jsx-a11y/label-has-associated-control': 'off',
     },
   },
+  testFilesConfig,
 ];
