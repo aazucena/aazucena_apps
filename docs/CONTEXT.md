@@ -242,7 +242,9 @@ onSubmit: async ({ value }: { value: any }) => { ... }
 
 - React components: PascalCase (`Section.tsx`, `HeroSection.tsx`)
 - Hooks: `use` prefix camelCase (`useModal.ts`)
+- shadcn-style files in `packages/ui/src/components/ui` and `apps/analytics/src/components/ui`: kebab-case (`date-picker.tsx`)
 - Utilities: camelCase (`formatDate.ts`)
+- A guard test in `packages/config` (`structure.ts`) enforces these; rules and allowlist in `docs/phase-5-testing.md`
 
 ### Component Structure
 
