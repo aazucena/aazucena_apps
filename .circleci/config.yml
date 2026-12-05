@@ -1,5 +1,11 @@
 version: 2.1
 
+parameters:
+  # Set by the scheduled pipeline the owner creates; off for every other run
+  run_renovate:
+    type: boolean
+    default: false
+
 # Common configuration for all jobs
 executors:
   node-executor:
@@ -269,11 +275,53 @@ jobs:
           name: Verify Changesets
           command: pnpm exec changeset status --since=main --verbose
 
+  icons_guard:
+    executor: node-executor
+    steps:
+      - attach_project
+      - run:
+          name: Icon package tests and type checks
+          command: |
+            pnpm --filter @aazucena/icons test
+            pnpm --filter @aazucena/icons type-check
+            pnpm --filter portfolio type-check
+      - run:
+          name: Fail when an icon update removes names
+          command: |
+            git fetch origin main
+            for manifest in icon-manifest brand-manifest; do
+              git show origin/main:apps/cms/src/icon-field/$manifest.json > /tmp/base-$manifest.json
+              pnpm --filter @aazucena/icons manifest:diff /tmp/base-$manifest.json "$PWD/apps/cms/src/icon-field/$manifest.json"
+            done
+
+  renovate:
+    # renovate 45 needs Node ^24.22.3, newer than node-executor's 22
+    docker:
+      - image: cimg/node:24.22.3
+    environment:
+      HSKY: "0"
+      TURBO_UI: "false"
+    steps:
+      - checkout
+      - run:
+          name: Install pnpm
+          command: |
+            sudo npm install --global corepack@latest
+            sudo corepack enable
+            PNPM_VERSION=$(node -p "require('./package.json').packageManager.split('@')[1]")
+            corepack prepare pnpm@${PNPM_VERSION} --activate
+      - run:
+          name: Run Renovate for the icon packages
+          # RENOVATE_TOKEN is a project environment variable, never committed
+          command: RENOVATE_CONFIG_FILE=.circleci/renovate-config.js npx --yes renovate@45.3.2
+
 workflows:
   quality_gate:
     # Only run on main; pushes to other branches create a pipeline with no workflow
     when:
-      equal: [ main, << pipeline.git.branch >> ]
+      and:
+        - equal: [ main, << pipeline.git.branch >> ]
+        - not: << pipeline.parameters.run_renovate >>
     jobs:
       - setup
       - list_projects:
@@ -322,3 +370,17 @@ workflows:
           filters:
             branches:
               only: main
+
+  icon_updates:
+    # Renovate branches only; the guard blocks an update that removes icon names
+    when:
+      matches: { pattern: "^renovate/.*$", value: << pipeline.git.branch >> }
+    jobs:
+      - setup
+      - icons_guard:
+          requires: [ setup ]
+
+  renovate:
+    when: << pipeline.parameters.run_renovate >>
+    jobs:
+      - renovate
