@@ -14,9 +14,9 @@ describe('transformWebLink', () => {
     );
   });
 
-  it('transformWebLink keeps a legacy svg string', () => {
+  it('transformWebLink drops a legacy svg string', () => {
     const svg = '<svg viewBox="0 0 1 1"></svg>';
-    expect(transformWebLink({ ...base, icon: svg }).icon).toBe(svg);
+    expect(transformWebLink({ ...base, icon: svg }).icon).toBeNull();
   });
 
   it('transformWebLink returns null without an icon', () => {

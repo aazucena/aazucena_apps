@@ -6,11 +6,12 @@
 import type { WebLink } from '../validators/web-link';
 
 /**
- * The icon field stores a bare name (or, until migrated, an SVG string or a
- * `{ name, family }` object from the old plugin). Return the name or string.
+ * The icon field stores a bare name (or, until migrated, a
+ * `{ name, family }` object from the old plugin). Return the name; SVG strings give null.
  */
 function readIcon(icon: unknown): string | null {
-  if (typeof icon === 'string') return icon || null;
+  // Legacy SVG strings are dropped: RelatedLinks would inject them as HTML.
+  if (typeof icon === 'string') return icon.trimStart().startsWith('<') ? null : icon || null;
   const name = (icon as { name?: unknown } | null | undefined)?.name;
   return typeof name === 'string' && name ? name : null;
 }

@@ -44,6 +44,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(icons)_ Resolve the Code navigation icon and ignore svg strings
 - _(cms)_ Keep each row's updatedAt when the icon migration writes
 - _(cms)_ Register the icon field before plugins read the API routes
 - _(cms)_ Say when the icon list could not be checked and label the picker
