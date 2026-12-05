@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { summarizeHealth, type HealthRow } from './health-summary';
+import { summarizeHealth, type HealthRow } from '../health-summary';
 
 const row = (service: string, status: string, timestamp: string, latency_ms = 5): HealthRow => ({
   service,

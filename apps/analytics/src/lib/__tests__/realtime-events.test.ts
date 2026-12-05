@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { SESSION_STARTED_EVENT, announceSessionStarted } from './realtime-events';
+import { SESSION_STARTED_EVENT, announceSessionStarted } from '../realtime-events';
 
 afterEach(() => vi.unstubAllGlobals());
 

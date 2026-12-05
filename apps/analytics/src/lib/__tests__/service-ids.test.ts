@@ -6,13 +6,13 @@ import {
   SERVICE_DISPLAY_NAMES,
   SERVICE_IDS,
   canonicalServiceId,
-} from './service-ids';
+} from '../service-ids';
 
 describe('service ids', () => {
   it('matches the bridge list', () => {
     const bridge = JSON.parse(
       readFileSync(
-        resolve(__dirname, '../../../../services/intel-bridge/service-ids.json'),
+        resolve(__dirname, '../../../../../services/intel-bridge/service-ids.json'),
         'utf8',
       ),
     );

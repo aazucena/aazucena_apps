@@ -5,9 +5,9 @@ const { captureException, insert } = vi.hoisted(() => ({
   insert: vi.fn(),
 }));
 vi.mock('@sentry/nextjs', () => ({ captureException }));
-vi.mock('./services', () => ({ ingestClickhouseClient: { insert } }));
+vi.mock('../services', () => ({ ingestClickhouseClient: { insert } }));
 
-import { reportBroadcastFailure, reportBroadcastResponse } from './ws-broadcast';
+import { reportBroadcastFailure, reportBroadcastResponse } from '../ws-broadcast';
 
 beforeEach(() => vi.clearAllMocks());
 

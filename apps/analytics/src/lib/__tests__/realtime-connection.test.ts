@@ -2,8 +2,8 @@ import { createServer, type Server as HttpServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { Server } from 'socket.io';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { openRealtimeConnection, type TokenResult } from './realtime-connection';
-import type { RealtimeEvent } from './realtime-state';
+import { openRealtimeConnection, type TokenResult } from '../realtime-connection';
+import type { RealtimeEvent } from '../realtime-state';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const GOOD: TokenResult = { token: 'good', ttlMs: 300_000, expiresAt: Date.now() + 300_000 };

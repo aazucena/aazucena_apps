@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { isValidSession } from './session';
+import { isValidSession } from '../session';
 
 afterEach(() => vi.unstubAllEnvs());
 

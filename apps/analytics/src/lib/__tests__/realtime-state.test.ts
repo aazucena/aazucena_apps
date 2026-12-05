@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextState } from './realtime-state';
+import { nextState } from '../realtime-state';
 
 describe('nextState', () => {
   it('goes connecting → live on connect', () => {

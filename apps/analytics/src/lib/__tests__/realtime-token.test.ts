@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { REALTIME_ROOMS, TOKEN_TTL_S, signRealtimeToken } from './realtime-token';
+import { REALTIME_ROOMS, TOKEN_TTL_S, signRealtimeToken } from '../realtime-token';
 
 // The websocket service pins this same literal in services/websocket/test/token.test.ts.
 // Change the format and both tests fail together.

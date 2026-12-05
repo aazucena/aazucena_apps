@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const get = vi.fn();
 vi.mock('next/headers', () => ({ cookies: async () => ({ get }) }));
 
-import { GET } from './route';
+import { GET } from '../route';
 
 beforeEach(() => {
   vi.stubEnv('ADMIN_SECRET', 'test-admin-secret');

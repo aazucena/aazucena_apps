@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalizeUrlPath } from './url-path';
+import { normalizeUrlPath } from '../url-path';
 
 describe('normalizeUrlPath', () => {
   it('drops origin, query, fragment and trailing slash', () => {
