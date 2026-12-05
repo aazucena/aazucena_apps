@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { findMisplacedTests } from '../test-layout';
+import { findMisplacedTests, listTestFiles, walkFiles } from '../test-layout';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const roots: string[] = [];
@@ -61,6 +61,26 @@ describe('findMisplacedTests', () => {
       'services/clickhouse/tests/helper.test.ts',
     ]);
     expect(findMisplacedTests(root)).toEqual([]);
+  });
+
+  it('flags a folder whose name only ends in __tests__', () => {
+    const root = makeTree(['packages/x/src/my__tests__/a.test.ts']);
+    expect(findMisplacedTests(root)).toEqual(['packages/x/src/my__tests__/a.test.ts']);
+  });
+
+  it('does not list support files under __tests__ as tests', () => {
+    const root = makeTree(['packages/x/src/__tests__/fixtures/data.ts']);
+    expect(listTestFiles(root)).toEqual([]);
+  });
+
+  it('finds a real number of tests in the repo', () => {
+    expect(listTestFiles(repoRoot).length).toBeGreaterThan(50);
+  });
+
+  it('walkFiles throws when the root is missing', () => {
+    expect(() => walkFiles(join(tmpdir(), 'no-such-root-xyz'), () => false)).toThrow(
+      /cannot read/i,
+    );
   });
 
   // Task 5 flips this back to a plain `it` once the moves are done.

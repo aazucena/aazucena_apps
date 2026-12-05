@@ -33,7 +33,8 @@ export function isIgnoredPath(relPath: string, isDir: boolean): boolean {
 /**
  * Recursively lists files under `root` as repo-relative POSIX paths.
  * `ignore` is called for every entry (directories before their contents);
- * an ignored directory is not entered. Unreadable directories are skipped.
+ * an ignored directory is not entered. Unreadable subdirectories are skipped;
+ * an unreadable or missing `root` throws.
  */
 export function walkFiles(
   root: string,
@@ -44,7 +45,10 @@ export function walkFiles(
     let entries;
     try {
       entries = readdirSync(rel === '' ? root : join(root, rel), { withFileTypes: true });
-    } catch {
+    } catch (error) {
+      if (rel === '') {
+        throw new Error(`walkFiles: cannot read root "${root}": ${(error as Error).message}`);
+      }
       return;
     }
     for (const entry of entries) {
