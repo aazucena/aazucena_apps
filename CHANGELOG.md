@@ -493,6 +493,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🧪 Tests
 
+- _(config)_ Pin the layout guard's edge cases
 - _(config)_ Add the unit test layout guard
 - _(cms)_ Add vitest
 - _(intel-bridge)_ Every health reporter uses a canonical service id
