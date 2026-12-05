@@ -4,10 +4,11 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ---
 
-## 2026-12-04
+## 2026-12-05
 
 ### ♻️ Refactor
 
+- _(hooks)_ Name the timer hook file useTimer
 - _(api)_ Read web link icons as bare names
 - _(icons)_ Resolve navigation icons through the shared resolver
 - _(cms)_ Switch icon attributes to the global icon field

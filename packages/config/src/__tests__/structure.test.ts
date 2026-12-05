@@ -1,0 +1,166 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+import { findStructureViolations } from '../structure';
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const roots: string[] = [];
+
+/** Builds a temp repo. Keys are paths, values are file contents. */
+function makeTree(files: Record<string, string>): string {
+  const root = mkdtempSync(join(tmpdir(), 'structure-'));
+  roots.push(root);
+  for (const [file, content] of Object.entries(files)) {
+    const full = join(root, file);
+    mkdirSync(dirname(full), { recursive: true });
+    writeFileSync(full, content);
+  }
+  return root;
+}
+
+const uiJson = JSON.stringify({ aliases: { ui: '@/components/ui' } });
+const uiTree = {
+  'packages/ui/components.json': uiJson,
+  'packages/ui/tsconfig.json': '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }',
+};
+
+afterEach(() => {
+  for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true });
+});
+
+describe('findStructureViolations', () => {
+  it('flags a PascalCase file in a shadcn ui folder', () => {
+    const root = makeTree({
+      ...uiTree,
+      'packages/ui/src/components/ui/Button.tsx': 'export function Button() {}',
+    });
+    expect(findStructureViolations(root)).toEqual([
+      { path: 'packages/ui/src/components/ui/Button.tsx', rule: 'shadcn-kebab' },
+    ]);
+  });
+
+  it('flags an export name that does not match the file', () => {
+    const root = makeTree({
+      ...uiTree,
+      'packages/ui/src/components/ui/date-picker.tsx': 'export function Calendar() {}',
+      'packages/ui/src/components/ui/datepicker.tsx': 'export { Datepicker }',
+      'packages/ui/src/components/ui/card.tsx':
+        'export const CardHeader = 1\nexport const Card = 2',
+    });
+    expect(findStructureViolations(root)).toEqual([
+      { path: 'packages/ui/src/components/ui/date-picker.tsx', rule: 'ui-export-name' },
+    ]);
+  });
+
+  it('accepts an acronym export (cta.tsx -> CTA)', () => {
+    const root = makeTree({
+      ...uiTree,
+      'packages/ui/src/components/ui/cta.tsx': 'export { CTA, ctaVariants };',
+      'packages/ui/src/components/ui/input-otp.tsx': 'export { InputOTP };',
+    });
+    expect(findStructureViolations(root)).toEqual([]);
+  });
+
+  it('accepts a prefixed sub-component export (dashboard.tsx -> DashboardCard)', () => {
+    const root = makeTree({
+      ...uiTree,
+      'packages/ui/src/components/ui/dashboard.tsx': 'export const DashboardCard = 1',
+    });
+    expect(findStructureViolations(root)).toEqual([]);
+  });
+
+  it('reads names from a multi-line export block', () => {
+    const root = makeTree({
+      ...uiTree,
+      'packages/ui/src/components/ui/metadata.tsx':
+        'export {\n  helper,\n  MetaData,\n  type X,\n};',
+    });
+    expect(findStructureViolations(root)).toEqual([]);
+  });
+
+  it('still flags a true mismatch', () => {
+    const root = makeTree({
+      ...uiTree,
+      'packages/ui/src/components/ui/toast.tsx': 'export { Sonner }',
+    });
+    expect(findStructureViolations(root)).toEqual([
+      { path: 'packages/ui/src/components/ui/toast.tsx', rule: 'ui-export-name' },
+    ]);
+  });
+
+  it('accepts a .impl split file', () => {
+    const root = makeTree({
+      ...uiTree,
+      'packages/ui/src/components/ui/map.impl.tsx': 'export function Map() {}',
+    });
+    expect(findStructureViolations(root)).toEqual([]);
+  });
+
+  it('skips the portfolio components.json', () => {
+    const root = makeTree({
+      'apps/portfolio/components.json': uiJson,
+      'apps/portfolio/tsconfig.json': '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }',
+      'apps/portfolio/src/components/ui/Button.tsx': 'export default function Button() {}',
+    });
+    expect(findStructureViolations(root)).toEqual([]);
+  });
+
+  it('flags a lowercase app component and allows Next route files', () => {
+    const root = makeTree({
+      'apps/analytics/src/components/chart-card.tsx': '',
+      'apps/analytics/src/components/ChartCard.tsx': '',
+      'apps/analytics/src/components/index.tsx': '',
+      'apps/analytics/src/components/page.tsx': '',
+      'apps/analytics/src/components/ChartCard.test.tsx': '',
+    });
+    expect(findStructureViolations(root)).toEqual([
+      { path: 'apps/analytics/src/components/chart-card.tsx', rule: 'app-component-pascal' },
+    ]);
+  });
+
+  it('flags an X/X.tsx folder in portfolio ui', () => {
+    const root = makeTree({ 'apps/portfolio/src/components/ui/Card/Card.tsx': '' });
+    expect(findStructureViolations(root)).toContainEqual({
+      path: 'apps/portfolio/src/components/ui/Card/Card.tsx',
+      rule: 'portfolio-ui-flat',
+    });
+  });
+
+  it('flags nesting deeper than two levels', () => {
+    const root = makeTree({
+      'apps/portfolio/src/components/a/b/Ok.tsx': '',
+      'apps/portfolio/src/components/a/b/c/TooDeep.tsx': '',
+    });
+    expect(findStructureViolations(root)).toEqual([
+      { path: 'apps/portfolio/src/components/a/b/c', rule: 'portfolio-depth' },
+    ]);
+  });
+
+  it('flags a hook file without the use prefix', () => {
+    const root = makeTree({
+      'packages/hooks/src/dom/useModal.ts': '',
+      'packages/hooks/src/dom/index.ts': '',
+      'packages/hooks/src/dom/__tests__/helper.ts': '',
+      'packages/hooks/src/dom/modal.ts': '',
+      'packages/hooks/src/dom/usemodal.ts': '',
+    });
+    expect(findStructureViolations(root)).toEqual([
+      { path: 'packages/hooks/src/dom/modal.ts', rule: 'hook-name' },
+      { path: 'packages/hooks/src/dom/usemodal.ts', rule: 'hook-name' },
+    ]);
+  });
+
+  it('honours the allowlist', () => {
+    const root = makeTree({
+      ...uiTree,
+      'packages/ui/src/components/preloader/Loader.tsx': 'export function Other() {}',
+    });
+    expect(findStructureViolations(root)).toEqual([]);
+  });
+
+  it('the repo follows the structure rules', () => {
+    expect(findStructureViolations(repoRoot)).toEqual([]);
+  });
+});
