@@ -14,6 +14,8 @@
  *   node scripts/migrate-icons.js --check    exits 1 when a stored value is not an icon name
  *   --report <path>                          report path (default .tmp/icon-migration-report.json)
  *
+ * Bad arguments exit 2 with the usage before Strapi boots.
+ *
  * Unmatched values are left as they are and listed in the report for the owner to re-pick. Stored
  * SVGs for names that now draw a custom icon (Bug, Download, Image, Twitter, ...) never match.
  */
@@ -25,13 +27,23 @@ const ICON_FIELDS = new Set(['plugin::icons-field.icon', 'global::icon']);
 const NAVIGATION_ITEM = 'plugin::navigation.navigation-item';
 const SHARED = path.join(__dirname, '..', 'dist', 'src', 'icon-field', 'shared');
 
+const USAGE =
+  'Usage: node scripts/migrate-icons.js [--dry-run | --write | --check] [--report <path>]';
+
+class UsageError extends Error {}
+
+/** Throws a UsageError for bad arguments, so main() exits 2 before Strapi boots. */
 function parseArgs(argv) {
   const modes = ['--dry-run', '--write', '--check'].filter((flag) => argv.includes(flag));
-  if (modes.length > 1) throw new Error(`Pick one of ${modes.join(', ')}`);
+  if (modes.length > 1) throw new UsageError(`Pick one of ${modes.join(', ')}`);
   const reportAt = argv.indexOf('--report');
+  const report = reportAt >= 0 ? argv[reportAt + 1] : undefined;
+  if (reportAt >= 0 && (!report || report.startsWith('--'))) {
+    throw new UsageError('--report needs a path');
+  }
   return {
     mode: (modes[0] || '--dry-run').slice(2),
-    report: reportAt >= 0 ? argv[reportAt + 1] : path.join('.tmp', 'icon-migration-report.json'),
+    report: report || path.join('.tmp', 'icon-migration-report.json'),
   };
 }
 
@@ -242,10 +254,14 @@ async function main() {
   }
 }
 
-main().then(
-  (code) => process.exit(code),
-  (error) => {
-    console.error(error);
-    process.exit(2);
-  }
-);
+module.exports = { parseArgs };
+
+if (require.main === module) {
+  main().then(
+    (code) => process.exit(code),
+    (error) => {
+      console.error(error instanceof UsageError ? `${error.message}\n${USAGE}` : error);
+      process.exit(2);
+    }
+  );
+}
