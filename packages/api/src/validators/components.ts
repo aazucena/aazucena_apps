@@ -73,7 +73,7 @@ export const StatsSchema = z.object({
   label: z.string().max(50),
   value: z.string().max(20),
   description: z.string().max(100).nullable().optional(),
-  icon: z.any().nullable().optional(), // plugin::icons-field.icon
+  icon: z.any().nullable().optional(), // global::icon (a name; legacy SVG or object until migrated)
   sort: z.number().default(0),
 });
 
@@ -87,7 +87,7 @@ export const CTAButtonSchema = z.object({
   variant: ButtonVariantEnum.default('primary'),
   size: ButtonSizeEnum.default('md'),
   openInNewTab: z.boolean().default(true),
-  icon: z.any().nullable().optional(), // plugin::icons-field.icon
+  icon: z.any().nullable().optional(), // global::icon (a name; legacy SVG or object until migrated)
 });
 
 /**
@@ -98,7 +98,7 @@ export const CardLinkSchema = z.object({
   title: z.string().max(100),
   variant: CardLinkVariantEnum.optional().nullable(),
   description: z.string().max(255).nullable().optional(),
-  icon: z.any().nullable().optional(), // plugin::icons-field.icon
+  icon: z.any().nullable().optional(), // global::icon (a name; legacy SVG or object until migrated)
   button: CTAButtonSchema,
 });
 
@@ -120,7 +120,7 @@ export const LoadingStepSchema = z.object({
   stepId: z.number().min(1).max(20),
   name: z.string().max(50),
   description: z.string().max(100),
-  icon: z.any(), // required icons-field
+  icon: z.any(), // global::icon, required
   weight: z.number().min(5).max(50).default(20),
   enabled: z.boolean().default(true),
 });
@@ -148,7 +148,7 @@ export const AchievementSchema = z.object({
   id: z.number().optional(),
   title: z.string().max(100),
   description: z.string().max(300),
-  icon: z.any().nullable().optional(), // plugin::icons-field.icon
+  icon: z.any().nullable().optional(), // global::icon (a name; legacy SVG or object until migrated)
   badge: StrapiMediaSchema.nullable().optional(),
   date: z.string().nullable().optional(), // date string
   sort: z.number().default(0),
@@ -164,7 +164,7 @@ export const SectionSchema = z.object({
   title: z.string().max(255),
   subtitle: z.string().max(255).nullable().optional(),
   buttonLabel: z.string().max(255).nullable().optional(),
-  icon: z.any().nullable().optional(), // plugin::icons-field.icon
+  icon: z.any().nullable().optional(), // global::icon (a name; legacy SVG or object until migrated)
   sort: z.number().default(0),
 });
 
@@ -177,7 +177,7 @@ export const NarrativeItemSchema = z.object({
   id: z.number().optional(),
   title: z.string(),
   description: z.string(),
-  icon: z.any().nullable().optional(), // plugin::icons-field.icon
+  icon: z.any().nullable().optional(), // global::icon (a name; legacy SVG or object until migrated)
   variant: ColorVariantEnum.default('blue'),
 });
 
@@ -231,7 +231,7 @@ export const WorkingStyleItemSchema = z.object({
   title: z.string().max(100),
   subtitle: z.string().max(100),
   description: z.string().max(500),
-  icon: z.any().nullable().optional(), // plugin::icons-field.icon
+  icon: z.any().nullable().optional(), // global::icon (a name; legacy SVG or object until migrated)
   variant: GradientVariantEnum.default('blue-cyan'),
 });
 
@@ -298,7 +298,7 @@ export const SocialLinkSchema = z.object({
   id: z.number().optional(),
   platform: SocialPlatformEnum,
   url: z.string().max(500),
-  icon: z.any().nullable().optional(), // icons-field
+  icon: z.any().nullable().optional(), // global::icon (a name; legacy SVG or object until migrated)
   text: z.string().max(100).nullable().optional(),
   description: z.string().max(200).nullable().optional(),
   openInNewTab: z.boolean().default(true),
