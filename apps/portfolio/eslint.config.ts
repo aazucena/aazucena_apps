@@ -34,7 +34,7 @@ const config: Linter.Config[] = [
       ".shots/",
     ],
   },
-  testFilesConfig as Linter.Config,
+  testFilesConfig,
 ];
 
 export default config;

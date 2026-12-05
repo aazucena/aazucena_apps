@@ -8,6 +8,7 @@ import globals from 'globals';
  * config (and the configs that do not build on baseConfig), so a later
  * override that turns `no-explicit-any` off cannot reach test files.
  */
+/** @type {import("eslint").Linter.Config} */
 export const testFilesConfig = {
   files: ['**/__tests__/**/*.{ts,tsx}', '**/e2e/**/*.ts'],
   rules: {
