@@ -166,7 +166,7 @@ Then update `packages/icons/vitest.config.ts` and its `tsconfig.json` include to
 
 ### Task 4: Move the app tests
 
-**Files:** the same move in `apps/analytics`, using the placement rule (domain tests beside their code, global guards in `src/__tests__/`), in, `apps/portfolio` and `apps/cms`.
+**Files:** the same move, using the placement rule (domain tests beside their code, global guards in `src/__tests__/`), in `apps/analytics`, `apps/portfolio` and `apps/cms`.
 
 - The cms config includes `scripts/**/*.test.ts`, so `scripts/migrate-icons.test.ts` goes to `scripts/__tests__/`. Keep cms's `include` working for `src/**/__tests__/**` and `scripts/__tests__/**`.
 - Portfolio type-checks with `astro check`, which already covers all files.
