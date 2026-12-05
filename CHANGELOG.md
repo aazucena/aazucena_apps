@@ -8,6 +8,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### ♻️ Refactor
 
+- _(design-system)_ Keep repo-wide guards in src/**tests**
 - _(icons)_ Move unit tests into **tests**
 - _(visualizations)_ Move unit tests into **tests**
 - _(forms)_ Move unit tests into **tests**
