@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getBaseClientConfig } from './client';
-import { getBaseServerConfig } from './server';
+import { getBaseClientConfig } from '../client';
+import { getBaseServerConfig } from '../server';
 
 const configs = {
   client: getBaseClientConfig({
