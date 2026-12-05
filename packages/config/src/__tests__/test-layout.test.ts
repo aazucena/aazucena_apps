@@ -83,8 +83,7 @@ describe('findMisplacedTests', () => {
     );
   });
 
-  // Task 5 flips this back to a plain `it` once the moves are done.
-  it.fails('the repo has no misplaced unit tests', () => {
+  it('the repo has no misplaced unit tests', () => {
     expect(findMisplacedTests(repoRoot)).toEqual([]);
   });
 });
