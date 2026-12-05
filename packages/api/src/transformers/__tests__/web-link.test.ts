@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { transformWebLink } from './web-link';
+import { transformWebLink } from '../web-link';
 
 const base = { id: 1, text: 'A', url: 'https://example.com' };
 

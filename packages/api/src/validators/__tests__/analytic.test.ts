@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { StrapiAnalyticSchema } from './analytic';
+import { StrapiAnalyticSchema } from '../analytic';
 
 const base = {
   id: 1,
