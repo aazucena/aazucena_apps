@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { heatmapCellSize, heatmapHeight } from './useHeatmap';
+import { heatmapCellSize, heatmapHeight } from '../useHeatmap';
 
 test('caps at the max cell size when width allows more', () => {
   assert.equal(heatmapCellSize(1200, 5), 35);
