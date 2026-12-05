@@ -44,6 +44,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(cms)_ Refuse --report without a path before the migration boots
 - _(api)_ Drop legacy svg strings from web link icons
 - _(icons)_ Resolve the Code navigation icon and ignore svg strings
 - _(cms)_ Keep each row's updatedAt when the icon migration writes

@@ -162,7 +162,9 @@ pnpm --filter @aazucena/icons changeset:icons                       # writes the
 
 Never edit the manifests by hand; a test fails when they differ from a fresh generation.
 
-**Save rule.** A save (create, update or clone) is refused with a 400 unless the value is in either list or equals the value already stored. That keeps unmigrated legacy values editable and everything else a real icon name. Known limit: filling a locale from another locale is refused when the source carries an unmigrated legacy icon inside a component. Re-pick that icon first.
+**Save rule.** A save (create, update or clone) is refused with a 400 unless the value is in either list or equals the value already stored. That keeps unmigrated legacy values editable and everything else a real icon name. Known limits: filling a locale from another locale is refused when the source carries an unmigrated legacy icon inside a component, and duplicating a repeatable component item that holds an unmigrated legacy icon is refused (400) until that icon is re-picked. Re-pick the icon first.
+
+**Navigation icons.** The navigation plugin keeps `icon` in each item's `additionalFields` JSON, outside the icon field, so a separate check (`src/icon-field/server/navigation.ts`, db lifecycles on `plugin::navigation.navigation-item`) refuses a create or update whose icon is not empty, not a name from either list, and not a legacy kebab name such as `clock-circle` whose PascalCase form is in the lists. Kebab names stay accepted because the plugin re-saves the whole tree on every save, and production keeps them until the migration runs. The plugin turns the refusal into its own message, "Unable to save a navigation. Check developer tools."; the response in the browser's network tab names the field and the bad value.
 
 **Picker states.** An unknown stored name shows "unknown icon" with the raw name. A stored SVG shows "legacy icon, please re-pick". The picker is never blank.
 
@@ -195,7 +197,7 @@ This is one of the next-release runbooks (see `docs/next-release-backlog.md`); t
 
 **Before the merge:**
 
-1. **Back up the production database.** From a shell with the Railway CLI linked to the project, run it against the Postgres service, where `DATABASE_PUBLIC_URL` is normally defined: `railway run --service <postgres service> sh -c 'pg_dump --format=custom --file icons-before.dump "$DATABASE_PUBLIC_URL"'`. The single quotes matter: they make the variable expand inside Railway's environment, not in your local shell. `<postgres service>` is whatever you named it in Railway; any `pg_dump` against the production connection string works too. Keep the dump until step 8 passes.
+1. **Back up the production database.** From a shell with the Railway CLI linked to the project, run it against the Postgres service, where `DATABASE_PUBLIC_URL` is normally defined: `railway run --service <postgres service> sh -c 'pg_dump --format=custom --file icons-before.dump "$DATABASE_PUBLIC_URL"'`. The single quotes matter: they make the variable expand inside Railway's environment, not in your local shell. `<postgres service>` is whatever you named it in Railway; any `pg_dump` against the production connection string works too. Keep the dumps until step 10 passes.
 2. **Add `RENOVATE_TOKEN` to CircleCI.** Create a fine-grained GitHub token limited to the `aazucena/aazucena_apps` repository, with these repository permissions (from [Renovate's GitHub page](https://docs.renovatebot.com/modules/platform/github/), "Running using a fine-grained token"): Contents read and write, Pull requests read and write, Issues read and write, Commit statuses read and write, Dependabot alerts read-only (Metadata read-only comes with every token). Leave Workflows off: the page's table lists it, but its authentication text says the `workflow` scope is only needed to update GitHub Actions files, and this repo has none. If Renovate's push is rejected over a workflow file, add Workflows then. The page's Members permission is organization-level and doesn't apply to a personal repository. Store it as a CircleCI project environment variable named `RENOVATE_TOKEN`. Never put it in a file.
 
 **The merge:** shared with the other runbooks. Railway deploys the CMS on Strapi 5.65 with the new field. Stored values stay as they are, and the save rule accepts them as legacy values.
@@ -211,7 +213,8 @@ This is one of the next-release runbooks (see `docs/next-release-backlog.md`); t
    It changes nothing. It prints counts per content type and component, and lists unmatched values in the report.
 
 4. **Read the report.** Matched values become names. Stored SVGs for names that now draw a custom icon (`Bug`, `Download`, `Image`, `Twitter`, `X`, `Instagram`, `Facebook`, `Twitch`) never match, so expect them in the list.
-5. **Write.**
+5. **Back up again**, right before the write, the same way as step 1: `railway run --service <postgres service> sh -c 'pg_dump --format=custom --file icons-before-write.dump "$DATABASE_PUBLIC_URL"'`.
+6. **Write.**
 
    ```bash
    node scripts/migrate-icons.js --write
@@ -219,7 +222,7 @@ This is one of the next-release runbooks (see `docs/next-release-backlog.md`); t
 
    One transaction per content type. It writes the column directly, so each row keeps its `updatedAt` and no lifecycle or webhook fires.
 
-6. **Check.**
+7. **Check.**
 
    ```bash
    node scripts/migrate-icons.js --check
@@ -227,11 +230,20 @@ This is one of the next-release runbooks (see `docs/next-release-backlog.md`); t
 
    Exit 1 means unmatched values remain.
 
-7. **Refresh what visitors see.** The write bypasses Strapi's REST cache, so purge it: the cache lives in the Redis service (`rest-cache` with the `redis` provider, connection `default`, database `REDIS_DB`, default 0, see `config/plugins.ts`). From a shell that has `redis-cli` and the CMS service's Redis variables, run `redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" -a "$REDIS_PASSWORD" -n "${REDIS_DB:-0}" FLUSHDB` (drop `-a` if `REDIS_PASSWORD` is empty). `FLUSHDB` clears everything in that database; only `rest-cache` uses it. Entries also expire after one hour. Then trigger the portfolio rebuild the way a content change normally does: the Strapi webhook that calls Vercel (set up in `docs/strapi-content-types-guide.md`, "Webhook Setup"). The migration fires no webhooks, so if Settings, Webhooks has none, redeploy the portfolio on Vercel.
-8. **Re-pick the unmatched entries.** Open each one from the report in the admin, choose an icon, save. Re-run `--check` until it exits 0. Production `--check` at 0 is also the signal that the portfolio's inline-SVG branch can go (backlog).
-9. **Start Renovate last.** In CircleCI, create a scheduled pipeline, weekly, on `main`, with the parameter `run_renovate: true`. Renovate opens the pull request on one run and merges it on a later run, only when `icons_guard` passed, so a merge lands on the run after the pull request opens.
+8. **Update the navigation icon hint.** The navigation plugin stores its settings in the database and prefers them over `config/plugins.ts`, so production still shows the old hint, `MynaUI icon name (e.g., "briefcase")`. In the admin, open Settings, Navigation, and under "Custom fields settings" edit the `icon` field (edit, never remove: removing a custom field deletes its value from every item). Set the label to `Icon Name`, the description to `Icon name from the icon list (e.g. "Briefcase", "ClockCircle")` and the placeholder to `Briefcase`, then save. "Restore configuration" on the same page reloads everything from `config/plugins.ts` instead, which also resets any other navigation setting changed in the admin.
+9. **Refresh what visitors see.** The write bypasses Strapi's REST cache, so purge it: the cache lives in the Redis service (`rest-cache` with the `redis` provider, connection `default`, database `REDIS_DB`, default 0, see `config/plugins.ts`). From a shell that has `redis-cli` and the CMS service's Redis variables, run `REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli -h "$REDIS_HOST" -p "$REDIS_PORT" -n "${REDIS_DB:-0}" FLUSHDB` (leave out `REDISCLI_AUTH=...` if `REDIS_PASSWORD` is empty). `REDISCLI_AUTH` keeps the password off the process list, where `-a` would show it. `FLUSHDB` clears everything in that database; only `rest-cache` uses it. Entries also expire after one hour. Then trigger the portfolio rebuild the way a content change normally does: the Strapi webhook that calls Vercel (set up in `docs/strapi-content-types-guide.md`, "Webhook Setup"). The migration fires no webhooks, so if Settings, Webhooks has none, redeploy the portfolio on Vercel.
+10. **Re-pick the unmatched entries.** Open each one from the report in the admin, choose an icon, save. Re-run `--check` until it exits 0. Production `--check` at 0 is also the signal that the portfolio's inline-SVG branch can go (backlog).
+11. **Start Renovate last.** In CircleCI, create a scheduled pipeline, weekly, on `main`, with the parameter `run_renovate: true`. Renovate opens the pull request on one run and merges it on a later run, only when `icons_guard` passed, so a merge lands on the run after the pull request opens.
 
 A Renovate pull request that fails `icons_guard` only because names were removed is reviewed and merged by hand. Check the removed names against the content you have (`--check` after the merge shows a stored value that stopped drawing).
+
+**Rollback.** Restore the latest dump: `icons-before-write.dump` once step 5 has run, `icons-before.dump` before that. `pg_restore --clean` drops and recreates every object in the dump, so anything saved after the dump is lost.
+
+```bash
+railway run --service <postgres service> sh -c 'pg_restore --clean --if-exists --no-owner --dbname "$DATABASE_PUBLIC_URL" icons-before-write.dump'
+```
+
+If the Strapi 5.65 release itself is at fault, first redeploy the previous CMS deployment in Railway (CMS service, Deployments, the deployment before the merge, Redeploy), then restore. Purge the cache and rebuild the portfolio afterwards (step 9).
 
 ## Local Development (Without Docker)
 
