@@ -2,6 +2,7 @@ import * as MynaIcons from '@mynaui/icons-react';
 import * as SimpleIcons from '@icons-pack/react-simple-icons';
 import * as CustomIcons from './custom/index';
 import type { IconComponent } from '@aazucena/types';
+import { kebabToPascal } from './names';
 
 // Fallback icon when a name cannot be resolved
 const FallbackIcon = MynaIcons.Code as IconComponent;
@@ -92,11 +93,15 @@ export function isValidIconName(iconName: string): boolean {
 }
 
 /**
- * Navigation-specific icon mapping (kebab-case names used by the CMS navigation plugin).
- * Uses getIconComponent so any valid icon name works automatically.
+ * Navigation icon lookup. Accepts a bare name (`Briefcase`) or the older kebab-case name
+ * (`clock-circle`), which production keeps until the icon migration runs.
+ * Returns null when nothing resolves, so callers can render no icon.
  */
 export function getNavigationIcon(iconName?: string): import('react').ElementType | null {
   if (!iconName) return null;
-  const component = getIconComponent(iconName);
-  return component !== FallbackIcon ? (component as import('react').ElementType) : null;
+  for (const name of [iconName, kebabToPascal(iconName)]) {
+    const component = getIconComponent(name);
+    if (component !== FallbackIcon) return component as import('react').ElementType;
+  }
+  return null;
 }

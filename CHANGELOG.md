@@ -42,6 +42,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(cms)_ Keep each row's updatedAt when the icon migration writes
 - _(cms)_ Register the icon field before plugins read the API routes
 - _(cms)_ Say when the icon list could not be checked and label the picker
 - _(cms)_ Validate icons when an entry is cloned
