@@ -12,6 +12,7 @@
       ],
       "enabled": true,
       "groupName": "icon packages",
+      "minimumReleaseAge": "7 days",
       "rangeStrategy": "pin",
       "automerge": true,
       "platformAutomerge": true
@@ -19,7 +20,7 @@
   ],
   "postUpgradeTasks": {
     "commands": [
-      "pnpm install --no-frozen-lockfile",
+      "pnpm install --no-frozen-lockfile --ignore-scripts",
       "pnpm --filter @aazucena/icons manifest",
       "pnpm --filter @aazucena/icons changeset:icons"
     ],

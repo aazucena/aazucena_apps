@@ -6,7 +6,7 @@ module.exports = {
   onboarding: false,
   requireConfig: 'required',
   allowedCommands: [
-    '^pnpm install --no-frozen-lockfile$',
+    '^pnpm install --no-frozen-lockfile --ignore-scripts$',
     '^pnpm --filter @aazucena/icons manifest$',
     '^pnpm --filter @aazucena/icons changeset:icons$',
   ],

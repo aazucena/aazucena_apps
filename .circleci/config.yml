@@ -313,6 +313,7 @@ jobs:
       - run:
           name: Run Renovate for the icon packages
           # RENOVATE_TOKEN is a project environment variable, never committed
+          # Bump renovate by hand to the newest 45.x that is at least 7 days old
           command: RENOVATE_CONFIG_FILE=.circleci/renovate-config.js npx --yes renovate@45.3.2
 
 workflows:
