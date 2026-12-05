@@ -237,13 +237,21 @@ This is one of the next-release runbooks (see `docs/next-release-backlog.md`); t
 
 A Renovate pull request that fails `icons_guard` only because names were removed is reviewed and merged by hand. Check the removed names against the content you have (`--check` after the merge shows a stored value that stopped drawing).
 
-**Rollback.** Restore the latest dump: `icons-before-write.dump` once step 5 has run, `icons-before.dump` before that. `pg_restore --clean` drops and recreates every object in the dump, so anything saved after the dump is lost.
+**Rollback.** Pick the dump by what you are undoing. `pg_restore --clean` drops and recreates every object in the dump, so anything saved after the dump is lost.
 
-```bash
-railway run --service <postgres service> sh -c 'pg_restore --clean --if-exists --no-owner --dbname "$DATABASE_PUBLIC_URL" icons-before-write.dump'
-```
+- **Undo the icon write only** (the 5.65 release stays): restore `icons-before-write.dump`.
 
-If the Strapi 5.65 release itself is at fault, first redeploy the previous CMS deployment in Railway (CMS service, Deployments, the deployment before the merge, Redeploy), then restore. Purge the cache and rebuild the portfolio afterwards (step 9).
+  ```bash
+  railway run --service <postgres service> sh -c 'pg_restore --clean --if-exists --no-owner --dbname "$DATABASE_PUBLIC_URL" icons-before-write.dump'
+  ```
+
+- **Roll back the whole release:** first redeploy the previous CMS deployment in Railway (CMS service, Deployments, the deployment before the merge, Redeploy), then restore `icons-before.dump` from step 1. Never restore `icons-before-write.dump` under the old release: Strapi 5.65 had already changed the schema when that dump was taken.
+
+  ```bash
+  railway run --service <postgres service> sh -c 'pg_restore --clean --if-exists --no-owner --dbname "$DATABASE_PUBLIC_URL" icons-before.dump'
+  ```
+
+Either way, purge the cache and rebuild the portfolio afterwards (step 9).
 
 ## Local Development (Without Docker)
 
