@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { generateCssVariables } from './generate-css';
-import { zIndex } from '../tokens/z-index';
+import { generateCssVariables } from '../generate-css';
+import { zIndex } from '../../tokens/z-index';
 
 /**
  * One stacking order for the library. Page-level layers in @aazucena/ui use the
@@ -10,7 +10,7 @@ import { zIndex } from '../tokens/z-index';
  * and apps can slot their own layers between the tiers.
  */
 const css = generateCssVariables('default');
-const UI_DIR = join(__dirname, '../../../ui/src/components');
+const UI_DIR = join(__dirname, '../../../../ui/src/components');
 
 function tsxFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -34,6 +34,10 @@ describe('z-index tokens', () => {
 });
 
 describe('@aazucena/ui stacking', () => {
+  it('scans a non-empty file set', () => {
+    expect(tsxFiles(UI_DIR).length).toBeGreaterThan(0);
+  });
+
   it('uses z-index tokens for page-level layers, not raw values', () => {
     // z-0..z-30 stack layers inside one component; anything from z-40 up is a page layer.
     const RAW_PAGE_LAYER = /(?:^|[\s'"`:])z-(?:40|50|\[\d{2,}\])(?=[\s'"`]|$)/;

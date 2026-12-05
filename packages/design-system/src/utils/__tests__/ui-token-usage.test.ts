@@ -7,8 +7,8 @@ import { describe, expect, it } from 'vitest';
  * so misuse that the type system can't see is caught here.
  */
 // All of components/, not just components/ui: preloader/ sat outside the old scope
-const UI_DIR = join(__dirname, '../../../ui/src/components');
-const STORIES_DIR = join(__dirname, '../../../../apps/storybook/stories');
+const UI_DIR = join(__dirname, '../../../../ui/src/components');
+const STORIES_DIR = join(__dirname, '../../../../../apps/storybook/stories');
 
 function tsxFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -20,6 +20,11 @@ function tsxFiles(dir: string): string[] {
 const LITERALS = /(['"`])((?:(?!\1)[^\\\n])*)\1/g;
 
 describe('@aazucena/ui token usage', () => {
+  it('scans a non-empty file set', () => {
+    expect(tsxFiles(UI_DIR).length).toBeGreaterThan(0);
+    expect(tsxFiles(STORIES_DIR).length).toBeGreaterThan(0);
+  });
+
   it('uses bg-scrim only on overlays, never as a component surface (C2: scrim is translucent)', () => {
     const offenders: string[] = [];
     for (const file of tsxFiles(UI_DIR)) {

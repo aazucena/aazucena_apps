@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { fontSizes } from '../tokens/typography';
-import tailwindPreset from '../tailwind';
+import { fontSizes } from '../../tokens/typography';
+import tailwindPreset from '../../tailwind';
 
 /**
  * The type scale has one source of truth: the Figma text styles in the Avra

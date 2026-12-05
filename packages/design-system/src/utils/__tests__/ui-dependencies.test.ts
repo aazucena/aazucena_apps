@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  * @aazucena/ui is distributed through a shadcn registry, so its package.json has to declare
  * exactly what src imports: nothing missing, nothing left over from earlier experiments.
  */
-const ROOT = join(__dirname, '../../../..');
+const ROOT = join(__dirname, '../../../../..');
 const UI_SRC = join(ROOT, 'packages/ui/src');
 const pkg = JSON.parse(readFileSync(join(ROOT, 'packages/ui/package.json'), 'utf8'));
 
@@ -56,6 +56,10 @@ export function bareImports(dir: string): Map<string, Set<string>> {
 }
 
 describe('@aazucena/ui dependencies', () => {
+  it('scans a non-empty file set', () => {
+    expect(sourceFiles(UI_SRC).length).toBeGreaterThan(0);
+  });
+
   it('declares every package ui imports (deps or peers)', () => {
     const declared = { ...pkg.dependencies, ...pkg.peerDependencies };
     const missing = [...bareImports(UI_SRC).keys()].filter((n) => !declared[n]);

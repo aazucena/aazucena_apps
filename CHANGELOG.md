@@ -45,6 +45,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(config)_ Make shadcn folder discovery fail loudly
 - _(analytics)_ Require a session for the stats routes
 - _(cms)_ Refuse --report without a path before the migration boots
 - _(api)_ Drop legacy svg strings from web link icons

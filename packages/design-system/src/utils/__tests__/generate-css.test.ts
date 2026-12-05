@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { converter, formatHex, interpolate, parse, wcagContrast } from 'culori';
-import { generateCssVariables } from './generate-css';
-import { deriveAliases } from './aliases';
-import { vibes } from '../themes/registry';
+import { generateCssVariables } from '../generate-css';
+import { deriveAliases } from '../aliases';
+import { vibes } from '../../themes/registry';
 
 const css = generateCssVariables('default');
 const rootBlock = css.slice(css.indexOf(':root {'), css.indexOf('.dark {'));

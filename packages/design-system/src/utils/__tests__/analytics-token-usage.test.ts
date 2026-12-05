@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
  * Guard for the analytics app's Avra token usage. Every .tsx file under apps/analytics/src
  * must stay free of stock palette classes, glass, big radii and literal colours.
  */
-const ROOT = join(__dirname, '../../../..');
+const ROOT = join(__dirname, '../../../../..');
 const SRC = join(ROOT, 'apps/analytics/src');
 
 const RULES: Array<[name: string, re: RegExp]> = [
@@ -55,6 +55,10 @@ export function violations(file: string): string[] {
 const ALL = sourceFiles(SRC).map(rel).sort();
 
 describe('analytics app Avra token usage', () => {
+  it('scans a non-empty file set', () => {
+    expect(ALL.length).toBeGreaterThan(0);
+  });
+
   it('uses Avra tokens in every file', () => {
     for (const file of ALL) {
       expect({ file, hits: violations(file) }).toEqual({ file, hits: [] });

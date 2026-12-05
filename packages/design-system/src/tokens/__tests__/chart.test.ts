@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { wcagContrast } from 'culori';
-import { chartTheme } from './chart';
-import { d3Scales } from '../integrations/d3/scales';
-import { generateCssVariables } from '../utils/generate-css';
+import { chartTheme } from '../chart';
+import { d3Scales } from '../../integrations/d3/scales';
+import { generateCssVariables } from '../../utils/generate-css';
 
 const css = generateCssVariables('default');
 const names = (value: unknown): string[] =>

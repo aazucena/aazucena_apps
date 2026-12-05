@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  * light/dark mode. A literal color or a stock D3 scheme in @aazucena/visualizations
  * would pin one palette regardless of theme.
  */
-const VIZ_DIR = join(__dirname, '../../../visualizations/src');
+const VIZ_DIR = join(__dirname, '../../../../visualizations/src');
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -30,6 +30,10 @@ const FORBIDDEN: [string, RegExp][] = [
 ];
 
 describe('@aazucena/visualizations colors', () => {
+  it('scans a non-empty file set', () => {
+    expect(sourceFiles(VIZ_DIR).length).toBeGreaterThan(0);
+  });
+
   it('uses chartTheme roles, never literal colors or stock D3 schemes', () => {
     const offenders: string[] = [];
     for (const file of sourceFiles(VIZ_DIR)) {

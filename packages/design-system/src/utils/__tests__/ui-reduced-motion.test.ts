@@ -7,9 +7,9 @@ import { describe, expect, it } from 'vitest';
  * CSS motion is handled once, globally; JS-driven motion (Framer Motion,
  * intervals, Rive) has to check the preference itself, which these tests enforce.
  */
-const UI_SRC = join(__dirname, '../../../ui/src');
+const UI_SRC = join(__dirname, '../../../../ui/src');
 const UI_COMPONENTS = join(UI_SRC, 'components');
-const HOOKS_SRC = join(__dirname, '../../../hooks/src');
+const HOOKS_SRC = join(__dirname, '../../../../hooks/src');
 
 function files(dir: string, ext: RegExp): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -35,6 +35,10 @@ const NOT_MOTION: Record<string, string> = {
 };
 
 describe('@aazucena/ui reduced motion', () => {
+  it('scans a non-empty file set', () => {
+    expect(files(UI_COMPONENTS, /\.tsx$/).length).toBeGreaterThan(0);
+  });
+
   it('stops CSS animations and transitions globally under prefers-reduced-motion', () => {
     const css = files(join(UI_SRC, 'styles'), /\.css$/)
       .map((f) => readFileSync(f, 'utf8'))

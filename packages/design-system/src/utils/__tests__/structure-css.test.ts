@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { generateChartCss, generateCssVariables, generateStructuralCss } from './generate-css';
-import { chartTheme } from '../tokens/chart';
+import { generateChartCss, generateCssVariables, generateStructuralCss } from '../generate-css';
+import { chartTheme } from '../../tokens/chart';
 
 /**
  * `@aazucena/ui` components read stacking, density and motion tokens through `var()`.
@@ -10,7 +10,7 @@ import { chartTheme } from '../tokens/chart';
  * instead, a committed copy of those tokens. These tests keep the copy current and
  * make sure the apps that render ui components load one of the two files.
  */
-const ROOT = join(__dirname, '../../../..');
+const ROOT = join(__dirname, '../../../../..');
 const STRUCTURE_FILE = join(ROOT, 'packages/ui/src/styles/structure.css');
 const UI_DIR = join(ROOT, 'packages/ui/src/components');
 
@@ -22,6 +22,10 @@ function tsxFiles(dir: string): string[] {
 }
 
 describe('structural tokens', () => {
+  it('scans a non-empty file set', () => {
+    expect(tsxFiles(UI_DIR).length).toBeGreaterThan(0);
+  });
+
   it('keeps @aazucena/ui/structure.css equal to the generated tokens', () => {
     // Regenerate: pnpm --filter @aazucena/design-system ds:structure
     expect(readFileSync(STRUCTURE_FILE, 'utf8')).toBe(generateStructuralCss());
