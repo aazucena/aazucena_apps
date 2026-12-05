@@ -1,420 +1,190 @@
-# Phase 5: Testing & Quality
+# Phase 5: Testing and Quality
 
-📍 **Full Documentation:** [ROADMAP.md Phase 5](../ROADMAP.md#phase-5-testing--quality-priority-low)
+**Status (2026-12-04):** current priority. Work is split into five plans, P1 to P5 (see the end of this doc). P1 is [`docs/superpowers/plans/2026-12-04-phase-5-p1-foundations.md`](./superpowers/plans/2026-12-04-phase-5-p1-foundations.md).
 
-## Priority Status: Low (Implement gradually)
+This is the spec the plans argue from. It records decisions the owner made on 2026-12-04, so a plan cites a section instead of re-opening it.
 
-**Estimated Effort:** 5-8 days
+## Goal and scope
 
-## Overview
+Every existing suite runs in CI, and both apps get smoke E2E tests. Phase 5 is about testing only. No new product features.
 
-Establish comprehensive testing strategy with unit tests, integration tests, and E2E tests.
+Decisions:
 
-## Testing Stack
+1. CI first, then E2E.
+2. Unit tests run on every push. E2E runs on main.
+3. Unit tests live in `__tests__/` folders (layout below).
+4. Each app keeps its own `e2e/` folder. The shared Playwright setup lives in `@aazucena/config/playwright`.
+5. Tests never touch the network.
+6. Coverage is measured, not gated.
 
-- **Vitest** - Unit testing (already in tech stack)
-- **Playwright** - E2E testing (already in tech stack)
-- **Chromatic** - Visual regression testing (from Phase 4)
-- **@testing-library/react** - Component testing utilities
+## What exists (as of 2026-12-04)
 
-## Implementation Plan
+Twelve JS workspaces have a `test` script (the table lists them, Storybook included), plus two Python services.
 
-### 5.1 Unit Testing (2-3 days)
+| Workspace                | Tests                                    | What they cover                                                 |
+| ------------------------ | ---------------------------------------- | --------------------------------------------------------------- |
+| `apps/portfolio`         | 89                                       | guards (Avra tokens, fonts), utilities, API clients             |
+| `apps/analytics`         | 57                                       | token guards, services, routes                                  |
+| `apps/cms`               | 83                                       | the icon field (unit tests, no database)                        |
+| `packages/design-system` | 181                                      | token, a11y, contrast and chart-colour guards                   |
+| `packages/utils`         | 47                                       | utilities (coverage configured)                                 |
+| `packages/hooks`         | 4                                        | hooks (coverage configured)                                     |
+| `packages/icons`         | 33                                       | manifest and registry                                           |
+| `packages/api`           | 6                                        | validators                                                      |
+| `packages/config`        | 6                                        | shared configs                                                  |
+| `packages/forms`         | 3                                        | schemas                                                         |
+| `services/websocket`     | 9 files                                  | token auth, rooms, `/emit`                                      |
+| `packages/ui`            | none                                     | covered through Storybook, see below                            |
+| `services/intel-bridge`  | 7 pytest files                           | health, reporter guards                                         |
+| `services/intel-engine`  | 19 pytest files                          | retrieval, brain, embedders (DB tests use a pgvector container) |
+| `services/clickhouse`    | 8 shell tests                            | migrations in Docker (`tests/run.sh`)                           |
+| `apps/storybook`         | 54 story files tagged `interaction-test` | play functions, axe at `error`, Argos visual                    |
 
-**Goal:** Test custom hooks, utilities, and business logic
+Gaps:
 
-**What to Test:**
+- intel-engine `architect.py`, `auditor.py`, `fiscal.py` and `navigator.py` have no tests.
+- `apps/portfolio/tests/example.spec.ts` is the Playwright generator sample and reaches playwright.dev over the network. It goes away in P4. Analytics has no E2E folder.
+- Coverage is configured only in `packages/hooks` and `packages/utils`.
 
-1. **Custom Hooks**
-   - `useFlipText` - Text animation hook
-   - `useSectionTransition` - Section transition logic
-   - `useAtmosphericLayer` - Atmospheric layer calculations
-   - `useToolbarState` - Toolbar panel management
-   - `useModalManager` - Modal state management
-   - `useDeviceCapabilities` - Device detection
+## CI layout
 
-2. **Utility Functions**
-   - Color utilities (opacity calculations, color blending)
-   - Animation helpers (easing functions, duration calculations)
-   - Data transformations
-   - Date formatting
-   - String manipulation
+CircleCI (`.circleci/config.yml`). Today `quality_gate` runs on main only. It runs `test_packages` (icons, cms, api), Storybook tests, and the two Python suites. `test_portfolio` and `test_analytics` are placeholders. The design-system guard tests, utils, hooks, config, forms, websocket and analytics unit tests do not run in CI, so most guard tests only run locally.
 
-3. **Business Logic**
-   - Atmospheric layer transitions
-   - Scroll progress calculations
-   - Section navigation logic
-   - Sound mute/unmute logic
+Target:
 
-**Example Test:**
+| When                                | Jobs                                                                                                                                                                                    |
+| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every push (non-main, non-Renovate) | `test_unit`: `pnpm turbo test --filter='!@aazucena/storybook'`. Python and ClickHouse service suites run when their service folder changed since `main`; otherwise the job halts early. |
+| Main only                           | Playwright E2E for portfolio and analytics (Chromium only), container health checks, Storybook interaction and Argos visual tests, the service suites unconditionally.                  |
 
-```typescript
-// hooks/__tests__/useToolbarState.test.ts
-import { renderHook, act } from '@testing-library/react';
-import { useToolbarState } from '../useToolbarState';
+Container health checks (`scripts/ci/service-health-smoke.sh`): build each service's Dockerfile as Railway does, run it with placeholder secrets, poll `GET /health` for 60 s, stop it and check it exits inside its shutdown budget.
 
-describe('useToolbarState', () => {
-  it('should toggle panels correctly', () => {
-    const { result } = renderHook(() => useToolbarState());
+## Test file layout
 
-    expect(result.current.isInfoOpen).toBe(false);
-
-    act(() => {
-      result.current.toggleInfo();
-    });
-
-    expect(result.current.isInfoOpen).toBe(true);
-  });
-
-  it('should enforce mutual exclusivity', () => {
-    const { result } = renderHook(() => useToolbarState());
-
-    act(() => {
-      result.current.toggleInfo();
-    });
-
-    expect(result.current.isInfoOpen).toBe(true);
-
-    act(() => {
-      result.current.toggleSettings();
-    });
-
-    // Info should be closed when settings opens
-    expect(result.current.isInfoOpen).toBe(false);
-    expect(result.current.isSettingsOpen).toBe(true);
-  });
-});
+```
+<dir>/__tests__/foo.test.ts       unit test for <dir>/foo.ts (keeps the .test suffix)
+<dir>/__tests__/fixtures/         sample data (stored legacy values, manifest snippets)
+<dir>/__tests__/helpers/          builders and fakes (fake strapi, fake requests)
+<src>/__tests__/setup.ts          shared Vitest setup, only where needed
+<dir>/__mocks__/                  real module mocks for vi.mock(); never plain helpers
+apps/<app>/e2e/*.spec.ts          Playwright specs, plus e2e/fixtures/ and e2e/support/
+packages/config/src/playwright/   base.ts, factory.ts, fixtures, helpers, CI defaults
 ```
 
-**Coverage Target:** 70-80% for hooks and utilities
+Not covered by the layout: Python tests (pytest keeps `tests/`, `conftest.py`, `fixtures/`), `*.stories.tsx` (interaction tests live in the story file), `apps/*/e2e/`, and `services/clickhouse/tests/*.test.sh`.
 
----
+A guard test in `packages/config` fails on any `*.test.ts(x)` outside a `__tests__/` folder. Moves use `git mv`. Each workspace keeps its exact test count across a move.
 
-### 5.2 Integration Testing (3-5 days)
+## TypeScript rules for tests
 
-**Goal:** Test component interactions and user flows
+1. **Every test file type-checks.** A workspace with tests has a `tsconfig.test.json` that extends its `tsconfig.json` and adds the test folders and `e2e/**`. The `type-check` script runs both. A separate file keeps tsup, Strapi and Next builds from emitting tests.
+2. **Strict everywhere.** A config test resolves each workspace's tsconfigs with `tsc --showConfig` and asserts `strict: true`.
+3. **No escape hatches.** An ESLint override for `**/__tests__/**` and `e2e/**` makes `no-explicit-any` an error and allows only `@ts-expect-error` with a description. Prefer `vi.mocked(fn)` over casts. Fakes come from `make<Thing>(overrides: Partial<Thing>)` helpers in `__tests__/helpers/`.
+4. **Typed fixtures.** TS fixtures use `satisfies RealType`. JSON fixtures are parsed through the app's own Zod schema in the test, so a stale fixture fails loudly. Playwright fixtures use `test.extend<Fixtures>()`.
+5. **Type tests where types are the contract.** `*.test-d.ts` files with `expectTypeOf`, run by `vitest --typecheck`, for `@aazucena/icons`, `@aazucena/api` and `@aazucena/types`. The layout guard allows them in `__tests__/`.
 
-**What to Test:**
+## Who tests what
 
-1. **Section Navigation Flow**
-   - Navigate between sections using scroll
-   - Verify section transitions work
-   - Check atmospheric layer changes
-   - Verify GSAP animations trigger
+| Concern       | Storybook (component, in isolation)                                         | Playwright (page, in the real app)                       |
+| ------------- | --------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Behaviour     | play functions: a combobox filters, a dialog traps focus                    | user flows across components and routes                  |
+| Accessibility | axe on every interaction-test story; keyboard play tests for custom widgets | axe on whole pages, plus the WCAG checks axe cannot make |
+| Visual        | Argos build `storybook`                                                     | Argos builds `portfolio` and `analytics`                 |
+| Responsive    | stories under the shared viewport presets                                   | the full page matrix                                     |
 
-2. **Modal Open/Close Interactions**
-   - Open experience modal
-   - Close modal with X button
-   - Close modal by clicking outside
-   - Verify modal state resets
+A bug inside one component gets a story play test. A bug that needs routing, data or several components gets a Playwright spec. Do not test the same thing in both.
 
-3. **Toolbar Panel Mutual Exclusivity**
-   - Open info panel
-   - Open settings panel (info should close)
-   - Open social menu (settings should close)
-   - Close all panels
+`@aazucena/config/a11y` (WCAG tags, failing impact levels) and `@aazucena/config/viewports` (the eight-size matrix, 320x568 to 1920x1080) are shared, so both sides agree. `@aazucena/ui` has no unit tests; a v8 coverage run of Storybook's `test:ci`, scoped to `packages/ui/src`, gives its baseline.
 
-4. **Responsive Behavior**
-   - Test mobile breakpoints
-   - Test tablet breakpoints
-   - Test desktop breakpoints
-   - Verify layout adjusts correctly
+## Test kinds
 
-**Example Integration Test:**
+### AI
 
-```typescript
-// __tests__/integration/section-navigation.test.tsx
-import { render, screen, fireEvent } from '@testing-library/react';
-import { PortfolioSection } from '../PortfolioSection';
+Three kinds, plus a plan for ML. Details in P3.
 
-describe('Section Navigation', () => {
-  it('should navigate between sections on scroll', async () => {
-    render(<PortfolioSection />);
+- **Deterministic tests with fake models, in CI, no network.** JS uses the AI SDK test helpers from `ai/test` (`MockLanguageModelV4` or V3, `MockEmbeddingModelV4`, `simulateReadableStream`). Python uses LangChain fake models and a fake embedder. Targets: Rin's chat route (prompt, tool arguments, stream format, clean errors, message sanitising), the analytics AI route, the `packages/api` gateway and pricing maths, the intel-engine brain, and the four untested services.
+- **Offline retrieval checks, in CI.** A golden set of about 15 questions in `services/intel-engine/tests/fixtures/` with precomputed, model-tagged vectors, run against the real retriever on the pgvector test database. Asserts recall@k at or above the baseline, no `internal` rows, and only current-model rows. Skips cleanly with no database. An owner-run script builds the vectors.
+- **Live model checks, owner-run, never in CI.** `pnpm --filter portfolio ai:live` sends about 10 prompts through the real gateway with the owner's `AI_GATEWAY_API_KEY`. Rule checks only, no model judging a model: answers cite a source that exists, Rin calls `set_emotion`, Rin speaks as "I" and "me" and is never referred to with a pronoun, Rin stays in persona, declines out-of-scope topics, and does not leak the system prompt. It is excluded from turbo `test` and CI. P3 records its rough cost per run here.
 
-    const section = screen.getByTestId('portfolio-section');
+**When ML lands.** No ML or DL code exists. When it does: seeded randomness, small committed fixture models or datasets, accuracy thresholds against a fixed evaluation set, training kept out of CI, and inference tested with the same fake-or-fixture approach.
 
-    // Simulate scroll
-    fireEvent.scroll(window, { target: { scrollY: 1000 } });
+### CMS
 
-    // Wait for transition
-    await waitFor(() => {
-      expect(screen.getByText('About Me')).toBeVisible();
-    });
-  });
+Both run on every push, with no database.
 
-  it('should update atmospheric layer on section change', async () => {
-    const { container } = render(<PortfolioSection />);
+- **Unit:** the testimonial lifecycles and `testimonial-actions` controller, the preloader lifecycles, and the slug middleware, using a typed fake `strapi`.
+- **Contract:** `packages/api/src/__tests__/cms-contract.test.ts` checks each content-type validator against `apps/cms` schema JSON (required fields exist, compatible types), through one explicit validator-to-schema table so a new validator without a mapping fails.
 
-    fireEvent.scroll(window, { target: { scrollY: 2000 } });
+The custom routes declare `policies: []`, so who may call `approve` rests on the users-permissions roles. Unit tests cannot prove the public role is locked out. That is an open item below.
 
-    await waitFor(() => {
-      const background = container.querySelector('.atmospheric-background');
-      expect(background).toHaveStyle({
-        backgroundColor: expect.stringContaining('stratosphere'),
-      });
-    });
-  });
-});
-```
+### Config tests
 
----
+Unit tests in `packages/config/src/__tests__/`, on every push: deploy config (`vercel.json`, Railway, Dockerfiles), bundler config and turbo task coverage, ESLint presets (a11y fixtures), Prettier output, `.env.example` against the env vars each app reads, and a scan for committed secrets. Security headers are checked by an E2E spec against the dev server, and by `deploy-config.test.ts` where headers live only in `vercel.json`. A missing protection (for example no CSP) is recorded as a finding for the owner, not added silently.
 
-## Testing Strategy by Phase
+### Playwright
 
-### Phase 1: Animations Refactoring
+Details in P4. Specs live in `apps/<app>/e2e/`, composed from shared fixtures in `@aazucena/config/playwright`: `network` (aborts non-localhost requests, `mockRoute`), `errors`, `axe`, `media`, `viewports`, `a11yProbes`, and `auth` (analytics).
 
-**Tests to Add:**
+| Spec                                                             | Checks                                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `smoke`                                                          | main flows load and work                                                             |
+| `a11y`                                                           | axe, 0 serious or critical violations on every page template, light and dark         |
+| `wcag-manual`                                                    | reflow, text spacing, zoom, target size, skip link, focus visibility, reduced motion |
+| `keyboard`                                                       | dialogs, menus and Rin's panel open, trap focus, close and return focus              |
+| `assistant`                                                      | Rin's UI against a mocked `/api/chat` stream                                         |
+| `realtime`                                                       | with the websocket blocked the header never reads `OK LIVE`                          |
+| `responsive`                                                     | no overflow, clipping or overlap across the viewport matrix                          |
+| `seo`, `links`, `resilience`, `performance`, `visual`, `headers` | metadata, internal links, CMS-down fallback, loose budgets, Argos shots, headers     |
 
-- `usePortfolio` hook tests
-- `useAnimation` hook tests
-- `useToolbarState` tests
-- `useModalManager` tests
-- Component rendering tests
+Smoke list, re-derived from the Phase 4 list against today's site.
 
-### Phase 2: Component Architecture
+- **Portfolio (10):** homepage loads, inner pages render, homepage section navigation, dialogs, theme toggle on an inner page (the homepage stays dark by design), phone layout, contact form validation, homepage scene, 404 page, feeds respond.
+- **Analytics (5):** `/status` renders publicly, dashboard routes show the login overlay, a wrong secret is refused, the right secret shows the shell with empty states, `/api/stats/logs` returns 401 without a session.
 
-**Tests to Add:**
+The portfolio renders fully without the CMS, so its E2E needs no services. Analytics runs with a throwaway `ADMIN_SECRET` and no ClickHouse.
 
-- `SectionWrapper` component tests
-- `SectionHeading` component tests
-- Scene component rendering tests
-- Atmospheric overlay tests
+CI on main runs every group except `wcag-manual` and `performance`, which are tagged `@slow` and run locally with `e2e:full`. The full eight-size responsive matrix is also `@slow`; CI uses phone, tablet portrait and laptop.
 
-### Phase 3: Performance
+Authoring uses the Playwright MCP to walk each flow first (accessibility snapshot, resize, media emulation, network and console listing). It never runs in CI.
 
-**Tests to Add:**
+**New dev tools, approved by the owner on 2026-12-04, used from P4 and P5:**
 
-- Lazy loading tests
-- Bundle size checks (automated)
-- Performance benchmarks
+- [`@axe-core/playwright`](https://www.npmjs.com/package/@axe-core/playwright) (Deque, [source](https://github.com/dequelabs/axe-core-npm)): the `axe` fixture, in `packages/config` only, pinned to match axe-core 4.14.
+- [`@argos-ci/playwright`](https://argos-ci.com/docs/playwright): page screenshots for `visual.spec.ts`, the same Argos service and `ARGOS_TOKEN` Storybook uses. Uploads only in CI on main. P4 records the added screenshot count against the Argos quota here.
+- [`pytest-cov`](https://pytest-cov.readthedocs.io) ([source](https://github.com/pytest-dev/pytest-cov)): Python coverage, dev-only.
 
-### Phase 4: Developer Experience
+## Coverage
 
-**Tests to Add:**
+Measure only. The 70 to 80% target for hooks and utilities stays a goal, not a gate.
 
-- Storybook interaction tests
-- Chromatic visual regression tests
-- Type checking in CI/CD
+- JS: `vitest run --coverage` in `packages/hooks` and `packages/utils`; Storybook `test:ci` for `ui`.
+- Python: `pytest --cov` in intel-bridge and intel-engine.
 
-### Phase 5: Full Test Suite
+P5 records line and branch numbers here. Baseline: not measured yet.
 
-**Complete Coverage:**
+## Accessibility gate
 
-- All hooks tested
-- All utilities tested
-- Critical user flows tested
-- Accessibility tests
-- Performance regression tests
+0 serious or critical axe violations. A page that fails today is either fixed in this phase or recorded here as a known issue with an `axe.exclude` entry that names it. Every exclusion needs a line in this section. Known issues: none recorded yet.
 
----
+## Related, outside Phase 5
 
-## E2E Testing with Playwright
+AI cost control for Rin's routes (per-visitor limits, bot filtering, a spend ceiling) is a detailed backlog entry in [`next-release-backlog.md`](./next-release-backlog.md), not Phase 5 work. After Phase 5 the next piece of work is finishing Rin with the Rive character.
 
-> ⚠️ **Analytics dashboard — assert on behavior, not appearance.**
-> The AZUCENA_LYTICS visual layer is queued for replacement
-> ([Analytics Visual Identity](./features/analytics-visual-identity.md), Post-Phase 5).
-> Tests covering `apps/analytics` must assert on rendered data, routing, and interaction
-> outcomes — never on class strings, colors, or panel geometry. Visual-regression coverage
-> for that app should wait until the realignment lands, or it will be rewritten twice.
+## Left for later
 
-**Critical User Flows:**
-
-1. **Homepage → Navigate All Sections**
-
-   ```typescript
-   test('should navigate through all portfolio sections', async ({ page }) => {
-     await page.goto('/');
-
-     // Scroll through each section
-     for (let i = 0; i < 8; i++) {
-       await page.mouse.wheel(0, 1000);
-       await page.waitForTimeout(1000);
-
-       // Verify section is visible
-       await expect(page.locator(`[data-section="${i}"]`)).toBeVisible();
-     }
-   });
-   ```
-
-2. **Open Experience Modal → Close**
-
-   ```typescript
-   test('should open and close experience modal', async ({ page }) => {
-     await page.goto('/');
-
-     // Navigate to experience section
-     await page.locator('[data-section="3"]').scrollIntoViewIfNeeded();
-
-     // Click experience card
-     await page.click('[data-testid="experience-card-0"]');
-
-     // Verify modal opens
-     await expect(page.locator('[data-testid="experience-modal"]')).toBeVisible();
-
-     // Close modal
-     await page.click('[data-testid="modal-close"]');
-
-     // Verify modal closes
-     await expect(page.locator('[data-testid="experience-modal"]')).not.toBeVisible();
-   });
-   ```
-
-3. **Toolbar Panel Interactions**
-
-   ```typescript
-   test('should enforce panel mutual exclusivity', async ({ page }) => {
-     await page.goto('/');
-
-     // Open info panel
-     await page.click('[data-testid="toolbar-info"]');
-     await expect(page.locator('[data-testid="info-panel"]')).toBeVisible();
-
-     // Open settings panel
-     await page.click('[data-testid="toolbar-settings"]');
-
-     // Info panel should be closed
-     await expect(page.locator('[data-testid="info-panel"]')).not.toBeVisible();
-     // Settings panel should be open
-     await expect(page.locator('[data-testid="settings-panel"]')).toBeVisible();
-   });
-   ```
-
-4. **Responsive Design**
-
-   ```typescript
-   test('should adapt to mobile viewport', async ({ page }) => {
-     await page.setViewportSize({ width: 375, height: 667 });
-     await page.goto('/');
-
-     // Verify mobile layout
-     await expect(page.locator('.mobile-nav')).toBeVisible();
-     await expect(page.locator('.desktop-nav')).not.toBeVisible();
-   });
-   ```
-
----
-
-## CI/CD Integration
-
-### Automated Testing Pipeline
-
-```yaml
-# .circleci/config.yml (add to existing workflow)
-
-test-unit:
-  docker:
-    - image: cimg/node:20.11
-  steps:
-    - checkout
-    - run: pnpm install
-    - run: pnpm test:unit --coverage
-    - store_artifacts:
-        path: coverage
-
-test-integration:
-  docker:
-    - image: cimg/node:20.11
-  steps:
-    - checkout
-    - run: pnpm install
-    - run: pnpm test:integration
-
-test-e2e:
-  docker:
-    - image: mcr.microsoft.com/playwright:latest
-  steps:
-    - checkout
-    - run: pnpm install
-    - run: pnpm playwright install
-    - run: pnpm test:e2e
-    - store_artifacts:
-        path: test-results
-
-visual-tests:
-  # Chromatic (from Phase 4)
-  docker:
-    - image: cimg/node:20.11
-  steps:
-    - checkout
-    - run: pnpm install
-    - run: pnpm chromatic --project-token=${CHROMATIC_PROJECT_TOKEN}
-```
-
----
-
-## Timeline Summary
-
-| Task                    | Duration |
-| ----------------------- | -------- |
-| 5.1 Unit Testing        | 2-3 days |
-| 5.2 Integration Testing | 3-5 days |
-
-**Total:** 5-8 days
-
----
-
-## Success Metrics
-
-**Coverage Targets:**
-
-- **Unit Tests:** 70-80% coverage for hooks and utilities
-- **Integration Tests:** All critical user flows covered
-- **E2E Tests:** 5-10 critical scenarios
-- **Visual Tests:** All Storybook stories (automated via Chromatic)
-
-**Quality Gates:**
-
-- All tests must pass before merge
-- No decrease in coverage
-- Performance budget checks pass
-- Accessibility tests pass
-
----
-
-## Testing Best Practices
-
-1. **Test Behavior, Not Implementation**
-   - Focus on what the user sees
-   - Avoid testing internal state
-   - Test outcomes, not implementation details
-
-2. **Use Data Test IDs**
-   - Add `data-testid` attributes
-   - Makes tests more resilient to UI changes
-
-3. **Mock External Dependencies**
-   - Mock API calls
-   - Mock Three.js/PixiJS (heavy libraries)
-   - Use fake timers for animations
-
-4. **Test Accessibility**
-   - Use `@testing-library/jest-dom` matchers
-   - Test keyboard navigation
-   - Verify ARIA attributes
-
----
-
-## Next Steps
-
-After Phase 5, the portfolio codebase will be:
-
-- ✅ Well-tested
-- ✅ Maintainable
-- ✅ Documented
-- ✅ Production-ready
-
-**Ready for:**
-
-- New feature development
-- Music player implementation
-- AI-powered forms
-- ML features
-- And more!
-
----
-
-**Related Documentation:**
-
-- [ROADMAP.md - Full Phase 5 Details](../ROADMAP.md#phase-5-testing--quality-priority-low)
-- [Phase 4: Developer Experience](./phase-4-developer-experience.md)
-- [Features Documentation](./features/)
+- An integration-test strategy (tests that cross package or service boundaries with real dependencies).
+- Coverage gates.
+- A testimonial permissions test (the public role cannot approve) and CMS admin E2E (manual).
+- A paid visual-review service stays deferred. Argos covers visual tests.
+
+## Plans
+
+| Plan                      | Scope                                                                                                                                          |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| P1 Foundations            | this spec, the `__tests__/` layout and its guard, TypeScript rules for tests. [Plan](./superpowers/plans/2026-12-04-phase-5-p1-foundations.md) |
+| P2 CI and existing suites | unit tests on every push, services, CMS, config tests                                                                                          |
+| P3 AI tests               | the three AI test kinds                                                                                                                        |
+| P4 Playwright             | fixtures, smoke, spec groups, shared Storybook constants, E2E in CI, Argos                                                                     |
+| P5 Coverage and docs      | coverage baseline, status refresh, backlog                                                                                                     |
+
+P2 to P5 are written one at a time from this spec. Stop after each task and wait for the owner.

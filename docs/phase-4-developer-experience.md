@@ -400,7 +400,7 @@ packages/
 
 **Morning (4 hours): Playwright Tests**
 
-- [ ] Write 10 smoke tests: ❌ **REMAINING** — see Phase 5 (Testing) or complete here
+- [ ] Write 10 smoke tests: ❌ **REMAINING** — moved to [Phase 5](./phase-5-testing.md) (P4)
   1. Homepage loads
   2. Navigation works
   3. Modals function
@@ -420,7 +420,7 @@ packages/
 
 **Deliverables:**
 
-- ⏳ 10 smoke tests — **REMAINING** (can fold into Phase 5)
+- ⏳ 10 smoke tests — **REMAINING** (moved to [Phase 5](./phase-5-testing.md), P4)
 - ✅ All packages documented
 
 ---

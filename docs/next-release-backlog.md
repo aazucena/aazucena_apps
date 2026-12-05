@@ -133,4 +133,4 @@ _To be filled in from the feature list._
 ## Carried over
 
 - [ ] **Author and host Rin's `.riv`** (unblocked: Rive Cadet plan, 2026-11). Build EmotionSM (22 emotions) and MovementSM (5 behaviors) with the input names in [rin.md](./features/rin.md), export, host, and set `PUBLIC_RIN_CHARACTER_SRC`. `RinCharacter` falls back to the static SVG until then.
-- [ ] **10 Playwright smoke tests** (from Phase 4).
+- [ ] **10 Playwright smoke tests** (from Phase 4). Re-derived in [Phase 5](./phase-5-testing.md) (portfolio 10, analytics 5); built in P4.
