@@ -1,0 +1,34 @@
+{
+  "extends": [],
+  "enabledManagers": ["npm"],
+  "baseBranches": ["main"],
+  "packageRules": [
+    { "matchPackageNames": ["*"], "enabled": false },
+    {
+      "matchPackageNames": [
+        "@mynaui/icons",
+        "@mynaui/icons-react",
+        "@icons-pack/react-simple-icons"
+      ],
+      "enabled": true,
+      "groupName": "icon packages",
+      "rangeStrategy": "pin",
+      "automerge": true,
+      "platformAutomerge": true
+    }
+  ],
+  "postUpgradeTasks": {
+    "commands": [
+      "pnpm install --no-frozen-lockfile",
+      "pnpm --filter @aazucena/icons manifest",
+      "pnpm --filter @aazucena/icons changeset:icons"
+    ],
+    "fileFilters": [
+      "pnpm-lock.yaml",
+      "apps/cms/src/icon-field/icon-manifest.json",
+      "apps/cms/src/icon-field/brand-manifest.json",
+      ".changeset/*.md"
+    ],
+    "executionMode": "branch"
+  }
+}
