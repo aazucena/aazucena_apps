@@ -98,10 +98,10 @@ export function isValidIconName(iconName: string): boolean {
  * Returns null when nothing resolves, so callers can render no icon.
  */
 export function getNavigationIcon(iconName?: string): import('react').ElementType | null {
-  if (!iconName) return null;
+  // An inline SVG string is not a component; the navbar renders `<Icon />`, so show nothing.
+  if (!iconName || iconName.trimStart().startsWith('<')) return null;
   for (const name of [iconName, kebabToPascal(iconName)]) {
-    const component = getIconComponent(name);
-    if (component !== FallbackIcon) return component as import('react').ElementType;
+    if (isValidIconName(name)) return getIconComponent(name) as import('react').ElementType;
   }
   return null;
 }
