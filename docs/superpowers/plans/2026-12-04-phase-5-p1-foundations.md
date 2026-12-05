@@ -33,6 +33,7 @@
   - Playwright specs go in `apps/<app>/e2e/` (from P4).
 - **Out of the layout:** Python `tests/`, `*.stories.tsx`, `apps/*/e2e/`, and `services/clickhouse/tests/*.test.sh`.
 - **Test counts:** each workspace's count after the move equals its baseline exactly.
+- **Placement (owner, 2026-12-05):** a test of one domain or element goes in a `__tests__/` beside that code (`tokens/chart.ts` → `tokens/__tests__/chart.test.ts`). A global test, one that scans or checks a whole package or the repo rather than one module, goes in that package's `src/__tests__/`. The layout guard checks only that a test is inside some `__tests__/` folder; placement is enforced by docs and review.
 
 ## Review Focus
 
@@ -146,9 +147,26 @@ Then update `packages/icons/vitest.config.ts` and its `tsconfig.json` include to
 - [ ] **Step 3:** For each package, run `pnpm --filter <pkg> test`, then `pnpm --filter <pkg> type-check`. Expected: the count equals the baseline exactly, and type-check exits 0.
 - [ ] **Step 4: Commits,** one per package: `🚚 refactor(<scope>): move unit tests into __tests__`.
 
+### Task 3b: Global tests go to `src/__tests__/` (owner rule, 2026-12-05)
+
+**Files:**
+
+- **To `packages/design-system/src/__tests__/`:** `git mv` the repo-scanning guards from `packages/design-system/src/utils/__tests__/` (`ui-token-usage`, `analytics-token-usage`, `portfolio-token-usage`, `portfolio-fonts`, `visualizations-color`, `ui-dependencies`, `ui-reduced-motion`).
+- **Classify `z-index`, `type-scale` and `structure-css`:** move each beside the single module it tests, or into `src/__tests__/` if it checks across modules or packages.
+- **Icons:** `git mv packages/icons/__tests__/pins.test.ts packages/icons/src/__tests__/`, and update the icons vitest and tsconfig includes.
+- **Docs:** state the placement rule in `docs/phase-5-testing.md` ("Test file layout") and in `docs/CONTEXT.md`.
+
+- [ ] **Step 1: Baselines.** design-system 188, icons 33.
+- [ ] **Step 2: Move the files.** Fix relative paths, since each move changes folder depth, and keep the non-empty pins.
+- [ ] **Step 3: Check.** Counts equal the baselines; `type-check` exits 0 for both packages; the config layout guard still lists 42.
+- [ ] **Step 4: Commits:**
+  - `🚚 refactor(design-system): keep repo-wide guards in src/__tests__`;
+  - `🚚 refactor(icons): keep the pins guard in src/__tests__`;
+  - `📝 docs: state where domain and global tests go`.
+
 ### Task 4: Move the app tests
 
-**Files:** the same mechanical move in `apps/analytics`, `apps/portfolio` and `apps/cms`.
+**Files:** the same move in `apps/analytics`, using the placement rule (domain tests beside their code, global guards in `src/__tests__/`), in, `apps/portfolio` and `apps/cms`.
 
 - The cms config includes `scripts/**/*.test.ts`, so `scripts/migrate-icons.test.ts` goes to `scripts/__tests__/`. Keep cms's `include` working for `src/**/__tests__/**` and `scripts/__tests__/**`.
 - Portfolio type-checks with `astro check`, which already covers all files.
