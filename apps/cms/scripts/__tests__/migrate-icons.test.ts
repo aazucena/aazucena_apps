@@ -4,7 +4,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const require = createRequire(import.meta.url);
+const require = createRequire(__filename);
 const script = path.join(__dirname, '..', 'migrate-icons.js');
 const { parseArgs } = require(script) as {
   parseArgs: (argv: string[]) => { mode: string; report: string };
