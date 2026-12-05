@@ -3,9 +3,9 @@ import http from 'node:http';
 import { join } from 'node:path';
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterEach, describe, expect, it } from 'vitest';
-import { CHANNEL_BY_TYPE } from '../src/channels';
-import type { Config } from '../src/config';
-import { createRealtimeServer } from '../src/server';
+import { CHANNEL_BY_TYPE } from '../channels';
+import type { Config } from '../config';
+import { createRealtimeServer } from '../server';
 import { config, mint } from './helpers';
 
 const CAP = 65_536;
@@ -167,8 +167,10 @@ describe('POST /emit delivery', () => {
 
 describe('no global broadcast', () => {
   it('has no io.emit( anywhere under src', () => {
-    const dir = join(__dirname, '..', 'src');
-    for (const file of readdirSync(dir)) {
+    const dir = join(__dirname, '..');
+    const files = readdirSync(dir).filter((file) => file.endsWith('.ts'));
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
       expect(readFileSync(join(dir, file), 'utf8'), file).not.toContain('io.emit(');
     }
   });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROOMS, channelFor } from '../src/channels';
+import { ROOMS, channelFor } from '../channels';
 
 describe('channelFor', () => {
   it('maps every ingest type to its room and rejects others', () => {

@@ -1,7 +1,7 @@
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { Config } from '../src/config';
-import { createRealtimeServer } from '../src/server';
+import type { Config } from '../config';
+import { createRealtimeServer } from '../server';
 import { config, mint } from './helpers';
 
 const devConfig: Config = {

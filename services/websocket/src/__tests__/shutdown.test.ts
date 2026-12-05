@@ -1,8 +1,8 @@
 import net from 'node:net';
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createRealtimeServer } from '../src/server';
-import { createShutdown } from '../src/shutdown';
+import { createRealtimeServer } from '../server';
+import { createShutdown } from '../shutdown';
 import { config, mint } from './helpers';
 
 let clients: Socket[] = [];

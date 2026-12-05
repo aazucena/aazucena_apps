@@ -2,16 +2,18 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const root = join(__dirname, '..');
+const root = join(__dirname, '..', '..');
 
 function readAllUnder(dir: string): string {
   return readdirSync(join(root, dir), { withFileTypes: true })
     .map((entry) =>
-      entry.isDirectory()
-        ? readAllUnder(join(dir, entry.name))
-        : entry.name.endsWith('.ts')
-          ? readFileSync(join(root, dir, entry.name), 'utf8')
-          : '',
+      entry.isDirectory() && entry.name === '__tests__'
+        ? ''
+        : entry.isDirectory()
+          ? readAllUnder(join(dir, entry.name))
+          : entry.name.endsWith('.ts')
+            ? readFileSync(join(root, dir, entry.name), 'utf8')
+            : '',
     )
     .join('\n');
 }

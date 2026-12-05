@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const compose = readFileSync(join(__dirname, '..', 'compose.yml'), 'utf8');
+const compose = readFileSync(join(__dirname, '..', '..', 'compose.yml'), 'utf8');
 
 describe('local compose', () => {
   it('never sets a secret in environment, which would override the root env_file', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ConfigError, loadConfig } from '../src/config';
+import { ConfigError, loadConfig } from '../config';
 
 describe('loadConfig', () => {
   it('refuses to start in production without either secret', () => {

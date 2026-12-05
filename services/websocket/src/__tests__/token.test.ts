@@ -1,6 +1,6 @@
 import { createHmac } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
-import { TokenError, verifyToken } from '../src/token';
+import { TokenError, verifyToken } from '../token';
 
 // apps/analytics/src/lib/realtime-token.test.ts pins this same literal.
 // Change the format and both tests fail together.

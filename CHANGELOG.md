@@ -8,6 +8,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### ♻️ Refactor
 
+- _(cms)_ Move unit tests into **tests**
 - _(portfolio)_ Move unit tests into **tests**
 - _(analytics)_ Move unit tests into **tests**
 - _(design-system)_ Keep the type-scale test beside its tokens

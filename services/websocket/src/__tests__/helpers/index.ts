@@ -1,5 +1,5 @@
 import { createHmac } from 'node:crypto';
-import type { Config } from '../src/config';
+import type { Config } from '../../config';
 
 export const SECRET = 'test-token-secret';
 export const ALL_ROOMS = ['visitors', 'health', 'ai', 'activity'];
