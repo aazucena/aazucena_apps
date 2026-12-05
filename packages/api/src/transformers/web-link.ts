@@ -6,6 +6,16 @@
 import type { WebLink } from '../validators/web-link';
 
 /**
+ * The icon field stores a bare name (or, until migrated, an SVG string or a
+ * `{ name, family }` object from the old plugin). Return the name or string.
+ */
+function readIcon(icon: unknown): string | null {
+  if (typeof icon === 'string') return icon || null;
+  const name = (icon as { name?: unknown } | null | undefined)?.name;
+  return typeof name === 'string' && name ? name : null;
+}
+
+/**
  * Transform a single web link from Strapi format to clean structure
  */
 export function transformWebLink(rawLink: any): WebLink {
@@ -14,12 +24,7 @@ export function transformWebLink(rawLink: any): WebLink {
     text: rawLink.text || '',
     url: rawLink.url || '',
     openInNewTab: rawLink.openInNewTab ?? true,
-    icon: rawLink.icon
-      ? {
-          name: rawLink.icon.name,
-          family: rawLink.icon.family,
-        }
-      : null,
+    icon: readIcon(rawLink.icon),
     description: rawLink.description || null,
   };
 }

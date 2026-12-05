@@ -32,9 +32,7 @@ export function RelatedLinks({
           {links.map((link, index) => {
             // Determine icon: Use CMS icon if provided, otherwise fallback to ExternalLink
             const Icon = (
-              (link.icon as { name?: string } | null | undefined)?.name
-                ? getIconComponent((link.icon as { name: string }).name)
-                : ExternalLink
+              link.icon ? getIconComponent(link.icon) : ExternalLink
             ) as React.ElementType | string;
 
             return (

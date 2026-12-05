@@ -52,7 +52,7 @@ export interface TransformedWebLink {
   text: string;
   url: string;
   openInNewTab: boolean;
-  icon?: unknown;
+  icon?: string | null;
   description?: string;
 }
 

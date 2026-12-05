@@ -135,7 +135,7 @@ export const WebLinkSchema = z.object({
   text: z.string().max(200),
   url: z.string().url().max(255),
   openInNewTab: z.boolean().default(true),
-  icon: z.any().nullable().optional(), // plugin::icons-field.icon
+  icon: z.string().nullable().optional(), // global::icon bare name
   description: z.string().nullable().optional(),
 });
 
