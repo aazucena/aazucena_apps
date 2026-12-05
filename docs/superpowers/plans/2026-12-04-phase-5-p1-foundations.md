@@ -88,6 +88,45 @@
 - [ ] **Step 4:** Mark the repo case `it.fails`, with a comment saying Task 5 flips it back.
 - [ ] **Step 5: Commit:** `✅ test(config): add the unit test layout guard`.
 
+### Task 2b: Folder and file structure guard (owner addition, 2026-12-04)
+
+**Files:**
+
+- Create `packages/config/src/structure.ts`, with `findStructureViolations(root: string): Violation[]`, where `Violation = { path: string; rule: string }`. Reuse the Task 2 walk (`listTestFiles`'s directory walker, generalised to `walkFiles(root, ignore)`).
+- Create `packages/config/src/__tests__/structure.test.ts`.
+- Modify `docs/phase-5-testing.md` (a "Structure rules" section) and `docs/CONTEXT.md` (File Naming: add the shadcn rule).
+
+**Rules,** each with a name the test reports. The allowlist is a commented constant in `structure.ts`, and every entry gives a reason.
+
+| Rule                   | Check                                                                                                                                                                                                                                                                                           |
+| ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shadcn-kebab`         | A `.tsx` file directly inside a folder that a `components.json` maps as `aliases.ui` (today `packages/ui/src/components/ui` and `apps/analytics/src/components/ui`) is kebab-case (`/^[a-z0-9]+(-[a-z0-9]+)*\.tsx$/`). Read the alias from each `components.json`; don't hard-code the folders. |
+| `ui-export-name`       | Each such file exports a component whose name is the file name in PascalCase (`date-picker.tsx` → `DatePicker`; `datepicker.tsx` → `Datepicker`). Check with a regex on `export (function\|const) <Name>` or `export { <Name>`.                                                                 |
+| `app-component-pascal` | Other React component files (`.tsx`, excluding tests, stories, `index.tsx` and Next's `page`, `layout`, `loading`, `error`, `not-found` and `route` files) under `apps/portfolio/src/components` and `apps/analytics/src/components` are PascalCase.                                            |
+| `portfolio-ui-flat`    | `apps/portfolio/src/components/ui` has no `X/X.tsx` folder.                                                                                                                                                                                                                                     |
+| `portfolio-depth`      | No folder under `apps/portfolio/src/components` is more than 2 levels deep.                                                                                                                                                                                                                     |
+| `hook-name`            | Hook files in `packages/hooks/src/**` (excluding `index.ts` and `__tests__`) start with `use` in camelCase.                                                                                                                                                                                     |
+
+**Allowlist:** `packages/ui/src/components/preloader/**` (an app-specific preloader, excluded from the Avra registry, due for its own cleanup).
+
+- [ ] **Step 1: Write the tests,** using temp-dir trees:
+  - `flags a PascalCase file in a shadcn ui folder`;
+  - `flags an export name that does not match the file`;
+  - `flags a lowercase app component`;
+  - `flags an X/X.tsx folder in portfolio ui`;
+  - `flags nesting deeper than two levels`;
+  - `flags a hook file without the use prefix`;
+  - `honours the allowlist`.
+
+  Then add `the repo follows the structure rules`, which calls it on the repo root and expects `[]`.
+
+- [ ] **Step 2:** Run `pnpm --filter @aazucena/config test`. Expected: the unit cases FAIL first (no module). After Step 3 everything PASSES, including the repo case: today only the allowlisted preloader breaks a rule. Record every violation the first run reports.
+- [ ] **Step 3:** Implement `findStructureViolations`.
+- [ ] **Step 4:** Add the rules to the Phase 5 doc. In CONTEXT.md's File Naming section, add one line on the shadcn kebab-case rule and point to the guard.
+- [ ] **Step 5: Commits:**
+  - `✅ test(config): guard the folder and file naming conventions`;
+  - `📝 docs: write down the structure rules`.
+
 ### Task 3: Move the package tests
 
 **Files:** `git mv` each `<dir>/<name>.test.ts` → `<dir>/__tests__/<name>.test.ts` in `packages/design-system`, `packages/api`, `packages/forms` and `packages/visualizations`.
