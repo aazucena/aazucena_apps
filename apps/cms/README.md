@@ -18,6 +18,7 @@ docker compose up -d
 ```
 
 This will:
+
 - Build the Strapi container
 - Start PostgreSQL 16 with pgVector extension
 - Create a persistent volume for database data
@@ -69,7 +70,7 @@ This installation includes 10 plugins:
 4. **@strapi/plugin-sentry** - Error tracking and monitoring integration with Sentry for production debugging
 5. **strapi-plugin-preview-button** - Adds preview functionality to content types for viewing draft content before publishing
 6. **@strapi/plugin-seo** - SEO metadata management with meta tags, social sharing, and structured data support
-7. **@_sh/strapi-plugin-ckeditor** - Advanced WYSIWYG editor (CKEditor 5) for rich text content editing
+7. **@\_sh/strapi-plugin-ckeditor** - Advanced WYSIWYG editor (CKEditor 5) for rich text content editing
 8. **strapi-plugin-multi-select** - Adds multi-select field type for selecting multiple options from a list
 9. **strapi-advanced-uuid** - UUID field type with advanced configuration options for unique identifiers
 10. **@strapi/plugin-color-picker** - Color picker field type for managing color values in content types
@@ -118,6 +119,7 @@ The `--no-cache` flag forces Docker to rebuild the image from scratch without us
 - **Development vs Production**: Some plugins (like Sentry) require different configurations for development and production environments. Use environment variables in `config/plugins.ts` to manage this.
 
 - **Container Restart Required**: After running `plugins.sh`, you must restart the Docker containers for changes to take effect:
+
   ```bash
   docker compose down
   docker compose up -d
@@ -143,6 +145,94 @@ The `--no-cache` flag forces Docker to rebuild the image from scratch without us
 - [Multi-Select Plugin](https://market.strapi.io/plugins/strapi-plugin-multi-select)
 - [Advanced UUID](https://market.strapi.io/plugins/strapi-advanced-uuid)
 - [Color Picker](https://market.strapi.io/plugins/@strapi-plugin-color-picker)
+
+## 🎨 The icon field
+
+Content types and components pick icons through our own custom field, `global::icon` (Strapi type `text`). It stores a bare name such as `Heart`, `HeartSolid` or `Kofi`: no SVG, no prefix. The portfolio turns the name into a drawing through `getIconComponent` and `getNavigationIcon` in `@aazucena/icons`, so a stored icon follows every package update. Design: [strapi-update-and-icon-field.md](../../docs/features/strapi-update-and-icon-field.md).
+
+**Where the list comes from.** `packages/icons` generates two committed files in `apps/cms/src/icon-field/`: `icon-manifest.json` (mynaui plus our custom icons, 2,720 entries) and `brand-manifest.json` (simple-icons brands, 3,472 entries). The picker loads the main list from `GET /icon-field/icons` and the brands lazily from `GET /icon-field/icons/brands`; both routes need an admin login.
+
+**Regenerate after changing an icon.** After editing a custom icon in `packages/icons/src/custom`, or bumping an icon package by hand:
+
+```bash
+pnpm --filter @aazucena/icons manifest
+pnpm --filter @aazucena/icons manifest:diff <old.json> <new.json>   # lists added, redrawn and removed names; exit 1 when a name was removed
+pnpm --filter @aazucena/icons changeset:icons                       # writes the changeset for an icon package update
+```
+
+Never edit the manifests by hand; a test fails when they differ from a fresh generation.
+
+**Save rule.** A save (create, update or clone) is refused with a 400 unless the value is in either list or equals the value already stored. That keeps unmigrated legacy values editable and everything else a real icon name. Known limit: filling a locale from another locale is refused when the source carries an unmigrated legacy icon inside a component. Re-pick that icon first.
+
+**Picker states.** An unknown stored name shows "unknown icon" with the raw name. A stored SVG shows "legacy icon, please re-pick". The picker is never blank.
+
+**Guards.**
+
+| Guard                                | Where it runs                                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| Manifests are fresh                  | `packages/icons/tests/manifest.test.ts` (`committed manifest is fresh`, `committed brand manifest is fresh`) |
+| Exact icon package pins              | `packages/icons/tests/pins.test.ts`                                                                          |
+| Every preview is what the site draws | `packages/icons/tests/manifest.test.ts` (main list and brands)                                               |
+| Every stored value draws             | `node scripts/migrate-icons.js --check` (exit 1 while a stored value is not an icon name)                    |
+| No icon disappears unnoticed         | CircleCI `icons_guard`: `manifest:diff` against `origin/main` fails when a name was removed                  |
+
+The save rule above is enforced by the CMS itself (`src/icon-field/server/middleware.ts`, tests beside it).
+
+### Renovate keeps the icon packages current
+
+[Renovate](https://docs.renovatebot.com/) ([source](https://github.com/renovatebot/renovate)) opens pull requests when a dependency releases. It is new to this project, and it only watches `@mynaui/icons`, `@mynaui/icons-react` and `@icons-pack/react-simple-icons` (`renovate.json`).
+
+It runs self-hosted from CircleCI at no cost: the `renovate` workflow (config in `.circleci/renovate-config.js`) runs when the pipeline parameter `run_renovate` is true. Icon updates then arrive as tested pull requests instead of silent drift between the CMS picker and the portfolio:
+
+- One pull request per release, pinned to exact versions, opened at least 7 days after the release (`minimumReleaseAge`).
+- Renovate's post-upgrade step reinstalls, regenerates both manifests and writes a changeset.
+- CircleCI runs `icons_guard` on `renovate/*` branches (`icon_updates` workflow). When it passes, GitHub auto-merges. A removed name fails it, and that pull request waits for you.
+- A `renovate/*` branch pushed by hand before this branch is merged fails `icons_guard` at `git show origin/main:...`, because the manifests are not on `main` yet.
+
+## 🧭 Owner runbook: icon field and the Strapi 5.65 upgrade
+
+This is one of the next-release runbooks (see `docs/next-release-backlog.md`); they run together in one session with one merge. The order matters: GitHub's auto-merge merges a pull request as soon as its required checks pass, and until `icons_guard` is required there are none, so the weekly Renovate schedule starts last.
+
+**Before the merge:**
+
+1. **Back up the production database.** From a shell with the Railway CLI linked to the project: `railway run pg_dump --format=custom --file icons-before.dump "$DATABASE_PUBLIC_URL"` (or any `pg_dump` against the production connection string). Keep the dump until step 9 passes.
+2. **Add `RENOVATE_TOKEN` to CircleCI.** Create a fine-grained GitHub token limited to the `aazucena/aazucena_apps` repository, with these repository permissions (from [Renovate's GitHub page](https://docs.renovatebot.com/modules/platform/github/), "Running using a fine-grained token"): Contents read and write, Pull requests read and write, Issues read and write, Commit statuses read and write, Dependabot alerts read-only (Metadata read-only comes with every token). Leave Workflows off: the page's table lists it, but its authentication text says the `workflow` scope is only needed to update GitHub Actions files, and this repo has none. If Renovate's push is rejected over a workflow file, add Workflows then. The page's Members permission is organization-level and doesn't apply to a personal repository. Store it as a CircleCI project environment variable named `RENOVATE_TOKEN`. Never put it in a file.
+
+**The merge:** shared with the other runbooks. Railway deploys the CMS on Strapi 5.65 with the new field. Stored values stay as they are, and the save rule accepts them as legacy values.
+
+**After the merge:**
+
+3. **Dry run.** In a shell on the CMS service on Railway (`railway ssh`, or the dashboard shell), from `/app` (where `package.json` sits):
+
+   ```bash
+   node scripts/migrate-icons.js --report .tmp/icon-migration-report.json
+   ```
+
+   It changes nothing. It prints counts per content type and component, and lists unmatched values in the report.
+
+4. **Read the report.** Matched values become names. Stored SVGs for names that now draw a custom icon (`Bug`, `Download`, `Image`, `Twitter`, `X`, `Instagram`, `Facebook`, `Twitch`) never match, so expect them in the list.
+5. **Write.**
+
+   ```bash
+   node scripts/migrate-icons.js --write
+   ```
+
+   One transaction per content type. It writes the column directly, so each row keeps its `updatedAt` and no lifecycle or webhook fires.
+
+6. **Check.**
+
+   ```bash
+   node scripts/migrate-icons.js --check
+   ```
+
+   Exit 1 means unmatched values remain.
+
+7. **Refresh what visitors see.** The write bypasses Strapi's REST cache, so purge it: the cache lives in the Redis service (`rest-cache` with the `redis` provider, connection `default`, database `REDIS_DB`, default 0, see `config/plugins.ts`). In a shell on that Redis service run `redis-cli -n 0 FLUSHDB` (use your `REDIS_DB` if you changed it). Entries also expire after one hour. Then trigger the portfolio rebuild the way a content change normally does: the Strapi webhook that calls Vercel (set up in `docs/strapi-content-types-guide.md`, "Webhook Setup"). The migration fires no webhooks, so if Settings, Webhooks has none, redeploy the portfolio on Vercel.
+8. **Re-pick the unmatched entries.** Open each one from the report in the admin, choose an icon, save. Re-run `--check` until it exits 0. Production `--check` at 0 is also the signal that the portfolio's inline-SVG branch can go (backlog).
+9. **Turn on the guard.** In GitHub, Settings, Branches, the rule for `main`: require the `icons_guard` check, and allow auto-merge in the repository settings.
+10. **Start Renovate last.** In CircleCI, create a scheduled pipeline, weekly, on `main`, with the parameter `run_renovate: true`. Doing this before step 9 would let the first pull request merge with no check.
+
+A Renovate pull request that fails `icons_guard` only because names were removed is reviewed and merged by hand. Check the removed names against the content you have (`--check` after the merge shows a stored value that stopped drawing).
 
 ## Local Development (Without Docker)
 

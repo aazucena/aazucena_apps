@@ -15,6 +15,7 @@ Unified icon system combining **@mynaui/icons-react** (800+ icons) with **24 cus
 - [🎨 ICON_CATEGORIES](#-icon_categories)
 - [🔧 API_REFERENCE](#-api_reference)
 - [🎯 USAGE_PATTERNS](#-usage_patterns)
+- [🗂️ CMS_MANIFESTS](#️-cms_manifests)
 - [🌐 STRAPI_INTEGRATION](#-strapi_integration)
 - [📚 RELATED_DOCUMENTATION](#-related_documentation)
 
@@ -593,6 +594,24 @@ function FeatureCard({ iconName, title, description }: FeatureCardProps) {
 
 - ❌ All icons included in bundle
 - ❌ Runtime lookup overhead
+
+---
+
+## 🗂️ CMS_MANIFESTS
+
+This package is the one source of the CMS icon picker. Two generated files feed it and are committed, never hand-edited:
+
+- `apps/cms/src/icon-field/icon-manifest.json`: mynaui and our custom icons (2,720 entries).
+- `apps/cms/src/icon-field/brand-manifest.json`: simple-icons brands (3,472 entries).
+
+```bash
+pnpm --filter @aazucena/icons manifest       # regenerate both; run after editing src/custom or bumping an icon package
+pnpm --filter @aazucena/icons manifest:diff <old.json> <new.json>   # added, redrawn and removed names; exit 1 when a name was removed
+pnpm --filter @aazucena/icons changeset:icons   # writes the changeset for an icon package update
+pnpm --filter @aazucena/icons test           # manifests fresh, previews match the resolver, exact pins
+```
+
+The CMS stores a bare name (`Heart`, `HeartSolid`, `Kofi`) in its `global::icon` field, and the portfolio draws it through `getIconComponent` or `getNavigationIcon`. The inline-SVG branch in the resolver stays until `node scripts/migrate-icons.js --check` exits 0 in production. Renovate updates the three icon packages and regenerates both manifests; see [the CMS README](../../apps/cms/README.md#-the-icon-field).
 
 ---
 

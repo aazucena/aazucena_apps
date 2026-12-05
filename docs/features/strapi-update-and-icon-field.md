@@ -1,6 +1,6 @@
 # Strapi update, plugin cleanup and our own icon field (design)
 
-Date: 2026-11-27, revised 2026-12-04. Branch: `phase-5/next-release`. Status: brainstormed with the owner; owner agreed with every recommendation below. Revised 2026-12-04 (owner): `packages/icons` is the single source of the picker's icon list, SimpleIcons joins the grouped update, the field is registered in the app and stored as `text`, and SVG uploads are a later phase. Revised again 2026-12-04 (owner, during the build): SimpleIcons brands join the picker through a separate brand list. Plan: `docs/superpowers/plans/2026-12-04-strapi-update-and-icon-field.md`; build in progress.
+Date: 2026-11-27, revised 2026-12-04. Branch: `phase-5/next-release`. Status: brainstormed with the owner; owner agreed with every recommendation below. Revised 2026-12-04 (owner): `packages/icons` is the single source of the picker's icon list, SimpleIcons joins the grouped update, the field is registered in the app and stored as `text`, and SVG uploads are a later phase. Revised again 2026-12-04 (owner, during the build): SimpleIcons brands join the picker through a separate brand list. Plan: `docs/superpowers/plans/2026-12-04-strapi-update-and-icon-field.md`. Built 2026-12-04; the owner runbook (`apps/cms/README.md`) is pending.
 
 **Relation to earlier plans:** this is step 1 of [Strapi Plugin Icons Field v2.0](./strapi-plugin-icons-field/README.md) (owner decision, 2026-11-27); that plan's later phases stay future work.
 
