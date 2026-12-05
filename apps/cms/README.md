@@ -174,9 +174,9 @@ Never edit the manifests by hand; a test fails when they differ from a fresh gen
 | Exact icon package pins              | `packages/icons/tests/pins.test.ts`                                                                          |
 | Every preview is what the site draws | `packages/icons/tests/manifest.test.ts` (main list and brands)                                               |
 | Every stored value draws             | `node scripts/migrate-icons.js --check` (exit 1 while a stored value is not an icon name)                    |
-| No icon disappears unnoticed         | CircleCI `icons_guard`: `manifest:diff` against `origin/main` fails when a name was removed                  |
+| No icon disappears unnoticed         | CircleCI `icons_guard`: `manifest:diff` against `main` fails when a name was removed                         |
 
-The save rule above is enforced by the CMS itself (`src/icon-field/server/middleware.ts`, tests beside it).
+The save rule above is enforced by the CMS itself (`src/icon-field/server/middleware.ts`, tests beside it). The guard tests, the CMS tests and the `@aazucena/api` tests also run on `main` in CircleCI's `test_packages` job.
 
 ### Renovate keeps the icon packages current
 
@@ -187,7 +187,7 @@ It runs self-hosted from CircleCI at no cost: the `renovate` workflow (config in
 - One pull request per release, pinned to exact versions, opened at least 7 days after the release (`minimumReleaseAge`).
 - Renovate's post-upgrade step reinstalls, regenerates both manifests and writes a changeset.
 - CircleCI runs `icons_guard` on `renovate/*` branches (`icon_updates` workflow). Renovate merges the pull request itself on a later run, and only when `icons_guard` passed (`platformAutomerge` is off, and Renovate doesn't automerge a branch with no passing status checks). A removed name fails it, and that pull request waits for you.
-- A `renovate/*` branch pushed by hand before this branch is merged fails `icons_guard` at `git show origin/main:...`, because the manifests are not on `main` yet.
+- A `renovate/*` branch pushed by hand before this branch is merged fails `icons_guard` at `git show FETCH_HEAD:...`, because the manifests are not on `main` yet. The job fetches `main` over HTTPS from the public repository, since it has no checkout step and so no SSH key.
 
 ## 🧭 Owner runbook: icon field and the Strapi 5.65 upgrade
 

@@ -137,7 +137,12 @@ jobs:
     executor: node-large-executor
     steps:
       - attach_project
-      - run: echo "[TBA] Testing Packages"
+      - run:
+          name: Icon, CMS and API tests
+          command: |
+            pnpm --filter @aazucena/icons test
+            pnpm --filter cms test
+            pnpm --filter @aazucena/api test
 
   publish_packages:
     executor: node-large-executor
@@ -287,10 +292,11 @@ jobs:
             pnpm --filter portfolio type-check
       - run:
           name: Fail when an icon update removes names
+          # No checkout step here, so no SSH key for the git@ remote; the repo is public
           command: |
-            git fetch origin main
+            git fetch https://github.com/aazucena/aazucena_apps.git main
             for manifest in icon-manifest brand-manifest; do
-              git show origin/main:apps/cms/src/icon-field/$manifest.json > /tmp/base-$manifest.json
+              git show FETCH_HEAD:apps/cms/src/icon-field/$manifest.json > /tmp/base-$manifest.json
               pnpm --filter @aazucena/icons manifest:diff /tmp/base-$manifest.json "$PWD/apps/cms/src/icon-field/$manifest.json"
             done
 
