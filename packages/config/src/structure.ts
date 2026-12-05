@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import ts from 'typescript';
 import { join } from 'node:path';
 import { IGNORED_DIRS, TEST_ROOTS, walkFiles } from './test-layout';
 
@@ -69,31 +70,51 @@ const MAX_PORTFOLIO_DEPTH = 2;
 const dirOf = (rel: string): string => rel.slice(0, Math.max(rel.lastIndexOf('/'), 0));
 const baseOf = (rel: string): string => rel.slice(rel.lastIndexOf('/') + 1);
 
-/** Reads JSON that may carry comments, as tsconfig files do. */
+/** Reads a JSON file that may carry comments (tsconfig style) with TypeScript's own reader. */
 function readJsonc(file: string): any {
-  const text = readFileSync(file, 'utf8')
-    .replace(/^\s*\/\/.*$/gm, '')
-    .replace(/\/\*[\s\S]*?\*\//g, '');
-  return JSON.parse(text);
+  const result = ts.readConfigFile(file, ts.sys.readFile);
+  if (result.error) {
+    throw new Error(
+      `cannot read ${file}: ${ts.flattenDiagnosticMessageText(result.error.messageText, '\n')}`,
+    );
+  }
+  return result.config;
 }
 
-/** Resolves a `components.json` `aliases.ui` value to a repo-relative folder, or null. */
+/**
+ * Resolves a `components.json` `aliases.ui` value to a repo-relative folder through the
+ * workspace's tsconfig `paths["@/*"]`. Returns null for an alias that does not start
+ * with `@/`; throws when an `@/` alias cannot be resolved.
+ */
 function resolveUiAlias(root: string, workspace: string, alias: string): string | null {
   if (!alias.startsWith('@/')) return null;
-  let base = 'src';
-  try {
-    const mapped = readJsonc(join(root, workspace, 'tsconfig.json'))?.compilerOptions?.paths?.[
-      '@/*'
-    ]?.[0] as string | undefined;
-    if (mapped) base = mapped.replace(/^\.\//, '').replace(/\/?\*$/, '');
-  } catch {
-    // No readable tsconfig: `@/` means `src/`.
-  }
+  const tsconfig = `${workspace}/tsconfig.json`;
+  const fail = (why: string): never => {
+    throw new Error(
+      `${workspace}/components.json maps aliases.ui to "${alias}", but ${why} (${tsconfig})`,
+    );
+  };
+  if (!existsSync(join(root, tsconfig))) fail('the workspace has no tsconfig.json');
+  const mapped = readJsonc(join(root, tsconfig))?.compilerOptions?.paths?.['@/*']?.[0];
+  if (typeof mapped !== 'string') fail('its tsconfig has no paths["@/*"] entry');
+  const base = (mapped as string)
+    .replace(/^\.\//, '')
+    .replace(/\/?\*$/, '')
+    .replace(/^\.$/, '');
   return [workspace, base, alias.slice(2)].filter((part) => part !== '').join('/');
 }
 
+/** Every file under the scanned roots, as repo-relative POSIX paths. */
+function listRepoFiles(root: string): string[] {
+  return walkFiles(root, (relPath, isDir) => {
+    const top = relPath.split('/')[0] as string;
+    if (!(TEST_ROOTS as readonly string[]).includes(top)) return true;
+    return isDir && IGNORED_DIRS.has(baseOf(relPath));
+  });
+}
+
 /** Folders that a `components.json` maps as `aliases.ui`, minus the excluded workspaces. */
-export function findShadcnFolders(root: string, files: string[]): string[] {
+export function findShadcnFolders(root: string, files: string[] = listRepoFiles(root)): string[] {
   const folders: string[] = [];
   for (const file of files) {
     if (baseOf(file) !== 'components.json') continue;
@@ -136,11 +157,9 @@ function exportsMatchStem(source: string, stem: string): boolean {
 
 /** Returns every folder and file naming violation under `root`. */
 export function findStructureViolations(root: string): Violation[] {
-  const files = walkFiles(root, (relPath, isDir) => {
-    const top = relPath.split('/')[0] as string;
-    if (!(TEST_ROOTS as readonly string[]).includes(top)) return true;
-    return isDir && IGNORED_DIRS.has(baseOf(relPath));
-  }).filter((file) => !STRUCTURE_ALLOWLIST.some((entry) => file.startsWith(entry.prefix)));
+  const files = listRepoFiles(root).filter(
+    (file) => !STRUCTURE_ALLOWLIST.some((entry) => file.startsWith(entry.prefix)),
+  );
 
   const violations: Violation[] = [];
   const add = (path: string, rule: string): void => {

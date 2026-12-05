@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { findStructureViolations } from '../structure';
+import { findShadcnFolders, findStructureViolations } from '../structure';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const roots: string[] = [];
@@ -158,6 +158,44 @@ describe('findStructureViolations', () => {
       'packages/ui/src/components/preloader/Loader.tsx': 'export function Other() {}',
     });
     expect(findStructureViolations(root)).toEqual([]);
+  });
+
+  it('resolves the ui alias through a commented tsconfig that maps @/* to ./*', () => {
+    const root = makeTree({
+      'apps/web/components.json': uiJson,
+      'apps/web/tsconfig.json':
+        '{\n // comment\n "compilerOptions": { /* block */ "paths": { "@/*": ["./*"] } } }',
+    });
+    expect(findShadcnFolders(root)).toEqual(['apps/web/components/ui']);
+  });
+
+  it('throws when an @/ ui alias cannot be resolved', () => {
+    const noPaths = makeTree({
+      'apps/web/components.json': uiJson,
+      'apps/web/tsconfig.json': '{}',
+    });
+    expect(() => findShadcnFolders(noPaths)).toThrow(/apps\/web/);
+    const noConfig = makeTree({ 'apps/web/components.json': uiJson });
+    expect(() => findShadcnFolders(noConfig)).toThrow(/apps\/web/);
+    const broken = makeTree({
+      'apps/web/components.json': uiJson,
+      'apps/web/tsconfig.json': '{ "compilerOptions": ',
+    });
+    expect(() => findShadcnFolders(broken)).toThrow(/apps\/web/);
+  });
+
+  it('skips a non-@/ ui alias', () => {
+    const root = makeTree({
+      'apps/sb/components.json': JSON.stringify({ aliases: { ui: '@aazucena/ui' } }),
+    });
+    expect(findShadcnFolders(root)).toEqual([]);
+  });
+
+  it('finds exactly the two shadcn folders in the repo', () => {
+    expect(findShadcnFolders(repoRoot).sort()).toEqual([
+      'apps/analytics/src/components/ui',
+      'packages/ui/src/components/ui',
+    ]);
   });
 
   it('the repo follows the structure rules', () => {
