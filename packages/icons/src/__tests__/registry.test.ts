@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getNavigationIcon } from '../src/registry';
+import { getNavigationIcon } from '../registry';
 
 describe('getNavigationIcon', () => {
   it('navigation icon resolves kebab and Pascal names', () => {

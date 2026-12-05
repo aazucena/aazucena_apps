@@ -3,8 +3,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { diffManifests } from '../scripts/manifest/diff';
-import type { IconEntry, IconManifest } from '../scripts/manifest/types';
+import { diffManifests } from '../diff';
+import type { IconEntry, IconManifest } from '../types';
 
 const icon = (name: string, over: Partial<IconEntry> = {}): IconEntry => ({
   name,
@@ -54,8 +54,8 @@ describe('manifest-diff CLI', () => {
   const run = (...args: string[]) =>
     spawnSync(
       process.execPath,
-      ['--import', 'tsx', resolve(__dirname, '../scripts/manifest-diff.ts'), ...args],
-      { cwd: resolve(__dirname, '..'), encoding: 'utf8' },
+      ['--import', 'tsx', resolve(__dirname, '../../manifest-diff.ts'), ...args],
+      { cwd: resolve(__dirname, '../../..'), encoding: 'utf8' },
     );
 
   it('exits 1 on a removed name', () => {

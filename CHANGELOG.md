@@ -8,6 +8,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### ♻️ Refactor
 
+- _(visualizations)_ Move unit tests into **tests**
 - _(forms)_ Move unit tests into **tests**
 - _(api)_ Move unit tests into **tests**
 - _(design-system)_ Move unit tests into **tests**

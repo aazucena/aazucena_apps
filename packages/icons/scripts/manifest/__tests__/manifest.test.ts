@@ -4,18 +4,21 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import * as MynaIcons from '@mynaui/icons-react';
 import { describe, expect, it } from 'vitest';
-import { getIconComponent, isValidIconName } from '../src/registry';
-import { buildBrandManifest, buildManifest } from '../scripts/manifest/build';
-import { kebabToPascal } from '../src/names';
-import type { IconEntry, IconManifest } from '../scripts/manifest/types';
+import { getIconComponent, isValidIconName } from '../../../src/registry';
+import { buildBrandManifest, buildManifest } from '../build';
+import { kebabToPascal } from '../../../src/names';
+import type { IconEntry, IconManifest } from '../types';
 
-const CMS_MANIFEST = resolve(__dirname, '../../../apps/cms/src/icon-field/icon-manifest.json');
+const CMS_MANIFEST = resolve(
+  __dirname,
+  '../../../../../apps/cms/src/icon-field/icon-manifest.json',
+);
 const CMS_BRAND_MANIFEST = resolve(
   __dirname,
-  '../../../apps/cms/src/icon-field/brand-manifest.json',
+  '../../../../../apps/cms/src/icon-field/brand-manifest.json',
 );
 const META = JSON.parse(
-  readFileSync(resolve(__dirname, '../node_modules/@mynaui/icons/meta.json'), 'utf8'),
+  readFileSync(resolve(__dirname, '../../../node_modules/@mynaui/icons/meta.json'), 'utf8'),
 ) as Record<string, { tags: string[] }>;
 
 const manifest: IconManifest = buildManifest();
