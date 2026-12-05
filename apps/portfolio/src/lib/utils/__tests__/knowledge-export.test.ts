@@ -4,7 +4,7 @@ import {
   buildKnowledgeEntries,
   toPlainText,
   type KnowledgeEntry,
-} from "./knowledge-export";
+} from "../knowledge-export";
 
 const empty = {
   projects: [],

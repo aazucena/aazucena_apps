@@ -30,7 +30,7 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@aazucena/api", () => api);
 
-import { GET } from "./knowledge-export.json";
+import { GET } from "../knowledge-export.json";
 
 const call = (key?: string) =>
   GET({

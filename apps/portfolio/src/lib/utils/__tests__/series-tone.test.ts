@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { categoryTone, seriesTone } from "./series-tone";
+import { categoryTone, seriesTone } from "../series-tone";
 
 describe("seriesTone", () => {
   it("gives the same series colour for the same name", () => {

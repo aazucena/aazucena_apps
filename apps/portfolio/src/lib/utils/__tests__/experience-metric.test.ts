@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getTopMetric } from "./experience-metric";
+import { getTopMetric } from "../experience-metric";
 
 const exp = (...titles: string[]) =>
   ({ achievements: titles.map((title) => ({ title })) }) as never;

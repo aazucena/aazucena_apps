@@ -14,7 +14,7 @@ vi.mock("@aazucena/ui", () => ({
   Badge: ({ children }: { children: ReactNode }) => children,
 }));
 
-import { IntegrityBadge } from "./IntegrityBadge";
+import { IntegrityBadge } from "../IntegrityBadge";
 
 const render = (status: string) => {
   health.status = status;

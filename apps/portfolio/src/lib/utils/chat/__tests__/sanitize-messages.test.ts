@@ -4,7 +4,7 @@ import {
   MAX_MESSAGE_CHARS,
   MAX_REQUEST_CHARS,
   MAX_RETRIEVAL_CHARS,
-} from "./sanitize-messages";
+} from "../sanitize-messages";
 
 const user = (text: string) => ({
   id: "u",

@@ -2,8 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("@aazucena/api", () => ({}));
 
-import { fetchRagContext } from "./context";
-import { buildSystemPrompt } from "./prompt";
+import { fetchRagContext } from "../context";
+import { buildSystemPrompt } from "../prompt";
 
 const stubEngine = (results: unknown[]) =>
   vi.stubGlobal(

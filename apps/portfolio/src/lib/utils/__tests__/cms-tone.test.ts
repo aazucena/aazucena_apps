@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cmsTone } from "./cms-tone";
+import { cmsTone } from "../cms-tone";
 
 describe("cmsTone", () => {
   it("maps cool hues to signal", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { watermarkEmWidth, WATERMARK_TRACKING } from "./watermark";
+import { watermarkEmWidth, WATERMARK_TRACKING } from "../watermark";
 
 describe("watermarkEmWidth", () => {
   it("never goes below half an em, so an empty word still has a size", () => {

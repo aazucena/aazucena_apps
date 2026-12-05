@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { groupSkillsByCategory } from "../../../../../packages/api/src/transformers/skills";
-import { cmsTone } from "./cms-tone";
+import { groupSkillsByCategory } from "../../../../../../packages/api/src/transformers/skills";
+import { cmsTone } from "../cms-tone";
 
 const skill = (variant?: string | null) =>
   ({

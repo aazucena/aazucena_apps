@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { vi } from "vitest";
-import { getToolOutput, renderMarkdown, retryLast } from "./utils";
+import { getToolOutput, renderMarkdown, retryLast } from "../utils";
 
 describe("getToolOutput", () => {
   it("returns the output of a finished tool call (AI SDK 7 output-available)", () => {

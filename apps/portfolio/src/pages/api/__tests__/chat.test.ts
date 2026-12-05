@@ -8,10 +8,10 @@ vi.mock("~/lib/utils/chat/context", () => ({
 }));
 vi.mock("~/lib/utils/chat/tools", () => ({ createChatTools: () => ({}) }));
 vi.mock("~/lib/utils/chat/sanitize-messages", async () => ({
-  ...(await import("../../lib/utils/chat/sanitize-messages")),
+  ...(await import("../../../lib/utils/chat/sanitize-messages")),
 }));
 
-import { POST } from "./chat";
+import { POST } from "../chat";
 
 const call = (body: string) =>
   POST({
