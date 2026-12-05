@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import type { CSSProperties, PointerEvent } from "react";
-import { ArrowRight, Menu, X } from "@aazucena/icons";
+import { ArrowRight, Menu, X, getNavigationIcon } from "@aazucena/icons";
 import {
   Button,
   Sheet,
@@ -11,7 +11,6 @@ import {
   ThemeToggle,
 } from "@aazucena/ui";
 import { toTitleCase } from "@aazucena/utils";
-import { getNavigationIcon } from "~/lib/utils/icons";
 import type { NavigationItem } from "@aazucena/types";
 
 interface NavbarProps {

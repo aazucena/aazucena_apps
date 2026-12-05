@@ -8,6 +8,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### ♻️ Refactor
 
+- _(api)_ Read web link icons as bare names
 - _(icons)_ Resolve navigation icons through the shared resolver
 - _(cms)_ Switch icon attributes to the global icon field
 - _(websocket)_ Remove the health watchdog now that intel-bridge owns health
