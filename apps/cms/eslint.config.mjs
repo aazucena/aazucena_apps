@@ -3,6 +3,7 @@ import tseslint from 'typescript-eslint';
 import prettierConfig from 'eslint-config-prettier';
 import prettierPlugin from 'eslint-plugin-prettier';
 import globals from 'globals';
+import { testFilesConfig } from '../../packages/config/src/eslint/base.js';
 
 /** @type {import("eslint").Linter.Config[]} */
 export default [
@@ -62,4 +63,5 @@ export default [
       'src/admin/.tmp/',
     ],
   },
+  testFilesConfig,
 ];

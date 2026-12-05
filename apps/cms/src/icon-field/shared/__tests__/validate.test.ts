@@ -9,7 +9,7 @@ import {
 
 const icon = { type: 'customField', customField: 'global::icon' };
 
-const schemas: Record<string, { attributes: Record<string, any> }> = {
+const schemas: Record<string, { attributes: Record<string, unknown> }> = {
   'api::page.page': {
     attributes: {
       title: { type: 'string' },

@@ -1,6 +1,7 @@
 import js from '@eslint/js';
 import tseslint from 'typescript-eslint';
 import globals from 'globals';
+import { testFilesConfig } from './src/eslint/base.js';
 
 /** @type {import("eslint").Linter.Config[]} */
 export default [
@@ -20,6 +21,7 @@ export default [
     },
   },
   {
-    ignores: ['dist/', 'node_modules/', '.turbo/'],
+    ignores: ['dist/', 'node_modules/', '.turbo/', 'src/__tests__/fixtures/eslint/**'],
   },
+  testFilesConfig,
 ];

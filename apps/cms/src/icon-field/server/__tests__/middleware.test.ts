@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SchemaLookup } from '../../shared/validate';
 import { createIconMiddleware, type FindDraft } from '../middleware';
+import { makeContext, makeNext } from './helpers/middleware-context';
 
-const schemas: Record<string, { attributes: Record<string, any> }> = {
+const schemas: Record<string, { attributes: Record<string, unknown> }> = {
   'api::page.page': {
     attributes: {
       title: { type: 'string' },
@@ -24,7 +25,7 @@ function setup(stored: Record<string, unknown> | null = source) {
   const next = vi.fn(async () => ({ ok: true }));
   const middleware = createIconMiddleware({ getSchema, findDraft, names });
   const run = (action: string, params: Record<string, unknown>, uid = 'api::page.page') =>
-    middleware({ uid, action, params } as any, next as any);
+    middleware(makeContext({ uid, action, params }), makeNext(next));
   return { findDraft, next, run };
 }
 
@@ -85,12 +86,12 @@ describe('icon middleware', () => {
     const next = vi.fn(async () => ({ ok: true }));
     const middleware = createIconMiddleware({ getSchema, findDraft, names });
     await middleware(
-      {
+      makeContext({
         uid: 'api::page.page',
         action: 'update',
         params: { documentId: 'src1', locale: 'fr', data: { icon: legacySvg } },
-      } as any,
-      next as any
+      }),
+      makeNext(next)
     );
     expect(findDraft).toHaveBeenNthCalledWith(
       2,

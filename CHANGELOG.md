@@ -507,6 +507,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🧪 Tests
 
+- _(config)_ Require type-checked, strict tests in every workspace
 - _(config)_ Enforce the **tests** layout
 - _(config)_ Guard the folder and file naming conventions
 - _(config)_ Pin the layout guard's edge cases

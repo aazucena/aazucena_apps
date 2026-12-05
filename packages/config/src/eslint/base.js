@@ -1,7 +1,23 @@
-import js from "@eslint/js";
-import tseslint from "typescript-eslint";
-import security from "eslint-plugin-security";
-import globals from "globals";
+import js from '@eslint/js';
+import tseslint from 'typescript-eslint';
+import security from 'eslint-plugin-security';
+import globals from 'globals';
+
+/**
+ * Stricter rules for test files. Declared once and placed last in every shared
+ * config (and the configs that do not build on baseConfig), so a later
+ * override that turns `no-explicit-any` off cannot reach test files.
+ */
+export const testFilesConfig = {
+  files: ['**/__tests__/**/*.{ts,tsx}', '**/e2e/**/*.ts'],
+  rules: {
+    '@typescript-eslint/no-explicit-any': 'error',
+    '@typescript-eslint/ban-ts-comment': [
+      'error',
+      { 'ts-expect-error': 'allow-with-description', 'ts-ignore': true },
+    ],
+  },
+};
 
 /**
  * Base ESLint Flat Config for the AAZUCENA Monorepo.
@@ -22,42 +38,43 @@ export const baseConfig = [
   {
     rules: {
       // TypeScript Standard Overrides
-      "@typescript-eslint/no-explicit-any": "off",
-      "@typescript-eslint/no-unused-vars": [
-        "warn",
-        { 
-          argsIgnorePattern: "^_",
-          varsIgnorePattern: "^_",
-          caughtErrorsIgnorePattern: "^_"
+      '@typescript-eslint/no-explicit-any': 'off',
+      '@typescript-eslint/no-unused-vars': [
+        'warn',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
         },
       ],
-      "@typescript-eslint/no-non-null-assertion": "off",
-      "@typescript-eslint/no-require-imports": "warn",
-      
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      '@typescript-eslint/no-require-imports': 'warn',
+
       // General Code Quality
-      "no-console": ["warn", { allow: ["warn", "error"] }],
-      "prefer-const": "warn",
-      "no-mixed-spaces-and-tabs": ["error", "smart-tabs"],
-      
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'prefer-const': 'warn',
+      'no-mixed-spaces-and-tabs': ['error', 'smart-tabs'],
+
       // Security
-      "security/detect-object-injection": "off", // Performance mapping often uses indices
+      'security/detect-object-injection': 'off', // Performance mapping often uses indices
     },
   },
   {
     ignores: [
-      "dist/",
-      "node_modules/",
-      ".turbo/",
-      ".astro/",
-      ".next/",
-      "storybook-static/",
-      "*.config.js",
-      "*.config.ts",
-      "*.config.mjs",
-      "*.d.ts",
-      "scripts/",
+      'dist/',
+      'node_modules/',
+      '.turbo/',
+      '.astro/',
+      '.next/',
+      'storybook-static/',
+      '*.config.js',
+      '*.config.ts',
+      '*.config.mjs',
+      '*.d.ts',
+      'scripts/',
     ],
   },
+  testFilesConfig,
 ];
 
 export default baseConfig;
