@@ -1,5 +1,6 @@
 import type { Core } from '@strapi/strapi';
 import { registerIconMiddleware } from './icon-field/server/middleware';
+import { registerNavigationIconCheck } from './icon-field/server/navigation';
 import { registerIconField } from './icon-field/server/register';
 import { registerIconRoutes } from './icon-field/server/routes';
 
@@ -29,5 +30,7 @@ export default {
    * This gives you an opportunity to set up your data model,
    * run jobs, or perform some special logic.
    */
-  bootstrap(/* { strapi }: { strapi: Core.Strapi } */) {},
+  bootstrap({ strapi }: { strapi: Core.Strapi }) {
+    registerNavigationIconCheck(strapi);
+  },
 };
