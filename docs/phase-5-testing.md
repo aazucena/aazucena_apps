@@ -79,8 +79,8 @@ A guard test in `packages/config` fails on any `*.test.ts(x)` outside a `__tests
 
 1. **Every test file type-checks.** A workspace with tests has a `tsconfig.test.json` that extends its `tsconfig.json` and adds the test folders and `e2e/**`. The `type-check` script runs both. A separate file keeps tsup, Strapi and Next builds from emitting tests.
 2. **Strict everywhere.** A config test resolves each workspace's tsconfigs with `tsc --showConfig` and asserts `strict: true`.
-3. **No escape hatches.** An ESLint override for `**/__tests__/**` and `e2e/**` makes `no-explicit-any` an error and allows only `@ts-expect-error` with a description. Prefer `vi.mocked(fn)` over casts. Fakes come from `make<Thing>(overrides: Partial<Thing>)` helpers in `__tests__/helpers/`.
-4. **Typed fixtures.** TS fixtures use `satisfies RealType`. JSON fixtures are parsed through the app's own Zod schema in the test, so a stale fixture fails loudly. Playwright fixtures use `test.extend<Fixtures>()`.
+3. **No escape hatches.** An ESLint override for `**/__tests__/**` and `e2e/**` makes `no-explicit-any` an error and allows only `@ts-expect-error` with a description. Prefer `vi.mocked(fn)` over casts. Fakes come from `make<Thing>(overrides: Partial<Thing>)` helpers in `__tests__/helpers/`. Avoid `as unknown as` except inside the `make<Thing>` helper.
+4. **Typed fixtures.** TS fixtures use `satisfies RealType`. JSON fixtures are parsed through the app's own Zod schema in the test, so a stale fixture fails loudly. Playwright fixtures use `test.extend<Fixtures>()`, and `@aazucena/config/playwright` exports the `Fixtures` types.
 5. **Type tests where types are the contract.** `*.test-d.ts` files with `expectTypeOf`, run by `vitest --typecheck`, for `@aazucena/icons`, `@aazucena/api` and `@aazucena/types`. The layout guard allows them in `__tests__/`.
 
 ## Who tests what
@@ -119,22 +119,22 @@ The custom routes declare `policies: []`, so who may call `approve` rests on the
 
 ### Config tests
 
-Unit tests in `packages/config/src/__tests__/`, on every push: deploy config (`vercel.json`, Railway, Dockerfiles), bundler config and turbo task coverage, ESLint presets (a11y fixtures), Prettier output, `.env.example` against the env vars each app reads, and a scan for committed secrets. Security headers are checked by an E2E spec against the dev server, and by `deploy-config.test.ts` where headers live only in `vercel.json`. A missing protection (for example no CSP) is recorded as a finding for the owner, not added silently.
+Unit tests in `packages/config/src/__tests__/`, on every push: deploy config (`vercel.json`, Railway, Dockerfiles), bundler config and turbo task coverage, ESLint presets (a11y fixtures), Prettier output, `.env.example` against the env vars each app reads (`env-example.test.ts`, one per app, in `apps/portfolio` and `apps/analytics` `__tests__/`), and a scan for committed secrets. Security headers are checked by an E2E spec against the dev server, and by `deploy-config.test.ts` where headers live only in `vercel.json`. A missing protection (for example no CSP) is recorded as a finding for the owner, not added silently.
 
 ### Playwright
 
 Details in P4. Specs live in `apps/<app>/e2e/`, composed from shared fixtures in `@aazucena/config/playwright`: `network` (aborts non-localhost requests, `mockRoute`), `errors`, `axe`, `media`, `viewports`, `a11yProbes`, and `auth` (analytics).
 
-| Spec                                                             | Checks                                                                               |
-| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `smoke`                                                          | main flows load and work                                                             |
-| `a11y`                                                           | axe, 0 serious or critical violations on every page template, light and dark         |
-| `wcag-manual`                                                    | reflow, text spacing, zoom, target size, skip link, focus visibility, reduced motion |
-| `keyboard`                                                       | dialogs, menus and Rin's panel open, trap focus, close and return focus              |
-| `assistant`                                                      | Rin's UI against a mocked `/api/chat` stream                                         |
-| `realtime`                                                       | with the websocket blocked the header never reads `OK LIVE`                          |
-| `responsive`                                                     | no overflow, clipping or overlap across the viewport matrix                          |
-| `seo`, `links`, `resilience`, `performance`, `visual`, `headers` | metadata, internal links, CMS-down fallback, loose budgets, Argos shots, headers     |
+| Spec                                                             | Checks                                                                                     |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `smoke`                                                          | main flows load and work                                                                   |
+| `a11y`                                                           | axe, 0 serious or critical violations on every page template, light and dark               |
+| `wcag-manual`                                                    | reflow, text spacing, zoom, target size, skip link, focus visibility, reduced motion       |
+| `keyboard`                                                       | dialogs, menus and Rin's panel open, trap focus, close and return focus                    |
+| `assistant`                                                      | Rin's UI against a mocked `/api/chat` stream                                               |
+| `realtime`                                                       | with the websocket blocked the header shows `RECONNECTING` then `OFFLINE`, never `OK LIVE` |
+| `responsive`                                                     | no overflow, clipping or overlap across the viewport matrix                                |
+| `seo`, `links`, `resilience`, `performance`, `visual`, `headers` | metadata, internal links, CMS-down fallback, loose budgets, Argos shots, headers           |
 
 Smoke list, re-derived from the Phase 4 list against today's site.
 
@@ -168,14 +168,14 @@ P5 records line and branch numbers here. Baseline: not measured yet.
 
 ## Related, outside Phase 5
 
-AI cost control for Rin's routes (per-visitor limits, bot filtering, a spend ceiling) is a detailed backlog entry in [`next-release-backlog.md`](./next-release-backlog.md), not Phase 5 work. After Phase 5 the next piece of work is finishing Rin with the Rive character.
+AI cost control for Rin's routes (per-visitor limits, bot filtering, a spend ceiling) is not Phase 5 work. P5 adds it to [`next-release-backlog.md`](./next-release-backlog.md) as a detailed entry. After Phase 5 the next piece of work is finishing Rin with the Rive character.
 
 ## Left for later
 
 - An integration-test strategy (tests that cross package or service boundaries with real dependencies).
 - Coverage gates.
 - A testimonial permissions test (the public role cannot approve) and CMS admin E2E (manual).
-- A paid visual-review service stays deferred. Argos covers visual tests.
+- Chromatic stays deferred (paid plan); Argos covers visual tests.
 
 ## Plans
 
