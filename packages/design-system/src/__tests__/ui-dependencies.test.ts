@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
  * @aazucena/ui is distributed through a shadcn registry, so its package.json has to declare
  * exactly what src imports: nothing missing, nothing left over from earlier experiments.
  */
-const ROOT = join(__dirname, '../../../../..');
+const ROOT = join(__dirname, '../../../..');
 const UI_SRC = join(ROOT, 'packages/ui/src');
 const pkg = JSON.parse(readFileSync(join(ROOT, 'packages/ui/package.json'), 'utf8'));
 

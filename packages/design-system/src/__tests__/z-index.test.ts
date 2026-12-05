@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { generateCssVariables } from '../generate-css';
-import { zIndex } from '../../tokens/z-index';
+import { generateCssVariables } from '../utils/generate-css';
+import { zIndex } from '../tokens/z-index';
 
 /**
  * One stacking order for the library. Page-level layers in @aazucena/ui use the
@@ -10,7 +10,7 @@ import { zIndex } from '../../tokens/z-index';
  * and apps can slot their own layers between the tiers.
  */
 const css = generateCssVariables('default');
-const UI_DIR = join(__dirname, '../../../../ui/src/components');
+const UI_DIR = join(__dirname, '../../../ui/src/components');
 
 function tsxFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

@@ -5,7 +5,7 @@ import {
   fontVariablesCss,
   googleFontsUrl,
   safeFontName,
-} from '../../../../../apps/portfolio/src/lib/utils/fonts';
+} from '../../../../apps/portfolio/src/lib/utils/fonts';
 
 /**
  * Regression guard for the Fira Sans loss in d0e46dc4: BaseLayout set the font variables through
@@ -14,7 +14,7 @@ import {
  * It checks the strings only; it does not prove that a build resolves them. The Vercel preview
  * font check stays a merge gate.
  */
-const SRC = join(__dirname, '../../../../..', 'apps/portfolio/src');
+const SRC = join(__dirname, '../../../..', 'apps/portfolio/src');
 
 describe('portfolio fonts', () => {
   it('resolves every font variable to Fira with the default config', () => {
@@ -82,7 +82,7 @@ describe('portfolio fonts', () => {
   });
 
   it('keeps the rules that consume the font variables in ui core.css and portfolio globals.css', () => {
-    const core = readFileSync(join(__dirname, '../../../../ui/src/styles/core.css'), 'utf8');
+    const core = readFileSync(join(__dirname, '../../../ui/src/styles/core.css'), 'utf8');
     expect(core).toMatch(/body\s*\{[^}]*font-family:\s*var\(--font-sans\)/);
     const globals = readFileSync(join(SRC, 'styles/globals.css'), 'utf8');
     expect(globals).toMatch(

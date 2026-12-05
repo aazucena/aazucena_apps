@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
  * SCENE_EXEMPT lists files whose literal colours are scene imagery (path -> reason); it never
  * covers panel or text styling.
  */
-const ROOT = join(__dirname, '../../../../..');
+const ROOT = join(__dirname, '../../../..');
 const SRC = join(ROOT, 'apps/portfolio/src');
 
 const RULES: Array<[name: string, re: RegExp]> = [

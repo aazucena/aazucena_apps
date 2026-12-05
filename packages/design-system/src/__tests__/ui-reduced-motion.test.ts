@@ -7,9 +7,9 @@ import { describe, expect, it } from 'vitest';
  * CSS motion is handled once, globally; JS-driven motion (Framer Motion,
  * intervals, Rive) has to check the preference itself, which these tests enforce.
  */
-const UI_SRC = join(__dirname, '../../../../ui/src');
+const UI_SRC = join(__dirname, '../../../ui/src');
 const UI_COMPONENTS = join(UI_SRC, 'components');
-const HOOKS_SRC = join(__dirname, '../../../../hooks/src');
+const HOOKS_SRC = join(__dirname, '../../../hooks/src');
 
 function files(dir: string, ext: RegExp): string[] {
   return readdirSync(dir).flatMap((name) => {

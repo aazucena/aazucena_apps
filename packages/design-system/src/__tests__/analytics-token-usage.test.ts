@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
  * Guard for the analytics app's Avra token usage. Every .tsx file under apps/analytics/src
  * must stay free of stock palette classes, glass, big radii and literal colours.
  */
-const ROOT = join(__dirname, '../../../../..');
+const ROOT = join(__dirname, '../../../..');
 const SRC = join(ROOT, 'apps/analytics/src');
 
 const RULES: Array<[name: string, re: RegExp]> = [
