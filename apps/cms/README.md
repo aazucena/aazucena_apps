@@ -62,18 +62,27 @@ Strapi CMS uses a collection of plugins to enhance functionality. The `plugins.s
 
 ### Available Plugins
 
-This installation includes 10 plugins:
+`plugins.sh` installs these 17 packages (`apps/cms/package.json` is the source of truth):
 
-1. **@strapi/provider-upload-cloudinary** - Cloud media storage provider for uploading images and files to Cloudinary
-2. **@strapi/plugin-graphql** - Adds GraphQL API endpoint alongside the REST API for flexible data querying
-3. **@strapi/plugin-documentation** - Auto-generates OpenAPI/Swagger documentation for your API endpoints
-4. **@strapi/plugin-sentry** - Error tracking and monitoring integration with Sentry for production debugging
-5. **strapi-plugin-preview-button** - Adds preview functionality to content types for viewing draft content before publishing
-6. **@strapi/plugin-seo** - SEO metadata management with meta tags, social sharing, and structured data support
-7. **@\_sh/strapi-plugin-ckeditor** - Advanced WYSIWYG editor (CKEditor 5) for rich text content editing
-8. **strapi-plugin-multi-select** - Adds multi-select field type for selecting multiple options from a list
-9. **strapi-advanced-uuid** - UUID field type with advanced configuration options for unique identifiers
-10. **@strapi/plugin-color-picker** - Color picker field type for managing color values in content types
+1. **@strapi/provider-upload-cloudinary**: stores uploaded media in Cloudinary
+2. **@strapi-community/cloudinary-media-library**: picks existing Cloudinary assets from the media library
+3. **@strapi/plugin-documentation**: generates the OpenAPI documentation for the API
+4. **@strapi/plugin-sentry**: reports server errors to Sentry
+5. **@strapi/plugin-color-picker**: color field
+6. **strapi-plugin-preview-button**: opens a draft entry on the portfolio
+7. **strapi-plugin-navigation**: the site menus the portfolio reads
+8. **strapi-plugin-duplicate-button**: duplicates an entry from the list view
+9. **strapi-plugin-config-sync**: exports and imports admin configuration as files
+10. **strapi-plugin-publisher**: schedules publish and unpublish
+11. **strapi-phone-validator-5**: phone number field
+12. **strapi-plugin-sortable-entries**: drag-to-order entries in a collection
+13. **strapi-plugin-sortable-list**: drag-to-order items in a list field
+14. **@webbycrown/advanced-fields**: extra field types for the Content-Type Builder
+15. **@strapi-community/plugin-rest-cache**: caches REST responses
+16. **@strapi-community/plugin-redis**: the Redis connection the cache uses
+17. **@strapi-community/provider-rest-cache-redis**: stores the REST cache in Redis
+
+The icon field is not a plugin: it is an app-level custom field (`global::icon`, see "The icon field" below).
 
 ### How to Use plugins.sh
 
@@ -135,16 +144,23 @@ The `--no-cache` flag forces Docker to rebuild the image from scratch without us
 
 ### Plugin Documentation Links
 
-- [Cloudinary Upload Provider](https://market.strapi.io/providers/@strapi-provider-upload-cloudinary)
-- [GraphQL Plugin](https://docs.strapi.io/dev-docs/plugins/graphql)
-- [Documentation Plugin](https://docs.strapi.io/dev-docs/plugins/documentation)
-- [Sentry Plugin](https://market.strapi.io/plugins/@strapi-plugin-sentry)
-- [Preview Button](https://market.strapi.io/plugins/strapi-plugin-preview-button)
-- [SEO Plugin](https://market.strapi.io/plugins/@strapi-plugin-seo)
-- [CKEditor Plugin](https://market.strapi.io/plugins/strapi-plugin-ckeditor)
-- [Multi-Select Plugin](https://market.strapi.io/plugins/strapi-plugin-multi-select)
-- [Advanced UUID](https://market.strapi.io/plugins/strapi-advanced-uuid)
-- [Color Picker](https://market.strapi.io/plugins/@strapi-plugin-color-picker)
+- [Cloudinary upload provider](https://www.npmjs.com/package/@strapi/provider-upload-cloudinary)
+- [Cloudinary media library](https://www.npmjs.com/package/@strapi-community/cloudinary-media-library)
+- [Documentation plugin](https://docs.strapi.io/cms/plugins/documentation)
+- [Sentry plugin](https://docs.strapi.io/cms/plugins/sentry)
+- [Color picker](https://www.npmjs.com/package/@strapi/plugin-color-picker)
+- [Preview button](https://www.npmjs.com/package/strapi-plugin-preview-button)
+- [Navigation](https://www.npmjs.com/package/strapi-plugin-navigation)
+- [Duplicate button](https://www.npmjs.com/package/strapi-plugin-duplicate-button)
+- [Config sync](https://www.npmjs.com/package/strapi-plugin-config-sync)
+- [Publisher](https://www.npmjs.com/package/strapi-plugin-publisher)
+- [Phone validator](https://www.npmjs.com/package/strapi-phone-validator-5)
+- [Sortable entries](https://www.npmjs.com/package/strapi-plugin-sortable-entries)
+- [Sortable list](https://www.npmjs.com/package/strapi-plugin-sortable-list)
+- [Advanced fields](https://www.npmjs.com/package/@webbycrown/advanced-fields)
+- [REST cache](https://www.npmjs.com/package/@strapi-community/plugin-rest-cache)
+- [Redis](https://www.npmjs.com/package/@strapi-community/plugin-redis)
+- [REST cache Redis provider](https://www.npmjs.com/package/@strapi-community/provider-rest-cache-redis)
 
 ## 🎨 The icon field
 

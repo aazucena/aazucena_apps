@@ -10,7 +10,6 @@ pnpm add @strapi/provider-upload-cloudinary \
   @strapi/plugin-sentry \
   strapi-plugin-preview-button \
   @strapi/plugin-color-picker \
-  strapi-plugin-preview-button \
   strapi-plugin-navigation \
   strapi-plugin-duplicate-button \
   strapi-plugin-config-sync \
