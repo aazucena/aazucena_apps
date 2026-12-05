@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { IconEntry } from '../../icon-field/shared/types';
+import type { IconEntry } from '../../../icon-field/shared/types';
 import {
   describeStoredValue,
   filterTiles,
@@ -9,7 +9,7 @@ import {
   pickerView,
   splitWords,
   summaryState,
-} from './picker';
+} from '../picker';
 
 function entry(partial: Partial<IconEntry> & Pick<IconEntry, 'name'>): IconEntry {
   return {

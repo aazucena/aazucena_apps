@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { getBrandManifest, iconNames } from './manifest';
+import { getBrandManifest, iconNames } from '../manifest';
 import {
   buildIconPopulate,
   findIconViolations,
   isAcceptedIconValue,
   type SchemaLookup,
-} from './validate';
+} from '../validate';
 
 const icon = { type: 'customField', customField: 'global::icon' };
 

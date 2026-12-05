@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { SchemaLookup } from '../shared/validate';
-import { createIconMiddleware, type FindDraft } from './middleware';
+import type { SchemaLookup } from '../../shared/validate';
+import { createIconMiddleware, type FindDraft } from '../middleware';
 
 const schemas: Record<string, { attributes: Record<string, any> }> = {
   'api::page.page': {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Core } from '@strapi/strapi';
-import { registerIconField } from './register';
+import { registerIconField } from '../register';
 
 function fakeStrapi() {
   const fields: Record<string, unknown> = {};

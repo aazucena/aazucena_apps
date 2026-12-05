@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { iconNames } from './manifest';
-import { findNavigationIconViolation, isAcceptedNavigationIcon } from './navigation';
+import { iconNames } from '../manifest';
+import { findNavigationIconViolation, isAcceptedNavigationIcon } from '../navigation';
 
 describe('navigation icon', () => {
   it('navigation icon accepts a manifest name', () => {

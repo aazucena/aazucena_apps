@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { getManifest, iconNames } from './manifest';
+import { getManifest, iconNames } from '../manifest';
 import {
   buildLegacyIndex,
   kebabToPascal,
   matchLegacyValue,
   pathKey,
   planMigration,
-} from './legacy';
+} from '../legacy';
 
 // Fixtures are manifest drawings written the way strapi-plugin-icons-field stored them: the old
 // plugin's attribute order and self-closing paths, so only the path data is shared.

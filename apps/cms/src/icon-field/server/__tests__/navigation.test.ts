@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { Core } from '@strapi/strapi';
-import { NAVIGATION_ITEM_UID, registerNavigationIconCheck } from './navigation';
+import { NAVIGATION_ITEM_UID, registerNavigationIconCheck } from '../navigation';
 
 type Subscriber = {
   models: string[];
