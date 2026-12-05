@@ -71,6 +71,8 @@ apps/<app>/e2e/*.spec.ts          Playwright specs, plus e2e/fixtures/ and e2e/s
 packages/config/src/playwright/   base.ts, factory.ts, fixtures, helpers, CI defaults
 ```
 
+A test of one domain or element sits in a `__tests__/` beside that code. A global test, one that scans or checks a whole package or the repo (for example the design-system token guards or the icons pins check), sits in that package's `src/__tests__/`.
+
 Not covered by the layout: Python tests (pytest keeps `tests/`, `conftest.py`, `fixtures/`), `*.stories.tsx` (interaction tests live in the story file), `apps/*/e2e/`, and `services/clickhouse/tests/*.test.sh`.
 
 A guard test in `packages/config` fails on any `*.test.ts(x)` outside a `__tests__/` folder. Moves use `git mv`. Each workspace keeps its exact test count across a move.

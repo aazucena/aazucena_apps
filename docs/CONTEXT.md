@@ -245,6 +245,7 @@ onSubmit: async ({ value }: { value: any }) => { ... }
 - shadcn-style files in `packages/ui/src/components/ui` and `apps/analytics/src/components/ui`: kebab-case (`date-picker.tsx`)
 - Utilities: camelCase (`formatDate.ts`)
 - A guard test in `packages/config` (`structure.ts`) enforces these; rules and allowlist in `docs/phase-5-testing.md`
+- A test of one domain or element sits in a `__tests__/` beside that code. A global test, one that scans or checks a whole package or the repo, sits in that package's `src/__tests__/`.
 
 ### Component Structure
 
