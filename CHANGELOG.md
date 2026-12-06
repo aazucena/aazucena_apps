@@ -8,6 +8,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### ♻️ Refactor
 
+- _(commitlint)_ Name the AI tool entry type
 - _(commitlint)_ Name the attribution finding type
 - _(websocket)_ Move unit tests into src/**tests**
 - _(cms)_ Move unit tests into **tests**
