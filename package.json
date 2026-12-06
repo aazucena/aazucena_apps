@@ -21,7 +21,7 @@
     "lint": "turbo lint",
     "lint:fix": "turbo lint:fix",
     "lint:packages": "pnpm lint --filter=\"./packages/*\"",
-    "changelog": "git-cliff --output CHANGELOG.md",
+    "changelog": "git-cliff --output CHANGELOG.md && prettier --write CHANGELOG.md",
     "prepare": "husky",
     "pre-commit": "turbo lint type-check"
   },

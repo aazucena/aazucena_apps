@@ -52,6 +52,11 @@ describe('changelog generation', () => {
     expect(scripts.changelog).toMatch(/^git-cliff .*--output CHANGELOG\.md/);
   });
 
+  it('changelog formats its output with Prettier', () => {
+    const { scripts } = JSON.parse(read('package.json'));
+    expect(scripts.changelog).toMatch(/&& (pnpm exec )?prettier --write CHANGELOG\.md$/);
+  });
+
   it('the changelog lists every commit, including the newest', () => {
     const out = cliff();
     expect(out).toContain('One');
