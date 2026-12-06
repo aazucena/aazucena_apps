@@ -65,6 +65,34 @@ describe("POST /api/csp-report", () => {
     expect(captureMessage).not.toHaveBeenCalled();
   });
 
+  it("answers 413 for a streamed body over the cap with no Content-Length", async () => {
+    let pulled = 0;
+    const chunk = new TextEncoder().encode("x".repeat(4 * 1024));
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled += 1;
+        controller.enqueue(chunk);
+        if (pulled > 1000) controller.close();
+      },
+    });
+    const res = await POST({
+      request: new Request("http://localhost/api/csp-report", {
+        method: "POST",
+        body,
+        duplex: "half",
+      } as RequestInit),
+    } as never);
+    expect(res.status).toBe(413);
+    // The reader stopped soon after the cap, long before the stream ended.
+    expect(pulled).toBeLessThan(50);
+    expect(captureMessage).not.toHaveBeenCalled();
+  });
+
+  it("answers 413 when Content-Length understates the body", async () => {
+    const res = await post("x".repeat(20 * 1024), { "content-length": "10" });
+    expect(res.status).toBe(413);
+  });
+
   it("answers 400 for a body that is not a report", async () => {
     for (const body of ["not json", "null", "3", "{}", "[]"]) {
       expect((await post(body)).status).toBe(400);

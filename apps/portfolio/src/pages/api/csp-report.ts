@@ -52,14 +52,38 @@ function summarize(parsed: unknown): Violation | null {
   };
 }
 
+/** Reads the body up to the cap; returns null when it is larger. Never buffers past the cap. */
+async function readCapped(request: Request): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
 export const POST: APIRoute = async ({ request }) => {
+  // Fast path; the header can lie or be absent, so the stream is capped too.
   const declared = Number(request.headers.get("content-length") ?? 0);
   if (declared > MAX_BODY_BYTES) return new Response(null, { status: 413 });
 
-  const text = await request.text();
-  if (new TextEncoder().encode(text).length > MAX_BODY_BYTES) {
-    return new Response(null, { status: 413 });
-  }
+  const text = await readCapped(request);
+  if (text === null) return new Response(null, { status: 413 });
 
   let violation: Violation | null = null;
   try {
