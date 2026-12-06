@@ -1,0 +1,140 @@
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
+const read = (file: string): string => readFileSync(join(repoRoot, file), 'utf8');
+
+interface VercelConfig {
+  git?: { deploymentEnabled?: Record<string, boolean> };
+  rewrites?: { source: string; destination: string }[];
+  headers?: { source: string; headers: { key: string; value: string }[] }[];
+}
+const readVercel = (app: string): VercelConfig =>
+  JSON.parse(read(`apps/${app}/vercel.json`)) as VercelConfig;
+
+const VERCEL_APPS = ['portfolio', 'analytics', 'storybook'];
+
+/** Header names a vercel.json declares, across all its `headers` rules. */
+export function declaredHeaders(config: VercelConfig): string[] {
+  return [
+    ...new Set((config.headers ?? []).flatMap((rule) => rule.headers.map((h) => h.key))),
+  ].sort();
+}
+
+/** Base images of a Dockerfile's FROM lines that are not earlier build stages. */
+export function baseImages(dockerfile: string): { image: string; tag: string | null }[] {
+  const args = new Map<string, string>();
+  const stages = new Set<string>();
+  const out: { image: string; tag: string | null }[] = [];
+  for (const line of dockerfile.split('\n')) {
+    const arg = /^\s*ARG\s+(\w+)=(\S+)/.exec(line);
+    if (arg) args.set(arg[1]!, arg[2]!);
+    const from = /^\s*FROM\s+(?:--\S+\s+)*(\S+)(?:\s+AS\s+(\S+))?/i.exec(line);
+    if (!from) continue;
+    // An ARG default that pins a version counts as pinned: substitute it.
+    const ref = from[1]!.replace(/\$\{?(\w+)\}?/g, (_m, name: string) => args.get(name) ?? '');
+    if (!stages.has(ref)) {
+      if (ref.includes('@sha256:')) out.push({ image: ref, tag: 'sha256' });
+      else {
+        const last = ref.split('/').pop()!;
+        out.push({ image: ref, tag: last.includes(':') ? last.split(':')[1]! : null });
+      }
+    }
+    if (from[2]) stages.add(from[2]);
+  }
+  return out;
+}
+
+const DOCKERFILES = [
+  'apps/cms/Dockerfile',
+  'apps/cms/Dockerfile.prod',
+  'services/clickhouse/Dockerfile',
+  'services/intel-bridge/Dockerfile',
+  'services/intel-engine/Dockerfile',
+  'services/websocket/Dockerfile',
+];
+
+describe('deploy config', () => {
+  it('previews stay off for the release and Renovate branches', () => {
+    for (const app of VERCEL_APPS) {
+      expect(readVercel(app).git?.deploymentEnabled, app).toMatchObject({
+        'phase-5/next-release': false,
+        'renovate/*': false,
+      });
+    }
+  });
+
+  it('each Storybook version has a rewrite', () => {
+    const versions = JSON.parse(read('apps/storybook/public/root/versions.json')) as string[];
+    const rewrites = readVercel('storybook').rewrites ?? [];
+    versions.forEach((version, index) => {
+      const rewrite = rewrites.find((r) => r.source === `/storybooks/${version}/:path*`);
+      expect(rewrite, `rewrite for ${version}`).toBeDefined();
+      if (index === 0) expect(rewrite!.destination).toBe('/:path*');
+      else expect(rewrite!.destination).toMatch(/^https:\/\//);
+    });
+  });
+
+  it('security headers declared in vercel.json', () => {
+    // FINDING: portfolio declares only Cache-Control, so it has no Content-Security-Policy,
+    // X-Frame-Options (or frame-ancestors), X-Content-Type-Options, Referrer-Policy or
+    // Strict-Transport-Security header.
+    // FINDING: analytics declares no headers, so it lacks all five security headers.
+    // FINDING: storybook declares no headers, so it lacks all five security headers.
+    expect(declaredHeaders(readVercel('portfolio'))).toEqual(['Cache-Control']);
+    expect(declaredHeaders(readVercel('analytics'))).toEqual([]);
+    expect(declaredHeaders(readVercel('storybook'))).toEqual([]);
+  });
+
+  it('the cms Railway config points at a Dockerfile that exists', () => {
+    const railway = JSON.parse(read('apps/cms/railway.json')) as {
+      build?: { builder?: string; dockerfilePath?: string };
+    };
+    const { builder, dockerfilePath } = railway.build ?? {};
+    // Railway builds with NIXPACKS today; a DOCKERFILE builder must name a file that exists.
+    if (builder === 'DOCKERFILE') {
+      expect(dockerfilePath, 'dockerfilePath').toBeDefined();
+      expect(existsSync(join(repoRoot, 'apps/cms', dockerfilePath!))).toBe(true);
+    } else {
+      expect(builder).toBe('NIXPACKS');
+    }
+    expect(existsSync(join(repoRoot, 'apps/cms/Dockerfile'))).toBe(true);
+  });
+
+  it('every Dockerfile pins its base images', () => {
+    for (const file of DOCKERFILES) {
+      const images = baseImages(read(file));
+      expect(images.length, `${file} has a FROM`).toBeGreaterThan(0);
+      for (const { image, tag } of images) {
+        expect(tag, `${file}: ${image} needs a tag`).not.toBeNull();
+        expect(tag, `${file}: ${image} must not be latest`).not.toBe('latest');
+      }
+    }
+  });
+
+  it('ClickHouse uses one image tag', () => {
+    const dockerTag = /^FROM\s+(clickhouse\/clickhouse-server:\S+)/m.exec(
+      read('services/clickhouse/Dockerfile'),
+    )?.[1];
+    const composeTag = /image:\s*(clickhouse\/clickhouse-server:\S+)/.exec(
+      read('services/clickhouse/compose.yml'),
+    )?.[1];
+    expect(dockerTag).toBeDefined();
+    expect(dockerTag).toBe(composeTag);
+  });
+
+  it('the websocket image runs as a non-root user', () => {
+    expect(read('services/websocket/Dockerfile')).toMatch(/^USER node\s*$/m);
+  });
+
+  it('the Dockerfile parser skips build stages and resolves ARG tags', () => {
+    const text =
+      'ARG V=22-alpine\nFROM --platform=linux/amd64 node:${V} AS a\nFROM a\nFROM x@sha256:ab';
+    expect(baseImages(text)).toEqual([
+      { image: 'node:22-alpine', tag: '22-alpine' },
+      { image: 'x@sha256:ab', tag: 'sha256' },
+    ]);
+  });
+});
