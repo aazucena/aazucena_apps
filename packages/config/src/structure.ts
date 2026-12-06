@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from 'node:fs';
 import ts from 'typescript';
-import { join } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { IGNORED_DIRS, TEST_ROOTS, walkFiles } from './test-layout';
 
 export type Violation = { path: string; rule: string };
@@ -74,6 +74,24 @@ const inTestSupport = (rel: string): boolean =>
 const dirOf = (rel: string): string => rel.slice(0, Math.max(rel.lastIndexOf('/'), 0));
 const baseOf = (rel: string): string => rel.slice(rel.lastIndexOf('/') + 1);
 
+/**
+ * Reads a workspace tsconfig's `paths` with TypeScript's own parser, so `extends` and
+ * comments resolve. `pathsBasePath` is the folder the entries are relative to.
+ */
+function readPaths(file: string): { paths?: Record<string, string[]>; basePath?: string } {
+  const host: ts.ParseConfigFileHost = {
+    ...ts.sys,
+    onUnRecoverableConfigFileDiagnostic: (diagnostic) => {
+      throw new Error(
+        `cannot read ${file}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`,
+      );
+    },
+  };
+  const parsed = ts.getParsedCommandLineOfConfigFile(file, {}, host);
+  if (!parsed) throw new Error(`cannot read ${file}`);
+  return { paths: parsed.options.paths, basePath: parsed.options.pathsBasePath as string };
+}
+
 /** Reads a JSON file that may carry comments (tsconfig style) with TypeScript's own reader. */
 function readJsonc(file: string): any {
   const result = ts.readConfigFile(file, ts.sys.readFile);
@@ -99,12 +117,14 @@ function resolveUiAlias(root: string, workspace: string, alias: string): string 
     );
   };
   if (!existsSync(join(root, tsconfig))) fail('the workspace has no tsconfig.json');
-  const mapped = readJsonc(join(root, tsconfig))?.compilerOptions?.paths?.['@/*']?.[0];
+  const { paths, basePath } = readPaths(join(root, tsconfig));
+  const mapped = paths?.['@/*']?.[0];
   if (typeof mapped !== 'string') fail('its tsconfig has no paths["@/*"] entry');
-  const base = (mapped as string)
-    .replace(/^\.\//, '')
-    .replace(/\/?\*$/, '')
-    .replace(/^\.$/, '');
+  const target = resolve(
+    basePath ?? join(root, workspace),
+    (mapped as string).replace(/\/?\*$/, ''),
+  );
+  const base = relative(join(root, workspace), target).replace(/\\/g, '/');
   return [workspace, base, alias.slice(2)].filter((part) => part !== '').join('/');
 }
 

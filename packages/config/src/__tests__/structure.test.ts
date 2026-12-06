@@ -185,6 +185,15 @@ describe('findStructureViolations', () => {
     expect(findShadcnFolders(root)).toEqual(['apps/web/components/ui']);
   });
 
+  it('reads tsconfig paths through extends', () => {
+    const root = makeTree({
+      'apps/web/components.json': uiJson,
+      'apps/web/tsconfig.base.json': '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }',
+      'apps/web/tsconfig.json': '{ "extends": "./tsconfig.base.json" }',
+    });
+    expect(findShadcnFolders(root)).toEqual(['apps/web/src/components/ui']);
+  });
+
   it('throws when an @/ ui alias cannot be resolved', () => {
     const noPaths = makeTree({
       'apps/web/components.json': uiJson,

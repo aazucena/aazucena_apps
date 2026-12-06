@@ -509,6 +509,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🧪 Tests
 
+- _(config)_ Cover the coverage table and untyped-test detection
 - _(config)_ Every test file runs in its workspace suite
 - _(visualizations)_ Run the heatmap test with Vitest
 - _(config)_ Reject strict configs that switch a strict flag off
