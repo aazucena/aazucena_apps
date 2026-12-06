@@ -103,12 +103,11 @@ const sharedProps = {
 };
 ---
 
-<!-- Render the appropriate template component -->{
-  templateType === "legal" ? (
-    <LegalTemplate {...sharedProps} lastUpdated={page.lastUpdated} />
-  ) : templateType === "landing" ? (
-    <LandingTemplate {...sharedProps} />
-  ) : (
-    <EditorialTemplate {...sharedProps} />
-  )
-}
+<!-- Render the appropriate template component -->
+{templateType === "legal" ? (
+  <LegalTemplate {...sharedProps} lastUpdated={page.lastUpdated} />
+) : templateType === "landing" ? (
+  <LandingTemplate {...sharedProps} />
+) : (
+  <EditorialTemplate {...sharedProps} />
+)}

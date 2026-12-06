@@ -8,11 +8,7 @@ interface FormSubmissionEvent {
   source: "direct_form" | "ai_assistant";
   intent?: string;
   sentiment?:
-    | "Very Positive"
-    | "Positive"
-    | "Neutral"
-    | "Negative"
-    | "Very Negative";
+    "Very Positive" | "Positive" | "Neutral" | "Negative" | "Very Negative";
   summary?: string;
   tags?: string[];
   url?: string;

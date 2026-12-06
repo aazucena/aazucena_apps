@@ -5,8 +5,7 @@ export const prerender = false;
 
 const INTEL_ENGINE_URL = import.meta.env.INTEL_ENGINE_URL as string | undefined;
 const INTEL_ENGINE_KEY = import.meta.env.INTEL_ENGINE_API_KEY as
-  | string
-  | undefined;
+  string | undefined;
 
 /** Parses the incoming SSE line-pair, returning the event name and data or null. */
 function parseSseLine(

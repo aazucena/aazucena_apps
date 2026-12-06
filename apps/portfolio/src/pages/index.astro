@@ -13,14 +13,12 @@ const { data, homepage, portfolio, animationConfig } = await getHomepageData();
     window.__ANIMATION_CONFIG__ = animationConfig;
   </script>
 
-  {
-    /*
+  {/*
     React 19 View Transitions Polyfill
     Temporary fix for React 19.2.x bug with suspendOnActiveViewTransition
     This polyfill will be removed once React 19.3+ fixes the issue
     See: https://github.com/facebook/react/issues/...
-  */
-  }
+  */}
   <script is:inline>
     if (
       typeof window !== "undefined" &&
@@ -34,14 +32,12 @@ const { data, homepage, portfolio, animationConfig } = await getHomepageData();
     }
   </script>
 
-  {
-    /*
+  {/*
     client:only="react" - Skip SSR entirely for this component
     Why: HomepageSection uses React.lazy() for AnimationCanvas, which only works client-side.
     Also, Three.js/PixiJS require browser APIs (canvas, WebGL) that don't exist during SSR.
     This prevents hydration mismatches and improves performance.
-  */
-  }
+  */}
   <Homepage
     client:only="react"
     data={data}

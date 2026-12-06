@@ -51,11 +51,7 @@ export function createSubmitContactFormTool(pathname: string) {
       message: string;
       intent: string;
       sentiment:
-        | "Very Positive"
-        | "Positive"
-        | "Neutral"
-        | "Negative"
-        | "Very Negative";
+        "Very Positive" | "Positive" | "Neutral" | "Negative" | "Very Negative";
       summary: string;
       tags: string[];
     }) => {
