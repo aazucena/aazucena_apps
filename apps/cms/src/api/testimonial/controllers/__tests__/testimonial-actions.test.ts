@@ -28,6 +28,7 @@ interface Ctx {
   state: { user?: { email?: string; username?: string } };
   send: ReturnType<typeof vi.fn>;
   unauthorized: ReturnType<typeof vi.fn>;
+  notFound: ReturnType<typeof vi.fn>;
   badRequest: ReturnType<typeof vi.fn>;
   throw: ReturnType<typeof vi.fn>;
 }
@@ -39,6 +40,7 @@ function makeCtx(overrides: Partial<Ctx> = {}): Ctx {
     state: {},
     send: vi.fn((body: unknown) => body),
     unauthorized: vi.fn(),
+    notFound: vi.fn(),
     badRequest: vi.fn(),
     throw: vi.fn(),
     ...overrides,
@@ -125,40 +127,25 @@ describe('testimonial actions controller', () => {
     vi.mocked(queries.publishTestimonial).mockRejectedValue(
       new Error('Cannot publish testimonial #5.')
     );
-    const ctx = makeCtx();
+    const ctx = makeCtx({ state: { user: { email: 'a@x.dev' } } });
     await c.publish(ctx);
     expect(ctx.throw).toHaveBeenCalledWith(400, 'Cannot publish testimonial #5.');
   });
 
-  it('approve of an unknown id', async () => {
-    // FINDING: approveTestimonial returns null for a missing row (db.query.update does not
-    // throw), and the controller still answers success with `data: null`; it should be a 404.
+  const USER = { user: { email: 'a@x.dev' } };
+
+  it.each([
+    ['approve', 'approveTestimonial', {}],
+    ['reject', 'rejectTestimonial', { rejectionReason: 'spam' }],
+    ['publish', 'publishTestimonial', {}],
+    ['unpublish', 'unpublishTestimonial', {}],
+  ] as const)('%s of an unknown id is a 404', async (action, query, body) => {
     const c = await controller();
-    vi.mocked(queries.approveTestimonial).mockResolvedValue(null);
-    const ctx = makeCtx({ params: { id: '404' }, state: { user: { email: 'a@x.dev' } } });
-    await c.approve(ctx);
+    vi.mocked(queries[query]).mockResolvedValue(null);
+    const ctx = makeCtx({ params: { id: '404' }, request: { body }, state: USER });
+    await c[action](ctx);
+    expect(ctx.notFound).toHaveBeenCalledWith('Testimonial #404 not found');
+    expect(ctx.send).not.toHaveBeenCalled();
     expect(ctx.throw).not.toHaveBeenCalled();
-    expect(ctx.send).toHaveBeenCalledWith({
-      data: null,
-      message: 'Testimonial #404 approved successfully',
-    });
-  });
-
-  it('publish and unpublish have no user check', async () => {
-    // FINDING: unlike approve and reject, publish and unpublish never read ctx.state.user,
-    // so who may call them rests on the users-permissions roles alone.
-    const c = await controller();
-    vi.mocked(queries.publishTestimonial).mockResolvedValue({ id: 5 });
-    vi.mocked(queries.unpublishTestimonial).mockResolvedValue({ id: 5 });
-
-    const publishCtx = makeCtx();
-    await c.publish(publishCtx);
-    expect(publishCtx.unauthorized).not.toHaveBeenCalled();
-    expect(publishCtx.send).toHaveBeenCalledTimes(1);
-
-    const unpublishCtx = makeCtx();
-    await c.unpublish(unpublishCtx);
-    expect(unpublishCtx.unauthorized).not.toHaveBeenCalled();
-    expect(unpublishCtx.send).toHaveBeenCalledTimes(1);
   });
 });

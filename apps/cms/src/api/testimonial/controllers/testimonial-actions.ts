@@ -63,6 +63,10 @@ export default factories.createCoreController('api::testimonial.testimonial', ({
     try {
       const updated = await approveTestimonial(strapi, id, user.email || user.username);
 
+      if (!updated) {
+        return ctx.notFound(`Testimonial #${id} not found`);
+      }
+
       return ctx.send({
         data: updated,
         message: `Testimonial #${id} approved successfully`,
@@ -99,6 +103,10 @@ export default factories.createCoreController('api::testimonial.testimonial', ({
         user.email || user.username
       );
 
+      if (!updated) {
+        return ctx.notFound(`Testimonial #${id} not found`);
+      }
+
       return ctx.send({
         data: updated,
         message: `Testimonial #${id} rejected successfully`,
@@ -117,6 +125,10 @@ export default factories.createCoreController('api::testimonial.testimonial', ({
 
     try {
       const updated = await publishTestimonial(strapi, id);
+
+      if (!updated) {
+        return ctx.notFound(`Testimonial #${id} not found`);
+      }
 
       return ctx.send({
         data: updated,
@@ -137,6 +149,10 @@ export default factories.createCoreController('api::testimonial.testimonial', ({
 
     try {
       const updated = await unpublishTestimonial(strapi, id);
+
+      if (!updated) {
+        return ctx.notFound(`Testimonial #${id} not found`);
+      }
 
       return ctx.send({
         data: updated,
