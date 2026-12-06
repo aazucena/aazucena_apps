@@ -67,7 +67,7 @@ export function DashboardFilters({ categories }: ToolbarProps) {
                   aria-pressed={visibleCategories.includes(cat)}
                   onClick={() => dispatch(toggleCategory(cat))}
                   className={cn(
-                    'micro-label h-control-sm rounded-control border px-3 transition-colors',
+                    'h-control-sm rounded-control border px-3 micro-label transition-colors',
                     visibleCategories.includes(cat)
                       ? 'border-signal bg-signal text-signal-foreground'
                       : 'border-rule text-muted-foreground hover:bg-state hover:text-foreground',
@@ -80,7 +80,7 @@ export function DashboardFilters({ categories }: ToolbarProps) {
               {hasManyCategories && !isExpanded && (
                 <button
                   onClick={() => setIsExpanded(true)}
-                  className="micro-label h-control-sm rounded-control border border-dashed border-rule px-3 text-signal hover:bg-state"
+                  className="h-control-sm rounded-control border border-dashed border-rule px-3 micro-label text-signal hover:bg-state"
                 >
                   + {categories.length - CATEGORY_THRESHOLD} More
                 </button>
@@ -89,7 +89,7 @@ export function DashboardFilters({ categories }: ToolbarProps) {
               {isExpanded && (
                 <button
                   onClick={() => setIsExpanded(false)}
-                  className="micro-label h-control-sm rounded-control border border-rule px-3 text-muted-foreground hover:bg-state"
+                  className="h-control-sm rounded-control border border-rule px-3 micro-label text-muted-foreground hover:bg-state"
                 >
                   Show Less
                 </button>
@@ -102,7 +102,7 @@ export function DashboardFilters({ categories }: ToolbarProps) {
         <div className="w-full shrink-0 lg:w-80">
           <label
             htmlFor="telemetry-search"
-            className="micro-label mb-3 block text-muted-foreground"
+            className="mb-3 block micro-label text-muted-foreground"
           >
             Telemetry Search
           </label>
@@ -115,7 +115,7 @@ export function DashboardFilters({ categories }: ToolbarProps) {
               onChange={(e) => dispatch(setSearchQuery(e.target.value))}
               className="h-control w-full rounded-control border border-rule bg-background px-3 pr-16 font-mono text-xs text-foreground outline-none placeholder:text-muted-foreground focus-visible:border-signal"
             />
-            <div className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center gap-2">
+            <div className="absolute top-1/2 right-3 flex -translate-y-1/2 items-center gap-2">
               {searchQuery && (
                 <button
                   aria-label="Clear search"

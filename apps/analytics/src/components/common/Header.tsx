@@ -31,17 +31,17 @@ export function Header() {
     <div className="flex h-full flex-1 items-center justify-between gap-4">
       {/* Breadcrumb + search */}
       <div className="flex min-w-0 items-center gap-6">
-        <span className="micro-label text-foreground truncate">LYTICS // {pageName(pathname)}</span>
+        <span className="truncate micro-label text-foreground">LYTICS // {pageName(pathname)}</span>
         <button
           type="button"
           onClick={() => {
             window.dispatchEvent(new CustomEvent('open-command-palette'));
           }}
-          className="border-rule text-muted-foreground hover:border-rule-strong rounded-control hidden h-8 w-64 items-center gap-2 border px-2 font-mono text-xs outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-signal lg:flex"
+          className="hidden h-8 w-64 items-center gap-2 rounded-control border border-rule px-2 font-mono text-xs text-muted-foreground outline-none hover:border-rule-strong focus-visible:outline-1 focus-visible:outline-signal focus-visible:outline-solid lg:flex"
         >
           <Search className="size-4" />
-          <span className="micro-label flex-1 text-left">QUERY_TELEMETRY_STREAM</span>
-          <kbd className="border-rule rounded-control border px-1 text-[10px]">⌘K</kbd>
+          <span className="flex-1 text-left micro-label">QUERY_TELEMETRY_STREAM</span>
+          <kbd className="rounded-control border border-rule px-1 text-[10px]">⌘K</kbd>
         </button>
       </div>
 
@@ -51,7 +51,7 @@ export function Header() {
           type="button"
           onClick={() => dispatch(toggleLiveMode())}
           className={cn(
-            'micro-label flex items-center gap-2',
+            'flex items-center gap-2 micro-label',
             isLive ? 'text-signal' : 'text-muted-foreground',
           )}
         >
@@ -67,7 +67,7 @@ export function Header() {
 
         <RealtimeStatus />
 
-        <div className="text-muted-foreground hidden items-center gap-2 xl:flex">
+        <div className="hidden items-center gap-2 text-muted-foreground xl:flex">
           <ClockCircle size={14} />
           <span className="micro-label">
             SYNC:{' '}
@@ -96,7 +96,7 @@ export function Header() {
             >
               <Bell size={16} />
               {unreadCount > 0 && (
-                <span className="bg-signal text-signal-foreground absolute -top-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full font-mono text-[8px] font-bold">
+                <span className="absolute -top-0.5 -right-0.5 flex size-3.5 items-center justify-center rounded-full bg-signal font-mono text-[8px] font-bold text-signal-foreground">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}

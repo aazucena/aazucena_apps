@@ -25,18 +25,18 @@ export function RankBar({ label, value, percent, color, hint, className }: RankB
       <div className="min-w-0">
         <div className="truncate text-sm">{label}</div>
         {hint && (
-          <div className="micro-label text-muted-foreground truncate" title={hint}>
+          <div className="truncate micro-label text-muted-foreground" title={hint}>
             {hint}
           </div>
         )}
       </div>
-      <div aria-hidden className="bg-state h-1.5 overflow-hidden">
+      <div aria-hidden className="h-1.5 overflow-hidden bg-state">
         <div
           className={cn('h-full', !color && 'bg-signal')}
           style={{ width: `${width}%`, backgroundColor: color }}
         />
       </div>
-      <span className="text-muted-foreground min-w-10 text-right font-mono text-xs tabular-nums">
+      <span className="min-w-10 text-right font-mono text-xs text-muted-foreground tabular-nums">
         {value}
       </span>
     </div>

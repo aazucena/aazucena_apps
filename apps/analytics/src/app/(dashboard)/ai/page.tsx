@@ -113,7 +113,7 @@ function AiTerminalContent() {
         <div
           className={cn(
             'rounded-control border px-4 py-3 text-sm leading-relaxed',
-            m.role === 'user' ? 'bg-state border-transparent' : 'border-rule-strong',
+            m.role === 'user' ? 'border-transparent bg-state' : 'border-rule-strong',
           )}
         >
           {m.parts.map((part, i) => {
@@ -123,12 +123,12 @@ function AiTerminalContent() {
                 <details
                   key={i}
                   open
-                  className="bg-panel-raised border-rule rounded-control my-3 border font-mono"
+                  className="my-3 rounded-control border border-rule bg-panel-raised font-mono"
                 >
-                  <summary className="micro-label text-muted-foreground cursor-pointer px-3 py-2">
+                  <summary className="cursor-pointer px-3 py-2 micro-label text-muted-foreground">
                     INTERNAL_REASONING
                   </summary>
-                  <p className="text-muted-foreground px-3 pb-3 text-xs whitespace-pre-wrap">
+                  <p className="px-3 pb-3 text-xs whitespace-pre-wrap text-muted-foreground">
                     {part.text}
                   </p>
                 </details>
@@ -150,7 +150,7 @@ function AiTerminalContent() {
                 )
               }
               disabled={isLoading}
-              className={cn('micro-label h-6 px-2', copiedId === m.id && 'text-success')}
+              className={cn('h-6 px-2 micro-label', copiedId === m.id && 'text-success')}
             >
               {copiedId === m.id ? (
                 <>
@@ -178,8 +178,8 @@ function AiTerminalContent() {
         )}
       >
         <PanelHeader label="CONVERSATIONS">
-          <span className="micro-label text-signal flex items-center gap-1.5">
-            <span aria-hidden className="bg-signal size-1.5 rounded-full" />
+          <span className="flex items-center gap-1.5 micro-label text-signal">
+            <span aria-hidden className="size-1.5 rounded-full bg-signal" />
             {isMounted ? sortedConvs.length : 0}
           </span>
         </PanelHeader>
@@ -207,14 +207,14 @@ function AiTerminalContent() {
                     }}
                     aria-current={activeConversationId === conv.id ? 'true' : undefined}
                     className={cn(
-                      'rounded-control focus-visible:outline-signal w-full border-l-2 px-3 py-2.5 pr-10 text-left outline-none focus-visible:outline-1',
+                      'w-full rounded-control border-l-2 px-3 py-2.5 pr-10 text-left outline-none focus-visible:outline-1 focus-visible:outline-signal',
                       activeConversationId === conv.id
                         ? 'border-l-signal bg-state text-foreground'
-                        : 'text-muted-foreground hover:bg-state hover:text-foreground border-l-transparent',
+                        : 'border-l-transparent text-muted-foreground hover:bg-state hover:text-foreground',
                     )}
                   >
                     <p className="truncate text-sm leading-tight font-medium">{conv.title}</p>
-                    <p className="micro-label text-muted-foreground mt-1">
+                    <p className="mt-1 micro-label text-muted-foreground">
                       {new Date(conv.updatedAt).toLocaleDateString()}
                     </p>
                   </button>
@@ -230,10 +230,10 @@ function AiTerminalContent() {
                       }
                     }}
                     className={cn(
-                      'rounded-control focus-visible:outline-signal absolute top-1/2 right-2 -translate-y-1/2 p-1.5 outline-none focus-visible:outline-1',
+                      'absolute top-1/2 right-2 -translate-y-1/2 rounded-control p-1.5 outline-none focus-visible:outline-1 focus-visible:outline-signal',
                       deletingId === conv.id
                         ? 'text-success'
-                        : 'text-muted-foreground hover:text-alert opacity-0 group-focus-within:opacity-100 group-hover:opacity-100',
+                        : 'text-muted-foreground opacity-0 group-focus-within:opacity-100 group-hover:opacity-100 hover:text-alert',
                     )}
                     aria-label={`Delete conversation ${conv.title}`}
                     disabled={deletingId === conv.id}
@@ -244,7 +244,7 @@ function AiTerminalContent() {
               ))}
           </div>
         </ScrollArea>
-        <div className="border-rule border-t p-3">
+        <div className="border-t border-rule p-3">
           <Button
             variant="destructive"
             size="sm"
@@ -271,7 +271,7 @@ function AiTerminalContent() {
                 id="ai-model-compact"
                 value={selectedModel}
                 onChange={(e) => setSelectedModel(e.target.value as ChatModelId)}
-                className="border border-rule-strong h-control-sm rounded-control text-foreground focus-visible:outline-signal bg-transparent px-3 text-sm outline-none focus-visible:outline-1"
+                className="h-control-sm rounded-control border border-rule-strong bg-transparent px-3 text-sm text-foreground outline-none focus-visible:outline-1 focus-visible:outline-signal"
               >
                 {CHAT_MODELS.map((model) => (
                   <option key={model.id} value={model.id} className="bg-panel">
@@ -283,13 +283,13 @@ function AiTerminalContent() {
             <button
               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
               aria-pressed={isSidebarOpen}
-              className="micro-label text-muted-foreground hover:text-foreground focus-visible:outline-signal outline-none focus-visible:outline-1"
+              className="micro-label text-muted-foreground outline-none hover:text-foreground focus-visible:outline-1 focus-visible:outline-signal"
             >
               {isSidebarOpen ? 'HIDE LIST' : 'SHOW LIST'}
             </button>
             <span
               className={cn(
-                'micro-label flex items-center gap-1.5',
+                'flex items-center gap-1.5 micro-label',
                 isLoading ? 'text-signal' : 'text-muted-foreground',
               )}
             >
@@ -319,7 +319,7 @@ function AiTerminalContent() {
           {isLoading && (
             <div className="flex flex-col gap-1.5" role="status" aria-label="Inference running">
               <span className="micro-label text-signal">AI_CORE</span>
-              <div className="border-rule-strong rounded-control max-w-md space-y-2 border p-4">
+              <div className="max-w-md space-y-2 rounded-control border border-rule-strong p-4">
                 <Skeleton className="h-2 w-3/4" />
                 <Skeleton className="h-2 w-1/2" />
               </div>
@@ -327,7 +327,7 @@ function AiTerminalContent() {
           )}
         </div>
 
-        <div className="border-rule border-t p-4">
+        <div className="border-t border-rule p-4">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -348,13 +348,13 @@ function AiTerminalContent() {
               placeholder="Ask the core about telemetry, costs or errors..."
               disabled={isDisabled}
               rows={Math.min(5, input.split('\n').length || 1)}
-              className="border-rule-strong min-h-control flex-1 resize-none font-mono text-xs md:text-xs"
+              className="min-h-control flex-1 resize-none border-rule-strong font-mono text-xs md:text-xs"
             />
             <Button type="submit" disabled={isDisabled || !input.trim()}>
               <Send size={14} /> Send
             </Button>
           </form>
-          <p className="micro-label text-muted-foreground mt-3 flex flex-wrap gap-x-3">
+          <p className="mt-3 flex flex-wrap gap-x-3 micro-label text-muted-foreground">
             <span>ENTER TO INFER</span>
             <span aria-hidden>·</span>
             <span>SHIFT + ENTER FOR A NEW LINE</span>
@@ -376,7 +376,7 @@ function AiTerminalContent() {
               id="ai-model"
               value={selectedModel}
               onChange={(e) => setSelectedModel(e.target.value as ChatModelId)}
-              className="border border-rule-strong h-control rounded-control text-foreground focus-visible:outline-signal bg-transparent px-3 text-sm outline-none focus-visible:outline-1"
+              className="h-control rounded-control border border-rule-strong bg-transparent px-3 text-sm text-foreground outline-none focus-visible:outline-1 focus-visible:outline-signal"
             >
               {CHAT_MODELS.map((model) => (
                 <option key={model.id} value={model.id} className="bg-panel">
@@ -390,13 +390,13 @@ function AiTerminalContent() {
             {['TOKENS IN', 'TOKENS OUT', 'LATENCY', 'COST'].map((k) => (
               <div key={k} className="flex items-baseline justify-between">
                 <dt className="micro-label text-muted-foreground">{k}</dt>
-                <dd className="text-muted-foreground font-mono text-sm">—</dd>
+                <dd className="font-mono text-sm text-muted-foreground">—</dd>
               </div>
             ))}
           </dl>
-          <div className="border-rule border-t pt-3">
-            <p className="micro-label text-muted-foreground mb-2">TOOLS AVAILABLE</p>
-            <p className="text-muted-foreground font-mono text-sm">—</p>
+          <div className="border-t border-rule pt-3">
+            <p className="mb-2 micro-label text-muted-foreground">TOOLS AVAILABLE</p>
+            <p className="font-mono text-sm text-muted-foreground">—</p>
           </div>
         </PanelBody>
       </Panel>
@@ -410,8 +410,8 @@ export default function AiTerminalPage() {
       fallback={
         <div className="mt-6 flex h-[calc(100vh-8rem)] items-center justify-center">
           <div className="flex flex-col items-center gap-3">
-            <Activity className="text-signal size-6 motion-safe:animate-pulse" />
-            <p className="micro-label text-muted-foreground text-center">
+            <Activity className="size-6 text-signal motion-safe:animate-pulse" />
+            <p className="text-center micro-label text-muted-foreground">
               INITIALIZING CORE // LOADING CONTEXT
             </p>
           </div>

@@ -86,7 +86,7 @@ export default function EasterEggsPage() {
     <>
       {header}
 
-      <div className="divide-rule border-rule bg-panel grid grid-cols-1 divide-y overflow-hidden rounded-card border md:grid-cols-2 md:divide-y-0 lg:grid-cols-4 lg:divide-x">
+      <div className="grid grid-cols-1 divide-y divide-rule overflow-hidden rounded-card border border-rule bg-panel md:grid-cols-2 md:divide-y-0 lg:grid-cols-4 lg:divide-x">
         <MetricCard
           className="rounded-none border-0"
           label="Total Unlocks"
@@ -174,7 +174,7 @@ export default function EasterEggsPage() {
                   segments: [{ name: 'Completions', value: d.completions }],
                 }))}
               />
-              <div className="micro-label text-muted-foreground flex justify-between pt-1">
+              <div className="flex justify-between pt-1 micro-label text-muted-foreground">
                 <span>{formatDay(trend[0]!.date)}</span>
                 <span>{formatDay(trend[trend.length - 1]!.date)}</span>
               </div>
@@ -182,7 +182,7 @@ export default function EasterEggsPage() {
           )}
         </Panel>
 
-        <div className="bg-panel rounded-card flex flex-col">
+        <div className="flex flex-col rounded-card bg-panel">
           <PanelHeader
             label={`RECENT UNLOCKS${recent.length ? ` // LAST ${recent.length}` : ''}`}
           />
@@ -197,7 +197,7 @@ export default function EasterEggsPage() {
             ) : recent.length === 0 ? (
               <StateNote kind="empty">No recent unlocks.</StateNote>
             ) : (
-              <ul className="divide-rule flex flex-col divide-y">
+              <ul className="flex flex-col divide-y divide-rule">
                 {recent.map((item, i) => (
                   <li
                     key={`${item.egg_id}-${item.timestamp}-${i}`}
@@ -205,12 +205,12 @@ export default function EasterEggsPage() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm">{item.egg_name}</p>
-                      <p className="micro-label text-muted-foreground truncate">
+                      <p className="truncate micro-label text-muted-foreground">
                         {TRIGGER_LABELS[item.trigger_type] ?? item.trigger_type} //{' '}
                         {item.country || 'Unknown'} · {item.device_type || 'Unknown'}
                       </p>
                     </div>
-                    <div className="text-muted-foreground shrink-0 text-right font-mono text-xs tabular-nums">
+                    <div className="shrink-0 text-right font-mono text-xs text-muted-foreground tabular-nums">
                       <p>{formatWhen(item.timestamp)}</p>
                       <p>{formatMs(item.completion_time_ms)}</p>
                     </div>

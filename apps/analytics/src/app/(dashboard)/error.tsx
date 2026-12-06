@@ -21,12 +21,12 @@ export default function Error({
     <div className="flex flex-col gap-4">
       <PageHeader title="SYSTEM_FAULT" meta="CORE_RUNTIME" />
       <Panel label="FAULT // CORE_INTEGRITY" status="alert">
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           An unexpected exception occurred in the core runtime. Diagnostic data has been sent to the
           engineering deck.
         </p>
         {process.env.NODE_ENV === 'development' && (
-          <pre className="border-rule bg-background text-muted-foreground max-h-64 overflow-auto rounded-control border p-3 font-mono text-xs">
+          <pre className="max-h-64 overflow-auto rounded-control border border-rule bg-background p-3 font-mono text-xs text-muted-foreground">
             {error.stack || error.message}
           </pre>
         )}

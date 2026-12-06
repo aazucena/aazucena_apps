@@ -14,7 +14,7 @@ export default function NotFound() {
     <div className="flex flex-col gap-4 p-6">
       <PageHeader title="NODE_NOT_FOUND" meta="ERR_404" />
       <Panel label="TRACE // LOST" status="idle">
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           The requested telemetry node does not exist. Return to a known node.
         </p>
         <div className="flex flex-wrap gap-3 pt-2">

@@ -115,7 +115,7 @@ export function ConfirmationModal({ open, onOpenChange, options }: ConfirmationM
             transition={{ duration: 0.4, ease: 'easeOut' }}
             className={cn('mt-4 h-px origin-left', styles.separator)}
           />
-          <p className={cn('micro-label mt-2', styles.badge)}>{styles.badgeLabel}</p>
+          <p className={cn('mt-2 micro-label', styles.badge)}>{styles.badgeLabel}</p>
         </div>
 
         {/* Footer */}

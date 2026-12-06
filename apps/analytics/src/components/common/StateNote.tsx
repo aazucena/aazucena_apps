@@ -13,7 +13,7 @@ export function StateNote({ kind, children }: StateNoteProps) {
   return (
     <p
       role={fault ? 'alert' : undefined}
-      className={cn('micro-label p-6 text-center', fault ? 'text-alert' : 'text-muted-foreground')}
+      className={cn('p-6 text-center micro-label', fault ? 'text-alert' : 'text-muted-foreground')}
     >
       {fault && <span aria-hidden>▲ </span>}
       {children}

@@ -107,14 +107,14 @@ export function Sidebar() {
   return (
     <div
       className={cn(
-        'border-rule bg-background flex h-full flex-col border-r',
+        'flex h-full flex-col border-r border-rule bg-background',
         isCollapsed ? 'w-16' : 'w-52',
       )}
     >
       {/* Brand */}
-      <div className="border-rule flex h-14 shrink-0 flex-col justify-center border-b px-3">
+      <div className="flex h-14 shrink-0 flex-col justify-center border-b border-rule px-3">
         {isCollapsed ? (
-          <span className="text-signal text-center font-mono text-xs font-bold">AL</span>
+          <span className="text-center font-mono text-xs font-bold text-signal">AL</span>
         ) : (
           <>
             <span className="font-mono text-xs leading-tight font-bold tracking-wider">
@@ -129,7 +129,7 @@ export function Sidebar() {
       {!isCollapsed && (
         <div className="px-3 pt-3 pb-1">
           <Tabs value={displayNavMode} onValueChange={(v) => setMode(v as NavMode)}>
-            <TabsList className="border-rule bg-panel h-[34px] w-full border p-0.5">
+            <TabsList className="h-[34px] w-full border border-rule bg-panel p-0.5">
               {(
                 [
                   ['SYSTEM', 'System'],
@@ -139,7 +139,7 @@ export function Sidebar() {
                 <TabsTrigger
                   key={value}
                   value={value}
-                  className="text-muted-foreground data-[state=active]:bg-signal data-[state=active]:text-signal-foreground h-full flex-1 font-mono text-[10px] leading-[14px] font-normal tracking-[0.2em] uppercase"
+                  className="h-full flex-1 font-mono text-[10px] leading-[14px] font-normal tracking-[0.2em] text-muted-foreground uppercase data-[state=active]:bg-signal data-[state=active]:text-signal-foreground"
                 >
                   {label}
                 </TabsTrigger>
@@ -168,28 +168,28 @@ export function Sidebar() {
               aria-label={isCollapsed ? item.name : undefined}
               title={isCollapsed ? item.name : undefined}
               className={cn(
-                'flex h-9 items-center gap-2 border-l-2 px-3 outline-none focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid focus-visible:outline-signal',
+                'flex h-9 items-center gap-2 border-l-2 px-3 outline-none focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-signal focus-visible:outline-solid',
                 isCollapsed && 'justify-center',
                 isActive
                   ? 'border-signal bg-state text-foreground'
-                  : 'text-muted-foreground hover:bg-state hover:text-foreground border-transparent',
+                  : 'border-transparent text-muted-foreground hover:bg-state hover:text-foreground',
               )}
             >
               <item.icon className={cn('size-4 shrink-0', isActive && 'text-signal')} />
-              {!isCollapsed && <span className="micro-label truncate">{item.name}</span>}
+              {!isCollapsed && <span className="truncate micro-label">{item.name}</span>}
             </Link>
           );
         })}
       </nav>
 
       {/* Footer */}
-      <div className="border-rule shrink-0 border-t p-3">
+      <div className="shrink-0 border-t border-rule p-3">
         {!isCollapsed && <IntegrityBadge className="mb-1" />}
         <button
           type="button"
           onClick={() => dispatch(toggleSidebar())}
           aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          className="text-muted-foreground hover:bg-state hover:text-foreground rounded-control flex h-8 w-full items-center gap-2 px-2 outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-signal"
+          className="flex h-8 w-full items-center gap-2 rounded-control px-2 text-muted-foreground outline-none hover:bg-state hover:text-foreground focus-visible:outline-1 focus-visible:outline-signal focus-visible:outline-solid"
         >
           {isCollapsed ? (
             <ChevronRight size={16} className="mx-auto" />

@@ -40,13 +40,13 @@ export function LogDetailModal({ log, onClose }: LogDetailModalProps) {
         <div className="space-y-6 overflow-y-auto py-2">
           <div className="grid grid-cols-2 gap-4">
             <div className="rounded-card border border-rule bg-panel p-3">
-              <span className="micro-label mb-1 block text-muted-foreground">Timestamp</span>
+              <span className="mb-1 block micro-label text-muted-foreground">Timestamp</span>
               <span className="font-mono text-xs text-foreground">
                 {new Date(log.timestamp).toLocaleString()}
               </span>
             </div>
             <div className="rounded-card border border-rule bg-panel p-3">
-              <span className="micro-label mb-1 block text-muted-foreground">Session ID</span>
+              <span className="mb-1 block micro-label text-muted-foreground">Session ID</span>
               <span className="font-mono text-xs text-foreground">{log.sessionId}</span>
             </div>
           </div>

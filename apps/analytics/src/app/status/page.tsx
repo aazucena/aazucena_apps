@@ -71,7 +71,7 @@ export default function PublicStatusPage() {
 
   return (
     <div className="min-h-screen bg-background font-sans text-foreground">
-      <div className="micro-label flex h-14 items-center justify-between border-b border-rule px-6">
+      <div className="flex h-14 items-center justify-between border-b border-rule px-6 micro-label">
         <span>
           STATUS.AZUCENA <span className="text-muted-foreground">// PUBLIC</span>
         </span>
@@ -146,7 +146,7 @@ export default function PublicStatusPage() {
 
         {/* Services */}
         <Panel className="overflow-hidden">
-          <div className="micro-label grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4rem_8rem] items-center gap-4 border-b border-rule bg-state px-5 py-2.5 text-muted-foreground sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_4rem_9rem]">
+          <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4rem_8rem] items-center gap-4 border-b border-rule bg-state px-5 py-2.5 micro-label text-muted-foreground sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_4rem_9rem]">
             <span>SERVICE</span>
             <span>LAST 90 DAYS</span>
             <span className="text-right">LATENCY</span>
@@ -159,7 +159,7 @@ export default function PublicStatusPage() {
               ))}
             </div>
           ) : total === 0 ? (
-            <p className="micro-label p-8 text-center text-muted-foreground">
+            <p className="p-8 text-center micro-label text-muted-foreground">
               No service data in the last 15 minutes
             </p>
           ) : (
@@ -173,10 +173,10 @@ export default function PublicStatusPage() {
                   >
                     <span className="truncate text-sm font-medium">{serviceDisplayName(name)}</span>
                     <UptimeBar name={serviceDisplayName(name)} tone={tone} />
-                    <span className="text-right font-mono text-xs tabular-nums text-muted-foreground">
+                    <span className="text-right font-mono text-xs text-muted-foreground tabular-nums">
                       {svc.latency}ms
                     </span>
-                    <span className={cn('micro-label text-right', TONE_LABEL[tone].cls)}>
+                    <span className={cn('text-right micro-label', TONE_LABEL[tone].cls)}>
                       {TONE_LABEL[tone].text}
                     </span>
                   </li>
@@ -186,7 +186,7 @@ export default function PublicStatusPage() {
           )}
         </Panel>
 
-        <div className="micro-label flex flex-wrap items-center justify-between gap-3 text-muted-foreground">
+        <div className="flex flex-wrap items-center justify-between gap-3 micro-label text-muted-foreground">
           <span>90 DAYS AGO</span>
           <span className="flex flex-wrap items-center gap-4">
             <span className="flex items-center gap-1.5">

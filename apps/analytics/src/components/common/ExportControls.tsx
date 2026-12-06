@@ -37,7 +37,7 @@ export function ExportControls({
     <div className={`relative ${className}`}>
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="micro-label flex h-control-sm items-center gap-2 rounded-control border border-rule bg-panel px-3 text-muted-foreground hover:bg-state hover:text-foreground"
+        className="flex h-control-sm items-center gap-2 rounded-control border border-rule bg-panel px-3 micro-label text-muted-foreground hover:bg-state hover:text-foreground"
         title="Export Visualization"
       >
         <svg

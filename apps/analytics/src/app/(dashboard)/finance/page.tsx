@@ -97,7 +97,7 @@ export default function FinancePage() {
     <>
       <PageHeader title="FINANCIAL_LEDGER" meta="Revenue Performance & Capital Tracking" />
 
-      <div className="divide-rule border-rule bg-panel grid grid-cols-1 divide-y overflow-hidden rounded-card border md:grid-cols-3 md:divide-y-0 md:divide-x">
+      <div className="grid grid-cols-1 divide-y divide-rule overflow-hidden rounded-card border border-rule bg-panel md:grid-cols-3 md:divide-x md:divide-y-0">
         <MetricCard
           className="rounded-none border-0"
           label="Total Revenue ≈ USD"
@@ -120,7 +120,7 @@ export default function FinancePage() {
           empty('No revenue recorded yet.')
         ) : (
           <>
-            <ul className="micro-label text-muted-foreground flex flex-wrap gap-x-4 gap-y-1">
+            <ul className="flex flex-wrap gap-x-4 gap-y-1 micro-label text-muted-foreground">
               {providers.map((p) => (
                 <li key={p.name} className="flex items-center gap-1.5">
                   <span aria-hidden className="h-0.5 w-3" style={{ backgroundColor: p.color }} />
@@ -137,7 +137,7 @@ export default function FinancePage() {
                 .map((p) => p.name)
                 .join(' and ')}`}
             />
-            <div className="micro-label text-muted-foreground flex justify-between pt-1">
+            <div className="flex justify-between pt-1 micro-label text-muted-foreground">
               <span>{columns[0]!.label}</span>
               <span>{columns[columns.length - 1]!.label} · TO DATE</span>
             </div>
@@ -156,7 +156,7 @@ export default function FinancePage() {
                   <TableHead
                     key={h}
                     scope="col"
-                    className={`micro-label h-9 px-2 font-normal uppercase ${
+                    className={`h-9 px-2 micro-label font-normal uppercase ${
                       h === 'Amount' ? 'text-right' : ''
                     }`}
                   >
@@ -171,7 +171,7 @@ export default function FinancePage() {
                 const failed = /fail/i.test(t.type ?? '');
                 return (
                   <TableRow key={t.transaction_id || idx} className="border-rule">
-                    <TableCell className="text-muted-foreground px-2 font-mono text-xs whitespace-nowrap">
+                    <TableCell className="px-2 font-mono text-xs whitespace-nowrap text-muted-foreground">
                       {new Date(t.timestamp).toLocaleString(undefined, {
                         month: 'short',
                         day: '2-digit',
@@ -187,7 +187,7 @@ export default function FinancePage() {
                     <TableCell className="px-2 text-right font-mono text-xs whitespace-nowrap tabular-nums">
                       {formatAmount(t.amount, t.currency, reversal)}
                     </TableCell>
-                    <TableCell className="text-muted-foreground max-w-40 truncate px-2 font-mono text-xs">
+                    <TableCell className="max-w-40 truncate px-2 font-mono text-xs text-muted-foreground">
                       {t.transaction_id}
                     </TableCell>
                     <TableCell className="px-2 text-sm">
@@ -196,7 +196,7 @@ export default function FinancePage() {
                           Failed
                         </Badge>
                       )}
-                      <span className="micro-label text-muted-foreground mr-2">{t.type}</span>
+                      <span className="mr-2 micro-label text-muted-foreground">{t.type}</span>
                       {t.customer_email || '—'}
                     </TableCell>
                   </TableRow>

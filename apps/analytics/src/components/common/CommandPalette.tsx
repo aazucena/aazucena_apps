@@ -91,7 +91,7 @@ export function CommandPalette() {
       label="Global Command Palette"
       overlayClassName="bg-scrim fixed inset-0 z-(--z-overlay)"
       contentClassName="fixed top-[20vh] left-1/2 z-(--z-modal) w-full max-w-2xl -translate-x-1/2 px-4"
-      className="border-rule-strong bg-panel-raised text-foreground rounded-card overflow-hidden border"
+      className="overflow-hidden rounded-card border border-rule-strong bg-panel-raised text-foreground"
     >
       <DialogPrimitive.Title className="sr-only">Global Command Palette</DialogPrimitive.Title>
       <DialogPrimitive.Description className="sr-only">
@@ -99,15 +99,15 @@ export function CommandPalette() {
       </DialogPrimitive.Description>
 
       {/* INPUT SECTION */}
-      <div className="border-rule flex h-14 items-center gap-3 border-b px-4">
-        <Search className="text-muted-foreground size-5" />
+      <div className="flex h-14 items-center gap-3 border-b border-rule px-4">
+        <Search className="size-5 text-muted-foreground" />
         <Command.Input
           value={query}
           onValueChange={setQuery}
           placeholder="EXECUTE_COMMAND_OR_QUERY..."
-          className="placeholder:text-muted-foreground flex-1 border-none bg-transparent font-mono text-sm outline-none"
+          className="flex-1 border-none bg-transparent font-mono text-sm outline-none placeholder:text-muted-foreground"
         />
-        <kbd className="micro-label border-rule text-muted-foreground rounded-control border px-2 py-1">
+        <kbd className="rounded-control border border-rule px-2 py-1 micro-label text-muted-foreground">
           ESC
         </kbd>
       </div>
@@ -135,18 +135,18 @@ export function CommandPalette() {
                 <Command.Item
                   key={action.id}
                   onSelect={() => onSelect(action)}
-                  className="rounded-control aria-selected:bg-state aria-selected:text-signal group flex cursor-pointer items-center gap-3 px-3 py-2"
+                  className="group flex cursor-pointer items-center gap-3 rounded-control px-3 py-2 aria-selected:bg-state aria-selected:text-signal"
                 >
-                  <div className="border-rule rounded-control flex size-8 items-center justify-center border">
+                  <div className="flex size-8 items-center justify-center rounded-control border border-rule">
                     <action.icon className="size-4" />
                   </div>
                   <div className="flex flex-1 flex-col">
                     <span className="micro-label">{action.name}</span>
-                    <span className="text-muted-foreground truncate font-mono text-[10px]">
+                    <span className="truncate font-mono text-[10px] text-muted-foreground">
                       {action.keywords}
                     </span>
                   </div>
-                  <div className="text-signal hidden items-center gap-1 font-mono text-[10px] group-aria-selected:flex">
+                  <div className="hidden items-center gap-1 font-mono text-[10px] text-signal group-aria-selected:flex">
                     ENTER <CommandIcon size={12} />
                   </div>
                 </Command.Item>
@@ -158,37 +158,37 @@ export function CommandPalette() {
         {/* AI SUGGESTION IF NO RESULTS OR AS A PERMANENT OPTION */}
         <Command.Group
           heading="AI Assistant"
-          className="border-rule mt-2 border-t px-2 pt-3 pb-2 [&_[cmdk-group-heading]]:sr-only"
+          className="mt-2 border-t border-rule px-2 pt-3 pb-2 [&_[cmdk-group-heading]]:sr-only"
         >
           <div className="mb-2 px-2">
             <span className="micro-label text-signal">NEURAL_BRIDGE</span>
           </div>
           <Command.Item
             onSelect={() => router.push(`/ai?q=${encodeURIComponent(query)}`)}
-            className="rounded-control aria-selected:bg-state aria-selected:text-signal flex cursor-pointer items-center gap-3 px-3 py-2"
+            className="flex cursor-pointer items-center gap-3 rounded-control px-3 py-2 aria-selected:bg-state aria-selected:text-signal"
           >
-            <div className="border-rule text-signal rounded-control flex size-8 items-center justify-center border">
+            <div className="flex size-8 items-center justify-center rounded-control border border-rule text-signal">
               <Message className="size-4" />
             </div>
             <div className="flex flex-1 flex-col">
               <span className="micro-label">Ask Assistant</span>
-              <span className="text-muted-foreground truncate font-mono text-[10px]">
+              <span className="truncate font-mono text-[10px] text-muted-foreground">
                 {query ? `Query: "${query}"` : 'Bridge to collective monorepo memory'}
               </span>
             </div>
-            <Zap className="text-signal size-3" />
+            <Zap className="size-3 text-signal" />
           </Command.Item>
         </Command.Group>
       </Command.List>
 
-      <div className="border-rule text-muted-foreground flex items-center justify-between border-t px-4 py-3 font-mono text-[10px]">
+      <div className="flex items-center justify-between border-t border-rule px-4 py-3 font-mono text-[10px] text-muted-foreground">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1">
-            <kbd className="border-rule rounded-control border px-1.5 py-0.5">↵</kbd>
+            <kbd className="rounded-control border border-rule px-1.5 py-0.5">↵</kbd>
             <span>to select</span>
           </div>
           <div className="flex items-center gap-1">
-            <kbd className="border-rule rounded-control border px-1.5 py-0.5">↑↓</kbd>
+            <kbd className="rounded-control border border-rule px-1.5 py-0.5">↑↓</kbd>
             <span>to navigate</span>
           </div>
         </div>

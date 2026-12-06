@@ -79,13 +79,13 @@ function SubmissionRow({
       onClick={onClick}
       aria-current={isSelected ? 'true' : undefined}
       className={cn(
-        'border-rule focus-visible:outline-signal hover:bg-state flex w-full flex-col gap-1 border-b px-3 py-3 text-left outline-none focus-visible:outline-1 focus-visible:-outline-offset-1',
+        'flex w-full flex-col gap-1 border-b border-rule px-3 py-3 text-left outline-none hover:bg-state focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-signal',
         isSelected && 'bg-state',
       )}
     >
       <span className="flex items-baseline justify-between gap-3">
         <span className="truncate text-sm font-medium">{sub.submitterName}</span>
-        <span className="micro-label text-muted-foreground shrink-0">
+        <span className="shrink-0 micro-label text-muted-foreground">
           {formatDistanceToNow(new Date(sub.submittedAt), { addSuffix: true })}
         </span>
       </span>
@@ -189,7 +189,7 @@ function DetailPanel({ submissionId, onClose }: { submissionId: string; onClose:
         tabIndex={0}
         role="region"
         aria-label="Transmission detail"
-        className="focus-visible:outline-signal min-h-0 flex-1 overflow-y-auto focus-visible:outline-1"
+        className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-1 focus-visible:outline-signal"
       >
         <PanelBody className="gap-5">
           <div className="flex items-center justify-between gap-3">
@@ -226,12 +226,12 @@ function DetailPanel({ submissionId, onClose }: { submissionId: string; onClose:
             <div>
               <dt className={sectionLabel}>FROM</dt>
               <dd className="text-sm">{sub.submitterName}</dd>
-              <dd className="text-muted-foreground font-mono text-xs">{sub.submitterEmail}</dd>
+              <dd className="font-mono text-xs text-muted-foreground">{sub.submitterEmail}</dd>
             </div>
             <div>
               <dt className={sectionLabel}>RECEIVED</dt>
               <dd className="text-sm">{new Date(sub.submittedAt).toLocaleString()}</dd>
-              <dd className="text-muted-foreground font-mono text-xs">
+              <dd className="font-mono text-xs text-muted-foreground">
                 {formatDistanceToNow(new Date(sub.submittedAt), { addSuffix: true })}
               </dd>
             </div>
@@ -244,10 +244,10 @@ function DetailPanel({ submissionId, onClose }: { submissionId: string; onClose:
           {(sub.aiSummary || sub.aiIntent || sub.aiSentiment) && (
             <section
               aria-label="AI analysis"
-              className="bg-panel-raised border-rule rounded-control flex flex-col gap-2 border p-4"
+              className="flex flex-col gap-2 rounded-control border border-rule bg-panel-raised p-4"
             >
-              <h3 className="micro-label text-signal flex items-center gap-1.5">
-                <span aria-hidden className="bg-signal size-1.5 rounded-full" />
+              <h3 className="flex items-center gap-1.5 micro-label text-signal">
+                <span aria-hidden className="size-1.5 rounded-full bg-signal" />
                 AI_ANALYSIS
               </h3>
               {sub.aiSummary && (
@@ -273,25 +273,25 @@ function DetailPanel({ submissionId, onClose }: { submissionId: string; onClose:
 
           <section aria-label="Message" className="flex flex-col gap-2">
             <h3 className={sectionLabel}>MESSAGE</h3>
-            <p className="text-muted-foreground text-sm leading-relaxed whitespace-pre-wrap">
+            <p className="text-sm leading-relaxed whitespace-pre-wrap text-muted-foreground">
               {sub.rawMessage ?? JSON.stringify(sub.formData, null, 2)}
             </p>
           </section>
 
           {replySent && (
-            <p className="micro-label text-success flex items-center gap-2">
-              <span aria-hidden className="bg-success size-1.5 rounded-full" />
+            <p className="flex items-center gap-2 micro-label text-success">
+              <span aria-hidden className="size-1.5 rounded-full bg-success" />
               Reply_Transmitted
             </p>
           )}
 
           <section
             aria-label="Compose reply"
-            className="border-rule flex flex-col gap-3 border-t pt-4"
+            className="flex flex-col gap-3 border-t border-rule pt-4"
           >
             <div className="flex items-baseline justify-between gap-3">
               <h3 className={sectionLabel}>COMPOSE_REPLY</h3>
-              <span className="text-muted-foreground font-mono text-xs">
+              <span className="font-mono text-xs text-muted-foreground">
                 To: {sub.submitterEmail}
               </span>
             </div>
@@ -401,13 +401,13 @@ export default function FormsPage() {
         <Panel className="flex min-h-0 flex-col overflow-hidden">
           <PanelHeader label={`TRANSMISSIONS // ${total}`}>
             {newCount > 0 && (
-              <span className="micro-label text-signal flex items-center gap-1.5">
-                <span aria-hidden className="bg-signal size-1.5 rounded-full" />
+              <span className="flex items-center gap-1.5 micro-label text-signal">
+                <span aria-hidden className="size-1.5 rounded-full bg-signal" />
                 {newCount} NEW
               </span>
             )}
           </PanelHeader>
-          <div className="p-panel flex shrink-0 flex-col gap-3">
+          <div className="flex shrink-0 flex-col gap-3 p-panel">
             <Input
               type="search"
               aria-label="Search transmissions"
@@ -426,7 +426,7 @@ export default function FormsPage() {
                 <ToggleGroupItem
                   key={s}
                   value={s}
-                  className="micro-label border-rule h-7 min-w-0 border px-2.5 uppercase data-[state=on]:border-signal data-[state=on]:bg-signal-faint data-[state=on]:text-signal"
+                  className="h-7 min-w-0 border border-rule px-2.5 micro-label uppercase data-[state=on]:border-signal data-[state=on]:bg-signal-faint data-[state=on]:text-signal"
                 >
                   {s}
                 </ToggleGroupItem>
@@ -439,7 +439,7 @@ export default function FormsPage() {
             tabIndex={0}
             role="region"
             aria-label="Transmissions list"
-            className="px-panel pb-panel focus-visible:outline-signal min-h-0 flex-1 overflow-y-auto focus-visible:outline-1"
+            className="min-h-0 flex-1 overflow-y-auto px-panel pb-panel focus-visible:outline-1 focus-visible:outline-signal"
           >
             {isLoading ? (
               <div className="flex flex-col gap-2">
@@ -448,7 +448,7 @@ export default function FormsPage() {
                 ))}
               </div>
             ) : submissions.length === 0 ? (
-              <p className="micro-label text-muted-foreground p-6 text-center">
+              <p className="p-6 text-center micro-label text-muted-foreground">
                 No transmissions found
               </p>
             ) : (
@@ -475,7 +475,7 @@ export default function FormsPage() {
           ) : (
             <>
               <PanelHeader label="TRANSMISSION" />
-              <p className="micro-label text-muted-foreground p-6 text-center">
+              <p className="p-6 text-center micro-label text-muted-foreground">
                 Select a transmission to decode
               </p>
             </>

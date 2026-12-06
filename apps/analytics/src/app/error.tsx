@@ -16,10 +16,10 @@ export default function RootError({
   }, [error]);
 
   return (
-    <div className="bg-background text-foreground flex min-h-screen flex-col gap-4 p-6">
+    <div className="flex min-h-screen flex-col gap-4 bg-background p-6 text-foreground">
       <PageHeader title="SYSTEM_FAULT" meta="ROOT_LAYOUT" />
       <Panel label="FAULT // ROOT_LAYOUT" status="alert" className="max-w-xl">
-        <p className="text-muted-foreground font-mono text-sm break-words">{error.message}</p>
+        <p className="font-mono text-sm break-words text-muted-foreground">{error.message}</p>
         <div className="pt-2">
           <Button onClick={reset}>Retry</Button>
         </div>

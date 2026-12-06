@@ -20,7 +20,7 @@ export function SentinelWatchdog() {
   return (
     <Panel label="SENTINEL_WATCHDOG_V1" status={panelStatus} className="flex flex-col">
       <PanelBody className="flex flex-1 flex-col gap-4">
-        <div className={cn('micro-label flex items-center gap-2', statusTone)}>
+        <div className={cn('flex items-center gap-2 micro-label', statusTone)}>
           <span aria-hidden>{statusMark}</span>
           {status === 'NOMINAL' ? 'System_Nominal' : `${status}_INTERRUPT`}
         </div>
@@ -49,7 +49,7 @@ export function SentinelWatchdog() {
                 >
                   <div
                     className={cn(
-                      'micro-label flex items-center gap-2',
+                      'flex items-center gap-2 micro-label',
                       alert.level === 'CRITICAL' ? 'text-alert' : 'text-warning',
                     )}
                   >

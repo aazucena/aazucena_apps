@@ -86,7 +86,7 @@ export default function JourneyPage() {
         title="JOURNEY_EXPLORER"
         meta="BEHAVIORAL IDENTITY STITCHING & PERSONA MAPPING"
         actions={
-          <dl className="border-rule bg-panel rounded-card flex items-stretch divide-x divide-rule border">
+          <dl className="flex items-stretch divide-x divide-rule rounded-card border border-rule bg-panel">
             {stats.map(([label, value]) => (
               <div key={label} className="px-4 py-1.5">
                 <dt className="micro-label text-muted-foreground">{label}</dt>
@@ -108,12 +108,12 @@ export default function JourneyPage() {
         {/* IDENTITIES */}
         <Panel className="flex min-h-0 flex-col overflow-hidden">
           <PanelHeader label="IDENTITIES">
-            <span className="micro-label text-signal flex items-center gap-1.5">
-              <span aria-hidden className="bg-signal size-1.5 rounded-full" />
+            <span className="flex items-center gap-1.5 micro-label text-signal">
+              <span aria-hidden className="size-1.5 rounded-full bg-signal" />
               {journeys ? `${journeys.length} TRACES` : `0 TRACES`}
             </span>
           </PanelHeader>
-          <div className="p-panel shrink-0">
+          <div className="shrink-0 p-panel">
             <Input
               type="search"
               aria-label="Search identities by session ID or country"
@@ -127,7 +127,7 @@ export default function JourneyPage() {
             tabIndex={0}
             role="region"
             aria-label="Identities list"
-            className="px-panel pb-panel focus-visible:outline-signal min-h-0 flex-1 overflow-y-auto focus-visible:outline-1"
+            className="min-h-0 flex-1 overflow-y-auto px-panel pb-panel focus-visible:outline-1 focus-visible:outline-signal"
           >
             {journeysLoading ? (
               <div className="flex flex-col gap-2">
@@ -149,7 +149,7 @@ export default function JourneyPage() {
                       <TableHead
                         key={h}
                         scope="col"
-                        className="micro-label h-9 px-2 font-normal uppercase"
+                        className="h-9 px-2 micro-label font-normal uppercase"
                       >
                         {h}
                       </TableHead>
@@ -164,7 +164,7 @@ export default function JourneyPage() {
                         key={journey.sessionId}
                         onClick={() => setSelectedSid(journey.sessionId)}
                         className={cn(
-                          'border-rule hover:bg-state cursor-pointer font-mono text-[13px]',
+                          'cursor-pointer border-rule font-mono text-[13px] hover:bg-state',
                           selected && 'bg-state',
                         )}
                       >
@@ -176,7 +176,7 @@ export default function JourneyPage() {
                               e.stopPropagation();
                               setSelectedSid(journey.sessionId);
                             }}
-                            className="focus-visible:outline-signal block w-full truncate px-2 py-2.5 text-left outline-none focus-visible:outline-1"
+                            className="block w-full truncate px-2 py-2.5 text-left outline-none focus-visible:outline-1 focus-visible:outline-signal"
                           >
                             {journey.sessionId}
                             <span className="text-muted-foreground"> · {journey.country}</span>
@@ -185,7 +185,7 @@ export default function JourneyPage() {
                             )}
                           </button>
                         </TableCell>
-                        <TableCell className="text-muted-foreground px-2 whitespace-nowrap">
+                        <TableCell className="px-2 whitespace-nowrap text-muted-foreground">
                           {formatDistanceToNow(new Date(journey.end_time), { addSuffix: true })}
                         </TableCell>
                         <TableCell className="px-2 whitespace-nowrap tabular-nums">
@@ -216,7 +216,7 @@ export default function JourneyPage() {
               <Button
                 variant="ghost"
                 size="sm"
-                className="micro-label h-6 px-2"
+                className="h-6 px-2 micro-label"
                 onClick={() => setSelectedSid(null)}
               >
                 Close
@@ -231,7 +231,7 @@ export default function JourneyPage() {
               tabIndex={0}
               role="region"
               aria-label="Session detail"
-              className="focus-visible:outline-signal min-h-0 flex-1 overflow-y-auto focus-visible:outline-1"
+              className="min-h-0 flex-1 overflow-y-auto focus-visible:outline-1 focus-visible:outline-signal"
             >
               <PanelBody className="gap-0">
                 <dl>
@@ -250,7 +250,7 @@ export default function JourneyPage() {
                   ].map(([k, v]) => (
                     <div
                       key={k}
-                      className="border-rule flex items-baseline justify-between gap-3 border-b py-2"
+                      className="flex items-baseline justify-between gap-3 border-b border-rule py-2"
                     >
                       <dt className="micro-label text-muted-foreground">{k}</dt>
                       <dd className="font-mono text-sm">{v}</dd>
@@ -258,7 +258,7 @@ export default function JourneyPage() {
                   ))}
                 </dl>
 
-                <h3 className="micro-label text-muted-foreground mt-5 mb-3">
+                <h3 className="mt-5 mb-3 micro-label text-muted-foreground">
                   ACTIVITY TIMELINE // {events.length} EVENTS
                 </h3>
                 {detailLoading ? (
@@ -320,12 +320,12 @@ export default function JourneyPage() {
                               )}
                             </div>
                             {ev.title && ev.url && (
-                              <div className="text-muted-foreground truncate font-mono text-xs">
+                              <div className="truncate font-mono text-xs text-muted-foreground">
                                 {ev.url}
                               </div>
                             )}
                             {data && (
-                              <div className="text-muted-foreground truncate font-mono text-xs">
+                              <div className="truncate font-mono text-xs text-muted-foreground">
                                 {data}
                               </div>
                             )}
@@ -336,8 +336,8 @@ export default function JourneyPage() {
                   </Timeline>
                 )}
 
-                <h3 className="micro-label text-muted-foreground mt-6 mb-2">EVENT MIX</h3>
-                <p className="bg-panel-raised border-rule rounded-control border p-3 font-mono text-xs leading-relaxed">
+                <h3 className="mt-6 mb-2 micro-label text-muted-foreground">EVENT MIX</h3>
+                <p className="rounded-control border border-rule bg-panel-raised p-3 font-mono text-xs leading-relaxed">
                   {events.length === 0
                     ? EMPTY
                     : `${mix.pages} page views · ${mix.music} music plays · ${mix.errors} errors · ${mix.other} other`}

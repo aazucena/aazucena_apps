@@ -67,12 +67,12 @@ export function AdminMenu() {
           className="group flex items-center gap-3 outline-none"
         >
           <div className="hidden text-right sm:block">
-            <div className="micro-label text-foreground leading-tight">AZUCENA_ROOT_AUTH</div>
-            <div className="micro-label text-signal leading-tight">PRIVILEGED_EXECUTION</div>
+            <div className="micro-label leading-tight text-foreground">AZUCENA_ROOT_AUTH</div>
+            <div className="micro-label leading-tight text-signal">PRIVILEGED_EXECUTION</div>
           </div>
           <div
             className={cn(
-              'rounded-control flex size-8 items-center justify-center border group-focus-visible:outline-1 group-focus-visible:outline-solid group-focus-visible:outline-signal',
+              'flex size-8 items-center justify-center rounded-control border group-focus-visible:outline-1 group-focus-visible:outline-signal group-focus-visible:outline-solid',
               isOpen ? 'border-signal text-signal' : 'border-rule-strong text-muted-foreground',
             )}
           >
@@ -81,19 +81,19 @@ export function AdminMenu() {
         </button>
       </PopoverTrigger>
 
-      <PopoverContent align="end" sideOffset={8} className="border-rule-strong w-72 p-0">
-        <div className="border-rule flex items-center gap-3 border-b p-4">
-          <div className="border-rule-strong text-signal rounded-control flex size-9 items-center justify-center border">
+      <PopoverContent align="end" sideOffset={8} className="w-72 border-rule-strong p-0">
+        <div className="flex items-center gap-3 border-b border-rule p-4">
+          <div className="flex size-9 items-center justify-center rounded-control border border-rule-strong text-signal">
             <Activity size={16} />
           </div>
           <div>
             <div className="micro-label text-foreground">SESSION_IDENTITY</div>
-            <div className="text-muted-foreground font-mono text-xs">TRC_ROOT_0921X</div>
+            <div className="font-mono text-xs text-muted-foreground">TRC_ROOT_0921X</div>
           </div>
         </div>
 
         <div className="py-2">
-          <p className="micro-label text-muted-foreground px-4 py-2">Feed</p>
+          <p className="px-4 py-2 micro-label text-muted-foreground">Feed</p>
           <div className={rowClass}>
             <label htmlFor="admin-live-feed" className="min-w-0 flex-1 cursor-pointer">
               <div className="text-sm font-medium">Live feed</div>
@@ -108,7 +108,7 @@ export function AdminMenu() {
             />
           </div>
 
-          <p className="micro-label text-muted-foreground px-4 py-2">Data</p>
+          <p className="px-4 py-2 micro-label text-muted-foreground">Data</p>
           <ActionRow
             label="Refresh all data"
             sub="INVALIDATE_QUERY_CACHE"
@@ -134,7 +134,7 @@ export function AdminMenu() {
           />
         </div>
 
-        <div className="border-rule border-t p-2">
+        <div className="border-t border-rule p-2">
           <Button
             variant="destructive"
             className="w-full"

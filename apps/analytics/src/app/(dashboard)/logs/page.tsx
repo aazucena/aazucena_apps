@@ -82,19 +82,19 @@ export default function LogsPage() {
               value={level}
               onValueChange={(v) => v && setLevel(v as Level)}
               aria-label="Log level"
-              className="border-rule bg-panel gap-0 border p-0.5"
+              className="gap-0 border border-rule bg-panel p-0.5"
             >
               <ToggleGroupItem
                 value="all"
                 aria-label="All levels"
-                className="font-mono text-[10px] tracking-[0.2em] uppercase font-normal text-muted-foreground data-[state=on]:bg-signal data-[state=on]:text-signal-foreground"
+                className="font-mono text-[10px] font-normal tracking-[0.2em] text-muted-foreground uppercase data-[state=on]:bg-signal data-[state=on]:text-signal-foreground"
               >
                 ALL
               </ToggleGroupItem>
               <ToggleGroupItem
                 value="info"
                 aria-label="Info only"
-                className="font-mono text-[10px] tracking-[0.2em] uppercase font-normal text-muted-foreground data-[state=on]:bg-state data-[state=on]:text-foreground"
+                className="font-mono text-[10px] font-normal tracking-[0.2em] text-muted-foreground uppercase data-[state=on]:bg-state data-[state=on]:text-foreground"
               >
                 <span aria-hidden className="text-signal">
                   ●
@@ -104,7 +104,7 @@ export default function LogsPage() {
               <ToggleGroupItem
                 value="warn"
                 aria-label="Warnings only"
-                className="font-mono text-[10px] tracking-[0.2em] uppercase font-normal text-muted-foreground data-[state=on]:bg-state data-[state=on]:text-foreground"
+                className="font-mono text-[10px] font-normal tracking-[0.2em] text-muted-foreground uppercase data-[state=on]:bg-state data-[state=on]:text-foreground"
               >
                 <span aria-hidden className="text-warning">
                   ◆
@@ -114,7 +114,7 @@ export default function LogsPage() {
               <ToggleGroupItem
                 value="error"
                 aria-label="Errors only"
-                className="font-mono text-[10px] tracking-[0.2em] uppercase font-normal text-muted-foreground data-[state=on]:bg-state data-[state=on]:text-foreground"
+                className="font-mono text-[10px] font-normal tracking-[0.2em] text-muted-foreground uppercase data-[state=on]:bg-state data-[state=on]:text-foreground"
               >
                 <span aria-hidden className="text-alert">
                   ▲
@@ -134,7 +134,7 @@ export default function LogsPage() {
             </Button>
           </div>
 
-          <div className="micro-label grid grid-cols-[4.5rem_1rem_minmax(0,8rem)_minmax(0,1fr)_auto] gap-3 border-b border-rule bg-state px-panel py-2 text-muted-foreground">
+          <div className="grid grid-cols-[4.5rem_1rem_minmax(0,8rem)_minmax(0,1fr)_auto] gap-3 border-b border-rule bg-state px-panel py-2 micro-label text-muted-foreground">
             <span>TIME</span>
             <span aria-hidden />
             <span>EVENT</span>
@@ -146,7 +146,7 @@ export default function LogsPage() {
             <TelemetryFeed scrollable={false} logs={shown} filter={query || searchQuery} />
           </div>
 
-          <div className="micro-label flex items-center justify-between gap-3 border-t border-rule px-panel py-2 text-muted-foreground">
+          <div className="flex items-center justify-between gap-3 border-t border-rule px-panel py-2 micro-label text-muted-foreground">
             <span className={paused ? undefined : 'text-signal'}>
               {paused ? 'PAUSED' : '● STREAMING'} · {shown.length} OF {buffer.length}
             </span>

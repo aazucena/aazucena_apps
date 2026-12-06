@@ -91,7 +91,7 @@ export function SessionExpiryDialog() {
     <AlertDialog open={open}>
       <AlertDialogContent
         size="sm"
-        className="border-rule bg-panel text-foreground rounded-card"
+        className="rounded-card border-rule bg-panel text-foreground"
         // Focus the safe, expected action rather than the first button (Sign out).
         onOpenAutoFocus={(e) => {
           e.preventDefault();
@@ -99,7 +99,7 @@ export function SessionExpiryDialog() {
         }}
       >
         <AlertDialogHeader>
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-warning">
+          <p className="font-mono text-[11px] tracking-[0.12em] text-warning uppercase">
             <span aria-hidden="true">◆ </span>Session {'//'} Expiring
           </p>
           <AlertDialogTitle className="text-foreground">
@@ -116,7 +116,7 @@ export function SessionExpiryDialog() {
         </AlertDialogHeader>
 
         {renewFailed && (
-          <p role="alert" className="text-alert text-sm">
+          <p role="alert" className="text-sm text-alert">
             <span aria-hidden="true">▲ </span>Could not renew the session. Try again, or sign in
             again after it ends.
           </p>

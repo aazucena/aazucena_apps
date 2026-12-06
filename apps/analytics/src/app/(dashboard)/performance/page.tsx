@@ -200,7 +200,7 @@ export default function PerformancePage() {
               <div className="mt-3">
                 <BandChart vital={v} points={seriesFor(v.key)} />
               </div>
-              <div className="micro-label mt-2 text-muted-foreground">{v.legend}</div>
+              <div className="mt-2 micro-label text-muted-foreground">{v.legend}</div>
               {v.note && (
                 <div className="micro-label text-muted-foreground">
                   Banded against P75 thresholds.
@@ -235,7 +235,7 @@ export default function PerformancePage() {
                       </span>
                       <div className="min-w-0 flex-1">
                         <p className="font-mono text-xs break-words">{error.message}</p>
-                        <p className="micro-label mt-1 truncate text-muted-foreground">
+                        <p className="mt-1 truncate micro-label text-muted-foreground">
                           <span className="sr-only">{error.level}: </span>
                           {error.culprit || 'unknown culprit'}
                         </p>
@@ -244,7 +244,7 @@ export default function PerformancePage() {
                             href={error.sentry_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="micro-label mt-1 inline-flex items-center gap-1 text-signal hover:underline"
+                            className="mt-1 inline-flex items-center gap-1 micro-label text-signal hover:underline"
                           >
                             View in Sentry <ExternalLink size={10} />
                           </Link>
@@ -311,13 +311,13 @@ export default function PerformancePage() {
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="micro-label truncate">
+                        <span className="truncate micro-label">
                           {String(item.service).replace(/-/g, '_').toUpperCase()}
                         </span>
-                        <span className={cn('micro-label shrink-0', state.tone)}>{state.text}</span>
+                        <span className={cn('shrink-0 micro-label', state.tone)}>{state.text}</span>
                       </div>
                       <div aria-hidden className={cn('h-px w-full', state.line)} />
-                      <div className="micro-label flex items-center justify-between text-muted-foreground">
+                      <div className="flex items-center justify-between micro-label text-muted-foreground">
                         <span>{item.latency_ms}ms</span>
                         <span>
                           {new Date(item.timestamp).toLocaleTimeString([], {

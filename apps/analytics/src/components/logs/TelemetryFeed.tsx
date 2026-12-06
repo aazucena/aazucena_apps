@@ -58,7 +58,7 @@ export function TelemetryFeed({ logs, filter = '', scrollable = true }: Telemetr
         )}
       >
         {displayedLogs.length === 0 && (
-          <p className="micro-label py-6 text-muted-foreground">NO_EVENTS_IN_BUFFER</p>
+          <p className="py-6 micro-label text-muted-foreground">NO_EVENTS_IN_BUFFER</p>
         )}
         <ul className="divide-y divide-rule">
           {displayedLogs.map((log, index) => {
@@ -71,14 +71,14 @@ export function TelemetryFeed({ logs, filter = '', scrollable = true }: Telemetr
               <li key={`${log.id}-${index}`}>
                 <button
                   type="button"
-                  className="grid w-full grid-cols-[4.5rem_1rem_minmax(0,8rem)_minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-left font-mono text-xs hover:bg-state focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-signal"
+                  className="grid w-full grid-cols-[4.5rem_1rem_minmax(0,8rem)_minmax(0,1fr)_auto] items-center gap-3 py-2.5 text-left font-mono text-xs hover:bg-state focus-visible:outline-1 focus-visible:outline-signal focus-visible:outline-solid"
                   onClick={() => setSelectedLog(log)}
                 >
                   <span className="text-muted-foreground tabular-nums">{timestamp}</span>
                   <span aria-hidden className={config.tone}>
                     {config.marker}
                   </span>
-                  <span className="micro-label truncate">{log.event}</span>
+                  <span className="truncate micro-label">{log.event}</span>
                   <span className={cn('truncate', config.text)}>{log.url}</span>
                   <span className="text-muted-foreground">
                     {log.sessionId.split('_')[1] || log.sessionId}

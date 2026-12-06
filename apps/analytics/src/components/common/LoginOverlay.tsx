@@ -111,18 +111,18 @@ export function LoginOverlay() {
   // Opaque cover for the server HTML and first client render, so the shell never shows un-inerted
   if (!mounted)
     return (
-      <div aria-hidden data-login-overlay className="bg-background fixed inset-0 z-(--z-modal)" />
+      <div aria-hidden data-login-overlay className="fixed inset-0 z-(--z-modal) bg-background" />
     );
 
   return createPortal(
     <div
       ref={rootRef}
       data-login-overlay
-      className="bg-background/80 fixed inset-0 z-(--z-modal) flex items-center justify-center p-4"
+      className="fixed inset-0 z-(--z-modal) flex items-center justify-center bg-background/80 p-4"
     >
       {/* Top bar: live clock + theme toggle */}
       <div className="absolute top-4 right-4 left-4 flex items-center justify-between">
-        <span className="text-muted-foreground font-mono text-[11px] tracking-widest tabular-nums">
+        <span className="font-mono text-[11px] tracking-widest text-muted-foreground tabular-nums">
           {time}
         </span>
         <ThemeToggle size="sm" />
@@ -132,7 +132,7 @@ export function LoginOverlay() {
         role="dialog"
         aria-modal="true"
         aria-label="Authentication required"
-        className="border-rule relative w-full max-w-sm border"
+        className="relative w-full max-w-sm border border-rule"
       >
         <PanelHeader label="AUTH // REQUIRED">
           <span className="micro-label text-signal">RESTRICTED</span>
@@ -140,7 +140,7 @@ export function LoginOverlay() {
 
         <PanelBody className="gap-4">
           <div className="flex flex-col items-center gap-2 text-center">
-            <span className="border-signal bg-signal-faint text-signal mb-2 inline-flex size-11 items-center justify-center rounded-control border">
+            <span className="mb-2 inline-flex size-11 items-center justify-center rounded-control border border-signal bg-signal-faint text-signal">
               <Shield size={20} />
             </span>
             <h1 className="text-lg font-medium tracking-tight">AZUCENA_LYTICS</h1>
@@ -167,7 +167,7 @@ export function LoginOverlay() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="text-muted-foreground hover:text-foreground focus-visible:outline-signal absolute top-1/2 right-3 -translate-y-1/2 focus-visible:outline-1 focus-visible:outline-offset-2"
+                  className="absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground hover:text-foreground focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={14} /> : <Eye size={14} />}
@@ -176,7 +176,7 @@ export function LoginOverlay() {
             </div>
 
             {capsLock && (
-              <div className="border-warning flex flex-col gap-1 border-l-2 px-3 py-2">
+              <div className="flex flex-col gap-1 border-l-2 border-warning px-3 py-2">
                 <span className="micro-label text-warning">◆ CAPS LOCK</span>
                 <p className="text-sm">Caps Lock is active.</p>
               </div>
@@ -184,7 +184,7 @@ export function LoginOverlay() {
 
             <div role="alert" aria-live="assertive" className="empty:hidden">
               {error && (
-                <div className="border-alert flex flex-col gap-1 border-l-2 px-3 py-2">
+                <div className="flex flex-col gap-1 border-l-2 border-alert px-3 py-2">
                   <span className="micro-label text-alert">▲ {error.code}</span>
                   <p className="text-sm">{error.message}</p>
                 </div>
@@ -200,9 +200,9 @@ export function LoginOverlay() {
           </form>
         </PanelBody>
 
-        <div className="border-rule flex flex-col items-center gap-3 border-t p-panel">
+        <div className="flex flex-col items-center gap-3 border-t border-rule p-panel">
           <IntegrityBadge />
-          <div className="micro-label text-muted-foreground flex w-full items-center justify-between">
+          <div className="flex w-full items-center justify-between micro-label text-muted-foreground">
             <span>v{process.env.NEXT_PUBLIC_APP_VERSION ?? '0.1.0'}</span>
             <span>{lastLogin ? `Last: ${formatLastLogin(lastLogin)}` : 'First session'}</span>
           </div>

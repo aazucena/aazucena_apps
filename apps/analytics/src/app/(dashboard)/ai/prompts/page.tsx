@@ -142,7 +142,7 @@ export default function PromptManagerPage() {
         meta="CENTRALIZED INTELLIGENCE INSTRUCTIONS & TEMPLATE IDE"
         actions={
           <>
-            <dl className="border-rule bg-panel rounded-card flex items-stretch divide-x divide-rule border">
+            <dl className="flex items-stretch divide-x divide-rule rounded-card border border-rule bg-panel">
               <div className="px-4 py-1.5">
                 <dt className="micro-label text-muted-foreground">≈ PAYLOAD COST</dt>
                 <dd className="font-mono text-sm">${estCost}</dd>
@@ -152,7 +152,7 @@ export default function PromptManagerPage() {
                 <dd className="font-mono text-sm">~{estTokens}</dd>
               </div>
             </dl>
-            <label className="micro-label text-muted-foreground flex cursor-pointer items-center gap-2">
+            <label className="flex cursor-pointer items-center gap-2 micro-label text-muted-foreground">
               <input
                 type="checkbox"
                 checked={forceReset}
@@ -173,15 +173,15 @@ export default function PromptManagerPage() {
         {/* PROMPT LIST */}
         <Panel className="min-h-0 overflow-hidden">
           <PanelHeader label="PROMPTS">
-            <span className="micro-label text-signal flex items-center gap-1.5">
-              <span aria-hidden className="bg-signal size-1.5 rounded-full" />
+            <span className="flex items-center gap-1.5 micro-label text-signal">
+              <span aria-hidden className="size-1.5 rounded-full bg-signal" />
               {prompts.length}
             </span>
           </PanelHeader>
           <ScrollArea className="min-h-0 flex-1">
             <div className="flex flex-col gap-1 p-2">
               {prompts.length === 0 && (
-                <p className="micro-label text-muted-foreground py-16 text-center">
+                <p className="py-16 text-center micro-label text-muted-foreground">
                   NO PROMPTS STORED
                 </p>
               )}
@@ -193,10 +193,10 @@ export default function PromptManagerPage() {
                     onClick={() => setSelectedPromptId(p.id)}
                     aria-current={active ? 'true' : undefined}
                     className={cn(
-                      'rounded-control focus-visible:outline-signal w-full border-l-2 px-3 py-2.5 text-left outline-none focus-visible:outline-1',
+                      'w-full rounded-control border-l-2 px-3 py-2.5 text-left outline-none focus-visible:outline-1 focus-visible:outline-signal',
                       active
                         ? 'border-l-signal bg-state text-foreground'
-                        : 'text-muted-foreground hover:bg-state hover:text-foreground border-l-transparent',
+                        : 'border-l-transparent text-muted-foreground hover:bg-state hover:text-foreground',
                     )}
                   >
                     <span
@@ -204,7 +204,7 @@ export default function PromptManagerPage() {
                     >
                       {p.name}
                     </span>
-                    <span className="micro-label text-muted-foreground mt-1 block">
+                    <span className="mt-1 block micro-label text-muted-foreground">
                       {p.type} · {p.locale.toUpperCase()}
                     </span>
                   </button>
@@ -221,7 +221,7 @@ export default function PromptManagerPage() {
           >
             <span
               className={cn(
-                'micro-label flex items-center gap-1.5',
+                'flex items-center gap-1.5 micro-label',
                 updateMutation.isPending ? 'text-signal' : 'text-muted-foreground',
               )}
             >
@@ -306,12 +306,12 @@ export default function PromptManagerPage() {
                     {variables.map((v) => (
                       <code
                         key={v}
-                        className="border-rule-strong rounded-control border px-2 py-0.5 font-mono text-xs"
+                        className="rounded-control border border-rule-strong px-2 py-0.5 font-mono text-xs"
                       >{`{${v}}`}</code>
                     ))}
                   </div>
                 </div>
-                <div className="border-rule flex items-center justify-between border-t pt-4">
+                <div className="flex items-center justify-between border-t border-rule pt-4">
                   <p className="micro-label text-muted-foreground">≈ TOKENS ~{estTokens}</p>
                   <Button variant="ghost" size="sm" onClick={() => setActiveTab('lab')}>
                     Go to lab <ChevronRight size={14} />
@@ -335,7 +335,7 @@ export default function PromptManagerPage() {
                         onChange={(e) =>
                           setTestVariables((prev) => ({ ...prev, [v]: e.target.value }))
                         }
-                        className="border-rule-strong bg-panel-raised h-32 resize-none font-mono text-xs"
+                        className="h-32 resize-none border-rule-strong bg-panel-raised font-mono text-xs"
                       />
                     </div>
                   ))}
@@ -345,16 +345,16 @@ export default function PromptManagerPage() {
                 </div>
                 <div className="flex flex-col gap-4">
                   <p className="micro-label text-muted-foreground">INFERENCE OUTPUT (SIMULATED)</p>
-                  <div className="bg-panel-raised border-rule rounded-control flex min-h-64 flex-1 flex-col border p-4">
+                  <div className="flex min-h-64 flex-1 flex-col rounded-control border border-rule bg-panel-raised p-4">
                     <pre
                       role="status"
-                      className="text-foreground flex-1 font-mono text-sm leading-relaxed whitespace-pre-wrap"
+                      className="flex-1 font-mono text-sm leading-relaxed whitespace-pre-wrap text-foreground"
                     >
                       {testResult ||
                         (isTesting ? 'Awaiting response...' : 'Ready for test execution.')}
                     </pre>
                     {testResult && (
-                      <div className="border-rule mt-4 flex items-center justify-between border-t pt-3">
+                      <div className="mt-4 flex items-center justify-between border-t border-rule pt-3">
                         <span className="micro-label text-muted-foreground">SIMULATED</span>
                         <Button
                           variant="ghost"

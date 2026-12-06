@@ -37,7 +37,7 @@ export default function MusicPage() {
     <>
       <PageHeader title="AUDIO_INTELLIGENCE" meta="Composition Playback & Engagement Telemetry" />
 
-      <div className="divide-rule border-rule bg-panel grid grid-cols-1 divide-y overflow-hidden rounded-card border md:grid-cols-2 md:divide-y-0 lg:grid-cols-5 lg:divide-x">
+      <div className="grid grid-cols-1 divide-y divide-rule overflow-hidden rounded-card border border-rule bg-panel md:grid-cols-2 md:divide-y-0 lg:grid-cols-5 lg:divide-x">
         <MetricCard
           className="rounded-none border-0"
           label="Total Streams"
@@ -74,19 +74,19 @@ export default function MusicPage() {
             <Table>
               <TableHeader>
                 <TableRow className="border-rule">
-                  <TableHead scope="col" className="micro-label h-9 px-2 font-normal uppercase">
+                  <TableHead scope="col" className="h-9 px-2 micro-label font-normal uppercase">
                     Rank
                   </TableHead>
-                  <TableHead scope="col" className="micro-label h-9 px-2 font-normal uppercase">
+                  <TableHead scope="col" className="h-9 px-2 micro-label font-normal uppercase">
                     Track title
                   </TableHead>
                   <TableHead
                     scope="col"
-                    className="micro-label h-9 px-2 text-right font-normal uppercase"
+                    className="h-9 px-2 text-right micro-label font-normal uppercase"
                   >
                     Plays
                   </TableHead>
-                  <TableHead scope="col" className="micro-label h-9 px-2 font-normal uppercase">
+                  <TableHead scope="col" className="h-9 px-2 micro-label font-normal uppercase">
                     Completion
                   </TableHead>
                 </TableRow>
@@ -94,7 +94,7 @@ export default function MusicPage() {
               <TableBody>
                 {tracks.map((track) => (
                   <TableRow key={track.title} className="border-rule">
-                    <TableCell className="text-muted-foreground px-2 font-mono text-xs tabular-nums">
+                    <TableCell className="px-2 font-mono text-xs text-muted-foreground tabular-nums">
                       #{String(track.rank).padStart(2, '0')}
                     </TableCell>
                     <TableCell className="px-2">
@@ -108,13 +108,13 @@ export default function MusicPage() {
                     </TableCell>
                     <TableCell className="px-2">
                       <div className="flex items-center gap-3">
-                        <div aria-hidden className="bg-state h-1.5 w-24 overflow-hidden">
+                        <div aria-hidden className="h-1.5 w-24 overflow-hidden bg-state">
                           <div
-                            className="bg-signal h-full"
+                            className="h-full bg-signal"
                             style={{ width: `${Math.min(100, track.completionRate)}%` }}
                           />
                         </div>
-                        <span className="text-muted-foreground font-mono text-xs tabular-nums">
+                        <span className="font-mono text-xs text-muted-foreground tabular-nums">
                           {track.completionRate}%
                         </span>
                       </div>

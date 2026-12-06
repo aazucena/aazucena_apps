@@ -51,7 +51,7 @@ export function LogDetailsCard({
               className={cn('text-muted-foreground', isExpanded && 'rotate-180')}
             />
           </div>
-          {subtitle && <p className="micro-label mt-1 text-signal">{subtitle}</p>}
+          {subtitle && <p className="mt-1 micro-label text-signal">{subtitle}</p>}
         </div>
       </button>
 

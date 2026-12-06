@@ -41,7 +41,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInit }} />
       </head>
       <body
-        className={`${sans.variable} ${mono.variable} font-sans bg-background text-foreground antialiased`}
+        className={`${sans.variable} ${mono.variable} bg-background font-sans text-foreground antialiased`}
       >
         <RootProvider>{children}</RootProvider>
       </body>

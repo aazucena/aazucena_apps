@@ -174,29 +174,29 @@ export default function TrafficPage() {
             <Tabs value={metric} onValueChange={setMetric}>
               <TabsList
                 aria-label="Map metric"
-                className="border-rule bg-panel h-[34px] border p-0.5"
+                className="h-[34px] border border-rule bg-panel p-0.5"
               >
                 <TabsTrigger
                   value="visitors"
-                  className="text-muted-foreground data-[state=active]:bg-signal data-[state=active]:text-signal-foreground h-full px-4 font-mono text-[10px] leading-[14px] font-normal tracking-[0.2em] uppercase"
+                  className="h-full px-4 font-mono text-[10px] leading-[14px] font-normal tracking-[0.2em] text-muted-foreground uppercase data-[state=active]:bg-signal data-[state=active]:text-signal-foreground"
                 >
                   VISITORS
                 </TabsTrigger>
                 <TabsTrigger
                   value="pageviews"
-                  className="text-muted-foreground data-[state=active]:bg-signal data-[state=active]:text-signal-foreground h-full px-4 font-mono text-[10px] leading-[14px] font-normal tracking-[0.2em] uppercase"
+                  className="h-full px-4 font-mono text-[10px] leading-[14px] font-normal tracking-[0.2em] text-muted-foreground uppercase data-[state=active]:bg-signal data-[state=active]:text-signal-foreground"
                 >
                   PAGEVIEWS
                 </TabsTrigger>
                 <TabsTrigger
                   value="sessions"
-                  className="text-muted-foreground data-[state=active]:bg-signal data-[state=active]:text-signal-foreground h-full px-4 font-mono text-[10px] leading-[14px] font-normal tracking-[0.2em] uppercase"
+                  className="h-full px-4 font-mono text-[10px] leading-[14px] font-normal tracking-[0.2em] text-muted-foreground uppercase data-[state=active]:bg-signal data-[state=active]:text-signal-foreground"
                 >
                   SESSIONS
                 </TabsTrigger>
               </TabsList>
             </Tabs>
-            <div className="micro-label flex items-center gap-2 text-muted-foreground">
+            <div className="flex items-center gap-2 micro-label text-muted-foreground">
               LOW
               {chartTheme.seq.map((c) => (
                 <span key={c} aria-hidden className="h-2.5 w-5" style={{ backgroundColor: c }} />

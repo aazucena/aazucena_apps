@@ -50,9 +50,9 @@ const JsonView = ({
         <Badge variant="destructive">INVALID</Badge>
       );
     }
-    return <span className="text-foreground font-mono">{data.toString()}</span>;
+    return <span className="font-mono text-foreground">{data.toString()}</span>;
   }
-  if (typeof data === 'number') return <span className="text-foreground font-mono">{data}</span>;
+  if (typeof data === 'number') return <span className="font-mono text-foreground">{data}</span>;
 
   if (typeof data === 'string') {
     const isShade = data.includes('[KNOWLEDGE_SOURCE]') || data.startsWith('---');
@@ -69,7 +69,7 @@ const JsonView = ({
       return (
         <div
           className={cn(
-            'rounded-control my-2 border-l-2 py-2 pl-3',
+            'my-2 rounded-control border-l-2 py-2 pl-3',
             isInvalid
               ? 'border-l-alert bg-panel-raised'
               : isShade
@@ -78,11 +78,11 @@ const JsonView = ({
             level === 0 ? 'w-full' : 'w-auto',
           )}
         >
-          {isInvalid && <p className="micro-label text-alert mb-2">▲ AUDIT DISCREPANCY</p>}
-          {isShade && <p className="micro-label text-success mb-2">GROUND TRUTH</p>}
+          {isInvalid && <p className="mb-2 micro-label text-alert">▲ AUDIT DISCREPANCY</p>}
+          {isShade && <p className="mb-2 micro-label text-success">GROUND TRUTH</p>}
           <MarkdownRenderer
             content={data}
-            className="text-foreground prose-p:mb-3 last:prose-p:mb-0 text-sm leading-relaxed"
+            className="text-sm leading-relaxed text-foreground prose-p:mb-3 last:prose-p:mb-0"
           />
         </div>
       );
@@ -105,7 +105,7 @@ const JsonView = ({
       <div className="flex flex-col gap-1">
         {data.map((item, i) => (
           <div key={i} className="flex gap-2">
-            <span className="text-muted-foreground shrink-0 font-mono text-xs">[{i}]</span>
+            <span className="shrink-0 font-mono text-xs text-muted-foreground">[{i}]</span>
             <JsonView data={item} level={level + 1} />
           </div>
         ))}
@@ -123,8 +123,8 @@ const JsonView = ({
       <div
         className={cn(
           'flex flex-col gap-1.5',
-          level > 0 && 'border-rule ml-1 border-l py-1 pl-3',
-          hasFailedAudit && 'border-alert rounded-control my-2 border border-l-2 p-3',
+          level > 0 && 'ml-1 border-l border-rule py-1 pl-3',
+          hasFailedAudit && 'my-2 rounded-control border border-l-2 border-alert p-3',
         )}
       >
         {hasFailedAudit && <p className="micro-label text-alert">▲ AUDIT FAILURE</p>}
@@ -132,7 +132,7 @@ const JsonView = ({
           <div key={key} className="flex flex-col items-start sm:flex-row sm:gap-2">
             <span
               className={cn(
-                'micro-label mt-0.5 shrink-0',
+                'mt-0.5 shrink-0 micro-label',
                 key === 'is_valid' && data[key] === false ? 'text-alert' : 'text-signal',
               )}
             >
@@ -242,19 +242,19 @@ export default function TrajectoryLabsPage() {
         {/* TRAJECTORY LIST */}
         <Panel className="min-h-0 overflow-hidden">
           <PanelHeader label="TRAJECTORIES">
-            <span className="micro-label text-signal flex items-center gap-1.5">
-              <span aria-hidden className="bg-signal size-1.5 rounded-full" />
+            <span className="flex items-center gap-1.5 micro-label text-signal">
+              <span aria-hidden className="size-1.5 rounded-full bg-signal" />
               {trajectories.length}
             </span>
           </PanelHeader>
           <ScrollArea className="min-h-0 flex-1">
             <div className="flex flex-col gap-1 p-2">
               {isLoading ? (
-                <p className="micro-label text-muted-foreground py-16 text-center" role="status">
+                <p className="py-16 text-center micro-label text-muted-foreground" role="status">
                   LOADING TRAJECTORIES
                 </p>
               ) : trajectories.length === 0 ? (
-                <p className="micro-label text-muted-foreground py-16 text-center">
+                <p className="py-16 text-center micro-label text-muted-foreground">
                   NO TRAJECTORIES RECORDED
                 </p>
               ) : (
@@ -269,10 +269,10 @@ export default function TrajectoryLabsPage() {
                       }}
                       aria-current={active ? 'true' : undefined}
                       className={cn(
-                        'rounded-control focus-visible:outline-signal w-full border-l-2 px-3 py-2.5 text-left outline-none focus-visible:outline-1',
+                        'w-full rounded-control border-l-2 px-3 py-2.5 text-left outline-none focus-visible:outline-1 focus-visible:outline-signal',
                         active
                           ? 'border-l-signal bg-state text-foreground'
-                          : 'text-muted-foreground hover:bg-state hover:text-foreground border-l-transparent',
+                          : 'border-l-transparent text-muted-foreground hover:bg-state hover:text-foreground',
                       )}
                     >
                       <div className="flex items-center justify-between gap-2">
@@ -286,7 +286,7 @@ export default function TrajectoryLabsPage() {
                         </span>
                         <span
                           className={cn(
-                            'micro-label text-muted-foreground shrink-0 font-mono tabular-nums',
+                            'shrink-0 micro-label font-mono text-muted-foreground tabular-nums',
                           )}
                         >
                           R {t.totalReward > 0 ? '+' : ''}
@@ -307,8 +307,8 @@ export default function TrajectoryLabsPage() {
         {/* NEURAL MAP + PLAYBACK */}
         <Panel className="min-h-0 min-w-0 overflow-hidden">
           <PanelHeader label={`NEURAL_MAP // ${selectedTrajectory?.id ?? 'IDLE'}`}>
-            <span className="micro-label text-signal flex items-center gap-1.5">
-              <span aria-hidden className="bg-signal size-1.5 rounded-full" />
+            <span className="flex items-center gap-1.5 micro-label text-signal">
+              <span aria-hidden className="size-1.5 rounded-full bg-signal" />
               STEP {stepLabel}
             </span>
           </PanelHeader>
@@ -318,7 +318,7 @@ export default function TrajectoryLabsPage() {
               currentStepIndex={currentStepIndex}
             />
           </div>
-          <div className="border-rule flex items-center gap-3 border-t p-3">
+          <div className="flex items-center gap-3 border-t border-rule p-3">
             <Button
               variant="outline"
               size="icon"
@@ -353,11 +353,11 @@ export default function TrajectoryLabsPage() {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={Math.round(progress)}
-              className="bg-state h-1 flex-1 overflow-hidden rounded-full"
+              className="h-1 flex-1 overflow-hidden rounded-full bg-state"
             >
-              <div className="bg-signal h-full" style={{ width: `${progress}%` }} />
+              <div className="h-full bg-signal" style={{ width: `${progress}%` }} />
             </div>
-            <span className="micro-label text-muted-foreground font-mono">{stepLabel}</span>
+            <span className="micro-label font-mono text-muted-foreground">{stepLabel}</span>
           </div>
         </Panel>
 
@@ -371,20 +371,20 @@ export default function TrajectoryLabsPage() {
             tabIndex={0}
             role="region"
             aria-label="Step inspector"
-            className="focus-visible:outline-signal min-h-0 flex-1 overflow-y-auto outline-none focus-visible:outline-1"
+            className="min-h-0 flex-1 overflow-y-auto outline-none focus-visible:outline-1 focus-visible:outline-signal"
           >
             <PanelBody className="gap-4">
               <div className="grid grid-cols-2 gap-2">
-                <div className="bg-panel-raised rounded-control p-3">
+                <div className="rounded-control bg-panel-raised p-3">
                   <p className="micro-label text-muted-foreground">OUTCOME_REWARD</p>
-                  <p className="text-foreground mt-1 font-mono text-xl tabular-nums">
+                  <p className="mt-1 font-mono text-xl text-foreground tabular-nums">
                     {reward > 0 ? '+' : ''}
                     {reward}
                   </p>
                 </div>
-                <div className="bg-panel-raised rounded-control p-3">
+                <div className="rounded-control bg-panel-raised p-3">
                   <p className="micro-label text-muted-foreground">CONFIDENCE</p>
-                  <p className="text-signal mt-1 font-mono text-xl">
+                  <p className="mt-1 font-mono text-xl text-signal">
                     {((currentStep?.probability || 0) * 100).toFixed(1)}%
                   </p>
                 </div>
@@ -420,7 +420,7 @@ export default function TrajectoryLabsPage() {
                     <Copy size={12} /> Copy raw
                   </Button>
                 </div>
-                <div className="bg-panel-raised rounded-control border-rule border p-3 text-xs leading-relaxed">
+                <div className="rounded-control border border-rule bg-panel-raised p-3 text-xs leading-relaxed">
                   {parsedObservation ? (
                     <JsonView data={parsedObservation} />
                   ) : (

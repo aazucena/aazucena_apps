@@ -10,7 +10,7 @@ Timeline.displayName = 'Timeline';
 
 const TimelineItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('relative pb-8 md:pb-12 last:pb-0 group', className)} {...props} />
+    <div ref={ref} className={cn('group relative pb-8 last:pb-0 md:pb-12', className)} {...props} />
   ),
 );
 TimelineItem.displayName = 'TimelineItem';
@@ -31,7 +31,7 @@ const TimelineDot = React.forwardRef<
   };
 
   return (
-    <div className="absolute left-0 top-8 -translate-y-1/2 flex items-center justify-center z-10">
+    <div className="absolute top-8 left-0 z-10 flex -translate-y-1/2 items-center justify-center">
       <div
         ref={ref}
         className={cn(
@@ -52,7 +52,7 @@ const TimelineLine = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLD
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('absolute left-[11px] top-8 h-full w-px bg-rule', className)}
+      className={cn('absolute top-8 left-[11px] h-full w-px bg-rule', className)}
       {...props}
     />
   ),
@@ -68,7 +68,7 @@ TimelineContent.displayName = 'TimelineContent';
 
 const TimelineHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
   ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn('flex flex-col gap-1 mb-3', className)} {...props} />
+    <div ref={ref} className={cn('mb-3 flex flex-col gap-1', className)} {...props} />
   ),
 );
 TimelineHeader.displayName = 'TimelineHeader';

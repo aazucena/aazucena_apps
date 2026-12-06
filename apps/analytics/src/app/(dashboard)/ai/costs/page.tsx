@@ -24,7 +24,7 @@ import type { GenericTimeSeriesStep } from '@aazucena/types';
 
 function Bar({ pct, tone }: { pct: number; tone: string }) {
   return (
-    <div aria-hidden className="bg-state mt-1 ml-auto h-1 w-16 overflow-hidden rounded-full">
+    <div aria-hidden className="mt-1 ml-auto h-1 w-16 overflow-hidden rounded-full bg-state">
       <div className={`h-full ${tone}`} style={{ width: `${Math.min(Math.max(pct, 0), 100)}%` }} />
     </div>
   );
@@ -84,7 +84,7 @@ export default function AiCostCenterPage() {
   const th = 'micro-label text-muted-foreground';
   const emptyRow = (cols: number, text: string) => (
     <TableRow>
-      <TableCell colSpan={cols} className="micro-label text-muted-foreground py-10 text-center">
+      <TableCell colSpan={cols} className="py-10 text-center micro-label text-muted-foreground">
         {text}
       </TableCell>
     </TableRow>
@@ -168,10 +168,10 @@ export default function AiCostCenterPage() {
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuetext="No budget set"
-                className="bg-state h-2 w-full rounded-full"
+                className="h-2 w-full rounded-full bg-state"
               />
             )}
-            <div className="micro-label text-muted-foreground flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 micro-label text-muted-foreground">
               <span>$0</span>
               <span>
                 {budgetNum && burn !== null
@@ -225,7 +225,7 @@ export default function AiCostCenterPage() {
                     <TableCell className="text-right font-mono text-sm tabular-nums">
                       ${model.spend.toFixed(4)}
                     </TableCell>
-                    <TableCell className="text-success text-right font-mono text-sm tabular-nums">
+                    <TableCell className="text-right font-mono text-sm text-success tabular-nums">
                       <div>+${(model.savings || 0).toFixed(4)}</div>
                       <Bar
                         pct={((model.savings || 0) / (totalSavingsNum || 1)) * 100}

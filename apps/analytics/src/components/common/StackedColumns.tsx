@@ -49,13 +49,13 @@ export function StackedColumns({
   return (
     <div className={className}>
       {peak && Math.max(...totals) > 0 ? (
-        <p className="micro-label text-muted-foreground pb-2">
+        <p className="pb-2 micro-label text-muted-foreground">
           PEAK {format(totals[peakIdx] ?? 0)} · {labelOf(peak).toUpperCase()}
         </p>
       ) : (
-        <p className="micro-label text-muted-foreground pb-2">{emptyLabel.toUpperCase()}</p>
+        <p className="pb-2 micro-label text-muted-foreground">{emptyLabel.toUpperCase()}</p>
       )}
-      <div aria-hidden className="border-rule flex items-end gap-1 border-b" style={{ height }}>
+      <div aria-hidden className="flex items-end gap-1 border-b border-rule" style={{ height }}>
         {data.map((d, i) => (
           <div
             key={d.key}

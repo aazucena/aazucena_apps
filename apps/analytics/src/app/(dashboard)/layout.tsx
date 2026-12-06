@@ -15,7 +15,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </aside>
 
         <div className="flex h-full min-w-0 flex-1 flex-col">
-          <header className="border-rule bg-background z-40 flex h-14 shrink-0 items-center border-b px-6">
+          <header className="z-40 flex h-14 shrink-0 items-center border-b border-rule bg-background px-6">
             <Header />
           </header>
 

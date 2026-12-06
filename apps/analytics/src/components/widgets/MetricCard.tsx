@@ -45,11 +45,11 @@ export function MetricCard({
     >
       <div className="micro-label text-muted-foreground">{label}</div>
       <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-        <div className="font-mono text-2xl font-light tabular-nums text-foreground">{value}</div>
+        <div className="font-mono text-2xl font-light text-foreground tabular-nums">{value}</div>
         {trend && (
           <div
             className={cn(
-              'micro-label flex items-center gap-1',
+              'flex items-center gap-1 micro-label',
               isBad ? 'text-alert' : 'text-success',
             )}
           >
