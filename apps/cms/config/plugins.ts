@@ -30,6 +30,13 @@ export default ({ env }: ConfigContext) => ({
     enabled: true,
     config: {
       restrictedAccess: false, // Set to true in production with auth
+      'x-strapi-config': {
+        // The plugin stamps a fresh date on every dev start, so the committed file changed
+        // even when the API didn't. Without it, the file changes only when the API does.
+        mutateDocumentation: (draft: { info: Record<string, unknown> }) => {
+          delete draft.info['x-generation-date'];
+        },
+      },
     },
   },
 
