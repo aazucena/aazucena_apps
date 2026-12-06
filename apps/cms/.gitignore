@@ -145,3 +145,5 @@ build
 # Contain personal portfolio content — CMS is source of truth
 scripts/seed-*.js
 !scripts/seed-all.js
+# Swagger UI page: the documentation plugin rewrites it from full_documentation.json on every request
+src/extensions/documentation/public/index.html
