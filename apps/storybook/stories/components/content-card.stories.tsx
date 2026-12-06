@@ -87,7 +87,7 @@ export const Basic: Story = {
     padding: 'md',
   },
   render: (args) => (
-    <ContentCard {...args} className="w-[400px] group">
+    <ContentCard {...args} className="group w-[400px]">
       <ContentCardImage
         src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?q=80&w=2070&auto=format&fit=crop"
         alt="Engineering Aesthetic"
@@ -98,7 +98,7 @@ export const Basic: Story = {
             <Calendar size={12} />
             <span>Feb 14, 2026</span>
           </div>
-          <span className="text-primary font-bold">CASE_STUDY</span>
+          <span className="font-bold text-primary">CASE_STUDY</span>
         </ContentCardMeta>
         <ContentCardTitle size="xl">Neural_Interface_Optimization</ContentCardTitle>
         <ContentCardDescription>
@@ -132,7 +132,7 @@ export const CyberShowcase: Story = {
     hover: true,
   },
   render: (args) => (
-    <ContentCard {...args} className="w-[400px] group">
+    <ContentCard {...args} className="group w-[400px]">
       <div className="relative">
         <ContentCardImage
           alt="Article cover image"
@@ -145,8 +145,8 @@ export const CyberShowcase: Story = {
           </Badge>
         </ContentCardOverlay>
         <ContentCardOverlay position="bottom-left">
-          <div className="size-10 bg-panel rounded-control flex items-center justify-center border border-rule">
-            <Play className="text-signal size-5" />
+          <div className="flex size-10 items-center justify-center rounded-control border border-rule bg-panel">
+            <Play className="size-5 text-signal" />
           </div>
         </ContentCardOverlay>
       </div>
@@ -172,27 +172,27 @@ export const GlassHero: Story = {
     padding: 'lg',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
-      <ContentCard {...args} className="w-[450px] group">
+    <div className="rounded-card p-20">
+      <ContentCard {...args} className="group w-[450px]">
         <ContentCardHeader>
           <ContentCardMeta className="text-muted-foreground">DEPLOYMENT_STATION</ContentCardMeta>
           <ContentCardTitle size="2xl" className="text-foreground">
             Atmospheric_Unit
           </ContentCardTitle>
-          <ContentCardDescription className="text-foreground/70 line-clamp-2">
+          <ContentCardDescription className="line-clamp-2 text-foreground/70">
             Real-time environmental monitoring across high-altitude edge nodes.
           </ContentCardDescription>
         </ContentCardHeader>
         <ContentCardContent>
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-4 bg-state border border-rule rounded-card flex flex-col gap-2">
+            <div className="flex flex-col gap-2 rounded-card border border-rule bg-state p-4">
               <Zap size={16} className="text-warning" />
               <span className="text-lg font-black text-foreground">98%</span>
               <span className="text-[8px] font-bold text-muted-foreground uppercase">
                 Efficiency
               </span>
             </div>
-            <div className="p-4 bg-state border border-rule rounded-card flex flex-col gap-2">
+            <div className="flex flex-col gap-2 rounded-card border border-rule bg-state p-4">
               <Globe size={16} className="text-signal" />
               <span className="text-lg font-black text-foreground">42</span>
               <span className="text-[8px] font-bold text-muted-foreground uppercase">

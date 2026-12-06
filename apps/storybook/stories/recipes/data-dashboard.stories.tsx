@@ -85,19 +85,19 @@ export const Default: Story = {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
             <Card key={stat.label} className="">
               <CardContent className="pt-6">
                 <Stat>
-                  <div className="flex items-center gap-2 mb-2">
+                  <div className="mb-2 flex items-center gap-2">
                     <Icon className="size-4 text-muted-foreground" />
                     <StatLabel>{stat.label}</StatLabel>
                   </div>
                   <StatValue>{stat.value}</StatValue>
-                  <StatDescription className="text-success mt-1">{stat.change}</StatDescription>
+                  <StatDescription className="mt-1 text-success">{stat.change}</StatDescription>
                 </Stat>
               </CardContent>
             </Card>
@@ -106,7 +106,7 @@ export const Default: Story = {
       </div>
 
       <Tabs defaultValue="overview">
-        <TabsList className="grid w-full grid-cols-3 max-w-sm">
+        <TabsList className="grid w-full max-w-sm grid-cols-3">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="performance">Performance</TabsTrigger>
           <TabsTrigger value="logs">Logs</TabsTrigger>
@@ -114,7 +114,7 @@ export const Default: Story = {
         <TabsContent value="overview">
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
+              <CardTitle className="text-sm font-bold tracking-widest text-muted-foreground uppercase">
                 Overview Panel
               </CardTitle>
             </CardHeader>
@@ -128,7 +128,7 @@ export const Default: Story = {
         <TabsContent value="performance">
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
+              <CardTitle className="text-sm font-bold tracking-widest text-muted-foreground uppercase">
                 Performance Metrics
               </CardTitle>
             </CardHeader>
@@ -142,11 +142,11 @@ export const Default: Story = {
         <TabsContent value="logs">
           <Card>
             <CardHeader>
-              <CardTitle className="text-sm font-bold uppercase tracking-widest text-muted-foreground">
+              <CardTitle className="text-sm font-bold tracking-widest text-muted-foreground uppercase">
                 Recent Log Entries
               </CardTitle>
             </CardHeader>
-            <CardContent className="font-mono text-xs space-y-2 text-muted-foreground">
+            <CardContent className="space-y-2 font-mono text-xs text-muted-foreground">
               <p>[INFO] Heartbeat received from node_0x7F42</p>
               <p>[INFO] Cache invalidated for user session</p>
               <p>[WARN] Elevated memory usage: 78%</p>

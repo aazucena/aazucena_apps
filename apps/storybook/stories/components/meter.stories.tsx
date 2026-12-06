@@ -146,7 +146,7 @@ export const GlassVariant: Story = {
 
 export const SemanticColors: Story = {
   render: () => (
-    <div className="space-y-4 w-64">
+    <div className="w-64 space-y-4">
       <Meter value={95} label="Disk Space" showValue unit="%" variant="destructive" />
       <Meter value={70} label="Network Latency" showValue unit="ms" variant="warning" />
       <Meter value={30} label="System Health" showValue unit="%" variant="success" />
@@ -156,7 +156,7 @@ export const SemanticColors: Story = {
 
 export const DifferentSizes: Story = {
   render: () => (
-    <div className="space-y-4 w-64">
+    <div className="w-64 space-y-4">
       <Meter value={50} label="Small" size="sm" showValue unit="%" />
       <Meter value={75} label="Default" size="default" showValue unit="%" />
       <Meter value={25} label="Large" size="lg" showValue unit="%" />

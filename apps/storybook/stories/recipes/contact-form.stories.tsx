@@ -50,19 +50,19 @@ const ContactFormUI = ({ showErrors = false }: { showErrors?: boolean }) => (
       <div className="grid grid-cols-2 gap-4">
         <div>
           <FloatingLabel label="First Name" id="first-name" />
-          {showErrors && <p className="text-xs text-destructive mt-1">First name is required</p>}
+          {showErrors && <p className="mt-1 text-xs text-destructive">First name is required</p>}
         </div>
         <div>
           <FloatingLabel label="Last Name" id="last-name" />
-          {showErrors && <p className="text-xs text-destructive mt-1">Last name is required</p>}
+          {showErrors && <p className="mt-1 text-xs text-destructive">Last name is required</p>}
         </div>
       </div>
       <div>
         <FloatingLabel label="Email Address" type="email" id="email" />
-        {showErrors && <p className="text-xs text-destructive mt-1">Valid email is required</p>}
+        {showErrors && <p className="mt-1 text-xs text-destructive">Valid email is required</p>}
       </div>
       <Select>
-        <SelectTrigger aria-label="Inquiry type" className="rounded-card h-12">
+        <SelectTrigger aria-label="Inquiry type" className="h-12 rounded-card">
           <SelectValue placeholder="Select inquiry type" />
         </SelectTrigger>
         <SelectContent>
@@ -74,11 +74,11 @@ const ContactFormUI = ({ showErrors = false }: { showErrors?: boolean }) => (
       </Select>
       <div>
         <FloatingLabel label="Message" multiline rows={4} id="message" />
-        {showErrors && <p className="text-xs text-destructive mt-1">Message is required</p>}
+        {showErrors && <p className="mt-1 text-xs text-destructive">Message is required</p>}
       </div>
       <div className="flex items-center gap-3">
         <Checkbox id="consent" />
-        <Label htmlFor="consent" className="text-sm text-muted-foreground cursor-pointer">
+        <Label htmlFor="consent" className="cursor-pointer text-sm text-muted-foreground">
           I agree to the privacy policy and terms of service.
         </Label>
       </div>

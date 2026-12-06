@@ -53,7 +53,7 @@ export const Basic: Story = {
           <Activity className="size-5 text-primary" />
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-bold tracking-tight">Main_Cluster_Status</span>
-            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
               Uptime: 99.98%
             </span>
           </div>
@@ -76,12 +76,12 @@ export const CyberMonitor: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[600px] p-8 border border-signal/10 bg-background rounded-card">
+    <div className="w-[600px] rounded-card border border-signal/10 bg-background p-8">
       <InfoBlock {...args}>
         <InfoBlockContent>
           <Zap className="size-5 text-signal" />
           <div className="flex flex-col gap-0.5 font-mono">
-            <span className="text-xs font-black uppercase tracking-tighter text-foreground">
+            <span className="text-xs font-black tracking-tighter text-foreground uppercase">
               // POWER_CELL_0x7F
             </span>
             <span className="text-[9px] text-signal uppercase">CHARGE: 82% // TEMP: 42°C</span>
@@ -89,8 +89,8 @@ export const CyberMonitor: Story = {
         </InfoBlockContent>
         <InfoBlockActions>
           <div className="flex items-center gap-2">
-            <div className="size-1.5 rounded-full bg-signal animate-pulse" />
-            <span className="text-[10px] font-mono text-signal uppercase">COLLECTING_</span>
+            <div className="size-1.5 animate-pulse rounded-full bg-signal" />
+            <span className="font-mono text-[10px] text-signal uppercase">COLLECTING_</span>
           </div>
         </InfoBlockActions>
       </InfoBlock>
@@ -109,7 +109,7 @@ export const SemanticLevels: Story = {
           <CheckCircle className="size-5" />
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-bold tracking-tight">Security_Protocol_Verified</span>
-            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
               ENCLAVE_LOCKED
             </span>
           </div>
@@ -126,7 +126,7 @@ export const SemanticLevels: Story = {
           <Activity className="size-5" />
           <div className="flex flex-col gap-0.5">
             <span className="text-sm font-bold tracking-tight">Latency_Deviation_Detected</span>
-            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
               PEAK: 142ms
             </span>
           </div>
@@ -146,7 +146,7 @@ export const SemanticLevels: Story = {
  */
 export const ResourceGrid: Story = {
   render: () => (
-    <div className="w-[800px] grid grid-cols-2 gap-4">
+    <div className="grid w-[800px] grid-cols-2 gap-4">
       <InfoBlock variant="primary">
         <InfoBlockContent>
           <Globe className="size-5" />

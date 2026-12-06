@@ -77,7 +77,7 @@ export const Basic: Story = {
     children: sampleContent,
   },
   render: (args) => (
-    <div className="w-[800px] p-12 border rounded-card bg-card">
+    <div className="w-[800px] rounded-card border bg-card p-12">
       <Prose {...args} />
     </div>
   ),
@@ -93,7 +93,7 @@ export const CyberTerminal: Story = {
     children: sampleContent,
   },
   render: (args) => (
-    <div className="w-[800px] p-12 bg-background border border-signal/20 rounded-card text-foreground">
+    <div className="w-[800px] rounded-card border border-signal/20 bg-background p-12 text-foreground">
       <Prose {...args} />
     </div>
   ),
@@ -128,7 +128,7 @@ export const LegalDocument: Story = {
     ),
   },
   render: (args) => (
-    <div className="w-[700px] p-12 bg-panel text-foreground border rounded-card">
+    <div className="w-[700px] rounded-card border bg-panel p-12 text-foreground">
       <Prose {...args} />
     </div>
   ),
@@ -141,10 +141,10 @@ export const Sizes: Story = {
   render: () => (
     <div className="space-y-12">
       <div className="space-y-4">
-        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+        <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
           Small (Prose-sm)
         </p>
-        <Prose size="sm" className="w-[600px] border p-6 rounded-card">
+        <Prose size="sm" className="w-[600px] rounded-card border p-6">
           <p>
             The neural telemetry engine is reporting optimal pulse intervals across all active nodes
             in the US_EAST sector.
@@ -152,10 +152,10 @@ export const Sizes: Story = {
         </Prose>
       </div>
       <div className="space-y-4">
-        <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+        <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
           Extra Large (Prose-xl)
         </p>
-        <Prose size="xl" className="w-[600px] border p-6 rounded-card">
+        <Prose size="xl" className="w-[600px] rounded-card border p-6">
           <p>Scaling the synchronized node infrastructure across multiple continental sectors.</p>
         </Prose>
       </div>

@@ -85,7 +85,7 @@ export const WithText: Story = {
     children: (
       <>
         <Shield size={16} />
-        <span className="font-bold uppercase tracking-widest text-[10px]">Secure_Enclave</span>
+        <span className="text-[10px] font-bold tracking-widest uppercase">Secure_Enclave</span>
       </>
     ),
   },
@@ -96,19 +96,19 @@ export const WithText: Story = {
  */
 export const CyberTerminal: Story = {
   render: () => (
-    <div className="p-8 bg-background border border-signal/10 rounded-card flex items-center gap-6">
+    <div className="flex items-center gap-6 rounded-card border border-signal/10 bg-background p-8">
       <div className="flex flex-col gap-1">
-        <span className="text-[10px] font-mono text-signal uppercase tracking-widest">
+        <span className="font-mono text-[10px] tracking-widest text-signal uppercase">
           Uplink_Sync
         </span>
-        <span className="text-[8px] font-mono text-signal uppercase tracking-tighter italic">
+        <span className="font-mono text-[8px] tracking-tighter text-signal uppercase italic">
           Phase: 0x7F42
         </span>
       </div>
       <Toggle
         aria-label="Toggle activity monitor"
         variant="outline"
-        className="h-12 w-12 rounded-card border-signal/30 text-signal data-[state=on]:bg-signal/20 data-[state=on]:text-signal data-[state=on]:border-signal hover:bg-signal/10"
+        className="h-12 w-12 rounded-card border-signal/30 text-signal hover:bg-signal/10 data-[state=on]:border-signal data-[state=on]:bg-signal/20 data-[state=on]:text-signal"
       >
         <Activity size={20} />
       </Toggle>
@@ -122,23 +122,23 @@ export const CyberTerminal: Story = {
 export const Sizes: Story = {
   render: () => (
     <div className="flex items-center gap-6">
-      <div className="text-center space-y-3">
+      <div className="space-y-3 text-center">
         <Toggle size="sm" variant="outline" aria-label="Bold">
           <Bold size={14} />
         </Toggle>
-        <p className="text-[9px] font-mono text-muted-foreground uppercase">SM</p>
+        <p className="font-mono text-[9px] text-muted-foreground uppercase">SM</p>
       </div>
-      <div className="text-center space-y-3">
+      <div className="space-y-3 text-center">
         <Toggle size="default" variant="outline" aria-label="Bold">
           <Bold size={16} />
         </Toggle>
-        <p className="text-[9px] font-mono text-muted-foreground uppercase">DEFAULT</p>
+        <p className="font-mono text-[9px] text-muted-foreground uppercase">DEFAULT</p>
       </div>
-      <div className="text-center space-y-3">
+      <div className="space-y-3 text-center">
         <Toggle size="lg" variant="outline" aria-label="Bold">
           <Bold size={20} />
         </Toggle>
-        <p className="text-[9px] font-mono text-muted-foreground uppercase">LG</p>
+        <p className="font-mono text-[9px] text-muted-foreground uppercase">LG</p>
       </div>
     </div>
   ),

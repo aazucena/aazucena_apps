@@ -54,7 +54,7 @@ export const SixteenByNine: Story = {
           className="h-full w-full object-cover"
         />
         <div className="absolute inset-0 flex items-end p-6">
-          <p className="text-foreground font-black uppercase tracking-widest text-xs">
+          <p className="text-xs font-black tracking-widest text-foreground uppercase">
             VIDEO_STREAM // 16:9
           </p>
         </div>
@@ -73,9 +73,9 @@ export const FourByThree: Story = {
   render: (args) => (
     <div className="w-[300px] overflow-hidden rounded-control border bg-muted/50">
       <AspectRatio {...args}>
-        <div className="flex h-full items-center justify-center flex-col gap-2">
-          <div className="w-12 h-12 rounded-full bg-primary/20 animate-pulse" />
-          <span className="text-[10px] font-mono text-muted-foreground uppercase tracking-tighter">
+        <div className="flex h-full flex-col items-center justify-center gap-2">
+          <div className="h-12 w-12 animate-pulse rounded-full bg-primary/20" />
+          <span className="font-mono text-[10px] tracking-tighter text-muted-foreground uppercase">
             SIGNAL_LOST // 4:3
           </span>
         </div>
@@ -112,12 +112,12 @@ export const CinemaScope: Story = {
     ratio: 21 / 9,
   },
   render: (args) => (
-    <div className="w-[600px] border bg-background overflow-hidden group">
+    <div className="group w-[600px] overflow-hidden border bg-background">
       <AspectRatio {...args}>
         <div className="absolute inset-0 flex items-center justify-center">
-          <div className="h-[1px] w-0 bg-signal group-hover:w-full transition-all duration-700 opacity-50" />
+          <div className="h-[1px] w-0 bg-signal opacity-50 transition-all duration-700 group-hover:w-full" />
         </div>
-        <div className="absolute top-4 left-4 text-[9px] font-mono text-signal">
+        <div className="absolute top-4 left-4 font-mono text-[9px] text-signal">
           ULTRAWIDE_OUTPUT
         </div>
       </AspectRatio>

@@ -64,7 +64,7 @@ export const Basic: Story = {
   render: (args) => (
     <div className="w-[600px]">
       <Testimonial {...args} className="">
-        <div className="flex justify-between items-start mb-4">
+        <div className="mb-4 flex items-start justify-between">
           <Quote className="size-8 text-primary opacity-20" />
           <Badge variant="outline" size="xs">
             CLIENT_REVIEW
@@ -98,24 +98,24 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[600px] p-12 bg-background rounded-card border border-signal/10">
+    <div className="w-[600px] rounded-card border border-signal/10 bg-background p-12">
       <Testimonial {...args} className="border-signal/20 shadow-none">
-        <div className="flex justify-between items-center mb-6">
-          <Activity className="size-5 text-signal animate-pulse" />
-          <span className="font-mono text-[9px] text-signal uppercase tracking-[0.4em]">
+        <div className="mb-6 flex items-center justify-between">
+          <Activity className="size-5 animate-pulse text-signal" />
+          <span className="font-mono text-[9px] tracking-[0.4em] text-signal uppercase">
             SOURCE: EXTERNAL_VALIDATOR
           </span>
         </div>
-        <TestimonialQuote className="font-mono italic text-signal leading-relaxed text-sm">
+        <TestimonialQuote className="font-mono text-sm leading-relaxed text-signal italic">
           "PROTOCOL_SUCCESS: Integration with the AAZUCENA_OS core was seamless. Performance
           benchmarks exceeded all previous iterations across US_EAST sectors."
         </TestimonialQuote>
         <TestimonialFooter>
           <TestimonialAuthor className="font-mono">
-            <TestimonialName className="text-signal uppercase tracking-tighter">
+            <TestimonialName className="tracking-tighter text-signal uppercase">
               UNIT_0x7F42
             </TestimonialName>
-            <TestimonialTitle className="text-signal uppercase text-[10px]">
+            <TestimonialTitle className="text-[10px] text-signal uppercase">
               Security_Enclave_V4
             </TestimonialTitle>
           </TestimonialAuthor>
@@ -134,22 +134,22 @@ export const GlassAtmospheric: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-40 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-40">
       <div className="absolute inset-0 bg-scrim" />
-      <div className="w-[500px] relative z-10">
+      <div className="relative z-10 w-[500px]">
         <Testimonial {...args} className="border-rule text-foreground">
-          <TestimonialQuote className="text-foreground text-lg font-medium tracking-tight">
+          <TestimonialQuote className="text-lg font-medium tracking-tight text-foreground">
             "The crystal-clear interface and responsiveness of the glass-mode components are
             world-class. A paradigm shift in high-fidelity application architecture."
           </TestimonialQuote>
-          <TestimonialFooter className="pt-8 border-t border-rule">
+          <TestimonialFooter className="border-t border-rule pt-8">
             <TestimonialAuthor>
               <TestimonialName className="text-foreground">Sarah Connor</TestimonialName>
-              <TestimonialTitle className="text-muted-foreground font-bold uppercase tracking-widest text-[10px]">
+              <TestimonialTitle className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
                 Lead_UX_Unit
               </TestimonialTitle>
             </TestimonialAuthor>
-            <TestimonialAvatar variant="glass" className="bg-state border-rule">
+            <TestimonialAvatar variant="glass" className="border-rule bg-state">
               SC
             </TestimonialAvatar>
           </TestimonialFooter>

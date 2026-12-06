@@ -76,7 +76,7 @@ export const SemanticStates: Story = {
       <Toaster />
       <Button
         variant="outline"
-        className="border-success/20 hover:bg-success/5 text-success"
+        className="border-success/20 text-success hover:bg-success/5"
         onClick={() =>
           toast.success('Uplink_Established', {
             icon: <CheckCircle className="size-4" />,
@@ -89,7 +89,7 @@ export const SemanticStates: Story = {
 
       <Button
         variant="outline"
-        className="border-alert/20 hover:bg-alert/5 text-alert"
+        className="border-alert/20 text-alert hover:bg-alert/5"
         onClick={() =>
           toast.error('Auth_Sequence_Failed', {
             icon: <DangerCircle className="size-4" />,
@@ -127,7 +127,7 @@ export const TechnicalTelemetry: Story = {
         variant="cyber"
         onClick={() =>
           toast('INGESTION_TRACE_ACTIVE', {
-            icon: <Activity className="size-4 text-signal animate-pulse" />,
+            icon: <Activity className="size-4 animate-pulse text-signal" />,
             description: 'Monitoring packet flow from continental sectors...',
             className: 'font-mono italic',
           })

@@ -135,7 +135,7 @@ export const Glass: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-8 rounded-card">
+    <div className="rounded-card p-8">
       <Badge {...args}>IMMERSIVE_TAG</Badge>
     </div>
   ),

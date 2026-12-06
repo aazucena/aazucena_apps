@@ -107,17 +107,17 @@ export const GlassSegments: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <ButtonGroup {...args}>
-        <Button variant="ghost" className="text-foreground hover:bg-state px-6">
+        <Button variant="ghost" className="px-6 text-foreground hover:bg-state">
           ANALYTICS
         </Button>
         <ButtonGroupSeparator className="bg-state" />
-        <Button variant="ghost" className="text-foreground hover:bg-state px-6">
+        <Button variant="ghost" className="px-6 text-foreground hover:bg-state">
           TRAJECTORY
         </Button>
         <ButtonGroupSeparator className="bg-state" />
-        <Button variant="ghost" className="text-foreground hover:bg-state px-6">
+        <Button variant="ghost" className="px-6 text-foreground hover:bg-state">
           INTEL
         </Button>
       </ButtonGroup>
@@ -133,7 +133,7 @@ export const ActionPair: Story = {
     variant: 'actions',
   },
   render: (args) => (
-    <div className="w-[600px] border border-dashed p-12 rounded-card">
+    <div className="w-[600px] rounded-card border border-dashed p-12">
       <ButtonGroup {...args}>
         <ButtonGroupItem variant="cta">INITIATE_SEQUENCE</ButtonGroupItem>
         <ButtonGroupItem variant="outline">ABORT_PROTOCOL</ButtonGroupItem>

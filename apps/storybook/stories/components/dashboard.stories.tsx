@@ -92,8 +92,8 @@ export const BasicCard: Story = {
         </DashboardActions>
       </DashboardHeader>
       <DashboardBody>
-        <div className="h-48 flex items-center justify-center border-2 border-dashed border-current/10 rounded-card text-muted-foreground bg-muted/5">
-          <span className="font-black text-xs uppercase tracking-widest">Visualization_Stage</span>
+        <div className="flex h-48 items-center justify-center rounded-card border-2 border-dashed border-current/10 bg-muted/5 text-muted-foreground">
+          <span className="text-xs font-black tracking-widest uppercase">Visualization_Stage</span>
         </div>
       </DashboardBody>
     </DashboardCard>
@@ -112,7 +112,7 @@ export const PageIdentity: Story = {
       <PageSubtitle variant="cyber">
         Real-time ingestion monitor // Node status: OPERATIONAL
       </PageSubtitle>
-      <div className="flex gap-4 mt-8">
+      <div className="mt-8 flex gap-4">
         <Badge variant="cyber" animated>
           UPLINK_LIVE
         </Badge>
@@ -142,18 +142,18 @@ export const CyberTerminal: Story = {
         </DashboardTitle>
         <DashboardStatus className="text-signal">SYSTEM_OPERATIONAL</DashboardStatus>
       </DashboardHeader>
-      <DashboardBody className="font-mono text-[10px] space-y-3 bg-panel">
-        <div className="flex justify-between items-center border-b border-rule pb-2">
+      <DashboardBody className="space-y-3 bg-panel font-mono text-[10px]">
+        <div className="flex items-center justify-between border-b border-rule pb-2">
           <span className="text-muted-foreground uppercase">Ingestion_Buffer</span>
-          <span className="text-success font-bold">0ms</span>
+          <span className="font-bold text-success">0ms</span>
         </div>
-        <div className="flex justify-between items-center border-b border-rule pb-2">
+        <div className="flex items-center justify-between border-b border-rule pb-2">
           <span className="text-muted-foreground uppercase">Kernel_Pulse</span>
-          <span className="text-signal font-bold">STABLE</span>
+          <span className="font-bold text-signal">STABLE</span>
         </div>
-        <div className="flex justify-between items-center">
+        <div className="flex items-center justify-between">
           <span className="text-muted-foreground uppercase">Signal_Lock</span>
-          <span className="text-primary font-bold">TRUE</span>
+          <span className="font-bold text-primary">TRUE</span>
         </div>
       </DashboardBody>
     </DashboardCard>
@@ -168,11 +168,11 @@ export const GlassMonitor: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <DashboardCard {...args} className="w-[500px]">
         <DashboardHeader className="border-rule">
           <DashboardTitle className="text-foreground">
-            <IconBox className="bg-state border-rule text-foreground">
+            <IconBox className="border-rule bg-state text-foreground">
               <Zap size={16} />
             </IconBox>
             Energy_Distribution
@@ -180,16 +180,16 @@ export const GlassMonitor: Story = {
           <DashboardStatus className="text-muted-foreground">Real_Time</DashboardStatus>
         </DashboardHeader>
         <DashboardBody>
-          <div className="h-32 flex items-end gap-1 mb-6">
+          <div className="mb-6 flex h-32 items-end gap-1">
             {[40, 70, 45, 90, 65, 80, 30, 50, 85, 60, 40, 75].map((h, i) => (
               <div
                 key={i}
-                className="flex-1 bg-panel-raised rounded-t-sm hover:bg-panel-raised transition-colors"
+                className="flex-1 rounded-t-sm bg-panel-raised transition-colors hover:bg-panel-raised"
                 style={{ height: `${h}%` }}
               />
             ))}
           </div>
-          <p className="text-[10px] font-mono text-muted-foreground text-center uppercase tracking-widest italic">
+          <p className="text-center font-mono text-[10px] tracking-widest text-muted-foreground uppercase italic">
             Peak_Usage_Window: 14:00 - 16:00
           </p>
         </DashboardBody>

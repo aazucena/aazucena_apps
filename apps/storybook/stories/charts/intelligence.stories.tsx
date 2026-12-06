@@ -110,7 +110,7 @@ export const NodeFailed: StoryObj<typeof NeuralNode> = {
 
 export const NodeStates: StoryObj<typeof NeuralNode> = {
   render: () => (
-    <div className="flex items-center justify-center gap-8 p-8 flex-wrap">
+    <div className="flex flex-wrap items-center justify-center gap-8 p-8">
       <NeuralNode type="analyze_intent" label="Default" />
       <NeuralNode type="retrieve_knowledge" label="Active" isActive />
       <NeuralNode type="expert_dispatcher" label="Completed" isCompleted />

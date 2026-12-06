@@ -76,11 +76,11 @@ export const Cyber: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="flex items-center gap-3 p-6 bg-background rounded-card border border-rule">
+    <div className="flex items-center gap-3 rounded-card border border-rule bg-background p-6">
       <Checkbox {...args} id="cyber-lock" />
       <Label
         htmlFor="cyber-lock"
-        className="font-mono text-signal cursor-pointer tracking-widest text-[10px]"
+        className="cursor-pointer font-mono text-[10px] tracking-widest text-signal"
       >
         ENCRYPT_PAYLOAD_VOLUME
       </Label>
@@ -111,32 +111,32 @@ export const Disabled: Story = {
  */
 export const Checklist: Story = {
   render: () => (
-    <div className="space-y-4 w-64 p-6 border rounded-card bg-muted/5">
-      <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground mb-4">
+    <div className="w-64 space-y-4 rounded-card border bg-muted/5 p-6">
+      <h4 className="mb-4 text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase">
         MODULE_SUBSCRIPTION
       </h4>
-      <div className="flex items-center justify-between group">
+      <div className="group flex items-center justify-between">
         <Label
           htmlFor="c1"
-          className="text-xs cursor-pointer group-hover:text-primary transition-colors"
+          className="cursor-pointer text-xs transition-colors group-hover:text-primary"
         >
           Telemetry_Core
         </Label>
         <Checkbox id="c1" defaultChecked />
       </div>
-      <div className="flex items-center justify-between group">
+      <div className="group flex items-center justify-between">
         <Label
           htmlFor="c2"
-          className="text-xs cursor-pointer group-hover:text-primary transition-colors"
+          className="cursor-pointer text-xs transition-colors group-hover:text-primary"
         >
           AI_Orchestrator
         </Label>
         <Checkbox id="c2" />
       </div>
-      <div className="flex items-center justify-between group">
+      <div className="group flex items-center justify-between">
         <Label
           htmlFor="c3"
-          className="text-xs cursor-pointer group-hover:text-primary transition-colors"
+          className="cursor-pointer text-xs transition-colors group-hover:text-primary"
         >
           Edge_Ingestion
         </Label>

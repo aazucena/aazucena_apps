@@ -120,7 +120,7 @@ export const WithDetails: Story = {
           A critical patch has been released to address zero-day vulnerabilities in the
           authentication layer.
         </p>
-        <ul className="list-disc list-inside">
+        <ul className="list-inside list-disc">
           <li>Patch ID: Auth-99</li>
           <li>Severity: Critical</li>
           <li>Action: Immediate reboot required</li>

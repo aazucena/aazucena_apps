@@ -64,14 +64,14 @@ const ListItem = React.forwardRef<
         <a
           ref={ref}
           className={cn(
-            'block select-none space-y-1 rounded-card p-4 leading-none no-underline outline-none transition-all hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground group/item',
+            'group/item block space-y-1 rounded-card p-4 leading-none no-underline transition-all outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground',
             className,
           )}
           {...props}
         >
-          <div className="flex items-center gap-3 mb-1">
+          <div className="mb-1 flex items-center gap-3">
             {icon && (
-              <div className="text-primary opacity-40 group-hover/item:opacity-100 transition-opacity">
+              <div className="text-primary opacity-40 transition-opacity group-hover/item:opacity-100">
                 {icon}
               </div>
             )}
@@ -103,10 +103,10 @@ export const Basic: Story = {
               <li className="row-span-3">
                 <NavigationMenuLink asChild>
                   <a
-                    className="flex h-full w-full select-none flex-col justify-end rounded-card p-8 no-underline outline-none border border-primary/10"
+                    className="flex h-full w-full flex-col justify-end rounded-card border border-primary/10 p-8 no-underline outline-none select-none"
                     href="/"
                   >
-                    <Activity className="size-10 text-primary mb-4" />
+                    <Activity className="mb-4 size-10 text-primary" />
                     <div className="mb-2 text-xl font-black tracking-tighter uppercase">
                       aazucena/ui
                     </div>
@@ -154,7 +154,7 @@ export const CyberTerminal: Story = {
             // TERMINAL
           </NavigationMenuTrigger>
           <NavigationMenuContent variant="cyber">
-            <ul className="grid w-[400px] gap-3 p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px] bg-background border border-signal/20 rounded-card">
+            <ul className="grid w-[400px] gap-3 rounded-card border border-signal/20 bg-background p-4 md:w-[500px] md:grid-cols-2 lg:w-[600px]">
               <ListItem
                 href="#"
                 title="SCAN_GEO"
@@ -205,19 +205,19 @@ export const CyberTerminal: Story = {
  */
 export const GlassAtmospheric: Story = {
   render: () => (
-    <div className="p-40 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-40">
       <NavigationMenu className="relative z-10">
-        <NavigationMenuList className="bg-state border border-rule rounded-control px-4 py-1.5">
+        <NavigationMenuList className="rounded-control border border-rule bg-state px-4 py-1.5">
           <NavigationMenuItem>
-            <NavigationMenuTrigger className="bg-transparent hover:bg-state text-foreground font-black uppercase tracking-widest text-[10px]">
+            <NavigationMenuTrigger className="bg-transparent text-[10px] font-black tracking-widest text-foreground uppercase hover:bg-state">
               Environment
             </NavigationMenuTrigger>
             <NavigationMenuContent variant="glass">
-              <ul className="grid w-[400px] gap-3 p-6 bg-state border border-rule rounded-card text-foreground">
-                <ListItem href="#" title="Atmosphere" className="hover:bg-state text-foreground">
+              <ul className="grid w-[400px] gap-3 rounded-card border border-rule bg-state p-6 text-foreground">
+                <ListItem href="#" title="Atmosphere" className="text-foreground hover:bg-state">
                   Troposphere to Exosphere phases.
                 </ListItem>
-                <ListItem href="#" title="Telemetry" className="hover:bg-state text-foreground">
+                <ListItem href="#" title="Telemetry" className="text-foreground hover:bg-state">
                   Real-time environmental metrics.
                 </ListItem>
               </ul>
@@ -227,12 +227,12 @@ export const GlassAtmospheric: Story = {
             <NavigationMenuLink
               className={cn(
                 navigationMenuTriggerStyle(),
-                'bg-transparent hover:bg-state text-foreground font-black uppercase tracking-widest text-[10px]',
+                'bg-transparent text-[10px] font-black tracking-widest text-foreground uppercase hover:bg-state',
               )}
               href="#"
             >
               Status
-              <div className="ml-2 size-1.5 rounded-full bg-success animate-pulse" />
+              <div className="ml-2 size-1.5 animate-pulse rounded-full bg-success" />
             </NavigationMenuLink>
           </NavigationMenuItem>
         </NavigationMenuList>

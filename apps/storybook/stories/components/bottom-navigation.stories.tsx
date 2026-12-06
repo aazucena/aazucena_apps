@@ -196,7 +196,7 @@ export const Sizes: Story = {
     <div className="space-y-8">
       {(['sm', 'md', 'lg'] as const).map((s) => (
         <div key={s}>
-          <p className="mb-1 text-xs font-mono text-muted-foreground">size=&quot;{s}&quot;</p>
+          <p className="mb-1 font-mono text-xs text-muted-foreground">size=&quot;{s}&quot;</p>
           <div className="relative h-24 overflow-hidden rounded-card border bg-background">
             <BottomNavigation size={s}>
               <BottomNavigationItem icon={<HomeIcon />} label="Home" active />

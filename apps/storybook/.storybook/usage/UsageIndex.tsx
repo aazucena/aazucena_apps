@@ -27,9 +27,9 @@ export function UsageIndex() {
           ['Used by both apps', inBoth],
           ['Catalog only', unused.length],
         ].map(([label, n]) => (
-          <div key={label} className="bg-panel rounded-card p-panel">
+          <div key={label} className="rounded-card bg-panel p-panel">
             <p className="micro-label text-muted-foreground">{label}</p>
-            <p className="text-foreground text-3xl font-light">{n}</p>
+            <p className="text-3xl font-light text-foreground">{n}</p>
           </div>
         ))}
       </div>
@@ -37,19 +37,19 @@ export function UsageIndex() {
       <div className="overflow-x-auto">
         {/* Docs CSS makes tables display:block (so they scroll on phones); restore the table box */}
         <table className="w-full text-left text-sm" style={{ display: 'table' }}>
-          <caption className="text-muted-foreground mb-2 text-left text-sm">
+          <caption className="mb-2 text-left text-sm text-muted-foreground">
             App files importing each module, from a scan of the apps' source when Storybook starts.
           </caption>
           <thead>
-            <tr className="border-rule border-b">
-              <th scope="col" className="micro-label text-muted-foreground py-2 pr-4 font-normal">
+            <tr className="border-b border-rule">
+              <th scope="col" className="py-2 pr-4 micro-label font-normal text-muted-foreground">
                 Module
               </th>
               {APPS.map((app) => (
                 <th
                   key={app}
                   scope="col"
-                  className="micro-label text-muted-foreground py-2 pr-4 font-normal"
+                  className="py-2 pr-4 micro-label font-normal text-muted-foreground"
                 >
                   {app}
                 </th>
@@ -58,14 +58,14 @@ export function UsageIndex() {
           </thead>
           <tbody>
             {used.map((m) => (
-              <tr key={m.key} className="border-rule border-b">
+              <tr key={m.key} className="border-b border-rule">
                 <th scope="row" className="py-2 pr-4 font-normal">
-                  <code className="text-foreground font-mono text-xs">{m.key}</code>
+                  <code className="font-mono text-xs text-foreground">{m.key}</code>
                 </th>
                 {APPS.map((app) => (
                   <td
                     key={app}
-                    className="text-foreground py-2 pr-4 font-mono text-xs tabular-nums"
+                    className="py-2 pr-4 font-mono text-xs text-foreground tabular-nums"
                   >
                     {count(m, app) || <span className="text-muted-foreground">·</span>}
                   </td>
@@ -77,10 +77,10 @@ export function UsageIndex() {
       </div>
 
       <details>
-        <summary className="text-foreground cursor-pointer text-sm">
+        <summary className="cursor-pointer text-sm text-foreground">
           {unused.length} modules no app imports yet
         </summary>
-        <p className="text-muted-foreground mt-2 font-mono text-xs leading-relaxed">
+        <p className="mt-2 font-mono text-xs leading-relaxed text-muted-foreground">
           {unused.map((m) => m.key).join(' · ')}
         </p>
       </details>

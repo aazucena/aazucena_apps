@@ -85,15 +85,15 @@ export const Basic: Story = {
     direction: 'left',
   },
   render: (args) => (
-    <div className="w-[800px] border border-dashed rounded-card p-4 bg-muted/5">
+    <div className="w-[800px] rounded-card border border-dashed bg-muted/5 p-4">
       <InfiniteScroller {...args}>
         {techItems.map((item, i) => (
           <div
             key={i}
-            className="flex items-center gap-2 px-6 py-3 rounded-card border bg-card whitespace-nowrap"
+            className="flex items-center gap-2 rounded-card border bg-card px-6 py-3 whitespace-nowrap"
           >
             <item.icon className={cn('size-4', item.color)} />
-            <span className="text-xs font-black uppercase tracking-widest">{item.name}</span>
+            <span className="text-xs font-black tracking-widest uppercase">{item.name}</span>
           </div>
         ))}
       </InfiniteScroller>
@@ -110,7 +110,7 @@ export const FastTicker: Story = {
     variant: 'full',
   },
   render: (args) => (
-    <div className="w-full bg-background py-2 border-y border-rule">
+    <div className="w-full border-y border-rule bg-background py-2">
       <InfiniteScroller {...args}>
         {Array.from({ length: 10 }).map((_, i) => (
           <div
@@ -139,16 +139,16 @@ export const CardScroller: Story = {
     <div className="w-[1000px]">
       <InfiniteScroller {...args}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <Card key={i} variant="cyber" className="w-64 h-40 shrink-0">
-            <CardContent className="pt-6 flex flex-col justify-between h-full">
-              <p className="text-xs italic text-muted-foreground font-mono">
+          <Card key={i} variant="cyber" className="h-40 w-64 shrink-0">
+            <CardContent className="flex h-full flex-col justify-between pt-6">
+              <p className="font-mono text-xs text-muted-foreground italic">
                 "The neural telemetry engine is reporting optimal pulse intervals."
               </p>
-              <div className="flex justify-between items-center">
+              <div className="flex items-center justify-between">
                 <Badge variant="outline" size="xs">
                   AGENT_0{i + 1}
                 </Badge>
-                <div className="size-2 rounded-full bg-success animate-pulse" />
+                <div className="size-2 animate-pulse rounded-full bg-success" />
               </div>
             </CardContent>
           </Card>
@@ -167,13 +167,13 @@ export const GlassAtmosphere: Story = {
     speed: 'slow',
   },
   render: (args) => (
-    <div className="p-20 rounded-card w-[800px]">
+    <div className="w-[800px] rounded-card p-20">
       <InfiniteScroller {...args}>
         {['TROPOSPHERE', 'STRATOSPHERE', 'MESOSPHERE', 'THERMOSPHERE', 'EXOSPHERE'].map(
           (layer, i) => (
             <div
               key={i}
-              className="px-8 py-4 glass border-rule rounded-control text-foreground font-black text-xs tracking-[0.3em]"
+              className="rounded-control border-rule glass px-8 py-4 text-xs font-black tracking-[0.3em] text-foreground"
             >
               {layer}
             </div>

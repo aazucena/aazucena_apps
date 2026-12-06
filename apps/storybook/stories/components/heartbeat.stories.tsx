@@ -64,7 +64,7 @@ export const ServiceCard: Story = {
             </IconBox>
             <div className="flex flex-col">
               <span className="text-xs font-black tracking-widest uppercase">CLUSTER_MAIN_01</span>
-              <div className="flex items-center gap-2 mt-1">
+              <div className="mt-1 flex items-center gap-2">
                 <StatusDot state="nominal" pulse />
                 <StatusLabel variant="cyber" className="text-success">
                   CONNECTED
@@ -72,17 +72,17 @@ export const ServiceCard: Story = {
               </div>
             </div>
           </div>
-          <span className="font-mono text-[10px] font-bold text-muted-foreground uppercase tracking-tighter">
+          <span className="font-mono text-[10px] font-bold tracking-tighter text-muted-foreground uppercase">
             Latency: 12ms
           </span>
         </HeartbeatHeader>
 
         {/* Trend Mock */}
-        <div className="h-16 flex items-end gap-1 px-2 opacity-30">
+        <div className="flex h-16 items-end gap-1 px-2 opacity-30">
           {[...Array(24)].map((_, i) => (
             <div
               key={i}
-              className="flex-1 bg-primary rounded-t-sm"
+              className="flex-1 rounded-t-sm bg-primary"
               style={{ height: `${20 + Math.random() * 80}%` }}
             />
           ))}
@@ -112,14 +112,14 @@ export const DegradedState: Story = {
       <HeartbeatItem className="border-alert/20 bg-alert/5">
         <HeartbeatHeader>
           <div className="flex items-center gap-4">
-            <IconBox variant="cyber" size="md" className="border-alert/20 text-alert bg-alert/10">
+            <IconBox variant="cyber" size="md" className="border-alert/20 bg-alert/10 text-alert">
               <Activity size={20} />
             </IconBox>
             <div className="flex flex-col">
-              <span className="text-xs font-black tracking-widest uppercase text-alert">
+              <span className="text-xs font-black tracking-widest text-alert uppercase">
                 INGESTION_RELAY
               </span>
-              <div className="flex items-center gap-2 mt-1">
+              <div className="mt-1 flex items-center gap-2">
                 <StatusDot state="warning" animated />
                 <StatusLabel variant="cyber" className="text-warning">
                   JITTER_DETECTED
@@ -132,11 +132,11 @@ export const DegradedState: Story = {
           </span>
         </HeartbeatHeader>
 
-        <div className="h-16 flex items-end gap-1 px-2 opacity-20">
+        <div className="flex h-16 items-end gap-1 px-2 opacity-20">
           {[...Array(24)].map((_, i) => (
             <div
               key={i}
-              className="flex-1 bg-alert rounded-t-sm"
+              className="flex-1 rounded-t-sm bg-alert"
               style={{ height: `${Math.random() * 100}%` }}
             />
           ))}
@@ -162,9 +162,9 @@ export const DegradedState: Story = {
  */
 export const IndicatorGallery: Story = {
   render: () => (
-    <div className="p-12 border rounded-card bg-card space-y-12 w-[500px]">
+    <div className="w-[500px] space-y-12 rounded-card border bg-card p-12">
       <div className="space-y-4">
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground text-center">
+        <p className="text-center text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
           SYSTEM_SIGNALS
         </p>
         <div className="flex justify-center gap-12">
@@ -172,7 +172,7 @@ export const IndicatorGallery: Story = {
             <StatusDot state="nominal" pulse />
             <StatusLabel variant="bright">OPERATIONAL</StatusLabel>
           </Status>
-          <Status variant="pill" className="px-4 py-1.5 border-alert/20 bg-alert/5">
+          <Status variant="pill" className="border-alert/20 bg-alert/5 px-4 py-1.5">
             <StatusDot state="critical" animated />
             <StatusLabel variant="bright" className="text-alert">
               OFFLINE
@@ -182,7 +182,7 @@ export const IndicatorGallery: Story = {
       </div>
 
       <div className="space-y-4">
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground text-center">
+        <p className="text-center text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
           AGENT_STATUS
         </p>
         <div className="flex justify-center gap-12">

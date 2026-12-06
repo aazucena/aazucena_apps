@@ -76,7 +76,7 @@ const SpeechInputDemo = (args: Story['args']) => {
     args?.onResult?.(text);
   };
   return (
-    <div className="flex flex-col gap-4 w-96">
+    <div className="flex w-96 flex-col gap-4">
       <Toaster />
       <SpeechInput {...args} onResult={handleResult} />
       {lastResult && (

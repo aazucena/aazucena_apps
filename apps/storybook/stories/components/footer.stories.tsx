@@ -74,7 +74,7 @@ export const Basic: Story = {
         <FooterGrid>
           <FooterSection>
             <Logo size="lg" />
-            <p className="text-sm text-muted-foreground max-w-xs leading-relaxed mt-4">
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-muted-foreground">
               Engineering Intelligence Unit. Built for the future of decentralized computing and
               high-fidelity interfaces.
             </p>
@@ -124,23 +124,23 @@ export const Basic: Story = {
 
         <FooterBottom>
           <div className="flex flex-col gap-2">
-            <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs font-black tracking-widest text-muted-foreground uppercase">
               © 2026 AAZUCENA_LABS
             </span>
-            <span className="text-[9px] font-mono text-muted-foreground">
+            <span className="font-mono text-[9px] text-muted-foreground">
               BUILD_UUID: 0x7F42_ACTIVE
             </span>
           </div>
           <div className="flex items-center gap-6">
             <div className="flex items-center gap-2">
-              <Activity size={12} className="text-success animate-pulse" />
-              <span className="text-[10px] font-black uppercase tracking-widest text-success">
+              <Activity size={12} className="animate-pulse text-success" />
+              <span className="text-[10px] font-black tracking-widest text-success uppercase">
                 System_Operational
               </span>
             </div>
             <FooterTechStack>
               <Globe size={14} className="opacity-40" />
-              <span className="text-[9px] font-bold text-muted-foreground uppercase tracking-tighter">
+              <span className="text-[9px] font-bold tracking-tighter text-muted-foreground uppercase">
                 Distributed_Edge_Network
               </span>
             </FooterTechStack>
@@ -163,10 +163,10 @@ export const CyberTerminal: Story = {
       <FooterContent>
         <FooterGrid>
           <FooterSection className="col-span-2">
-            <h2 className="text-3xl font-black tracking-tighter uppercase mb-4 italic text-signal">
+            <h2 className="mb-4 text-3xl font-black tracking-tighter text-signal uppercase italic">
               // AAZUCENA_LYTICS
             </h2>
-            <p className="font-mono text-xs text-signal max-w-md">
+            <p className="max-w-md font-mono text-xs text-signal">
               CENTRAL_INTELLIGENCE_UPLINK_ESTABLISHED
               <br />
               NODES_SYNCED: 14,204 // ENCRYPTION: AES_256_GCM
@@ -175,13 +175,13 @@ export const CyberTerminal: Story = {
           <FooterSection>
             <FooterHeader className="text-signal">QUICK_COMMANDS</FooterHeader>
             <FooterNav>
-              <FooterLink href="#" className="font-mono text-signal hover:text-signal italic">
+              <FooterLink href="#" className="font-mono text-signal italic hover:text-signal">
                 {'>'} INIT_SYNC
               </FooterLink>
-              <FooterLink href="#" className="font-mono text-signal hover:text-signal italic">
+              <FooterLink href="#" className="font-mono text-signal italic hover:text-signal">
                 {'>'} FLUSH_BUFFER
               </FooterLink>
-              <FooterLink href="#" className="font-mono text-signal hover:text-signal italic">
+              <FooterLink href="#" className="font-mono text-signal italic hover:text-signal">
                 {'>'} REBOOT_NODE
               </FooterLink>
             </FooterNav>
@@ -189,10 +189,10 @@ export const CyberTerminal: Story = {
           <FooterSection>
             <FooterHeader className="text-signal">SECURITY</FooterHeader>
             <FooterNav>
-              <FooterLink href="#" className="font-mono text-signal hover:text-signal italic">
+              <FooterLink href="#" className="font-mono text-signal italic hover:text-signal">
                 {'>'} AUTH_TRACE
               </FooterLink>
-              <FooterLink href="#" className="font-mono text-signal hover:text-signal italic">
+              <FooterLink href="#" className="font-mono text-signal italic hover:text-signal">
                 {'>'} FIREWALL_LOGS
               </FooterLink>
             </FooterNav>
@@ -217,16 +217,16 @@ export const GlassAtmospheric: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-10 pt-40 rounded-t-card overflow-hidden relative">
+    <div className="relative overflow-hidden rounded-t-card p-10 pt-40">
       <div className="absolute inset-0 bg-scrim" />
-      <Footer {...args} className="border-rule relative z-10 bg-transparent border-none">
+      <Footer {...args} className="relative z-10 border-none border-rule bg-transparent">
         <FooterContent className="pt-0">
           <FooterGrid>
             <FooterSection>
-              <h3 className="text-foreground text-xl font-black uppercase tracking-tighter">
+              <h3 className="text-xl font-black tracking-tighter text-foreground uppercase">
                 Crystal_Layer
               </h3>
-              <p className="text-muted-foreground text-xs">Distributed cloud infrastructure</p>
+              <p className="text-xs text-muted-foreground">Distributed cloud infrastructure</p>
             </FooterSection>
             <FooterSection>
               <FooterHeader className="text-muted-foreground">Regions</FooterHeader>
@@ -244,10 +244,10 @@ export const GlassAtmospheric: Story = {
             </FooterSection>
           </FooterGrid>
           <FooterBottom className="border-rule">
-            <span className="text-muted-foreground text-[9px] font-bold uppercase tracking-widest">
+            <span className="text-[9px] font-bold tracking-widest text-muted-foreground uppercase">
               Atmospheric_Unit // 2026
             </span>
-            <div className="flex items-center gap-4 text-muted-foreground font-mono text-[9px]">
+            <div className="flex items-center gap-4 font-mono text-[9px] text-muted-foreground">
               <span>STATUS: NOMINAL</span>
               <div className="size-1.5 rounded-full bg-success" />
             </div>

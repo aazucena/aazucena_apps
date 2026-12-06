@@ -70,7 +70,7 @@ export const MultiSelect: Story = {
   },
   render: (args) => (
     <div className="flex flex-col items-center gap-4">
-      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+      <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
         View_Filters
       </p>
       <ToggleGroup {...args}>
@@ -97,29 +97,29 @@ export const CyberTerminal: Story = {
     variant: 'outline',
   },
   render: (args) => (
-    <div className="p-10 bg-background border border-signal/10 rounded-card flex flex-col items-center gap-8">
+    <div className="flex flex-col items-center gap-8 rounded-card border border-signal/10 bg-background p-10">
       <div className="flex items-center gap-3">
-        <Database size={16} className="text-signal animate-pulse" />
-        <span className="font-mono text-xs text-signal uppercase tracking-tighter italic">
+        <Database size={16} className="animate-pulse text-signal" />
+        <span className="font-mono text-xs tracking-tighter text-signal uppercase italic">
           // SELECT_ACTIVE_SECTOR
         </span>
       </div>
       <ToggleGroup {...args} className="gap-2">
         <ToggleGroupItem
           value="s1"
-          className="h-12 w-16 border-signal/30 text-signal data-[state=on]:bg-signal/20 data-[state=on]:text-signal data-[state=on]:border-signal"
+          className="h-12 w-16 border-signal/30 text-signal data-[state=on]:border-signal data-[state=on]:bg-signal/20 data-[state=on]:text-signal"
         >
           0x7F
         </ToggleGroupItem>
         <ToggleGroupItem
           value="s2"
-          className="h-12 w-16 border-signal/30 text-signal data-[state=on]:bg-signal/20 data-[state=on]:text-signal data-[state=on]:border-signal"
+          className="h-12 w-16 border-signal/30 text-signal data-[state=on]:border-signal data-[state=on]:bg-signal/20 data-[state=on]:text-signal"
         >
           0x1A
         </ToggleGroupItem>
         <ToggleGroupItem
           value="s3"
-          className="h-12 w-16 border-signal/30 text-signal data-[state=on]:bg-signal/20 data-[state=on]:text-signal data-[state=on]:border-signal"
+          className="h-12 w-16 border-signal/30 text-signal data-[state=on]:border-signal data-[state=on]:bg-signal/20 data-[state=on]:text-signal"
         >
           0x9C
         </ToggleGroupItem>
@@ -137,7 +137,7 @@ export const TypographyTools: Story = {
     variant: 'outline',
   },
   render: () => (
-    <ToggleGroup type="multiple" variant="outline" className="border p-1 rounded-card bg-card">
+    <ToggleGroup type="multiple" variant="outline" className="rounded-card border bg-card p-1">
       <ToggleGroupItem value="bold" aria-label="Toggle bold">
         <Bold />
       </ToggleGroupItem>
@@ -167,7 +167,7 @@ export const Sizes: Story = {
           <ToggleGroupItem value="2">2</ToggleGroupItem>
           <ToggleGroupItem value="3">3</ToggleGroupItem>
         </ToggleGroup>
-        <p className="text-[9px] font-mono text-muted-foreground uppercase">SM</p>
+        <p className="font-mono text-[9px] text-muted-foreground uppercase">SM</p>
       </div>
       <div className="flex flex-col items-center gap-3">
         <ToggleGroup type="single" size="default" variant="outline">
@@ -175,7 +175,7 @@ export const Sizes: Story = {
           <ToggleGroupItem value="2">2</ToggleGroupItem>
           <ToggleGroupItem value="3">3</ToggleGroupItem>
         </ToggleGroup>
-        <p className="text-[9px] font-mono text-muted-foreground uppercase">DEFAULT</p>
+        <p className="font-mono text-[9px] text-muted-foreground uppercase">DEFAULT</p>
       </div>
       <div className="flex flex-col items-center gap-3">
         <ToggleGroup type="single" size="lg" variant="outline">
@@ -183,7 +183,7 @@ export const Sizes: Story = {
           <ToggleGroupItem value="2">2</ToggleGroupItem>
           <ToggleGroupItem value="3">3</ToggleGroupItem>
         </ToggleGroup>
-        <p className="text-[9px] font-mono text-muted-foreground uppercase">LG</p>
+        <p className="font-mono text-[9px] text-muted-foreground uppercase">LG</p>
       </div>
     </div>
   ),

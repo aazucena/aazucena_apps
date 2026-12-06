@@ -186,7 +186,7 @@ function ChoroplethDemo() {
 
   if (error) {
     return (
-      <div className="flex items-center justify-center h-[500px] text-muted-foreground text-sm">
+      <div className="flex h-[500px] items-center justify-center text-sm text-muted-foreground">
         {error}
       </div>
     );
@@ -194,7 +194,7 @@ function ChoroplethDemo() {
 
   if (!geoJson) {
     return (
-      <div className="flex items-center justify-center h-[500px] text-muted-foreground text-sm">
+      <div className="flex h-[500px] items-center justify-center text-sm text-muted-foreground">
         Loading world map...
       </div>
     );

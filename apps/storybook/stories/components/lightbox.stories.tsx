@@ -146,7 +146,7 @@ export const Glass: Story = {
     variant: 'glass',
   },
   render: () => (
-    <div className="p-16 rounded-card">
+    <div className="rounded-card p-16">
       <LightboxWithTrigger variant="glass" images={sampleImages.slice(0, 4)} />
     </div>
   ),
@@ -161,7 +161,7 @@ export const Cyber: Story = {
     variant: 'cyber',
   },
   render: () => (
-    <div className="p-16 rounded-card bg-background border border-signal/10">
+    <div className="rounded-card border border-signal/10 bg-background p-16">
       <LightboxWithTrigger variant="cyber" images={sampleImages.slice(0, 4)} />
     </div>
   ),

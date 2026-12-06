@@ -121,21 +121,21 @@ export const Cyber: Story = {
         <Button variant="cyber">NODE_OPERATIONS</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent variant="cyber" size="lg" className="font-mono">
-        <DropdownMenuLabel className="text-signal italic tracking-tighter uppercase">
+        <DropdownMenuLabel className="tracking-tighter text-signal uppercase italic">
           // SELECT_PROTOCOL
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-signal/20" />
-        <DropdownMenuItem className="focus:bg-signal/20 focus:text-signal gap-3">
+        <DropdownMenuItem className="gap-3 focus:bg-signal/20 focus:text-signal">
           <Globe className="size-4" />
           ESTABLISH_GLOBAL_LINK
         </DropdownMenuItem>
-        <DropdownMenuItem className="focus:bg-signal/20 focus:text-signal gap-3">
+        <DropdownMenuItem className="gap-3 focus:bg-signal/20 focus:text-signal">
           <Zap className="size-4" />
           INITIATE_PULSE_SYNC
         </DropdownMenuItem>
         <DropdownMenuSeparator className="bg-signal/20" />
         <DropdownMenuSub>
-          <DropdownMenuSubTrigger className="focus:bg-signal/20 focus:text-signal gap-3">
+          <DropdownMenuSubTrigger className="gap-3 focus:bg-signal/20 focus:text-signal">
             <Shield className="size-4" />
             ENCRYPTION_MODES
           </DropdownMenuSubTrigger>
@@ -164,12 +164,12 @@ export const GlassSelection: Story = {
     const [blur, setBlur] = useState(true);
 
     return (
-      <div className="p-20 rounded-card">
+      <div className="rounded-card p-20">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="glass"
-              className="bg-state text-foreground border-rule hover:bg-panel-raised rounded-control px-8"
+              className="rounded-control border-rule bg-state px-8 text-foreground hover:bg-panel-raised"
             >
               Environment_Config
             </Button>

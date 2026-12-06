@@ -104,12 +104,12 @@ export const LeaderboardTable: Story = {
                   <div
                     className={cn(
                       'size-2 rounded-full',
-                      signal.load > 80 ? 'bg-warning animate-pulse' : 'bg-success',
+                      signal.load > 80 ? 'animate-pulse bg-warning' : 'bg-success',
                     )}
                   />
                   <div>
-                    <div className="font-bold text-xs uppercase">{signal.name}</div>
-                    <div className="text-[9px] text-muted-foreground font-mono italic">
+                    <div className="text-xs font-bold uppercase">{signal.name}</div>
+                    <div className="font-mono text-[9px] text-muted-foreground italic">
                       STATE: {signal.status}
                     </div>
                   </div>
@@ -134,11 +134,11 @@ export const CyberGrid: Story = {
   render: () => (
     <div className="w-[850px] space-y-8">
       <div className="flex flex-col px-2">
-        <div className="flex items-center gap-3 mb-6">
+        <div className="mb-6 flex items-center gap-3">
           <IconBox variant="cyber" size="sm">
             <Activity size={14} />
           </IconBox>
-          <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-signal">
+          <h3 className="text-[10px] font-black tracking-[0.3em] text-signal uppercase">
             GEO_DISTRIBUTION_PROTOCOLS
           </h3>
         </div>
@@ -185,7 +185,7 @@ export const GlassDisplay: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <DataList {...args} className="w-[600px] border-rule">
         <DataListHeader className="border-rule bg-state">
           <DataListTitle className="text-foreground">Active_Trajectories</DataListTitle>
@@ -193,13 +193,13 @@ export const GlassDisplay: Story = {
             Prediction_Engine_v4
           </DataListSubtitle>
         </DataListHeader>
-        <div className="p-8 space-y-6">
-          <div className="flex justify-between items-center text-foreground/80">
-            <span className="text-[10px] font-black uppercase tracking-widest">Inference_Load</span>
+        <div className="space-y-6 p-8">
+          <div className="flex items-center justify-between text-foreground/80">
+            <span className="text-[10px] font-black tracking-widest uppercase">Inference_Load</span>
             <DataListProgress value={65} label="65%" className="text-foreground" />
           </div>
-          <div className="flex justify-between items-center text-foreground/80">
-            <span className="text-[10px] font-black uppercase tracking-widest">
+          <div className="flex items-center justify-between text-foreground/80">
+            <span className="text-[10px] font-black tracking-widest uppercase">
               Network_Stability
             </span>
             <DataListProgress value={98} label="98%" className="text-foreground" />
@@ -216,7 +216,7 @@ const IconBox = ({ children, variant, size }: any) => (
   <div
     className={cn(
       'flex items-center justify-center rounded-control border',
-      variant === 'cyber' ? 'bg-signal/10 border-signal/20 text-signal' : 'bg-muted border-border',
+      variant === 'cyber' ? 'border-signal/20 bg-signal/10 text-signal' : 'border-border bg-muted',
       size === 'sm' ? 'size-8' : 'size-10',
     )}
   >

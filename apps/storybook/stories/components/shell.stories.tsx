@@ -63,45 +63,45 @@ export const BasicDashboard: Story = {
   },
   render: (args) => (
     <Shell {...args}>
-      <ShellSidebar className="w-72 bg-card border-r border-border p-8">
+      <ShellSidebar className="w-72 border-r border-border bg-card p-8">
         <div className="mb-16">
           <Logo size="lg" />
         </div>
         <nav className="space-y-3">
           <Button
             variant="ghost"
-            className="w-full justify-start h-12 rounded-card gap-4 bg-accent/50"
+            className="h-12 w-full justify-start gap-4 rounded-card bg-accent/50"
           >
             <Layout size={20} /> <span className="font-bold tracking-tight">Overview</span>
           </Button>
           <Button
             variant="ghost"
-            className="w-full justify-start h-12 rounded-card gap-4 opacity-60"
+            className="h-12 w-full justify-start gap-4 rounded-card opacity-60"
           >
             <Activity size={20} /> <span className="font-bold tracking-tight">Analytics</span>
           </Button>
           <Button
             variant="ghost"
-            className="w-full justify-start h-12 rounded-card gap-4 opacity-60"
+            className="h-12 w-full justify-start gap-4 rounded-card opacity-60"
           >
             <Database size={20} /> <span className="font-bold tracking-tight">Node_Registry</span>
           </Button>
         </nav>
-        <div className="mt-auto pt-8 border-t">
-          <div className="flex items-center gap-4 mb-8 px-2">
+        <div className="mt-auto border-t pt-8">
+          <div className="mb-8 flex items-center gap-4 px-2">
             <Avatar className="size-10">
               <AvatarFallback>AA</AvatarFallback>
             </Avatar>
             <div className="flex flex-col leading-none">
               <span className="text-sm font-bold">Aldrin_Azucena</span>
-              <span className="text-[10px] text-muted-foreground uppercase font-black">
+              <span className="text-[10px] font-black text-muted-foreground uppercase">
                 Level_01_Admin
               </span>
             </div>
           </div>
           <Button
             variant="outline"
-            className="w-full h-12 rounded-full font-black uppercase tracking-widest text-[10px]"
+            className="h-12 w-full rounded-full text-[10px] font-black tracking-widest uppercase"
           >
             <Settings size={16} /> SYSTEM_SETTINGS
           </Button>
@@ -113,7 +113,7 @@ export const BasicDashboard: Story = {
             <Badge variant="outline" animated>
               UPLINK_STABLE
             </Badge>
-            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
               Primary_Cluster_US_East
             </span>
           </div>
@@ -129,21 +129,21 @@ export const BasicDashboard: Story = {
         <ShellMain>
           <ShellContent maxWidth="7xl">
             <div className="space-y-12">
-              <div className="h-40 rounded-card border border-primary/20 flex flex-col justify-center px-12 gap-2">
+              <div className="flex h-40 flex-col justify-center gap-2 rounded-card border border-primary/20 px-12">
                 <h1 className="text-5xl font-black tracking-tighter uppercase">
                   Intelligence_Center
                 </h1>
-                <p className="text-xs font-medium uppercase tracking-widest text-primary">
+                <p className="text-xs font-medium tracking-widest text-primary uppercase">
                   Node Management & Telemetry Ingestion
                 </p>
               </div>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pb-20">
+              <div className="grid grid-cols-1 gap-8 pb-20 md:grid-cols-3">
                 {[1, 2, 3, 4, 5, 6].map((i) => (
                   <div
                     key={i}
-                    className="h-64 rounded-card bg-card border border-border/50 flex items-center justify-center text-muted-foreground border-dashed"
+                    className="flex h-64 items-center justify-center rounded-card border border-dashed border-border/50 bg-card text-muted-foreground"
                   >
-                    <span className="font-black uppercase tracking-widest text-xs">
+                    <span className="text-xs font-black tracking-widest uppercase">
                       Module_Slot_0{i}
                     </span>
                   </div>
@@ -166,7 +166,7 @@ export const CyberTerminal: Story = {
   },
   render: (args) => (
     <Shell {...args}>
-      <ShellSidebar className="w-20 bg-background border-r border-signal/20 flex flex-col items-center py-10 gap-10">
+      <ShellSidebar className="flex w-20 flex-col items-center gap-10 border-r border-signal/20 bg-background py-10">
         <IconBox variant="cyber" size="md">
           <Activity size={20} />
         </IconBox>
@@ -183,18 +183,18 @@ export const CyberTerminal: Story = {
         </div>
       </ShellSidebar>
       <ShellView>
-        <ShellHeader variant="cyber" className="justify-between px-8 border-signal/10">
+        <ShellHeader variant="cyber" className="justify-between border-signal/10 px-8">
           <div className="flex items-center gap-4">
-            <span className="font-mono text-signal italic uppercase text-[10px] tracking-widest">
+            <span className="font-mono text-[10px] tracking-widest text-signal uppercase italic">
               // AAZUCENA_LYTICS_v1.4
             </span>
-            <div className="size-1.5 rounded-full bg-signal animate-pulse" />
+            <div className="size-1.5 animate-pulse rounded-full bg-signal" />
           </div>
           <span className="font-mono text-[9px] text-signal uppercase">ENCLAVE_AUTH: VERIFIED</span>
         </ShellHeader>
         <ShellMain className="bg-background">
-          <div className="p-12 font-mono text-signal text-[11px] leading-loose">
-            <p className="text-signal font-bold uppercase mb-4 text-sm">
+          <div className="p-12 font-mono text-[11px] leading-loose text-signal">
+            <p className="mb-4 text-sm font-bold text-signal uppercase">
               {'>'} SYSTEM_INITIALIZATION_COMPLETE
             </p>
             <p className="text-muted-foreground italic">

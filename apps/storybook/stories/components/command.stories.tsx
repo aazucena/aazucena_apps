@@ -85,7 +85,7 @@ export const Basic: Story = {
     variant: 'default',
   },
   render: (args) => (
-    <div className="w-[450px] border rounded-card overflow-hidden">
+    <div className="w-[450px] overflow-hidden rounded-card border">
       <Command {...args}>
         <CommandInput placeholder="Type a command or search..." />
         <CommandList>
@@ -128,18 +128,18 @@ export const Cyber: Story = {
         <CommandList className="max-h-[300px]">
           <CommandEmpty>ERROR: No results found.</CommandEmpty>
           <CommandGroup heading="CORE_PROTOCOLS">
-            <CommandItem className="focus:bg-signal/20 focus:text-signal gap-3">
+            <CommandItem className="gap-3 focus:bg-signal/20 focus:text-signal">
               <Zap className="size-4 text-signal" />
               <span>INITIALIZE_SCHEDULER</span>
             </CommandItem>
-            <CommandItem className="focus:bg-signal/20 focus:text-signal gap-3">
+            <CommandItem className="gap-3 focus:bg-signal/20 focus:text-signal">
               <Database className="size-4 text-signal" />
               <span>SYNC_TELEMETRY_DB</span>
             </CommandItem>
           </CommandGroup>
           <CommandSeparator className="bg-signal/20" />
           <CommandGroup heading="SECURITY_SETTINGS">
-            <CommandItem className="focus:bg-signal/20 focus:text-signal gap-3">
+            <CommandItem className="gap-3 focus:bg-signal/20 focus:text-signal">
               <Shield className="size-4 text-signal" />
               <span>IDENT_AUTH_TOKEN</span>
               <CommandShortcut>CTRL_P</CommandShortcut>
@@ -159,7 +159,7 @@ export const Glass: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <div className="w-[450px]">
         <Command {...args}>
           <CommandInput
@@ -216,9 +216,9 @@ export const PaletteDemo: Story = {
     ];
 
     return (
-      <div className="text-center space-y-4">
-        <p className="text-xs text-muted-foreground uppercase tracking-widest">
-          Press <kbd className="bg-muted px-1.5 py-0.5 rounded border">⌘K</kbd> to activate
+      <div className="space-y-4 text-center">
+        <p className="text-xs tracking-widest text-muted-foreground uppercase">
+          Press <kbd className="rounded border bg-muted px-1.5 py-0.5">⌘K</kbd> to activate
         </p>
         <Button onClick={() => setOpen(true)}>Open Palette</Button>
         <CommandDialog open={open} onOpenChange={setOpen} variant="cyber">
@@ -228,7 +228,7 @@ export const PaletteDemo: Story = {
             <CommandGroup heading="ACTIONS_CORE">
               {mockActions.map((action) => (
                 <CommandItem key={action.id} className="flex items-center gap-3">
-                  <div className="bg-muted flex h-8 w-8 items-center justify-center rounded-control border">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-control border bg-muted">
                     <action.icon className="h-4 w-4" />
                   </div>
                   <div className="flex flex-1 flex-col">

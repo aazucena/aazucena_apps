@@ -97,10 +97,10 @@ export const StatusPill: Story = {
  */
 export const IntegratedContext: Story = {
   render: () => (
-    <div className="grid grid-cols-2 gap-6 w-[500px]">
+    <div className="grid w-[500px] grid-cols-2 gap-6">
       <Card variant="outline" className="p-6">
-        <div className="flex justify-between items-start mb-4">
-          <span className="text-[10px] font-black uppercase text-muted-foreground">
+        <div className="mb-4 flex items-start justify-between">
+          <span className="text-[10px] font-black text-muted-foreground uppercase">
             Uplink_Signal
           </span>
           <Trend variant="pill" direction="up" value="BOOST" />
@@ -109,8 +109,8 @@ export const IntegratedContext: Story = {
       </Card>
 
       <Card variant="outline" className="p-6">
-        <div className="flex justify-between items-start mb-4">
-          <span className="text-[10px] font-black uppercase text-muted-foreground">
+        <div className="mb-4 flex items-start justify-between">
+          <span className="text-[10px] font-black text-muted-foreground uppercase">
             Packet_Loss
           </span>
           <Trend variant="pill" direction="down" value="-0.4%" />

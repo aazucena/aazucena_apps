@@ -80,7 +80,7 @@ export const CyberTerminal: Story = {
     duration: 0.4,
   },
   render: (args) => (
-    <div className="p-20 bg-background rounded-card border border-signal/20 text-foreground">
+    <div className="rounded-card border border-signal/20 bg-background p-20 text-foreground">
       <FlipWords {...args} />
     </div>
   ),

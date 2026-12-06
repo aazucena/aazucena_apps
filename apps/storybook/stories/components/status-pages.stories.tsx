@@ -70,13 +70,13 @@ export const Error404: Story = {
           </ErrorPageDescription>
         </ErrorPageHeader>
         <ErrorPageActions>
-          <Button size="lg" className="rounded-control px-10 h-14 font-black tracking-widest">
+          <Button size="lg" className="h-14 rounded-control px-10 font-black tracking-widest">
             <Home className="mr-2 size-5" /> Return_to_Root
           </Button>
           <Button
             variant="outline"
             size="lg"
-            className="rounded-control px-10 h-14 font-black tracking-widest border-rule"
+            className="h-14 rounded-control border-rule px-10 font-black tracking-widest"
           >
             Report_Anomaly
           </Button>
@@ -98,20 +98,20 @@ export const Error500Cyber: Story = {
       <ErrorPageContent>
         <ErrorPageVisual status={500} />
         <ErrorPageHeader className="space-y-4">
-          <ErrorPageTitle className="text-signal font-mono italic tracking-tighter text-4xl md:text-6xl">
+          <ErrorPageTitle className="font-mono text-4xl tracking-tighter text-signal italic md:text-6xl">
             // SYSTEM_CORRUPTION
           </ErrorPageTitle>
-          <ErrorPageDescription className="text-signal font-mono text-[10px] tracking-[0.2em]">
+          <ErrorPageDescription className="font-mono text-[10px] tracking-[0.2em] text-signal">
             IDENT_FAILED // BUFFER_OVERFLOW // STACK_TRACE_ENABLED
           </ErrorPageDescription>
         </ErrorPageHeader>
         <ErrorPageActions className="mt-12">
           <Button variant="cyber" size="lg" className="h-14 px-12">
-            <RefreshCw className="mr-2 animate-spin-slow" /> INITIATE_REBOOT
+            <RefreshCw className="animate-spin-slow mr-2" /> INITIATE_REBOOT
           </Button>
         </ErrorPageActions>
-        <div className="mt-20 p-6 border-2 border-dashed border-signal/10 rounded-card bg-signal/5 max-w-md mx-auto">
-          <p className="text-[10px] font-mono text-signal leading-relaxed">
+        <div className="mx-auto mt-20 max-w-md rounded-card border-2 border-dashed border-signal/10 bg-signal/5 p-6">
+          <p className="font-mono text-[10px] leading-relaxed text-signal">
             Incident ID: 7F42A1C9
             <br />
             Timestamp: 2026-11-11T14:35:00.000Z
@@ -129,22 +129,22 @@ export const Error500Cyber: Story = {
  */
 export const MaintenanceMode: Story = {
   render: () => (
-    <div className="h-screen flex items-center justify-center bg-panel dark:bg-background">
+    <div className="flex h-screen items-center justify-center bg-panel dark:bg-background">
       <Maintenance>
-        <MaintenanceIcon className="text-primary animate-pulse" />
+        <MaintenanceIcon className="animate-pulse text-primary" />
         <MaintenanceTitle className="text-4xl font-black tracking-tighter uppercase">
           Scheduled_Calibration
         </MaintenanceTitle>
-        <MaintenanceMessage className="max-w-md mx-auto text-muted-foreground font-medium uppercase tracking-widest text-[10px]">
+        <MaintenanceMessage className="mx-auto max-w-md text-[10px] font-medium tracking-widest text-muted-foreground uppercase">
           We're currently optimizing the global telemetry engines to improve ingestion latency.
           Synchronization will resume shortly.
         </MaintenanceMessage>
         <MaintenanceFooter className="mt-12">
-          <div className="flex gap-4 justify-center">
-            <Button variant="outline" className="rounded-control px-8 h-12">
+          <div className="flex justify-center gap-4">
+            <Button variant="outline" className="h-12 rounded-control px-8">
               System Status
             </Button>
-            <Button variant="ghost" className="rounded-control px-8 h-12">
+            <Button variant="ghost" className="h-12 rounded-control px-8">
               Contact Uplink
             </Button>
           </div>
@@ -159,27 +159,27 @@ export const MaintenanceMode: Story = {
  */
 export const StatusGlass: Story = {
   render: () => (
-    <div className="h-screen flex items-center justify-center p-10 overflow-hidden">
-      <ErrorPage variant="glass" className="w-full max-w-4xl min-h-[70vh] border-rule bg-state">
+    <div className="flex h-screen items-center justify-center overflow-hidden p-10">
+      <ErrorPage variant="glass" className="min-h-[70vh] w-full max-w-4xl border-rule bg-state">
         <ErrorPageContent>
-          <div className="flex justify-center mb-12">
+          <div className="mb-12 flex justify-center">
             <Badge
               variant="cyber"
-              className="bg-state text-foreground border-rule px-6 py-2 rounded-control scale-125"
+              className="scale-125 rounded-control border-rule bg-state px-6 py-2 text-foreground"
             >
               MAINTENANCE_IN_PROGRESS
             </Badge>
           </div>
-          <ErrorPageTitle className="text-foreground text-5xl mb-6">
+          <ErrorPageTitle className="mb-6 text-5xl text-foreground">
             Cloud_Layer_Sync
           </ErrorPageTitle>
-          <ErrorPageDescription className="text-muted-foreground mb-12">
+          <ErrorPageDescription className="mb-12 text-muted-foreground">
             Atmospheric data points are being re-indexed across all orbital nodes.
           </ErrorPageDescription>
           <ErrorPageActions>
             <Button
               variant="glass"
-              className="bg-panel text-foreground hover:bg-panel-raised rounded-control px-12 h-14"
+              className="h-14 rounded-control bg-panel px-12 text-foreground hover:bg-panel-raised"
             >
               <Globe className="mr-2" /> View Global Map
             </Button>
@@ -206,7 +206,7 @@ export const Error400: Story = {
           </ErrorPageDescription>
         </ErrorPageHeader>
         <ErrorPageActions>
-          <Button size="lg" className="rounded-control px-10 h-14 font-black tracking-widest">
+          <Button size="lg" className="h-14 rounded-control px-10 font-black tracking-widest">
             <RefreshCw className="mr-2 size-5" /> Retry_Request
           </Button>
         </ErrorPageActions>
@@ -232,13 +232,13 @@ export const Error401: Story = {
           </ErrorPageDescription>
         </ErrorPageHeader>
         <ErrorPageActions>
-          <Button size="lg" className="rounded-control px-10 h-14 font-black tracking-widest">
+          <Button size="lg" className="h-14 rounded-control px-10 font-black tracking-widest">
             <Lock className="mr-2 size-5" /> Authenticate
           </Button>
           <Button
             variant="outline"
             size="lg"
-            className="rounded-control px-10 h-14 font-black tracking-widest border-rule"
+            className="h-14 rounded-control border-rule px-10 font-black tracking-widest"
           >
             <Home className="mr-2 size-5" /> Return_to_Root
           </Button>
@@ -265,7 +265,7 @@ export const Error403: Story = {
           </ErrorPageDescription>
         </ErrorPageHeader>
         <ErrorPageActions>
-          <Button size="lg" className="rounded-control px-10 h-14 font-black tracking-widest">
+          <Button size="lg" className="h-14 rounded-control px-10 font-black tracking-widest">
             <Shield className="mr-2 size-5" /> Request_Clearance
           </Button>
         </ErrorPageActions>
@@ -291,7 +291,7 @@ export const Error408: Story = {
           </ErrorPageDescription>
         </ErrorPageHeader>
         <ErrorPageActions>
-          <Button size="lg" className="rounded-control px-10 h-14 font-black tracking-widest">
+          <Button size="lg" className="h-14 rounded-control px-10 font-black tracking-widest">
             <RefreshCw className="mr-2 size-5" /> Retry_Connection
           </Button>
         </ErrorPageActions>
@@ -317,7 +317,7 @@ export const Error429: Story = {
           </ErrorPageDescription>
         </ErrorPageHeader>
         <ErrorPageActions>
-          <Button size="lg" className="rounded-control px-10 h-14 font-black tracking-widest">
+          <Button size="lg" className="h-14 rounded-control px-10 font-black tracking-widest">
             <ClockCircle className="mr-2 size-5" /> Wait_and_Retry
           </Button>
         </ErrorPageActions>
@@ -343,7 +343,7 @@ export const Error502: Story = {
           </ErrorPageDescription>
         </ErrorPageHeader>
         <ErrorPageActions>
-          <Button size="lg" className="rounded-control px-10 h-14 font-black tracking-widest">
+          <Button size="lg" className="h-14 rounded-control px-10 font-black tracking-widest">
             <RefreshCw className="mr-2 size-5" /> Retry_Gateway
           </Button>
         </ErrorPageActions>
@@ -369,7 +369,7 @@ export const Error503: Story = {
           </ErrorPageDescription>
         </ErrorPageHeader>
         <ErrorPageActions>
-          <Button size="lg" className="rounded-control px-10 h-14 font-black tracking-widest">
+          <Button size="lg" className="h-14 rounded-control px-10 font-black tracking-widest">
             <Wrench className="mr-2 size-5" /> View_Status
           </Button>
         </ErrorPageActions>

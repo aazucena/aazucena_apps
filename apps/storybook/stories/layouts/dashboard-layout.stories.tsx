@@ -54,27 +54,27 @@ type Story = StoryObj<typeof meta>;
 // Shared placeholder primitives
 const SidebarSlot = ({ collapsed = false }: { collapsed?: boolean }) => (
   <aside
-    className={`${collapsed ? 'w-16' : 'w-64'} h-full shrink-0 flex flex-col bg-card border-r border-border transition-all duration-300`}
+    className={`${collapsed ? 'w-16' : 'w-64'} flex h-full shrink-0 flex-col border-r border-border bg-card transition-all duration-300`}
   >
-    <div className="h-14 flex items-center px-4 border-b border-border shrink-0">
+    <div className="flex h-14 shrink-0 items-center border-b border-border px-4">
       {collapsed ? (
         <div className="size-6 rounded bg-primary/20" />
       ) : (
         <div className="flex items-center gap-3">
           <div className="size-6 rounded bg-primary/20" />
-          <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+          <span className="text-xs font-black tracking-widest text-muted-foreground uppercase">
             App_Name
           </span>
         </div>
       )}
     </div>
-    <nav className="flex-1 p-3 space-y-1">
+    <nav className="flex-1 space-y-1 p-3">
       {['Overview', 'Analytics', 'Registry', 'Settings'].map((label, i) => (
         <div
           key={label}
-          className={`h-10 rounded-lg flex items-center gap-3 px-3 text-xs font-bold uppercase tracking-wider ${i === 0 ? 'bg-primary/10 text-primary' : 'text-muted-foreground '}`}
+          className={`flex h-10 items-center gap-3 rounded-lg px-3 text-xs font-bold tracking-wider uppercase ${i === 0 ? 'bg-primary/10 text-primary' : 'text-muted-foreground'}`}
         >
-          <div className="size-4 rounded bg-current opacity-60 shrink-0" />
+          <div className="size-4 shrink-0 rounded bg-current opacity-60" />
           {!collapsed && label}
         </div>
       ))}
@@ -83,11 +83,11 @@ const SidebarSlot = ({ collapsed = false }: { collapsed?: boolean }) => (
 );
 
 const HeaderSlot = () => (
-  <header className="h-14 shrink-0 flex items-center justify-between px-6 border-b border-border bg-background/80">
+  <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-background/80 px-6">
     <div className="flex items-center gap-3">
-      <div className="h-5 w-24 rounded bg-muted animate-pulse" />
+      <div className="h-5 w-24 animate-pulse rounded bg-muted" />
       <div className="size-1.5 rounded-full bg-success" />
-      <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+      <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
         Online
       </span>
     </div>
@@ -100,9 +100,9 @@ const HeaderSlot = () => (
 
 const ContentPlaceholder = ({ rows = 3 }: { rows?: number }) => (
   <div className="space-y-6">
-    <div className="h-32 rounded-card border border-primary/20 flex items-center px-8">
+    <div className="flex h-32 items-center rounded-card border border-primary/20 px-8">
       <div>
-        <div className="h-6 w-48 rounded bg-foreground/10 mb-2" />
+        <div className="mb-2 h-6 w-48 rounded bg-foreground/10" />
         <div className="h-3 w-32 rounded bg-foreground/5" />
       </div>
     </div>
@@ -110,9 +110,9 @@ const ContentPlaceholder = ({ rows = 3 }: { rows?: number }) => (
       {Array.from({ length: rows * 2 }).map((_, i) => (
         <div
           key={i}
-          className="h-40 rounded-card bg-card border border-border/50 border-dashed flex items-center justify-center"
+          className="flex h-40 items-center justify-center rounded-card border border-dashed border-border/50 bg-card"
         >
-          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
             Module_0{i + 1}
           </span>
         </div>
@@ -178,13 +178,13 @@ export const WithContentMaxWidths: Story = {
       {(['sm', 'md', 'lg', 'xl', '2xl', '7xl', 'full'] as const).map((mw) => (
         <div
           key={mw}
-          className="border border-border rounded-card overflow-hidden"
+          className="overflow-hidden rounded-card border border-border"
           style={{ height: 180 }}
         >
           <DashboardLayout
-            sidebar={<div className="w-16 h-full bg-card border-r border-border" />}
+            sidebar={<div className="h-full w-16 border-r border-border bg-card" />}
             header={
-              <div className="h-10 bg-muted border-b border-border flex items-center px-4">
+              <div className="flex h-10 items-center border-b border-border bg-muted px-4">
                 <span className="text-[10px] font-black text-muted-foreground">
                   contentMaxWidth=&quot;{mw}&quot;
                 </span>
@@ -196,8 +196,8 @@ export const WithContentMaxWidths: Story = {
             mainLabel={`Content, max width ${mw}`}
             skipLink={false}
           >
-            <div className="h-20 rounded-control bg-primary/10 border border-primary/20 border-dashed flex items-center justify-center">
-              <span className="text-[10px] font-mono text-primary">
+            <div className="flex h-20 items-center justify-center rounded-control border border-dashed border-primary/20 bg-primary/10">
+              <span className="font-mono text-[10px] text-primary">
                 max-w-{mw === '7xl' ? '7xl' : mw}
               </span>
             </div>

@@ -62,8 +62,8 @@ export const CyberModule: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[450px] p-8 border border-signal/10 bg-background rounded-card space-y-8">
-      <div className="flex justify-between items-center">
+    <div className="w-[450px] space-y-8 rounded-card border border-signal/10 bg-background p-8">
+      <div className="flex items-center justify-between">
         <Skeleton {...args} className="h-4 w-32" />
         <Skeleton {...args} className="h-6 w-12 rounded-full" />
       </div>
@@ -84,7 +84,7 @@ export const GlassAtmospheric: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <div className="w-[350px] space-y-6">
         <Skeleton {...args} className="h-10 w-2/3 rounded-full border-rule" />
         <div className="space-y-3">
@@ -102,9 +102,9 @@ export const GlassAtmospheric: Story = {
  */
 export const DataGrid: Story = {
   render: () => (
-    <div className="w-[800px] grid grid-cols-1 md:grid-cols-3 gap-8">
+    <div className="grid w-[800px] grid-cols-1 gap-8 md:grid-cols-3">
       {[1, 2, 3, 4, 5, 6].map((i) => (
-        <div key={i} className="p-6 border rounded-card bg-card space-y-4">
+        <div key={i} className="space-y-4 rounded-card border bg-card p-6">
           <Skeleton className="aspect-video w-full rounded-card" />
           <div className="space-y-2">
             <Skeleton className="h-4 w-3/4" />

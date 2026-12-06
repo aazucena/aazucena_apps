@@ -71,26 +71,26 @@ const meta = {
   decorators: [
     (Story) => (
       <SidebarProvider>
-        <div className="flex h-[600px] w-full overflow-hidden bg-background border rounded-card m-10">
+        <div className="m-10 flex h-[600px] w-full overflow-hidden rounded-card border bg-background">
           <Story />
-          <SidebarInset className="flex flex-col flex-1">
+          <SidebarInset className="flex flex-1 flex-col">
             <header className="flex h-14 items-center gap-4 border-b bg-card px-6">
               <SidebarTrigger />
               <div className="h-4 w-px bg-border" />
-              <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+              <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                 Stage_Environment // Unit_0x7F42
               </span>
             </header>
-            <div className="flex-1 p-8 overflow-auto">
+            <div className="flex-1 overflow-auto p-8">
               <div className="space-y-8">
-                <div className="h-32 rounded-card bg-muted/5 border-2 border-dashed flex items-center justify-center italic text-xs text-muted-foreground uppercase tracking-[0.4em]">
+                <div className="flex h-32 items-center justify-center rounded-card border-2 border-dashed bg-muted/5 text-xs tracking-[0.4em] text-muted-foreground uppercase italic">
                   Viewport_Content_Area
                 </div>
                 <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
                   {[1, 2, 3].map((i) => (
                     <div
                       key={i}
-                      className="aspect-video rounded-card bg-muted/10 border border-border/50 animate-pulse"
+                      className="aspect-video animate-pulse rounded-card border border-border/50 bg-muted/10"
                     />
                   ))}
                 </div>
@@ -118,8 +118,8 @@ export const BasicDashboard: Story = {
         <div className="flex items-center gap-3 px-2">
           <MoveHorizontal size="sm" />
           <div className="flex flex-col leading-none">
-            <span className="font-black tracking-tighter uppercase text-sm">Aazucena</span>
-            <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-widest">
+            <span className="text-sm font-black tracking-tighter uppercase">Aazucena</span>
+            <span className="text-[9px] font-bold tracking-widest text-muted-foreground uppercase">
               Intelligence_Unit
             </span>
           </div>
@@ -176,8 +176,8 @@ export const BasicDashboard: Story = {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-6 mt-auto border-t">
-        <div className="flex items-center gap-4 px-2 mb-6">
+      <SidebarFooter className="mt-auto border-t p-6">
+        <div className="mb-6 flex items-center gap-4 px-2">
           <Avatar className="size-8">
             <AvatarFallback>AA</AvatarFallback>
           </Avatar>
@@ -208,30 +208,30 @@ export const CyberTerminal: Story = {
   },
   render: (args) => (
     <Sidebar {...args}>
-      <SidebarHeader className="p-6 border-b border-signal/10 bg-signal/5">
+      <SidebarHeader className="border-b border-signal/10 bg-signal/5 p-6">
         <div className="flex items-center gap-3 text-signal">
           <Terminal size={18} />
-          <span className="font-mono text-xs italic font-black uppercase tracking-tighter">
+          <span className="font-mono text-xs font-black tracking-tighter uppercase italic">
             // SYSTEM_SHELL_V4
           </span>
         </div>
       </SidebarHeader>
-      <SidebarContent className="p-4 space-y-8">
+      <SidebarContent className="space-y-8 p-4">
         <SidebarBlock variant="cyber">
           <SidebarBlockHeader>
-            <SidebarBlockTitle className="text-signal uppercase text-[9px] font-mono tracking-[0.2em]">
+            <SidebarBlockTitle className="font-mono text-[9px] tracking-[0.2em] text-signal uppercase">
               # NODE_PULSE
             </SidebarBlockTitle>
           </SidebarBlockHeader>
           <SidebarBlockContent className="space-y-3">
-            <SidebarBlockItem className="bg-signal/5 border-signal/10">
-              <Activity className="size-4 text-signal animate-pulse" />
+            <SidebarBlockItem className="border-signal/10 bg-signal/5">
+              <Activity className="size-4 animate-pulse text-signal" />
               <div className="flex flex-col font-mono">
                 <span className="text-[10px] font-bold text-foreground">UPLINK_US_EAST</span>
                 <span className="text-[8px] text-success">STABLE // 12ms</span>
               </div>
             </SidebarBlockItem>
-            <SidebarBlockItem className="bg-alert/5 border-alert/10">
+            <SidebarBlockItem className="border-alert/10 bg-alert/5">
               <Zap className="size-4 text-alert" />
               <div className="flex flex-col font-mono">
                 <span className="text-[10px] font-bold text-alert">BUFFER_OVERFLOW</span>
@@ -259,7 +259,7 @@ export const CyberTerminal: Story = {
           </SidebarMenu>
         </SidebarGroup>
       </SidebarContent>
-      <SidebarFooter className="p-6 border-t border-signal/10">
+      <SidebarFooter className="border-t border-signal/10 p-6">
         <Badge variant="cyber" animated className="w-full justify-center">
           SECURE_ENCLAVE_ACTIVE
         </Badge>
@@ -276,19 +276,19 @@ export const GlassMonitor: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <Sidebar {...args} className="bg-transparent border-rule">
+    <Sidebar {...args} className="border-rule bg-transparent">
       <SidebarHeader className="p-8">
-        <span className="text-foreground font-black uppercase tracking-[0.4em] text-[10px]">
+        <span className="text-[10px] font-black tracking-[0.4em] text-foreground uppercase">
           Environment_Intel
         </span>
       </SidebarHeader>
-      <SidebarContent className="p-4 space-y-12">
+      <SidebarContent className="space-y-12 p-4">
         <div className="space-y-4 px-4">
-          <div className="flex items-center justify-between text-muted-foreground font-bold uppercase text-[9px] tracking-widest">
+          <div className="flex items-center justify-between text-[9px] font-bold tracking-widest text-muted-foreground uppercase">
             <span>Atmosphere</span>
             <span>98%</span>
           </div>
-          <div className="h-1 w-full bg-state rounded-full overflow-hidden">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-state">
             <div className="h-full w-[98%] bg-panel" />
           </div>
         </div>
@@ -296,7 +296,7 @@ export const GlassMonitor: Story = {
         <SidebarMenu className="px-2">
           {['Troposphere', 'Mesosphere', 'Exosphere'].map((layer) => (
             <SidebarMenuItem key={layer}>
-              <SidebarMenuButton className="text-foreground hover:bg-state h-12 rounded-card px-4 gap-4 transition-all">
+              <SidebarMenuButton className="h-12 gap-4 rounded-card px-4 text-foreground transition-all hover:bg-state">
                 <Globe className="size-4 opacity-40" />
                 <span className="font-bold tracking-tight">{layer}</span>
               </SidebarMenuButton>
@@ -304,10 +304,10 @@ export const GlassMonitor: Story = {
           ))}
         </SidebarMenu>
       </SidebarContent>
-      <SidebarFooter className="p-8 border-t border-rule">
+      <SidebarFooter className="border-t border-rule p-8">
         <div className="flex items-center gap-3 text-muted-foreground">
-          <div className="size-1.5 rounded-full bg-success animate-pulse" />
-          <span className="text-[9px] font-mono uppercase">Status: Nominal</span>
+          <div className="size-1.5 animate-pulse rounded-full bg-success" />
+          <span className="font-mono text-[9px] uppercase">Status: Nominal</span>
         </div>
       </SidebarFooter>
     </Sidebar>

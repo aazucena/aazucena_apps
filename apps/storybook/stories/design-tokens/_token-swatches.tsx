@@ -45,18 +45,18 @@ export function TokenSwatches({ tokens }: { tokens: SwatchToken[] }) {
       className="sb-unstyled my-4 grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-3"
     >
       {tokens.map(({ token, label, use }) => (
-        <div key={token} className="rounded-card border-rule bg-panel border p-2">
+        <div key={token} className="rounded-card border border-rule bg-panel p-2">
           <div
-            className="rounded-control border-rule h-10 border"
+            className="h-10 rounded-control border border-rule"
             style={{ background: `var(--${token})` }}
             aria-hidden
           />
-          <div className="text-foreground mt-2 text-sm font-medium">{label}</div>
-          <div className="text-muted-foreground font-mono text-xs break-all">--{token}</div>
-          <div className="text-muted-foreground font-mono text-xs break-all">
+          <div className="mt-2 text-sm font-medium text-foreground">{label}</div>
+          <div className="font-mono text-xs break-all text-muted-foreground">--{token}</div>
+          <div className="font-mono text-xs break-all text-muted-foreground">
             {values[token] ?? ''}
           </div>
-          {use ? <div className="text-muted-foreground mt-1 text-xs">{use}</div> : null}
+          {use ? <div className="mt-1 text-xs text-muted-foreground">{use}</div> : null}
         </div>
       ))}
     </div>

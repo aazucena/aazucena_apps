@@ -61,7 +61,7 @@ export const Default: Story = {
 
 export const CyberVariant: Story = {
   args: {
-    children: <span className="text-signal font-mono">LINK://CORE_SYNC</span>,
+    children: <span className="font-mono text-signal">LINK://CORE_SYNC</span>,
     url: 'https://github.com/aazucena/core',
     variant: 'cyber',
     data: {
@@ -75,7 +75,7 @@ export const CyberVariant: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="bg-background p-20 rounded-card">
+      <div className="rounded-card bg-background p-20">
         <Story />
       </div>
     ),
@@ -98,7 +98,7 @@ export const GlassVariant: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="p-20 rounded-card">
+      <div className="rounded-card p-20">
         <Story />
       </div>
     ),

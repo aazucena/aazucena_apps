@@ -38,7 +38,7 @@ function VibeRow({ id, mode }: { id: string; mode: 'light' | 'dark' }) {
       data-vibe-row={id}
       className={`${mode === 'dark' ? 'dark' : ''} flex items-center gap-4 bg-background p-4 text-foreground`}
     >
-      <span className="micro-label w-36 shrink-0 text-muted-foreground">{id}</span>
+      <span className="w-36 shrink-0 micro-label text-muted-foreground">{id}</span>
       <Panel label="TRAFFIC // 30D" status="live" className="w-64">
         <span className="font-mono text-sm" data-probe="foreground">
           12,480 sessions

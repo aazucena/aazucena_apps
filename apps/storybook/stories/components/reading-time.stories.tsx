@@ -69,7 +69,7 @@ export const CyberTerminal: Story = {
     size: 'sm',
   },
   render: (args) => (
-    <div className="p-8 bg-background border border-signal/10 rounded-card">
+    <div className="rounded-card border border-signal/10 bg-background p-8">
       <ReadingTime {...args}>
         <ReadingTimeIcon icon={<Zap className="size-3.5 text-signal" />} />
         <ReadingTimeValue>EST_PROCESSING: 120s</ReadingTimeValue>

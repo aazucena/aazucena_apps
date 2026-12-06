@@ -57,7 +57,7 @@ export const CyberBoot: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[700px] p-12 bg-background rounded-card border border-signal/10">
+    <div className="w-[700px] rounded-card border border-signal/10 bg-background p-12">
       <Terminal {...args}>
         <TerminalHeader>KERNEL_BOOT_SEQUENCE</TerminalHeader>
         <TerminalBody className="max-h-[300px]">
@@ -69,7 +69,7 @@ export const CyberBoot: Story = {
             [ 0.000000] NX (Execute Disable) protection: active
           </TerminalLine>
           <TerminalLine number={4}>[ 0.000000] DMI: AAZUCENA_LABS_UNIT_0x7F42</TerminalLine>
-          <TerminalLine number={5} className="text-signal font-bold">
+          <TerminalLine number={5} className="font-bold text-signal">
             -- INITIALIZING_UPLINK_ENCLAVE --
           </TerminalLine>
           <TerminalLine number={6}>
@@ -78,7 +78,7 @@ export const CyberBoot: Story = {
           <TerminalLine number={7}>
             [ 0.420884] usbcore: registered new interface driver usbfs
           </TerminalLine>
-          <TerminalLine number={8} className="text-success font-bold">
+          <TerminalLine number={8} className="font-bold text-success">
             {' '}
             SUCCESS: Uplink synchronized across all continental nodes.
           </TerminalLine>
@@ -103,13 +103,13 @@ export const GlassCode: Story = {
     };
 
     return (
-      <div className="p-20 rounded-card relative overflow-hidden flex items-center justify-center">
+      <div className="relative flex items-center justify-center overflow-hidden rounded-card p-20">
         <div className="absolute inset-0 bg-scrim" />
-        <div className="w-[600px] relative z-10">
+        <div className="relative z-10 w-[600px]">
           <Terminal {...args} className="border-rule">
-            <TerminalHeader className="text-foreground border-rule">
+            <TerminalHeader className="border-rule text-foreground">
               <div className="flex items-center gap-3">
-                <Badge variant="outline" className="text-foreground border-rule">
+                <Badge variant="outline" className="border-rule text-foreground">
                   JSON
                 </Badge>
                 <span>node_config.json</span>
@@ -174,34 +174,34 @@ export const StatusMonitor: Story = {
       <Terminal variant="default">
         <TerminalHeader showButtons={false}>
           <div className="flex items-center gap-3">
-            <Activity className="size-4 text-primary animate-pulse" />
-            <span className="text-xs font-black uppercase tracking-widest">
+            <Activity className="size-4 animate-pulse text-primary" />
+            <span className="text-xs font-black tracking-widest uppercase">
               Global_Heartbeat_Monitor
             </span>
           </div>
         </TerminalHeader>
         <TerminalBody className="bg-muted/30">
           <div className="space-y-4">
-            <div className="flex justify-between items-center border-b pb-2">
+            <div className="flex items-center justify-between border-b pb-2">
               <div className="flex flex-col">
                 <span className="text-[10px] text-muted-foreground uppercase">US_EAST_NODE</span>
                 <span className="font-bold">Syncing...</span>
               </div>
-              <div className="size-2 rounded-full bg-signal animate-pulse" />
+              <div className="size-2 animate-pulse rounded-full bg-signal" />
             </div>
-            <div className="flex justify-between items-center border-b pb-2">
+            <div className="flex items-center justify-between border-b pb-2">
               <div className="flex flex-col">
                 <span className="text-[10px] text-muted-foreground uppercase">EU_WEST_NODE</span>
                 <span className="font-bold text-success">Nominal</span>
               </div>
               <div className="size-2 rounded-full bg-success" />
             </div>
-            <div className="flex justify-between items-center">
+            <div className="flex items-center justify-between">
               <div className="flex flex-col">
                 <span className="text-[10px] text-muted-foreground uppercase">AP_SOUTH_NODE</span>
                 <span className="font-bold text-alert">Critical_Fail</span>
               </div>
-              <div className="size-2 rounded-full bg-alert animate-ping" />
+              <div className="size-2 animate-ping rounded-full bg-alert" />
             </div>
           </div>
         </TerminalBody>

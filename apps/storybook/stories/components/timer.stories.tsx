@@ -66,7 +66,7 @@ export const CyberMode: Story = {
     onComplete: () => alert('SYSTEM_LOCKDOWN_INITIATED'),
   },
   render: (args) => (
-    <div className="bg-background p-12 rounded-card w-[500px]">
+    <div className="w-[500px] rounded-card bg-background p-12">
       <Timer {...args} />
     </div>
   ),
@@ -78,7 +78,7 @@ export const GlassVariant: Story = {
     initialTime: 300000, // 5 minutes
   },
   render: (args) => (
-    <div className="p-12 rounded-card w-[500px]">
+    <div className="w-[500px] rounded-card p-12">
       <Timer {...args} />
     </div>
   ),
@@ -91,10 +91,10 @@ export const interactiveTest: Story = {
   },
   render: (args) => {
     return (
-      <div className="flex flex-col gap-4 items-center w-[400px]">
+      <div className="flex w-[400px] flex-col items-center gap-4">
         <Toaster />
         <Timer {...args} onComplete={() => toast.success('Countdown Finished!')} />
-        <p className="text-xs text-muted-foreground text-center">
+        <p className="text-center text-xs text-muted-foreground">
           Try adjusting the time using the buttons above, then press play.
         </p>
       </div>

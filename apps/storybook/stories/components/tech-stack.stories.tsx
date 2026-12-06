@@ -88,9 +88,9 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="p-12 bg-background rounded-card border border-signal/10">
+    <div className="rounded-card border border-signal/10 bg-background p-12">
       <div className="flex flex-col items-center gap-8">
-        <span className="text-[10px] font-mono text-signal uppercase tracking-[0.4em]">
+        <span className="font-mono text-[10px] tracking-[0.4em] text-signal uppercase">
           # CORE_SYSTEM_STACK
         </span>
         <TechStack {...args}>
@@ -122,7 +122,7 @@ export const HighVisibility: Story = {
     variant: 'bright',
   },
   render: (args) => (
-    <div className="p-8 border rounded-card bg-muted/5">
+    <div className="rounded-card border bg-muted/5 p-8">
       <TechStack {...args}>
         <TechStackGroup>
           <TechStackItem variant="color">
@@ -148,8 +148,8 @@ export const HighVisibility: Story = {
  */
 export const SkillsGrid: Story = {
   render: () => (
-    <div className="w-[600px] p-12 border rounded-card bg-card">
-      <h3 className="text-xl font-black tracking-tighter uppercase mb-8">Expertise_Nodes</h3>
+    <div className="w-[600px] rounded-card border bg-card p-12">
+      <h3 className="mb-8 text-xl font-black tracking-tighter uppercase">Expertise_Nodes</h3>
       <TechStackGroup className="gap-8">
         {[
           { name: 'TypeScript', color: 'text-signal' },
@@ -162,11 +162,11 @@ export const SkillsGrid: Story = {
           <TechStackItem key={item.name} className="flex-col items-center gap-3">
             <div
               className={cn(
-                'p-4 rounded-card bg-muted/50 border flex items-center justify-center size-16 hover:scale-110 transition-transform group',
+                'group flex size-16 items-center justify-center rounded-card border bg-muted/50 p-4 transition-transform hover:scale-110',
                 item.color,
               )}
             >
-              <span className="font-black text-xl">{item.name.charAt(0)}</span>
+              <span className="text-xl font-black">{item.name.charAt(0)}</span>
             </div>
             <TechStackLabel className="opacity-40">{item.name}</TechStackLabel>
           </TechStackItem>

@@ -72,10 +72,10 @@ export const Basic: Story = {
  */
 export const CyberTerminal: Story = {
   render: () => (
-    <div className="w-[800px] p-12 bg-background rounded-card border border-signal/10">
+    <div className="w-[800px] rounded-card border border-signal/10 bg-background p-12">
       <Showcase>
         <ShowcaseFigure>
-          <div className="relative group">
+          <div className="group relative">
             <ShowcaseImage
               alt="Project screenshot"
               variant="cyber"
@@ -88,7 +88,7 @@ export const CyberTerminal: Story = {
               </Badge>
             </div>
           </div>
-          <ShowcaseCaption className="font-mono text-signal mt-6 italic">
+          <ShowcaseCaption className="mt-6 font-mono text-signal italic">
             // DATA_STREAM_TRACE // SOURCE: NODE_0x7F42
           </ShowcaseCaption>
         </ShowcaseFigure>
@@ -133,9 +133,9 @@ export const GalleryGrid: Story = {
  */
 export const GlassHero: Story = {
   render: () => (
-    <div className="p-40 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-40">
       <div className="absolute inset-0 bg-scrim" />
-      <div className="w-[600px] relative z-10">
+      <div className="relative z-10 w-[600px]">
         <Showcase>
           <ShowcaseFigure>
             <ShowcaseImage
@@ -144,7 +144,7 @@ export const GlassHero: Story = {
               src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop"
               className="border-rule"
             />
-            <ShowcaseCaption className="text-foreground font-black tracking-[0.4em] mt-8">
+            <ShowcaseCaption className="mt-8 font-black tracking-[0.4em] text-foreground">
               Atmospheric_Reflection_Map
             </ShowcaseCaption>
           </ShowcaseFigure>

@@ -161,7 +161,7 @@ export const WithoutRemoveButton: Story = {
 
 export const DifferentSizes: Story = {
   render: () => (
-    <div className="space-y-4 w-64">
+    <div className="w-64 space-y-4">
       <FilePreview file={sampleFiles[0]!} size="sm" />
       <FilePreview file={sampleFiles[1]!} size="default" />
       <FilePreview file={sampleFiles[2]!} size="lg" />

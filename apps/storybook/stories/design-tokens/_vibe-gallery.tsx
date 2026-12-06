@@ -70,20 +70,20 @@ function VibeRow({ id, mode }: { id: string; mode: Mode }) {
   return (
     <div
       ref={ref}
-      className="rounded-card border-rule border p-3"
+      className="rounded-card border border-rule p-3"
       style={{ background: 'var(--background)', color: 'var(--foreground)' }}
     >
-      <div className="micro-label text-muted-foreground mb-2">{mode}</div>
+      <div className="mb-2 micro-label text-muted-foreground">{mode}</div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-2">
         {ROLES.map(([v, label]) => (
           <div key={v}>
             <div
-              className="rounded-control border-rule h-8 border"
+              className="h-8 rounded-control border border-rule"
               style={{ background: `var(--${v})` }}
               aria-hidden
             />
             <div className="mt-1 text-xs leading-tight">{label}</div>
-            <div className="text-muted-foreground font-mono text-xs leading-tight break-all">
+            <div className="font-mono text-xs leading-tight break-all text-muted-foreground">
               {values[v] ?? ''}
             </div>
           </div>
@@ -101,11 +101,11 @@ export function VibeGallery() {
       {ids.map((id) => (
         <section key={id} aria-labelledby={`vibe-${id}`} className="flex flex-col gap-3">
           <div>
-            <h3 id={`vibe-${id}`} className="text-foreground text-lg font-medium">
+            <h3 id={`vibe-${id}`} className="text-lg font-medium text-foreground">
               {vibes[id]!.name}{' '}
-              <code className="text-muted-foreground font-mono text-xs">{id}</code>
+              <code className="font-mono text-xs text-muted-foreground">{id}</code>
             </h3>
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               {NOTES[id] ?? ''} Headings:{' '}
               {HEADING_FONT[vibes[id]!.light.typography.headingFont] ?? 'Fira Sans'}.
             </p>

@@ -68,36 +68,36 @@ export const Basic: Story = {
  */
 export const CyberTerminal: Story = {
   render: () => (
-    <div className="p-8 border border-signal/20 bg-background rounded-card w-80">
-      <div className="flex items-center gap-3 mb-6">
-        <Zap className="size-4 text-signal animate-pulse" />
-        <span className="text-[10px] font-mono text-signal uppercase tracking-[0.3em]">
+    <div className="w-80 rounded-card border border-signal/20 bg-background p-8">
+      <div className="mb-6 flex items-center gap-3">
+        <Zap className="size-4 animate-pulse text-signal" />
+        <span className="font-mono text-[10px] tracking-[0.3em] text-signal uppercase">
           # SELECT_PROTOCOL_PHASE
         </span>
       </div>
       <RadioGroup defaultValue="phase-1" className="gap-6">
-        <div className="flex items-center justify-between group">
+        <div className="group flex items-center justify-between">
           <Label
             htmlFor="p1"
-            className="font-mono text-xs text-signal cursor-pointer group-hover:text-signal"
+            className="cursor-pointer font-mono text-xs text-signal group-hover:text-signal"
           >
             PHASE_01_BOOT
           </Label>
           <RadioGroupItem value="phase-1" id="p1" variant="cyber" />
         </div>
-        <div className="flex items-center justify-between group">
+        <div className="group flex items-center justify-between">
           <Label
             htmlFor="p2"
-            className="font-mono text-xs text-signal cursor-pointer group-hover:text-signal"
+            className="cursor-pointer font-mono text-xs text-signal group-hover:text-signal"
           >
             PHASE_02_SYNC
           </Label>
           <RadioGroupItem value="phase-2" id="p2" variant="cyber" />
         </div>
-        <div className="flex items-center justify-between group">
+        <div className="group flex items-center justify-between">
           <Label
             htmlFor="p3"
-            className="font-mono text-xs text-signal cursor-pointer group-hover:text-signal text-alert"
+            className="cursor-pointer font-mono text-xs text-alert text-signal group-hover:text-signal"
           >
             PHASE_03_OVERRIDE
           </Label>
@@ -113,27 +113,27 @@ export const CyberTerminal: Story = {
  */
 export const CardSelection: Story = {
   render: () => (
-    <RadioGroup defaultValue="stable" className="grid grid-cols-2 gap-4 w-[500px]">
+    <RadioGroup defaultValue="stable" className="grid w-[500px] grid-cols-2 gap-4">
       <Label
         htmlFor="card-stable"
-        className="flex flex-col items-center gap-4 rounded-card border-2 p-6 transition-all hover:bg-muted/50 cursor-pointer has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+        className="flex cursor-pointer flex-col items-center gap-4 rounded-card border-2 p-6 transition-all hover:bg-muted/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
       >
         <RadioGroupItem value="stable" id="card-stable" className="sr-only" />
         <Globe className="size-8 text-primary" />
         <div className="text-center">
-          <span className="block font-black uppercase tracking-tighter">STABLE_RELAY</span>
+          <span className="block font-black tracking-tighter uppercase">STABLE_RELAY</span>
           <span className="text-[10px] text-muted-foreground uppercase">Global_Availability</span>
         </div>
       </Label>
 
       <Label
         htmlFor="card-edge"
-        className="flex flex-col items-center gap-4 rounded-card border-2 p-6 transition-all hover:bg-muted/50 cursor-pointer has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+        className="flex cursor-pointer flex-col items-center gap-4 rounded-card border-2 p-6 transition-all hover:bg-muted/50 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
       >
         <RadioGroupItem value="edge" id="card-edge" className="sr-only" />
         <Activity className="size-8 text-primary" />
         <div className="text-center">
-          <span className="block font-black uppercase tracking-tighter">EDGE_UPLINK</span>
+          <span className="block font-black tracking-tighter uppercase">EDGE_UPLINK</span>
           <span className="text-[10px] text-muted-foreground uppercase">Low_Latency_Sync</span>
         </div>
       </Label>

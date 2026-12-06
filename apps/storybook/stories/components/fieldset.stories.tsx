@@ -91,7 +91,7 @@ export const CyberVariant: Story = {
             <RadioGroupItem
               value="protocol_tcp"
               id="protocol_tcp"
-              className="text-signal border-signal/50"
+              className="border-signal/50 text-signal"
             />
             <Label htmlFor="protocol_tcp" className="font-mono text-signal">
               PROTOCOL_TCP
@@ -101,7 +101,7 @@ export const CyberVariant: Story = {
             <RadioGroupItem
               value="protocol_udp"
               id="protocol_udp"
-              className="text-signal border-signal/50"
+              className="border-signal/50 text-signal"
             />
             <Label htmlFor="protocol_udp" className="font-mono text-signal">
               PROTOCOL_UDP

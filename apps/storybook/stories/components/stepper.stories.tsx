@@ -64,7 +64,7 @@ export const Basic: Story = {
     variant: 'default',
   },
   render: (args) => (
-    <div className="w-[700px] p-12 border rounded-card bg-card">
+    <div className="w-[700px] rounded-card border bg-card p-12">
       <Stepper {...args}>
         {basicSteps.map((step, index) => (
           <Step key={index} status={step.status as any}>
@@ -105,7 +105,7 @@ export const TechnicalSequence: Story = {
               <StepIndicator status={getStatus(index)}>
                 <step.icon size={16} />
               </StepIndicator>
-              <StepLabel className="font-mono italic text-signal">{step.label}</StepLabel>
+              <StepLabel className="font-mono text-signal italic">{step.label}</StepLabel>
               {index < techSteps.length - 1 && (
                 <StepLine
                   status={getStatus(index)}

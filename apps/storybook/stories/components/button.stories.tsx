@@ -121,7 +121,7 @@ export const Glass: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <Button {...args}>
         <Activity className="mr-2" />
         TELEMETRY_VIEW

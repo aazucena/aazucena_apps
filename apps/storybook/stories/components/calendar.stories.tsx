@@ -64,7 +64,7 @@ export const Basic: Story = {
   render: (args) => {
     const [date, setDate] = useState<Date>();
     return (
-      <div className="rounded-card border overflow-hidden">
+      <div className="overflow-hidden rounded-card border">
         <Calendar {...args} mode="single" selected={date} onSelect={setDate} />
       </div>
     );
@@ -96,7 +96,7 @@ export const Glass: Story = {
   render: (args) => {
     const [date, setDate] = useState<Date | undefined>(new Date());
     return (
-      <div className="p-12 rounded-card">
+      <div className="rounded-card p-12">
         <Calendar {...args} mode="single" selected={date} onSelect={setDate} />
       </div>
     );
@@ -117,7 +117,7 @@ export const RangeSelection: Story = {
     });
 
     return (
-      <div className="rounded-card border overflow-hidden">
+      <div className="overflow-hidden rounded-card border">
         <Calendar {...args} mode="range" selected={range} onSelect={setRange} />
       </div>
     );
@@ -134,7 +134,7 @@ export const MultipleMonths: Story = {
   render: (args) => {
     const [date, setDate] = useState<Date | undefined>(new Date());
     return (
-      <div className="rounded-card border overflow-hidden">
+      <div className="overflow-hidden rounded-card border">
         <Calendar {...args} mode="single" selected={date} onSelect={setDate} />
       </div>
     );

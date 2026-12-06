@@ -72,13 +72,13 @@ export const Basic: Story = {
  */
 export const CyberTerminal: Story = {
   render: () => (
-    <div className="w-96 p-10 bg-background rounded-card border border-signal/10">
-      <InputGroup className="border-signal/30 bg-signal/5 h-12 rounded-card">
-        <InputGroupAddon className="text-signal pl-4">
+    <div className="w-96 rounded-card border border-signal/10 bg-background p-10">
+      <InputGroup className="h-12 rounded-card border-signal/30 bg-signal/5">
+        <InputGroupAddon className="pl-4 text-signal">
           <Database size={16} />
         </InputGroupAddon>
         <InputGroupInput
-          className="text-signal font-mono uppercase tracking-widest placeholder:text-signal/20"
+          className="font-mono tracking-widest text-signal uppercase placeholder:text-signal/20"
           placeholder="QUERY_ID"
         />
         <InputGroupAddon align="inline-end">
@@ -86,7 +86,7 @@ export const CyberTerminal: Story = {
             aria-label="Refresh"
             variant="ghost"
             size="icon-sm"
-            className="text-signal hover:bg-signal/10 mr-1"
+            className="mr-1 text-signal hover:bg-signal/10"
           >
             <Refresh size={14} />
           </InputGroupButton>
@@ -106,17 +106,17 @@ export const MultilineConfig: Story = {
         <InputGroupAddon align="block-start" className="border-b bg-muted/30">
           <div className="flex items-center gap-2">
             <Shield size={14} className="text-primary" />
-            <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+            <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
               Security_Protocol_Override
             </span>
           </div>
         </InputGroupAddon>
         <InputGroupTextarea
           placeholder="Paste RSA public key or PGP signature here..."
-          className="min-h-[150px] p-4 text-xs font-mono"
+          className="min-h-[150px] p-4 font-mono text-xs"
         />
-        <InputGroupAddon align="inline-end" className="absolute bottom-2 right-2 border-none">
-          <InputGroupButton variant="default" size="sm" className="rounded-control h-10 px-6">
+        <InputGroupAddon align="inline-end" className="absolute right-2 bottom-2 border-none">
+          <InputGroupButton variant="default" size="sm" className="h-10 rounded-control px-6">
             Apply_Key
           </InputGroupButton>
         </InputGroupAddon>
@@ -131,11 +131,11 @@ export const MultilineConfig: Story = {
 export const IntegratedSearch: Story = {
   render: () => (
     <div className="w-[500px]">
-      <InputGroup className="h-14 rounded-full pl-6 border-rule overflow-hidden">
-        <Search className="size-5 opacity-40 mr-2" />
+      <InputGroup className="h-14 overflow-hidden rounded-full border-rule pl-6">
+        <Search className="mr-2 size-5 opacity-40" />
         <InputGroupInput placeholder="Search node registry..." className="text-base" />
         <InputGroupAddon align="inline-end" className="p-0">
-          <Button className="h-14 px-8 rounded-none bg-primary hover:bg-primary/90 font-black uppercase tracking-widest">
+          <Button className="h-14 rounded-none bg-primary px-8 font-black tracking-widest uppercase hover:bg-primary/90">
             Search
           </Button>
         </InputGroupAddon>

@@ -56,14 +56,14 @@ export const Basic: Story = {
       <CTAActions>
         <Button
           size="lg"
-          className="px-8 h-14 rounded-control font-black uppercase tracking-widest"
+          className="h-14 rounded-control px-8 font-black tracking-widest uppercase"
         >
           Get Started <ArrowRight className="ml-2" />
         </Button>
         <Button
           variant="outline"
           size="lg"
-          className="px-8 h-14 rounded-control font-black uppercase tracking-widest bg-state border-rule text-foreground hover:bg-panel-raised"
+          className="h-14 rounded-control border-rule bg-state px-8 font-black tracking-widest text-foreground uppercase hover:bg-panel-raised"
         >
           Learn More
         </Button>
@@ -81,15 +81,15 @@ export const Cyber: Story = {
   },
   render: (args) => (
     <CTA {...args}>
-      <div className="flex justify-center mb-8">
-        <div className="p-3 bg-signal/10 rounded-card border border-signal/30">
+      <div className="mb-8 flex justify-center">
+        <div className="rounded-card border border-signal/30 bg-signal/10 p-3">
           <Zap className="size-8 text-signal" />
         </div>
       </div>
-      <CTATitle className="font-mono italic tracking-tighter text-signal">
+      <CTATitle className="font-mono tracking-tighter text-signal italic">
         // CORE_INITIALIZATION
       </CTATitle>
-      <CTADescription className="font-mono text-base dark:text-signal/60 max-w-xl">
+      <CTADescription className="max-w-xl font-mono text-base dark:text-signal/60">
         ESTABLISH_ENCRYPTED_UPLINK // NODES_ONLINE: 14,204 // SIGNAL_STRENGTH: 98%
       </CTADescription>
       <CTAActions>
@@ -109,9 +109,9 @@ export const GlassHero: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="relative h-[600px] w-full flex items-center justify-center bg-[url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop')] bg-cover bg-center">
+    <div className="relative flex h-[600px] w-full items-center justify-center bg-[url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop')] bg-cover bg-center">
       <div className="absolute inset-0 bg-scrim" />
-      <CTA {...args} className="w-full h-full flex items-center bg-transparent border-none">
+      <CTA {...args} className="flex h-full w-full items-center border-none bg-transparent">
         <CTATitle className="text-foreground">Crystal_Clear_Aesthetics</CTATitle>
         <CTADescription className="text-foreground/80">
           Adaptive glass surfacing with multi-layer depth effects and real-time reflection
@@ -121,7 +121,7 @@ export const GlassHero: Story = {
           <Button
             variant="glass"
             size="lg"
-            className="h-14 px-12 bg-state text-foreground border-rule hover:bg-panel-raised rounded-control"
+            className="h-14 rounded-control border-rule bg-state px-12 text-foreground hover:bg-panel-raised"
           >
             <Globe className="mr-2 size-5" /> Experience Depth
           </Button>
@@ -141,10 +141,10 @@ export const MidPageTransition: Story = {
   },
   render: (args) => (
     <CTA {...args}>
-      <h3 className="text-[10px] font-black tracking-[0.4em] uppercase text-muted-foreground mb-6">
+      <h3 className="mb-6 text-[10px] font-black tracking-[0.4em] text-muted-foreground uppercase">
         SECTION_REACHED
       </h3>
-      <CTATitle className="text-3xl md:text-4xl normal-case font-black tracking-tighter">
+      <CTATitle className="text-3xl font-black tracking-tighter normal-case md:text-4xl">
         Want to see the source code?
       </CTATitle>
       <CTAActions className="mt-8">

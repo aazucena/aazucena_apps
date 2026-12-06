@@ -51,7 +51,7 @@ type Story = StoryObj;
  */
 export const LinkMenuGallery: Story = {
   render: () => (
-    <div className="p-20 grid grid-cols-1 md:grid-cols-2 gap-12 max-w-6xl mx-auto">
+    <div className="mx-auto grid max-w-6xl grid-cols-1 gap-12 p-20 md:grid-cols-2">
       <LinkMenu variant="card">
         <LinkMenuHeader>
           <LinkMenuTitle>Project_Resources</LinkMenuTitle>
@@ -86,7 +86,7 @@ export const LinkMenuGallery: Story = {
               </LinkMenuIcon>
               <LinkMenuContent>
                 <LinkMenuLabel className="font-mono text-signal">SIGNAL_STREAM</LinkMenuLabel>
-                <LinkMenuDescription className="font-mono italic text-[10px]">
+                <LinkMenuDescription className="font-mono text-[10px] italic">
                   Real-time telemetry broadcasts.
                 </LinkMenuDescription>
               </LinkMenuContent>
@@ -103,9 +103,9 @@ export const LinkMenuGallery: Story = {
  */
 export const DetailNavGallery: Story = {
   render: () => (
-    <div className="p-20 space-y-20 max-w-6xl mx-auto">
+    <div className="mx-auto max-w-6xl space-y-20 p-20">
       <div className="space-y-4">
-        <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+        <h4 className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
           Standard_Pattern
         </h4>
         <DetailNavigation
@@ -116,7 +116,7 @@ export const DetailNavGallery: Story = {
       </div>
 
       <div className="space-y-4">
-        <h4 className="text-[10px] font-mono italic uppercase tracking-widest text-signal">
+        <h4 className="font-mono text-[10px] tracking-widest text-signal uppercase italic">
           // CYBER_STREAM
         </h4>
         <DetailNavigation
@@ -135,21 +135,21 @@ export const DetailNavGallery: Story = {
  */
 export const ArrowLinkGallery: Story = {
   render: () => (
-    <div className="p-20 space-y-12 flex flex-col items-start max-w-6xl mx-auto">
-      <div className="flex gap-12 items-center">
+    <div className="mx-auto flex max-w-6xl flex-col items-start space-y-12 p-20">
+      <div className="flex items-center gap-12">
         <ArrowLink href="#">View Full Archive</ArrowLink>
         <ArrowLink variant="cyber" href="#">
           ESTABLISH_UPLINK
         </ArrowLink>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+      <div className="grid w-full grid-cols-1 gap-8 md:grid-cols-2">
         <ArrowLink variant="card" href="#">
-          <h3 className="text-2xl font-black mb-2">EXPLORE_PROJS</h3>
-          <p className="text-muted-foreground text-sm">View full portfolio</p>
+          <h3 className="mb-2 text-2xl font-black">EXPLORE_PROJS</h3>
+          <p className="text-sm text-muted-foreground">View full portfolio</p>
         </ArrowLink>
         <ArrowLink variant="card-cyber" href="#">
-          <h3 className="text-2xl font-mono italic mb-2">// READ_BLOG</h3>
+          <h3 className="mb-2 font-mono text-2xl italic">// READ_BLOG</h3>
           <p className="font-mono text-[10px] text-signal">NODE_TELEMETRY</p>
         </ArrowLink>
       </div>
@@ -162,7 +162,7 @@ export const ArrowLinkGallery: Story = {
  */
 export const TableOfContentsExample: Story = {
   render: () => (
-    <div className="p-20 flex gap-20 max-w-6xl mx-auto">
+    <div className="mx-auto flex max-w-6xl gap-20 p-20">
       <div className="w-64 shrink-0">
         <TableOfContents containerSelector="#article-content" headerSelector="h2, h3" />
       </div>

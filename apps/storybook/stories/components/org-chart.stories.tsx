@@ -83,7 +83,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-full min-h-[400px] overflow-auto p-4">
+      <div className="min-h-[400px] w-full overflow-auto p-4">
         <Story />
       </div>
     ),

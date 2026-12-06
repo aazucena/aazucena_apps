@@ -101,7 +101,7 @@ export const Cyber: Story = {
  */
 export const Intel: Story = {
   render: () => (
-    <div className="p-8 bg-muted/5 border border-dashed rounded-card">
+    <div className="rounded-card border border-dashed bg-muted/5 p-8">
       <Breadcrumb>
         <BreadcrumbList variant="intel">
           <BreadcrumbItem>
@@ -130,7 +130,7 @@ export const Intel: Story = {
  */
 export const Glass: Story = {
   render: () => (
-    <div className="p-12 rounded-card">
+    <div className="rounded-card p-12">
       <Breadcrumb>
         <BreadcrumbList variant="glass">
           <BreadcrumbItem>

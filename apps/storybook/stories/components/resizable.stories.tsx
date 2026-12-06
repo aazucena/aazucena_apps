@@ -46,29 +46,29 @@ export const Basic: Story = {
     orientation: 'horizontal',
   },
   render: (args) => (
-    <div className="h-[400px] w-[800px] rounded-card border overflow-hidden bg-card">
+    <div className="h-[400px] w-[800px] overflow-hidden rounded-card border bg-card">
       <ResizablePanelGroup {...args}>
         <ResizablePanel defaultSize={25} minSize={20}>
-          <div className="flex h-full flex-col gap-4 p-6 bg-muted/20">
+          <div className="flex h-full flex-col gap-4 bg-muted/20 p-6">
             <div className="flex items-center gap-2 text-muted-foreground">
               <Layout size={14} />
-              <span className="text-[10px] font-black uppercase tracking-widest">Navigation</span>
+              <span className="text-[10px] font-black tracking-widest uppercase">Navigation</span>
             </div>
             <div className="space-y-2">
-              <div className="h-2 w-2/3 bg-current/10 rounded" />
-              <div className="h-2 w-1/2 bg-current/10 rounded" />
-              <div className="h-2 w-3/4 bg-current/10 rounded" />
+              <div className="h-2 w-2/3 rounded bg-current/10" />
+              <div className="h-2 w-1/2 rounded bg-current/10" />
+              <div className="h-2 w-3/4 rounded bg-current/10" />
             </div>
           </div>
         </ResizablePanel>
         <ResizableHandle withHandle />
         <ResizablePanel defaultSize={75}>
-          <div className="flex h-full flex-col items-center justify-center p-12 text-center space-y-4">
-            <div className="p-4 bg-primary/10 rounded-full">
-              <Activity className="size-8 text-primary animate-pulse" />
+          <div className="flex h-full flex-col items-center justify-center space-y-4 p-12 text-center">
+            <div className="rounded-full bg-primary/10 p-4">
+              <Activity className="size-8 animate-pulse text-primary" />
             </div>
             <h3 className="text-xl font-black tracking-tighter uppercase">Main_Stage_Area</h3>
-            <p className="text-xs text-muted-foreground max-w-xs">
+            <p className="max-w-xs text-xs text-muted-foreground">
               Primary visualization and telemetry processing environment.
             </p>
           </div>
@@ -86,14 +86,14 @@ export const TechnicalIDE: Story = {
     orientation: 'horizontal',
   },
   render: () => (
-    <div className="h-[500px] w-[900px] bg-background border border-signal/10 rounded-card overflow-hidden">
+    <div className="h-[500px] w-[900px] overflow-hidden rounded-card border border-signal/10 bg-background">
       <ResizablePanelGroup orientation="horizontal">
         <ResizablePanel defaultSize={20} minSize={15}>
-          <div className="flex h-full flex-col p-4 border-r border-rule">
-            <span className="font-mono text-[9px] text-signal uppercase mb-4">Files_Expl</span>
+          <div className="flex h-full flex-col border-r border-rule p-4">
+            <span className="mb-4 font-mono text-[9px] text-signal uppercase">Files_Expl</span>
             <div className="space-y-2">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="flex items-center gap-2 text-signal font-mono text-[10px]">
+                <div key={i} className="flex items-center gap-2 font-mono text-[10px] text-signal">
                   <Database size={12} /> NODE_0{i}.LOG
                 </div>
               ))}
@@ -104,7 +104,7 @@ export const TechnicalIDE: Story = {
         <ResizablePanel defaultSize={80}>
           <ResizablePanelGroup orientation="vertical">
             <ResizablePanel defaultSize={70}>
-              <div className="flex h-full items-center justify-center p-6 font-mono text-signal text-xs">
+              <div className="flex h-full items-center justify-center p-6 font-mono text-xs text-signal">
                 <div className="flex items-center gap-3">
                   <Terminal className="animate-pulse" />
                   <span>// UPLINK_CORE_STABLE_0x7F42</span>
@@ -113,12 +113,12 @@ export const TechnicalIDE: Story = {
             </ResizablePanel>
             <ResizableHandle className="bg-state" withHandle />
             <ResizablePanel defaultSize={30}>
-              <div className="flex h-full flex-col p-4 bg-signal/5">
-                <span className="font-mono text-[9px] text-signal uppercase mb-2">
+              <div className="flex h-full flex-col bg-signal/5 p-4">
+                <span className="mb-2 font-mono text-[9px] text-signal uppercase">
                   Diagnostic_Console
                 </span>
                 <p className="font-mono text-[10px] text-success">{'>'} ALL_SYSTEMS_NOMINAL</p>
-                <p className="font-mono text-[10px] text-signal mt-1">
+                <p className="mt-1 font-mono text-[10px] text-signal">
                   {'>'} Waiting for signal sync...
                 </p>
               </div>
@@ -138,11 +138,11 @@ export const ThreeColumn: Story = {
     orientation: 'horizontal',
   },
   render: () => (
-    <div className="h-[300px] w-[900px] border rounded-card overflow-hidden bg-card">
+    <div className="h-[300px] w-[900px] overflow-hidden rounded-card border bg-card">
       <ResizablePanelGroup orientation="horizontal">
         <ResizablePanel defaultSize={20} className="bg-muted/30">
           <div className="flex h-full items-center justify-center p-4">
-            <span className="text-[10px] font-bold uppercase text-muted-foreground">Sidebar_L</span>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase">Sidebar_L</span>
           </div>
         </ResizablePanel>
         <ResizableHandle />
@@ -154,7 +154,7 @@ export const ThreeColumn: Story = {
         <ResizableHandle />
         <ResizablePanel defaultSize={20} className="bg-muted/30">
           <div className="flex h-full items-center justify-center p-4">
-            <span className="text-[10px] font-bold uppercase text-muted-foreground">Sidebar_R</span>
+            <span className="text-[10px] font-bold text-muted-foreground uppercase">Sidebar_R</span>
           </div>
         </ResizablePanel>
       </ResizablePanelGroup>

@@ -50,7 +50,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-80 min-h-[400px] p-4">
+      <div className="min-h-[400px] w-80 p-4">
         <Story />
       </div>
     ),

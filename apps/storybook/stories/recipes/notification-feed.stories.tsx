@@ -70,7 +70,7 @@ type Notification = (typeof notifications)[0];
 
 const NotificationItem = ({ notification }: { notification: Notification }) => (
   <div
-    className={`flex items-start gap-3 p-3 rounded-xl transition-colors ${
+    className={`flex items-start gap-3 rounded-xl p-3 transition-colors ${
       notification.unread ? 'bg-primary/5' : 'hover:bg-muted/50'
     }`}
   >
@@ -79,15 +79,15 @@ const NotificationItem = ({ notification }: { notification: Notification }) => (
         <AvatarFallback className="text-xs font-bold">{notification.avatar}</AvatarFallback>
       </Avatar>
       {notification.unread && (
-        <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full bg-primary border-2 border-background" />
+        <span className="absolute -top-0.5 -right-0.5 size-2.5 rounded-full border-2 border-background bg-primary" />
       )}
     </div>
-    <div className="flex-1 min-w-0">
-      <p className="text-sm font-semibold leading-none">{notification.name}</p>
-      <p className="text-xs text-muted-foreground mt-1 leading-relaxed line-clamp-2">
+    <div className="min-w-0 flex-1">
+      <p className="text-sm leading-none font-semibold">{notification.name}</p>
+      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
         {notification.message}
       </p>
-      <p className="text-[10px] text-muted-foreground mt-1.5 font-mono">{notification.time}</p>
+      <p className="mt-1.5 font-mono text-[10px] text-muted-foreground">{notification.time}</p>
     </div>
   </div>
 );
@@ -100,11 +100,11 @@ export const Default: Story = {
     <Card className="w-[380px]">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base font-black tracking-tight flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-base font-black tracking-tight">
             <Bell className="size-4" />
             Notifications
           </CardTitle>
-          <Button variant="ghost" size="sm" className="text-xs h-7">
+          <Button variant="ghost" size="sm" className="h-7 text-xs">
             Mark all read
           </Button>
         </div>
@@ -126,12 +126,12 @@ export const WithUnread: Story = {
     <Card className="w-[380px]">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between">
-          <CardTitle className="text-base font-black tracking-tight flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-base font-black tracking-tight">
             <Bell className="size-4" />
             Notifications
-            <Badge className="rounded-control px-2 h-5 text-[10px]">2</Badge>
+            <Badge className="h-5 rounded-control px-2 text-[10px]">2</Badge>
           </CardTitle>
-          <Button variant="ghost" size="sm" className="text-xs h-7">
+          <Button variant="ghost" size="sm" className="h-7 text-xs">
             Mark all read
           </Button>
         </div>
@@ -142,7 +142,7 @@ export const WithUnread: Story = {
           .map((n) => (
             <NotificationItem key={n.id} notification={n} />
           ))}
-        <p className="text-center text-xs text-muted-foreground py-3">
+        <p className="py-3 text-center text-xs text-muted-foreground">
           Showing 2 unread notifications
         </p>
       </CardContent>

@@ -96,7 +96,7 @@ export const CyberSecurity: Story = {
     initialToken: 'SECURE_LINK_0x7F_ACTIVE',
   },
   render: (args) => (
-    <div className="bg-background p-12 rounded-card w-[600px]">
+    <div className="w-[600px] rounded-card bg-background p-12">
       <TokenInput {...args} />
     </div>
   ),
@@ -109,7 +109,7 @@ export const GlassTheme: Story = {
     length: 24,
   },
   render: (args) => (
-    <div className="p-12 rounded-card w-[500px]">
+    <div className="w-[500px] rounded-card p-12">
       <TokenInput {...args} />
     </div>
   ),

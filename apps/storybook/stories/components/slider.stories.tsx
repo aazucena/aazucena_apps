@@ -74,8 +74,8 @@ export const Basic: Story = {
   },
   render: (args) => (
     <div className="w-80 space-y-6">
-      <div className="flex justify-between items-center">
-        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+      <div className="flex items-center justify-between">
+        <Label className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
           System_Volume
         </Label>
         <Volume size={14} className="opacity-40" />
@@ -98,16 +98,16 @@ export const CyberTerminal: Story = {
   render: (args) => {
     const [val, setVal] = useState(args.defaultValue?.[0] || 0);
     return (
-      <div className="w-80 p-10 bg-background border border-signal/10 rounded-card space-y-8">
-        <div className="flex justify-between items-end font-mono">
+      <div className="w-80 space-y-8 rounded-card border border-signal/10 bg-background p-10">
+        <div className="flex items-end justify-between font-mono">
           <div className="flex items-center gap-2">
-            <Zap className="size-4 text-signal animate-pulse" />
-            <span className="text-[10px] text-signal uppercase tracking-widest">Signal_Gain</span>
+            <Zap className="size-4 animate-pulse text-signal" />
+            <span className="text-[10px] tracking-widest text-signal uppercase">Signal_Gain</span>
           </div>
-          <span className="text-xl font-black text-signal leading-none">{val}%</span>
+          <span className="text-xl leading-none font-black text-signal">{val}%</span>
         </div>
         <Slider {...args} onValueChange={([v = 0]) => setVal(v)} />
-        <p className="text-[9px] font-mono text-signal uppercase text-center italic">
+        <p className="text-center font-mono text-[9px] text-signal uppercase italic">
           Awaiting_Manual_Override
         </p>
       </div>
@@ -126,8 +126,8 @@ export const RangeSelection: Story = {
   },
   render: (args) => (
     <div className="w-80 space-y-6">
-      <div className="flex justify-between items-center">
-        <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+      <div className="flex items-center justify-between">
+        <Label className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
           Buffer_Range
         </Label>
         <Badge variant="outline" size="xs">
@@ -135,7 +135,7 @@ export const RangeSelection: Story = {
         </Badge>
       </div>
       <Slider {...args} />
-      <div className="flex justify-between text-[10px] font-mono text-muted-foreground uppercase">
+      <div className="flex justify-between font-mono text-[10px] text-muted-foreground uppercase">
         <span>0x00</span>
         <span>0xFF</span>
       </div>

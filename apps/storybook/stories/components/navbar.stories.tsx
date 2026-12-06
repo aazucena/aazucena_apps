@@ -71,12 +71,12 @@ export const Scrolled: Story = {
     isScrolled: true,
   },
   render: (args) => (
-    <div className="h-[300px] bg-muted/10 relative overflow-hidden">
+    <div className="relative h-[300px] overflow-hidden bg-muted/10">
       <Navbar {...args}>
         <NavbarContainer>
           <NavbarBrand href="/">
             <Logo size="sm" />
-            <span className="font-black tracking-tighter uppercase text-xl">Aazucena</span>
+            <span className="text-xl font-black tracking-tighter uppercase">Aazucena</span>
           </NavbarBrand>
           <NavbarContent>
             <Button variant="ghost" size="sm" className="rounded-control px-6">
@@ -99,8 +99,8 @@ export const Scrolled: Story = {
           </NavbarActions>
         </NavbarContainer>
       </Navbar>
-      <div className="flex items-center justify-center h-full pt-20">
-        <p className="text-xs text-muted-foreground uppercase tracking-widest">
+      <div className="flex h-full items-center justify-center pt-20">
+        <p className="text-xs tracking-widest text-muted-foreground uppercase">
           Main_Page_Content_Area
         </p>
       </div>
@@ -117,18 +117,18 @@ export const TransparentTop: Story = {
     isScrolled: false,
   },
   render: (args) => (
-    <div className="h-[400px] bg-background relative overflow-hidden flex flex-col">
+    <div className="relative flex h-[400px] flex-col overflow-hidden bg-background">
       <Navbar {...args} className="text-foreground">
         <NavbarContainer>
           <NavbarBrand href="/">
             <Logo variant="white" size="sm" />
-            <span className="font-black tracking-tighter uppercase text-xl">Aazucena</span>
+            <span className="text-xl font-black tracking-tighter uppercase">Aazucena</span>
           </NavbarBrand>
-          <NavbarContent className="bg-state border-rule">
-            <Button variant="ghost" size="sm" className="text-foreground hover:bg-state px-6">
+          <NavbarContent className="border-rule bg-state">
+            <Button variant="ghost" size="sm" className="px-6 text-foreground hover:bg-state">
               Archive
             </Button>
-            <Button variant="ghost" size="sm" className="text-foreground hover:bg-state px-6">
+            <Button variant="ghost" size="sm" className="px-6 text-foreground hover:bg-state">
               Terminal
             </Button>
           </NavbarContent>
@@ -136,14 +136,14 @@ export const TransparentTop: Story = {
             <Button
               variant="glass"
               size="sm"
-              className="bg-state border-rule text-foreground rounded-control px-8"
+              className="rounded-control border-rule bg-state px-8 text-foreground"
             >
               UPLINK
             </Button>
           </NavbarActions>
         </NavbarContainer>
       </Navbar>
-      <div className="flex-1 flex items-center justify-center">
+      <div className="flex flex-1 items-center justify-center">
         <h1 className="text-4xl font-black tracking-tighter text-muted-foreground">
           HERO_BACKGROUND
         </h1>
@@ -161,16 +161,16 @@ export const CyberTerminal: Story = {
     isScrolled: true,
   },
   render: (args) => (
-    <div className="h-[300px] bg-background relative overflow-hidden">
+    <div className="relative h-[300px] overflow-hidden bg-background">
       <Navbar {...args}>
         <NavbarContainer>
           <NavbarBrand href="/" className="gap-4">
             <Logo variant="cyber" size="sm" />
             <div className="flex flex-col leading-none">
-              <span className="font-mono text-signal font-black italic tracking-tighter uppercase text-lg">
+              <span className="font-mono text-lg font-black tracking-tighter text-signal uppercase italic">
                 AAZUCENA_LYTICS
               </span>
-              <span className="text-[8px] font-mono text-signal uppercase tracking-widest">
+              <span className="font-mono text-[8px] tracking-widest text-signal uppercase">
                 v1.4.2 // Node_Active
               </span>
             </div>
@@ -179,24 +179,24 @@ export const CyberTerminal: Story = {
             <Button
               variant="ghost"
               size="sm"
-              className="font-mono text-[10px] text-signal hover:text-signal italic px-4"
+              className="px-4 font-mono text-[10px] text-signal italic hover:text-signal"
             >
               {'>'} SCAN_GEO
             </Button>
             <Button
               variant="ghost"
               size="sm"
-              className="font-mono text-[10px] text-signal hover:text-signal italic px-4"
+              className="px-4 font-mono text-[10px] text-signal italic hover:text-signal"
             >
               {'>'} TRACE_SIGNAL
             </Button>
           </NavbarContent>
           <NavbarActions>
-            <div className="hidden lg:flex items-center gap-2 mr-4 border-r border-rule pr-6">
-              <Activity size={14} className="text-signal animate-pulse" />
-              <span className="text-[10px] font-mono text-signal uppercase">Pulse: 12ms</span>
+            <div className="mr-4 hidden items-center gap-2 border-r border-rule pr-6 lg:flex">
+              <Activity size={14} className="animate-pulse text-signal" />
+              <span className="font-mono text-[10px] text-signal uppercase">Pulse: 12ms</span>
             </div>
-            <Button variant="cyber" size="sm" className="px-8 h-10 rounded-control">
+            <Button variant="cyber" size="sm" className="h-10 rounded-control px-8">
               LOGIN_ENCLAVE
             </Button>
           </NavbarActions>
@@ -213,7 +213,7 @@ export const MobileDrawer: Story = {
   render: () => {
     const [isOpen, setIsOpen] = useState(true);
     return (
-      <div className="h-[600px] bg-muted/10 relative overflow-hidden">
+      <div className="relative h-[600px] overflow-hidden bg-muted/10">
         <Navbar isScrolled={true}>
           <NavbarContainer>
             <NavbarBrand href="/">
@@ -231,29 +231,29 @@ export const MobileDrawer: Story = {
             <div className="flex flex-col gap-4">
               <Button
                 variant="ghost"
-                className="justify-start text-xl font-black tracking-tighter uppercase h-12"
+                className="h-12 justify-start text-xl font-black tracking-tighter uppercase"
               >
                 Projects
               </Button>
               <Button
                 variant="ghost"
-                className="justify-start text-xl font-black tracking-tighter uppercase h-12"
+                className="h-12 justify-start text-xl font-black tracking-tighter uppercase"
               >
                 Journey
               </Button>
               <Button
                 variant="ghost"
-                className="justify-start text-xl font-black tracking-tighter uppercase h-12"
+                className="h-12 justify-start text-xl font-black tracking-tighter uppercase"
               >
                 Blog
               </Button>
             </div>
-            <div className="pt-8 border-t space-y-6">
+            <div className="space-y-6 border-t pt-8">
               <div className="flex items-center gap-3 px-4">
                 <Globe className="size-5 text-primary" />
-                <span className="text-xs font-bold uppercase tracking-widest">Select Node</span>
+                <span className="text-xs font-bold tracking-widest uppercase">Select Node</span>
               </div>
-              <Button className="w-full h-14 rounded-full font-black uppercase tracking-widest">
+              <Button className="h-14 w-full rounded-full font-black tracking-widest uppercase">
                 Connect_Uplink
               </Button>
             </div>

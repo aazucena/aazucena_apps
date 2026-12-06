@@ -37,15 +37,15 @@ type Story = StoryObj<typeof meta>;
  */
 export const Default: Story = {
   render: () => (
-    <div className="w-[560px] rounded-card border overflow-hidden bg-background">
+    <div className="w-[560px] overflow-hidden rounded-card border bg-background">
       <Command className="rounded-none">
-        <div className="flex items-center border-b px-4 py-3 gap-3">
+        <div className="flex items-center gap-3 border-b px-4 py-3">
           <Search className="size-4 shrink-0 opacity-50" />
           <CommandInput
             placeholder="Search commands, files, actions..."
-            className="border-0 outline-none ring-0 focus:ring-0 h-auto p-0 text-sm bg-transparent flex-1"
+            className="h-auto flex-1 border-0 bg-transparent p-0 text-sm ring-0 outline-none focus:ring-0"
           />
-          <kbd className="text-[10px] font-mono bg-muted px-2 py-1 rounded border text-muted-foreground">
+          <kbd className="rounded border bg-muted px-2 py-1 font-mono text-[10px] text-muted-foreground">
             ESC
           </kbd>
         </div>
@@ -93,12 +93,12 @@ export const Default: Story = {
             </CommandItem>
           </CommandGroup>
         </CommandList>
-        <div className="border-t px-4 py-2 flex items-center gap-4 text-[10px] text-muted-foreground">
+        <div className="flex items-center gap-4 border-t px-4 py-2 text-[10px] text-muted-foreground">
           <span className="flex items-center gap-1">
-            <kbd className="font-mono bg-muted px-1.5 py-0.5 rounded border">↑↓</kbd> navigate
+            <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono">↑↓</kbd> navigate
           </span>
           <span className="flex items-center gap-1">
-            <kbd className="font-mono bg-muted px-1.5 py-0.5 rounded border">↵</kbd> select
+            <kbd className="rounded border bg-muted px-1.5 py-0.5 font-mono">↵</kbd> select
           </span>
         </div>
       </Command>

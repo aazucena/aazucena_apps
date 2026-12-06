@@ -68,7 +68,7 @@ export const Basic: Story = {
       </SelectTrigger>
       <SelectContent className="rounded-card">
         <SelectGroup>
-          <SelectLabel className="text-[10px] font-black uppercase text-muted-foreground">
+          <SelectLabel className="text-[10px] font-black text-muted-foreground uppercase">
             Primary_Sectors
           </SelectLabel>
           <SelectItem value="us">North_America_Core</SelectItem>
@@ -77,7 +77,7 @@ export const Basic: Story = {
         </SelectGroup>
         <SelectSeparator />
         <SelectGroup>
-          <SelectLabel className="text-[10px] font-black uppercase text-muted-foreground">
+          <SelectLabel className="text-[10px] font-black text-muted-foreground uppercase">
             Secondary_Nodes
           </SelectLabel>
           <SelectItem value="au">Australia_South</SelectItem>
@@ -93,11 +93,11 @@ export const Basic: Story = {
  */
 export const CyberTerminal: Story = {
   render: () => (
-    <div className="p-12 bg-background border border-signal/10 rounded-card">
+    <div className="rounded-card border border-signal/10 bg-background p-12">
       <div className="flex flex-col items-center gap-6">
         <div className="flex items-center gap-3">
-          <Zap className="size-4 text-signal animate-pulse" />
-          <span className="font-mono text-[10px] text-signal uppercase tracking-[0.3em]">
+          <Zap className="size-4 animate-pulse text-signal" />
+          <span className="font-mono text-[10px] tracking-[0.3em] text-signal uppercase">
             # PROTOCOL_OVERRIDE
           </span>
         </div>
@@ -116,7 +116,7 @@ export const CyberTerminal: Story = {
             <SelectItem value="v2" className="focus:bg-signal/20 focus:text-signal">
               PHASE_02_SYNC
             </SelectItem>
-            <SelectItem value="v3" className="focus:bg-alert/20 text-alert">
+            <SelectItem value="v3" className="text-alert focus:bg-alert/20">
               PHASE_03_BYPASS
             </SelectItem>
           </SelectContent>
@@ -131,12 +131,12 @@ export const CyberTerminal: Story = {
  */
 export const GlassAtmospheric: Story = {
   render: () => (
-    <div className="p-40 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-40">
       <Select defaultValue="stratosphere">
         <SelectTrigger
           aria-label="Atmospheric layer"
           variant="glass"
-          className="w-[240px] border-rule bg-state text-foreground rounded-control px-6"
+          className="w-[240px] rounded-control border-rule bg-state px-6 text-foreground"
         >
           <SelectValue placeholder="Atmospheric_Layer" />
         </SelectTrigger>
@@ -157,7 +157,7 @@ export const GlassAtmospheric: Story = {
 export const AdvancedComposition: Story = {
   render: () => (
     <Select>
-      <SelectTrigger aria-label="Storage node" className="w-[280px] h-12 rounded-card">
+      <SelectTrigger aria-label="Storage node" className="h-12 w-[280px] rounded-card">
         <div className="flex items-center gap-3">
           <Database size={16} className="text-primary" />
           <SelectValue placeholder="Select_Storage_Node" />
@@ -165,9 +165,9 @@ export const AdvancedComposition: Story = {
       </SelectTrigger>
       <SelectContent className="rounded-card p-2">
         <SelectGroup>
-          <SelectLabel className="flex items-center gap-2 mb-2">
+          <SelectLabel className="mb-2 flex items-center gap-2">
             <Shield size={12} className="opacity-40" />
-            <span className="text-[10px] font-black uppercase text-muted-foreground">
+            <span className="text-[10px] font-black text-muted-foreground uppercase">
               Secured_Clusters
             </span>
           </SelectLabel>
@@ -190,9 +190,9 @@ export const AdvancedComposition: Story = {
         </SelectGroup>
         <SelectSeparator />
         <SelectGroup>
-          <SelectLabel className="flex items-center gap-2 mb-2">
+          <SelectLabel className="mb-2 flex items-center gap-2">
             <Activity size={12} className="text-alert" />
-            <span className="text-[10px] font-black uppercase text-alert">Critical_Path</span>
+            <span className="text-[10px] font-black text-alert uppercase">Critical_Path</span>
           </SelectLabel>
           <SelectItem value="n3" className="text-alert focus:text-alert">
             <span className="font-bold">UNIT_0x9C8D</span>

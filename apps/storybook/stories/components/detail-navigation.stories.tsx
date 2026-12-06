@@ -86,7 +86,7 @@ export const Glass: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <div className="w-[800px]">
         <DetailNavigation {...args} />
       </div>

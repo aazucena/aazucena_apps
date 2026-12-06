@@ -90,9 +90,9 @@ export const CyberTerminal: Story = {
   render: (args) => {
     const [value, setValue] = useState('live');
     return (
-      <div className="p-12 bg-background rounded-card border border-signal/10">
+      <div className="rounded-card border border-signal/10 bg-background p-12">
         <div className="flex flex-col items-center gap-6">
-          <p className="text-[10px] font-mono text-signal uppercase tracking-[0.4em]">
+          <p className="font-mono text-[10px] tracking-[0.4em] text-signal uppercase">
             Signal_Source_Override
           </p>
           <SegmentedControl {...args}>
@@ -102,7 +102,7 @@ export const CyberTerminal: Story = {
               isActive={value === 'live'}
               onClick={() => setValue('live')}
             >
-              <Activity className="size-3 mr-2" /> LIVE_STREAM
+              <Activity className="mr-2 size-3" /> LIVE_STREAM
             </SegmentedItem>
             <SegmentedItem
               variant="cyber"
@@ -110,7 +110,7 @@ export const CyberTerminal: Story = {
               isActive={value === 'archive'}
               onClick={() => setValue('archive')}
             >
-              <Database className="size-3 mr-2" /> ARCHIVE_DATA
+              <Database className="mr-2 size-3" /> ARCHIVE_DATA
             </SegmentedItem>
           </SegmentedControl>
         </div>
@@ -129,8 +129,8 @@ export const GlassAtmospheric: Story = {
   render: (args) => {
     const [value, setValue] = useState('v1');
     return (
-      <div className="p-20 rounded-card flex flex-col items-center gap-8">
-        <SegmentedControl {...args} className="bg-state border-rule px-2 py-1.5">
+      <div className="flex flex-col items-center gap-8 rounded-card p-20">
+        <SegmentedControl {...args} className="border-rule bg-state px-2 py-1.5">
           <SegmentedItem
             variant="glass"
             value="v1"
@@ -150,7 +150,7 @@ export const GlassAtmospheric: Story = {
             PHASE_02
           </SegmentedItem>
         </SegmentedControl>
-        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">
+        <span className="text-[10px] font-black tracking-[0.4em] text-muted-foreground uppercase">
           Atmospheric_Control
         </span>
       </div>
@@ -168,8 +168,8 @@ export const SmallDensity: Story = {
   render: (args) => {
     const [value, setValue] = useState('grid');
     return (
-      <div className="flex items-center gap-4 border p-2 rounded-card bg-muted/20">
-        <span className="text-[10px] font-bold uppercase text-muted-foreground ml-2">View:</span>
+      <div className="flex items-center gap-4 rounded-card border bg-muted/20 p-2">
+        <span className="ml-2 text-[10px] font-bold text-muted-foreground uppercase">View:</span>
         <SegmentedControl {...args}>
           <SegmentedItem value="grid" isActive={value === 'grid'} onClick={() => setValue('grid')}>
             GRID

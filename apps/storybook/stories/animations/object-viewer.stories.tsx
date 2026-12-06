@@ -49,7 +49,7 @@ export const Viewer: Story = {
     autoRotate: true,
   },
   render: (args) => (
-    <div className="w-full h-screen">
+    <div className="h-screen w-full">
       <ObjectViewer {...args} />
     </div>
   ),

@@ -79,10 +79,10 @@ export const Basic: Story = {
           <SectionSubtitle>Building High-Fidelity Infrastructure</SectionSubtitle>
         </SectionHeader>
         <SectionContent>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             {[1, 2, 3].map((i) => (
-              <Card key={i} variant="outline" className="h-48 flex items-center justify-center">
-                <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">
+              <Card key={i} variant="outline" className="flex h-48 items-center justify-center">
+                <span className="text-xs font-black tracking-widest text-muted-foreground uppercase">
                   MODULE_0{i}
                 </span>
               </Card>
@@ -104,24 +104,24 @@ export const CyberTerminal: Story = {
     alignment: 'left',
   },
   render: (args) => (
-    <div className="bg-background py-20 px-10">
+    <div className="bg-background px-10 py-20">
       <Section {...args}>
         <SectionHeader alignment="left">
-          <div className="flex items-center gap-3 mb-6">
-            <Activity className="size-4 text-signal animate-pulse" />
+          <div className="mb-6 flex items-center gap-3">
+            <Activity className="size-4 animate-pulse text-signal" />
             <Badge variant="cyber" size="xs">
               ACTIVE_SIGNAL
             </Badge>
           </div>
-          <SectionTitle className="text-foreground font-mono italic uppercase tracking-tighter text-4xl md:text-5xl">
+          <SectionTitle className="font-mono text-4xl tracking-tighter text-foreground uppercase italic md:text-5xl">
             // PROTOCOL_0x7F
           </SectionTitle>
-          <SectionSubtitle className="text-signal font-mono text-sm uppercase tracking-[0.2em] italic">
+          <SectionSubtitle className="font-mono text-sm tracking-[0.2em] text-signal uppercase italic">
             Kernel_Ingestion_Layer
           </SectionSubtitle>
         </SectionHeader>
         <SectionContent>
-          <div className="p-12 border-2 border-dashed border-signal/10 bg-signal/5 rounded-card text-center">
+          <div className="rounded-card border-2 border-dashed border-signal/10 bg-signal/5 p-12 text-center">
             <p className="font-mono text-xs text-signal">WAITING_FOR_TRAJECTORY_DATA...</p>
           </div>
         </SectionContent>
@@ -143,7 +143,7 @@ export const ContentFocused: Story = {
       <Section {...args}>
         <SectionHeader alignment="left" className="mb-16">
           <SectionTitle className="text-4xl">System_Philosophy</SectionTitle>
-          <p className="text-muted-foreground mt-4 text-lg">
+          <p className="mt-4 text-lg text-muted-foreground">
             The architectural standards driving our engineering unit.
           </p>
         </SectionHeader>
@@ -176,20 +176,20 @@ export const GlassHero: Story = {
     contentWidth: 'wide',
   },
   render: (args) => (
-    <div className="p-40 rounded-card relative overflow-hidden">
+    <div className="relative overflow-hidden rounded-card p-40">
       <div className="absolute inset-0 bg-scrim" />
       <Section {...args} className="relative z-10 m-0 border-rule">
         <SectionHeader>
-          <SectionTitle className="text-foreground text-5xl md:text-7xl">Crystal_Flow</SectionTitle>
+          <SectionTitle className="text-5xl text-foreground md:text-7xl">Crystal_Flow</SectionTitle>
           <SectionSubtitle className="text-muted-foreground">
             Atmospheric_Unit_Inference
           </SectionSubtitle>
         </SectionHeader>
-        <SectionContent className="flex justify-center mt-12">
+        <SectionContent className="mt-12 flex justify-center">
           <Button
             variant="glass"
             size="lg"
-            className="bg-state text-foreground border-rule hover:bg-panel-raised rounded-control px-12 h-16 text-xl"
+            className="h-16 rounded-control border-rule bg-state px-12 text-xl text-foreground hover:bg-panel-raised"
           >
             <Globe className="mr-2" /> Start_Observation
           </Button>

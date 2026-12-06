@@ -69,18 +69,18 @@ export const Basic: Story = {
           handshake protocols for global synchronization.
         </PhaseDescription>
       </PhaseHeader>
-      <PhaseContent className="max-w-5xl mx-auto px-4 md:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <PhaseContent className="mx-auto max-w-5xl px-4 md:px-8">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {[1, 2, 3].map((i) => (
             <Card key={i} variant="outline" className="border-rule">
               <CardContent className="pt-6">
-                <div className="flex items-center gap-3 mb-4">
+                <div className="mb-4 flex items-center gap-3">
                   <Badge variant="secondary" size="xs">
                     UNIT_0{i}
                   </Badge>
                 </div>
                 <p className="text-sm font-bold">Inference_Engine_{i}</p>
-                <p className="text-xs text-muted-foreground mt-2">
+                <p className="mt-2 text-xs text-muted-foreground">
                   Nominal pulse interval detected across all local buffers.
                 </p>
               </CardContent>
@@ -104,16 +104,16 @@ export const CyberSequence: Story = {
       <Phase {...args}>
         <PhaseHeader>
           <PhaseBadge variant="cyber">NODE_EXTRACTION</PhaseBadge>
-          <PhaseTitle className="font-mono text-signal italic tracking-tighter text-4xl md:text-6xl">
+          <PhaseTitle className="font-mono text-4xl tracking-tighter text-signal italic md:text-6xl">
             // BUFFER_OVERRIDE_0x7F
           </PhaseTitle>
-          <PhaseDescription className="font-mono text-signal uppercase tracking-[0.2em] text-sm md:text-base">
+          <PhaseDescription className="font-mono text-sm tracking-[0.2em] text-signal uppercase md:text-base">
             CRITICAL_SYSTEM_MODIFICATION // TARGET: KERNEL_SYNC
           </PhaseDescription>
         </PhaseHeader>
-        <PhaseContent className="max-w-4xl mx-auto text-center px-4">
-          <div className="p-8 border-2 border-dashed border-signal/20 bg-signal/5 rounded-card">
-            <Activity className="size-12 text-signal mx-auto mb-6 animate-pulse" />
+        <PhaseContent className="mx-auto max-w-4xl px-4 text-center">
+          <div className="rounded-card border-2 border-dashed border-signal/20 bg-signal/5 p-8">
+            <Activity className="mx-auto mb-6 size-12 animate-pulse text-signal" />
             <p className="font-mono text-xs text-signal">WAITING_FOR_ADMIN_CREDENTIALS...</p>
           </div>
         </PhaseContent>
@@ -139,10 +139,10 @@ export const AlternatePhase: Story = {
           improve global ingestion latency.
         </PhaseDescription>
       </PhaseHeader>
-      <PhaseContent className="max-w-5xl mx-auto px-4 md:px-8 flex justify-center">
+      <PhaseContent className="mx-auto flex max-w-5xl justify-center px-4 md:px-8">
         <Button
           variant="outline"
-          className="rounded-control px-12 h-14 font-black tracking-widest uppercase"
+          className="h-14 rounded-control px-12 font-black tracking-widest uppercase"
         >
           Review_Deployment_Stats <Globe className="ml-2 size-5" />
         </Button>

@@ -54,16 +54,16 @@ type Story = StoryObj;
  */
 export const GridGallery: Story = {
   render: () => (
-    <div className="p-20 space-y-20 bg-muted/5 min-h-screen">
+    <div className="min-h-screen space-y-20 bg-muted/5 p-20">
       <section className="space-y-8">
-        <h2 className="text-sm font-black mb-8 text-muted-foreground uppercase tracking-widest ml-4">
+        <h2 className="mb-8 ml-4 text-sm font-black tracking-widest text-muted-foreground uppercase">
           3-Column Grid
         </h2>
         <ResponsiveGrid cols={3} gap="lg">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <div
               key={i}
-              className="h-40 bg-background border border-dashed rounded-card flex items-center justify-center font-mono transition-shadow"
+              className="flex h-40 items-center justify-center rounded-card border border-dashed bg-background font-mono transition-shadow"
             >
               NODE_{i}
             </div>
@@ -79,9 +79,9 @@ export const GridGallery: Story = {
  */
 export const ScrollerGallery: Story = {
   render: () => (
-    <div className="p-20 space-y-20 bg-background">
+    <div className="space-y-20 bg-background p-20">
       <div className="space-y-4">
-        <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-4">
+        <h4 className="ml-4 text-[10px] font-black tracking-widest text-muted-foreground uppercase">
           Standard_Ticker
         </h4>
         <InfiniteScroller speed="fast">
@@ -91,7 +91,7 @@ export const ScrollerGallery: Story = {
                 key={tech}
                 size="lg"
                 variant="secondary"
-                className="px-8 py-3 rounded-control text-xl"
+                className="rounded-control px-8 py-3 text-xl"
               >
                 {tech}
               </Badge>
@@ -101,14 +101,14 @@ export const ScrollerGallery: Story = {
       </div>
 
       <div className="space-y-4">
-        <h4 className="text-[10px] font-mono italic uppercase tracking-widest text-signal ml-4">
+        <h4 className="ml-4 font-mono text-[10px] tracking-widest text-signal uppercase italic">
           // SPECTRUM_SYNC
         </h4>
         <InfiniteScroller direction="right" speed="slow">
           {['#FE0042', '#00F0FF', '#7000FF', '#FFD600', '#00FF41'].map((color) => (
             <div
               key={color}
-              className="w-64 h-32 rounded-card"
+              className="h-32 w-64 rounded-card"
               style={{ backgroundColor: color }}
             />
           ))}
@@ -123,7 +123,7 @@ export const ScrollerGallery: Story = {
  */
 export const SpotlightGallery: Story = {
   render: () => (
-    <div className="p-20 grid grid-cols-1 gap-8 max-w-4xl mx-auto">
+    <div className="mx-auto grid max-w-4xl grid-cols-1 gap-8 p-20">
       <Spotlight>
         <SpotlightVisual>
           <Activity />
@@ -156,7 +156,7 @@ export const SpotlightGallery: Story = {
  */
 export const SplitButtonGallery: Story = {
   render: () => (
-    <div className="p-20 flex flex-col gap-12 items-center justify-center bg-muted/10 min-h-screen">
+    <div className="flex min-h-screen flex-col items-center justify-center gap-12 bg-muted/10 p-20">
       <div className="flex gap-12">
         <SplitButton>
           <SplitButtonPrimary>Execute Init</SplitButtonPrimary>

@@ -80,7 +80,7 @@ export const Basic: Story = {
             <InteractiveCardIndicator />
           </InteractiveCardHeader>
           <InteractiveCardContent>
-            <p className="text-muted-foreground leading-relaxed">
+            <p className="leading-relaxed text-muted-foreground">
               Comprehensive diagnostic sequence initialized. All kernel parameters within optimal
               range. No anomalies detected in the current processing cycle.
             </p>
@@ -109,7 +109,7 @@ export const CyberTerminal: Story = {
               <Database size={20} />
             </InteractiveCardIcon>
             <div className="flex flex-col font-mono">
-              <InteractiveCardTitle className="text-signal font-black tracking-tighter uppercase italic">
+              <InteractiveCardTitle className="font-black tracking-tighter text-signal uppercase italic">
                 // DATA_ENCLAVE_ROOT
               </InteractiveCardTitle>
               <InteractiveCardSubtitle className="text-signal">
@@ -118,7 +118,7 @@ export const CyberTerminal: Story = {
             </div>
             <InteractiveCardIndicator className="text-signal" />
           </InteractiveCardHeader>
-          <InteractiveCardContent className="font-mono text-signal bg-signal/5">
+          <InteractiveCardContent className="bg-signal/5 font-mono text-signal">
             <div className="space-y-2 text-xs">
               <p className="text-signal">{'>'} DECRYPTING_BUFFER_STREAM...</p>
               <p className="text-success">{'>'} 0x7F42_ACTIVE: [OK]</p>
@@ -142,7 +142,7 @@ export const GlassAtmospheric: Story = {
   render: () => {
     const [isOpen, setIsOpen] = useState(false);
     return (
-      <div className="p-20 rounded-card">
+      <div className="rounded-card p-20">
         <div className="w-[450px]">
           <InteractiveCard variant="glass" isOpen={isOpen}>
             <InteractiveCardHeader onClick={() => setIsOpen(!isOpen)} className="text-foreground">
@@ -157,20 +157,20 @@ export const GlassAtmospheric: Story = {
               </div>
               <InteractiveCardIndicator className="text-muted-foreground" />
             </InteractiveCardHeader>
-            <InteractiveCardContent className="text-foreground/80 border-rule">
+            <InteractiveCardContent className="border-rule text-foreground/80">
               <p className="text-xs font-medium">
                 98 active trajectories detected across 4 continental sectors. Atmospheric layers are
                 performing within nominal latency thresholds.
               </p>
               <div className="mt-6 grid grid-cols-2 gap-4">
-                <div className="p-3 bg-state border border-rule rounded-card">
-                  <span className="text-[9px] font-black uppercase text-muted-foreground">
+                <div className="rounded-card border border-rule bg-state p-3">
+                  <span className="text-[9px] font-black text-muted-foreground uppercase">
                     US_East
                   </span>
                   <p className="text-lg font-black">42.8%</p>
                 </div>
-                <div className="p-3 bg-state border border-rule rounded-card">
-                  <span className="text-[9px] font-black uppercase text-muted-foreground">
+                <div className="rounded-card border border-rule bg-state p-3">
+                  <span className="text-[9px] font-black text-muted-foreground uppercase">
                     EU_West
                   </span>
                   <p className="text-lg font-black text-signal">18.2%</p>
@@ -207,7 +207,7 @@ export const AlertState: Story = {
             </div>
             <InteractiveCardIndicator className="text-alert" />
           </InteractiveCardHeader>
-          <InteractiveCardContent className="text-alert border-alert/10">
+          <InteractiveCardContent className="border-alert/10 text-alert">
             <p className="font-mono text-xs italic">
               Multiple unauthorized handshake attempts detected from IP range 192.168.x.x. Port 8080
               has been automatically isolated.

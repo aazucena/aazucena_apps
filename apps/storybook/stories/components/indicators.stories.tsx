@@ -181,7 +181,7 @@ export const Sizes: Story = {
           <Indicator size={s} count={7}>
             <IconBox />
           </Indicator>
-          <p className="mt-3 text-xs font-mono text-muted-foreground">{s}</p>
+          <p className="mt-3 font-mono text-xs text-muted-foreground">{s}</p>
         </div>
       ))}
     </div>
@@ -201,7 +201,7 @@ export const SemanticColors: Story = {
           <Indicator variant={v} count={3} ping={v === 'destructive'}>
             <IconBox />
           </Indicator>
-          <p className="mt-3 text-xs font-mono text-muted-foreground">{v}</p>
+          <p className="mt-3 font-mono text-xs text-muted-foreground">{v}</p>
         </div>
       ))}
     </div>

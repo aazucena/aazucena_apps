@@ -63,24 +63,24 @@ export const BasicShell: Story = {
         <EnvironmentNoise />
       </Environment>
 
-      <EnvironmentHeader className="p-8 border-b border-current/10 bg-state">
-        <div className="flex justify-between items-center">
-          <span className="font-black uppercase tracking-widest text-xs">Environment_Protocol</span>
-          <div className="size-2 rounded-full bg-success animate-pulse" />
+      <EnvironmentHeader className="border-b border-current/10 bg-state p-8">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-black tracking-widest uppercase">Environment_Protocol</span>
+          <div className="size-2 animate-pulse rounded-full bg-success" />
         </div>
       </EnvironmentHeader>
 
-      <EnvironmentMain className="p-20 flex items-center justify-center">
-        <div className="text-center space-y-4">
+      <EnvironmentMain className="flex items-center justify-center p-20">
+        <div className="space-y-4 text-center">
           <h1 className="text-6xl font-black tracking-tighter uppercase">Surface_Layer</h1>
-          <p className="text-muted-foreground font-medium uppercase tracking-[0.3em] text-[10px]">
+          <p className="text-[10px] font-medium tracking-[0.3em] text-muted-foreground uppercase">
             Altitude: 0km - 12km [TROPOSPHERE]
           </p>
         </div>
       </EnvironmentMain>
 
-      <EnvironmentFooter className="p-8 border-t border-current/10 bg-state text-center">
-        <p className="text-[10px] font-mono text-muted-foreground italic">
+      <EnvironmentFooter className="border-t border-current/10 bg-state p-8 text-center">
+        <p className="font-mono text-[10px] text-muted-foreground italic">
           // SYSTEM_ACTIVE_ID: 0x7F42
         </p>
       </EnvironmentFooter>
@@ -93,21 +93,21 @@ export const BasicShell: Story = {
  */
 export const CyberSpace: Story = {
   render: () => (
-    <EnvironmentShell className="h-screen bg-background overflow-hidden">
+    <EnvironmentShell className="h-screen overflow-hidden bg-background">
       <Environment>
         <EnvironmentAtmosphere phase="exosphere" />
         <EnvironmentGrid variant="cyber" className="opacity-60" />
         <EnvironmentGlow color="cyan" size="xl" position="center" />
         <EnvironmentNoise className="opacity-[0.05]" />
       </Environment>
-      <div className="relative z-10 h-full flex flex-col items-center justify-center text-signal">
-        <div className="p-4 border border-signal/30 rounded-full mb-8 animate-pulse">
+      <div className="relative z-10 flex h-full flex-col items-center justify-center text-signal">
+        <div className="mb-8 animate-pulse rounded-full border border-signal/30 p-4">
           <div className="size-4 rounded-full bg-signal" />
         </div>
-        <h1 className="text-5xl font-mono font-black tracking-[0.4em] uppercase italic">
+        <h1 className="font-mono text-5xl font-black tracking-[0.4em] uppercase italic">
           SIGNAL_ENCLAVE
         </h1>
-        <p className="mt-4 font-mono text-[10px] text-muted-foreground tracking-widest">
+        <p className="mt-4 font-mono text-[10px] tracking-widest text-muted-foreground">
           ENCRYPTED_UPLINK_STABLE // ALTITUDE: 10,000KM+
         </p>
       </div>
@@ -120,7 +120,7 @@ export const CyberSpace: Story = {
  */
 export const GlowComposition: Story = {
   render: () => (
-    <EnvironmentShell className="h-screen bg-background overflow-hidden">
+    <EnvironmentShell className="h-screen overflow-hidden bg-background">
       <Environment>
         <EnvironmentGlow color="indigo" size="xl" position="top-left" delay="0s" />
         <EnvironmentGlow color="purple" size="lg" position="bottom-right" delay="1s" />
@@ -128,12 +128,12 @@ export const GlowComposition: Story = {
         <EnvironmentGrid variant="dots" className="opacity-20" />
         <EnvironmentNoise />
       </Environment>
-      <div className="relative z-10 h-full flex items-center justify-center">
-        <div className="text-center p-12 glass rounded-card border-rule">
-          <h2 className="text-foreground text-3xl font-black tracking-tighter">
+      <div className="relative z-10 flex h-full items-center justify-center">
+        <div className="rounded-card border-rule glass p-12 text-center">
+          <h2 className="text-3xl font-black tracking-tighter text-foreground">
             Compositional_Depth
           </h2>
-          <p className="text-muted-foreground text-[10px] font-bold uppercase tracking-widest mt-2">
+          <p className="mt-2 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
             Stacked Glow Layers
           </p>
         </div>
@@ -154,9 +154,9 @@ export const MesospherePhase: Story = {
         <EnvironmentGlow color="indigo" size="lg" position="bottom-left" />
         <EnvironmentNoise />
       </Environment>
-      <div className="relative z-10 h-full flex flex-col items-center justify-center">
+      <div className="relative z-10 flex h-full flex-col items-center justify-center">
         <h1 className="text-4xl font-black tracking-tighter uppercase">Node_Processing_Zone</h1>
-        <p className="text-primary font-mono text-[10px] mt-4 uppercase tracking-[0.3em]">
+        <p className="mt-4 font-mono text-[10px] tracking-[0.3em] text-primary uppercase">
           Phase: MESOSPHERE // ALT: 50KM - 85KM
         </p>
       </div>

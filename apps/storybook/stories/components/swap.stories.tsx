@@ -71,7 +71,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-96 flex items-center justify-center">
+      <div className="flex w-96 items-center justify-center">
         <Story />
       </div>
     ),
@@ -147,7 +147,7 @@ export const Sizes: Story = {
       {(['sm', 'md', 'lg'] as const).map((size) => (
         <div key={size} className="flex flex-col items-center gap-2">
           <Swap on={<span>🌙</span>} off={<span>☀️</span>} size={size} />
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+          <span className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
             {size}
           </span>
         </div>

@@ -200,7 +200,7 @@ export const CyberVariant: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="rounded-card bg-background p-8 w-[600px]">
+      <div className="w-[600px] rounded-card bg-background p-8">
         <Story />
       </div>
     ),
@@ -218,7 +218,7 @@ export const GlassVariant: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="rounded-card p-8 w-[600px]">
+      <div className="w-[600px] rounded-card p-8">
         <Story />
       </div>
     ),

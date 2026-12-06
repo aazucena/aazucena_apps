@@ -58,12 +58,12 @@ export const Basic: Story = {
     timeout: 500, // Faster for Storybook demo
   },
   render: (args) => (
-    <div className="h-[300px] w-full flex items-center justify-center relative bg-muted/5 border border-dashed rounded-card">
+    <div className="relative flex h-[300px] w-full items-center justify-center rounded-card border border-dashed bg-muted/5">
       <ScrollDown {...args} className="absolute bottom-8">
         <ScrollDownIcon />
         <ScrollDownLabel>Scroll_Down</ScrollDownLabel>
       </ScrollDown>
-      <p className="text-xs text-muted-foreground uppercase tracking-widest">Indicator_Stage</p>
+      <p className="text-xs tracking-widest text-muted-foreground uppercase">Indicator_Stage</p>
     </div>
   ),
 };
@@ -78,12 +78,12 @@ export const CyberTerminal: Story = {
     timeout: 500,
   },
   render: (args) => (
-    <div className="h-[300px] w-full bg-background border border-signal/10 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex h-[300px] w-full items-center justify-center overflow-hidden rounded-card border border-signal/10 bg-background">
       <ScrollDown {...args} className="absolute bottom-8">
         <ScrollDownIcon className="text-signal" />
-        <ScrollDownLabel className="text-signal font-mono italic">// DISCOVER_MORE</ScrollDownLabel>
+        <ScrollDownLabel className="font-mono text-signal italic">// DISCOVER_MORE</ScrollDownLabel>
       </ScrollDown>
-      <h1 className="font-mono text-signal text-4xl font-black italic select-none uppercase tracking-[0.2em]">
+      <h1 className="font-mono text-4xl font-black tracking-[0.2em] text-signal uppercase italic select-none">
         UPLINK_CORE
       </h1>
     </div>
@@ -100,14 +100,14 @@ export const GlassAtmospheric: Story = {
     timeout: 500,
   },
   render: (args) => (
-    <div className="p-40 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-40">
       <div className="absolute inset-0 bg-scrim" />
       <ScrollDown {...args} className="absolute bottom-8">
         <ScrollDownIcon className="text-foreground" />
         <ScrollDownLabel className="text-muted-foreground">Atmospheric_Descent</ScrollDownLabel>
       </ScrollDown>
-      <div className="p-12 glass border-rule rounded-full">
-        <span className="text-foreground font-black text-xl tracking-tighter uppercase">
+      <div className="rounded-full border-rule glass p-12">
+        <span className="text-xl font-black tracking-tighter text-foreground uppercase">
           Crystal_Layer
         </span>
       </div>

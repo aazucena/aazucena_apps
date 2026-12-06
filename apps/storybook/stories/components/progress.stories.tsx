@@ -83,8 +83,8 @@ export const CyberTerminal: Story = {
     indicatorVariant: 'cyber',
   },
   render: (args) => (
-    <div className="w-80 p-8 bg-background rounded-card border border-rule">
-      <div className="flex justify-between mb-2 font-mono text-[10px] text-signal uppercase tracking-widest">
+    <div className="w-80 rounded-card border border-rule bg-background p-8">
+      <div className="mb-2 flex justify-between font-mono text-[10px] tracking-widest text-signal uppercase">
         <span>Signal_Sync</span>
         <span>{args.value}%</span>
       </div>
@@ -103,9 +103,9 @@ export const GlassAtmospheric: Story = {
     indicatorVariant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <div className="w-80 space-y-2">
-        <p className="text-[10px] text-muted-foreground font-black uppercase tracking-[0.3em]">
+        <p className="text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
           Refraction_Index
         </p>
         <Progress {...args} className="bg-state" />
@@ -121,21 +121,21 @@ export const Sizes: Story = {
   render: () => (
     <div className="w-80 space-y-8">
       <div className="space-y-2">
-        <span className="text-[10px] text-muted-foreground uppercase font-bold">
+        <span className="text-[10px] font-bold text-muted-foreground uppercase">
           Extra_Small (1px)
         </span>
         <Progress value={75} size="xs" />
       </div>
       <div className="space-y-2">
-        <span className="text-[10px] text-muted-foreground uppercase font-bold">Small (1.5px)</span>
+        <span className="text-[10px] font-bold text-muted-foreground uppercase">Small (1.5px)</span>
         <Progress value={60} size="sm" />
       </div>
       <div className="space-y-2">
-        <span className="text-[10px] text-muted-foreground uppercase font-bold">Default (2px)</span>
+        <span className="text-[10px] font-bold text-muted-foreground uppercase">Default (2px)</span>
         <Progress value={45} size="default" />
       </div>
       <div className="space-y-2">
-        <span className="text-[10px] text-muted-foreground uppercase font-bold">Large (3px)</span>
+        <span className="text-[10px] font-bold text-muted-foreground uppercase">Large (3px)</span>
         <Progress value={30} size="lg" />
       </div>
     </div>
@@ -171,8 +171,8 @@ export const LiveSequence: Story = {
 
     return (
       <div className="w-80 space-y-4">
-        <div className="flex justify-between items-end">
-          <span className="text-[10px] font-black uppercase text-muted-foreground">
+        <div className="flex items-end justify-between">
+          <span className="text-[10px] font-black text-muted-foreground uppercase">
             Ingestion_Active
           </span>
           <span className="font-mono text-sm font-bold text-primary">{progress}%</span>

@@ -120,14 +120,14 @@ export const Cyber: Story = {
   render: (args) => (
     <Card {...args} className="w-[400px]">
       <CardHeader>
-        <div className="flex items-center gap-2 mb-2 text-signal">
+        <div className="mb-2 flex items-center gap-2 text-signal">
           <Play size={14} />
           <span className="text-[10px] font-black tracking-[0.3em] uppercase">SYSTEM_INIT</span>
         </div>
         <CardTitle className="font-mono italic">// PROTOCOL_TRACE</CardTitle>
       </CardHeader>
       <CardContent>
-        <div className="p-4 bg-panel rounded border border-signal/10 font-mono text-[10px] space-y-1">
+        <div className="space-y-1 rounded border border-signal/10 bg-panel p-4 font-mono text-[10px]">
           <p className="text-signal">{'>'} INITIALIZING_UPLINK...</p>
           <p className="text-success">{'>'} UPLINK_SUCCESS [PORT:8080]</p>
           <p className="text-muted-foreground">{'>'} LISTENING_FOR_PACKETS</p>
@@ -152,7 +152,7 @@ export const Glass: Story = {
     hover: true,
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <Card {...args} className="w-[350px]">
         <CardHeader>
           <CardTitle className="text-foreground">Atmospheric_Layer</CardTitle>
@@ -181,30 +181,30 @@ export const AnalyticsDashboard: Story = {
   },
   render: (args) => (
     <Card {...args} className="w-[500px]">
-      <div className="flex justify-between items-start mb-6">
+      <div className="mb-6 flex items-start justify-between">
         <div>
           <h3 className="text-lg font-black tracking-tighter">NODE_TRAFFIC</h3>
-          <p className="text-xs text-muted-foreground uppercase tracking-widest">
+          <p className="text-xs tracking-widest text-muted-foreground uppercase">
             Global Ingestion Stream
           </p>
         </div>
-        <Activity className="text-primary animate-pulse" />
+        <Activity className="animate-pulse text-primary" />
       </div>
-      <div className="h-32 flex items-end gap-1 mb-6">
+      <div className="mb-6 flex h-32 items-end gap-1">
         {[40, 70, 45, 90, 65, 80, 30, 50, 85, 60, 40, 75].map((h, i) => (
           <div
             key={i}
-            className="flex-1 bg-primary/30 rounded-t-sm hover:bg-primary transition-colors"
+            className="flex-1 rounded-t-sm bg-primary/30 transition-colors hover:bg-primary"
             style={{ height: `${h}%` }}
           />
         ))}
       </div>
       <div className="grid grid-cols-2 gap-4">
-        <div className="p-3 bg-muted/50 rounded-control border">
+        <div className="rounded-control border bg-muted/50 p-3">
           <p className="text-[10px] font-bold text-muted-foreground uppercase">Latency</p>
           <p className="text-xl font-black">12ms</p>
         </div>
-        <div className="p-3 bg-muted/50 rounded-control border">
+        <div className="rounded-control border bg-muted/50 p-3">
           <p className="text-[10px] font-bold text-muted-foreground uppercase">Success</p>
           <p className="text-xl font-black text-success">99.9%</p>
         </div>
@@ -224,14 +224,14 @@ export const Clickable: Story = {
     radius: '2xl',
   },
   render: (args) => (
-    <Card {...args} className="w-[350px] group">
+    <Card {...args} className="group w-[350px]">
       <CardHeader>
         <CardTitle>Interact_Link</CardTitle>
         <CardDescription>Click to simulate navigation</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="flex items-center gap-2 text-primary group-hover:translate-x-1 transition-transform">
-          <span className="text-xs font-black uppercase tracking-widest">GO_TO_RESOURCE</span>
+        <div className="flex items-center gap-2 text-primary transition-transform group-hover:translate-x-1">
+          <span className="text-xs font-black tracking-widest uppercase">GO_TO_RESOURCE</span>
           <Globe size={14} />
         </div>
       </CardContent>

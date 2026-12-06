@@ -105,24 +105,24 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[700px] p-12 bg-background rounded-card">
+    <div className="w-[700px] rounded-card bg-background p-12">
       <Spotlight {...args}>
         <SpotlightVisual variant="cyber">
           <Database size={24} />
         </SpotlightVisual>
         <SpotlightContent>
-          <div className="flex items-center gap-3 mb-2">
+          <div className="mb-2 flex items-center gap-3">
             <Badge variant="cyber" size="xs">
               SECURE_ENCLAVE
             </Badge>
-            <span className="text-[10px] font-mono text-signal uppercase tracking-widest">
+            <span className="font-mono text-[10px] tracking-widest text-signal uppercase">
               Protocol: RSA-4096
             </span>
           </div>
           <SpotlightTitle variant="cyber" className="font-mono italic">
             // KERNEL_STORAGE_V4
           </SpotlightTitle>
-          <SpotlightDescription className="font-mono text-xs text-signal leading-relaxed">
+          <SpotlightDescription className="font-mono text-xs leading-relaxed text-signal">
             Encrypted buffer synchronization established across all continental edge nodes.
             Persistence level: CRITICAL.
           </SpotlightDescription>
@@ -154,15 +154,15 @@ export const GradientHighlight: Story = {
             Leveraging advanced pathfinding algorithms to optimize global node handshakes.
           </SpotlightDescription>
           <SpotlightMeta>
-            <div className="flex gap-4 mt-4">
+            <div className="mt-4 flex gap-4">
               <div className="flex flex-col">
-                <span className="text-[10px] font-black uppercase text-muted-foreground">
+                <span className="text-[10px] font-black text-muted-foreground uppercase">
                   Success_Rate
                 </span>
                 <span className="text-xl font-black">99.9%</span>
               </div>
               <div className="flex flex-col border-l pl-4">
-                <span className="text-[10px] font-black uppercase text-muted-foreground">
+                <span className="text-[10px] font-black text-muted-foreground uppercase">
                   Active_Units
                 </span>
                 <span className="text-xl font-black">14.2K</span>
@@ -183,9 +183,9 @@ export const GlassAtmospheric: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-40 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-40">
       <div className="absolute inset-0 bg-scrim" />
-      <div className="w-[600px] relative z-10">
+      <div className="relative z-10 w-[600px]">
         <Spotlight {...args} className="border-rule">
           <SpotlightVisual variant="glass">
             <Globe size={24} className="text-foreground" />

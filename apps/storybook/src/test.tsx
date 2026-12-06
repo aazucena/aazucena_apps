@@ -1,6 +1,6 @@
 export const TestTailwind = () => (
-  <div className="bg-primary text-primary-foreground p-4 rounded-lg">
+  <div className="rounded-lg bg-primary p-4 text-primary-foreground">
     <p>If you see blue background, Tailwind is working!</p>
-    <p className="bg-secondary text-secondary-foreground p-2 mt-2 rounded">Secondary color test</p>
+    <p className="mt-2 rounded bg-secondary p-2 text-secondary-foreground">Secondary color test</p>
   </div>
 );

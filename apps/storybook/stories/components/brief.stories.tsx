@@ -110,7 +110,7 @@ export const Cyber: Story = {
         </BriefSection>
         <BriefCallout variant="cyber">
           <Globe className="size-5 shrink-0" />
-          <p className="text-xs font-mono">
+          <p className="font-mono text-xs">
             ENCRYPTED_UPLINK_ESTABLISHED // TARGET: ORBITAL_STATION_01
           </p>
         </BriefCallout>
@@ -127,20 +127,20 @@ export const Glass: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <div className="w-[400px]">
         <Brief {...args}>
           <BriefHeader className="text-muted-foreground">NODE_OVERVIEW</BriefHeader>
           <BriefSection>
             <BriefItem>
               <BriefLabel className="text-muted-foreground">Encryption</BriefLabel>
-              <BriefValue className="text-foreground flex items-center gap-2">
+              <BriefValue className="flex items-center gap-2 text-foreground">
                 <Shield size={14} className="text-success" /> AES-256-GCM
               </BriefValue>
             </BriefItem>
             <BriefItem>
               <BriefLabel className="text-muted-foreground">Database</BriefLabel>
-              <BriefValue className="text-foreground flex items-center gap-2">
+              <BriefValue className="flex items-center gap-2 text-foreground">
                 <Database size={14} className="text-signal" /> ClickHouse_Cluster
               </BriefValue>
             </BriefItem>

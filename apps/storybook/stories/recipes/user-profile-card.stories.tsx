@@ -51,9 +51,9 @@ export const Default: Story = {
         {/* Cover gradient */}
         <div className="h-24" />
         <CardContent className="-mt-12 pb-6">
-          <div className="flex items-end justify-between mb-4">
+          <div className="mb-4 flex items-end justify-between">
             <Avatar className="size-20 border-4 border-background">
-              <AvatarFallback className="text-2xl font-black bg-primary/10">AA</AvatarFallback>
+              <AvatarFallback className="bg-primary/10 text-2xl font-black">AA</AvatarFallback>
             </Avatar>
             <div className="flex items-center gap-2 pb-1">
               <Tooltip>
@@ -69,7 +69,7 @@ export const Default: Story = {
                 </TooltipTrigger>
                 <TooltipContent>Send Message</TooltipContent>
               </Tooltip>
-              <Button size="sm" className="rounded-card h-9 px-4">
+              <Button size="sm" className="h-9 rounded-card px-4">
                 <User className="mr-2 size-4" />
                 Follow
               </Button>
@@ -78,29 +78,29 @@ export const Default: Story = {
           <div className="space-y-3">
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="font-black text-lg tracking-tight">Aldrin Azucena</h3>
-                <Badge variant="secondary" className="text-[10px] h-5">
+                <h3 className="text-lg font-black tracking-tight">Aldrin Azucena</h3>
+                <Badge variant="secondary" className="h-5 text-[10px]">
                   PRO
                 </Badge>
               </div>
               <p className="text-sm text-muted-foreground">@aazucena</p>
             </div>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               Full-stack developer specializing in React, Astro, and AI-driven experiences. Building
               the future of the web.
             </p>
             <Separator />
             <div className="flex items-center justify-between text-sm">
               <div className="text-center">
-                <p className="font-black text-base">142</p>
+                <p className="text-base font-black">142</p>
                 <p className="text-xs text-muted-foreground">Following</p>
               </div>
               <div className="text-center">
-                <p className="font-black text-base">8.4K</p>
+                <p className="text-base font-black">8.4K</p>
                 <p className="text-xs text-muted-foreground">Followers</p>
               </div>
               <div className="text-center">
-                <p className="font-black text-base">247</p>
+                <p className="text-base font-black">247</p>
                 <p className="text-xs text-muted-foreground">Projects</p>
               </div>
             </div>
@@ -120,9 +120,9 @@ export const WithActions: Story = {
       <Card className="w-[340px] overflow-hidden">
         <div className="h-24" />
         <CardContent className="-mt-12 pb-6">
-          <div className="flex items-end justify-between mb-4">
+          <div className="mb-4 flex items-end justify-between">
             <Avatar className="size-20 border-4 border-background">
-              <AvatarFallback className="text-2xl font-black bg-primary/10">AA</AvatarFallback>
+              <AvatarFallback className="bg-primary/10 text-2xl font-black">AA</AvatarFallback>
             </Avatar>
             <div className="flex items-center gap-2 pb-1">
               <DropdownMenu>
@@ -149,14 +149,14 @@ export const WithActions: Story = {
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
-              <Button size="sm" className="rounded-card h-9 px-4">
+              <Button size="sm" className="h-9 rounded-card px-4">
                 <User className="mr-2 size-4" />
                 Follow
               </Button>
             </div>
           </div>
           <div>
-            <h3 className="font-black text-lg tracking-tight">Aldrin Azucena</h3>
+            <h3 className="text-lg font-black tracking-tight">Aldrin Azucena</h3>
             <p className="text-sm text-muted-foreground">@aazucena · Full-stack Developer</p>
           </div>
         </CardContent>

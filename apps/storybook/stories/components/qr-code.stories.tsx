@@ -95,7 +95,7 @@ const meta = {
   },
   decorators: [
     (Story) => (
-      <div className="w-96 flex justify-center">
+      <div className="flex w-96 justify-center">
         <Story />
       </div>
     ),

@@ -80,7 +80,7 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="p-8 bg-background border border-signal/10 rounded-card">
+    <div className="rounded-card border border-signal/10 bg-background p-8">
       <Status {...args}>
         <StatusDot state="intel" size="lg" pulse />
         <StatusLabel variant="cyber" className="text-signal">
@@ -130,23 +130,23 @@ export const IndicatorStates: Story = {
     <div className="flex items-center gap-12">
       <div className="flex flex-col items-center gap-4">
         <StatusDot state="nominal" size="xs" />
-        <p className="text-[10px] font-mono text-muted-foreground uppercase">XS</p>
+        <p className="font-mono text-[10px] text-muted-foreground uppercase">XS</p>
       </div>
       <div className="flex flex-col items-center gap-4">
         <StatusDot state="nominal" size="sm" animated />
-        <p className="text-[10px] font-mono text-muted-foreground uppercase">SM_Pulse</p>
+        <p className="font-mono text-[10px] text-muted-foreground uppercase">SM_Pulse</p>
       </div>
       <div className="flex flex-col items-center gap-4">
         <StatusDot state="nominal" size="default" pulse />
-        <p className="text-[10px] font-mono text-muted-foreground uppercase">DF_Ping</p>
+        <p className="font-mono text-[10px] text-muted-foreground uppercase">DF_Ping</p>
       </div>
       <div className="flex flex-col items-center gap-4">
         <StatusDot state="nominal" size="lg" />
-        <p className="text-[10px] font-mono text-muted-foreground uppercase">LG</p>
+        <p className="font-mono text-[10px] text-muted-foreground uppercase">LG</p>
       </div>
       <div className="flex flex-col items-center gap-4">
         <StatusDot state="nominal" size="xl" />
-        <p className="text-[10px] font-mono text-muted-foreground uppercase">XL</p>
+        <p className="font-mono text-[10px] text-muted-foreground uppercase">XL</p>
       </div>
     </div>
   ),

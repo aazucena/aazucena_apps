@@ -157,7 +157,7 @@ export const GlassVariant: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="h-[600px] w-[500px] p-8 rounded-card">
+    <div className="h-[600px] w-[500px] rounded-card p-8">
       <ChatConversation {...args} />
     </div>
   ),

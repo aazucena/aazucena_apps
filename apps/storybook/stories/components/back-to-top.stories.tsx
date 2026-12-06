@@ -93,8 +93,8 @@ export const Cyber: Story = {
  */
 export const ScrollBehavior: Story = {
   render: (args) => (
-    <div className="h-[150vh] w-full flex items-center justify-center border border-dashed rounded-card bg-muted/5 relative">
-      <div className="text-center space-y-4">
+    <div className="relative flex h-[150vh] w-full items-center justify-center rounded-card border border-dashed bg-muted/5">
+      <div className="space-y-4 text-center">
         <p className="font-mono text-xs text-muted-foreground">↓ SCROLL_DOWN_TO_ACTIVATE ↓</p>
         <div className="h-96" />
         <p className="text-sm font-bold">TRIGGER_ZONE</p>

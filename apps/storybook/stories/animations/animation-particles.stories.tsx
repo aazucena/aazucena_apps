@@ -96,7 +96,7 @@ export const Space: Story = {
     }, []);
 
     return (
-      <div className="bg-background w-full h-screen">
+      <div className="h-screen w-full bg-background">
         <AnimationParticles {...args} width={dimensions.width} height={dimensions.height} />
       </div>
     );

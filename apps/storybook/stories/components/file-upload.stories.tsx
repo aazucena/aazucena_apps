@@ -140,7 +140,7 @@ export const Controlled: Story = {
     return (
       <div className="space-y-4">
         <FileUpload {...args} files={files} onFilesChange={setFiles} />
-        <p className="text-muted-foreground text-sm">
+        <p className="text-sm text-muted-foreground">
           {files.length} file{files.length !== 1 ? 's' : ''} selected
         </p>
       </div>

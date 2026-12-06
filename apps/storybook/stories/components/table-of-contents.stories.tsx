@@ -58,38 +58,38 @@ export const Basic: Story = {
     containerSelector: '#basic-content',
   },
   render: (args) => (
-    <div className="relative p-20 max-w-4xl mx-auto min-h-[150vh]">
+    <div className="relative mx-auto min-h-[150vh] max-w-4xl p-20">
       <TableOfContents {...args} />
       <div id="basic-content" className="space-y-32">
         <section>
-          <h2 id="intro" className="text-4xl font-black tracking-tighter uppercase mb-8">
+          <h2 id="intro" className="mb-8 text-4xl font-black tracking-tighter uppercase">
             Introduction
           </h2>
-          <p className="text-lg text-muted-foreground leading-relaxed">
+          <p className="text-lg leading-relaxed text-muted-foreground">
             Scroll down to see the Contents panel update its active state automatically.
           </p>
-          <div className="h-96 bg-muted/10 rounded-card border-2 border-dashed mt-12" />
+          <div className="mt-12 h-96 rounded-card border-2 border-dashed bg-muted/10" />
         </section>
         <section>
-          <h2 id="arch" className="text-4xl font-black tracking-tighter uppercase mb-8">
+          <h2 id="arch" className="mb-8 text-4xl font-black tracking-tighter uppercase">
             System_Architecture
           </h2>
-          <div className="space-y-12 pl-8 border-l-2">
+          <div className="space-y-12 border-l-2 pl-8">
             <h3 id="kernel" className="text-2xl font-bold uppercase">
               Kernel_Processing
             </h3>
-            <div className="h-64 bg-muted/10 rounded-card" />
+            <div className="h-64 rounded-card bg-muted/10" />
             <h3 id="uplink" className="text-2xl font-bold uppercase">
               Global_Uplink
             </h3>
-            <div className="h-64 bg-muted/10 rounded-card" />
+            <div className="h-64 rounded-card bg-muted/10" />
           </div>
         </section>
         <section>
-          <h2 id="security" className="text-4xl font-black tracking-tighter uppercase mb-8">
+          <h2 id="security" className="mb-8 text-4xl font-black tracking-tighter uppercase">
             Security_Enclave
           </h2>
-          <div className="h-screen bg-muted/10 rounded-card border-2 border-dashed" />
+          <div className="h-screen rounded-card border-2 border-dashed bg-muted/10" />
         </section>
       </div>
     </div>
@@ -106,24 +106,24 @@ export const CyberTerminal: Story = {
     containerSelector: '#cyber-content',
   },
   render: (args) => (
-    <div className="relative p-20 max-w-4xl mx-auto bg-background min-h-[150vh] border-x border-signal/10">
+    <div className="relative mx-auto min-h-[150vh] max-w-4xl border-x border-signal/10 bg-background p-20">
       <TableOfContents {...args} />
       <div id="cyber-content" className="space-y-32 font-mono">
         <section>
-          <h2 id="init" className="text-signal italic text-4xl mb-8 uppercase tracking-tighter">
+          <h2 id="init" className="mb-8 text-4xl tracking-tighter text-signal uppercase italic">
             // 01_INITIALIZATION
           </h2>
-          <div className="h-96 border border-signal/20 bg-signal/5 rounded-card" />
+          <div className="h-96 rounded-card border border-signal/20 bg-signal/5" />
         </section>
         <section>
-          <h2 id="sync" className="text-signal italic text-4xl mb-8 uppercase tracking-tighter">
+          <h2 id="sync" className="mb-8 text-4xl tracking-tighter text-signal uppercase italic">
             // 02_BUFFER_SYNC
           </h2>
           <div className="space-y-12">
-            <h3 id="packets" className="text-signal text-xl uppercase">
+            <h3 id="packets" className="text-xl text-signal uppercase">
               # PACKET_TRACE
             </h3>
-            <div className="h-64 border border-signal/20 bg-signal/5 rounded-card" />
+            <div className="h-64 rounded-card border border-signal/20 bg-signal/5" />
           </div>
         </section>
       </div>
@@ -143,20 +143,20 @@ export const GlassAtmospheric: Story = {
   render: (args) => (
     <div className="relative min-h-[150vh] p-20">
       <div className="absolute inset-0 bg-scrim" />
-      <div className="max-w-4xl mx-auto relative z-10">
+      <div className="relative z-10 mx-auto max-w-4xl">
         <TableOfContents {...args} className="border-rule" />
         <div id="glass-content" className="space-y-32 text-foreground">
           <section>
-            <h2 id="troposphere" className="text-5xl font-black uppercase tracking-tighter mb-8">
+            <h2 id="troposphere" className="mb-8 text-5xl font-black tracking-tighter uppercase">
               Troposphere_Layer
             </h2>
-            <div className="h-96 glass border-rule rounded-card" />
+            <div className="h-96 rounded-card border-rule glass" />
           </section>
           <section>
-            <h2 id="mesosphere" className="text-5xl font-black uppercase tracking-tighter mb-8">
+            <h2 id="mesosphere" className="mb-8 text-5xl font-black tracking-tighter uppercase">
               Mesosphere_Layer
             </h2>
-            <div className="h-screen glass border-rule rounded-card" />
+            <div className="h-screen rounded-card border-rule glass" />
           </section>
         </div>
       </div>

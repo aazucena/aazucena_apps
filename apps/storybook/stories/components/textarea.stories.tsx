@@ -81,16 +81,16 @@ export const CyberTerminal: Story = {
     className: 'font-mono text-xs uppercase tracking-widest',
   },
   render: (args) => (
-    <div className="w-[500px] p-8 bg-background border border-signal/10 rounded-card">
-      <div className="flex items-center gap-3 mb-6">
-        <Terminal className="size-4 text-signal animate-pulse" />
-        <span className="font-mono text-[10px] text-signal uppercase tracking-[0.3em]">
+    <div className="w-[500px] rounded-card border border-signal/10 bg-background p-8">
+      <div className="mb-6 flex items-center gap-3">
+        <Terminal className="size-4 animate-pulse text-signal" />
+        <span className="font-mono text-[10px] tracking-[0.3em] text-signal uppercase">
           // KERNEL_INPUT_SHELL
         </span>
       </div>
       <Textarea {...args} />
-      <div className="flex justify-between items-center mt-6">
-        <p className="text-[9px] font-mono text-signal uppercase italic">Awaiting_Secure_Uplink</p>
+      <div className="mt-6 flex items-center justify-between">
+        <p className="font-mono text-[9px] text-signal uppercase italic">Awaiting_Secure_Uplink</p>
         <Button variant="cyber" size="sm">
           TRANSMIT
         </Button>
@@ -109,17 +109,17 @@ export const GlassAtmospheric: Story = {
     rows: 5,
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <div className="w-[450px] space-y-4">
         <div className="flex items-center justify-between">
-          <Badge variant="outline" className="bg-state text-foreground border-rule">
+          <Badge variant="outline" className="border-rule bg-state text-foreground">
             ATMOSPHERE_V1
           </Badge>
-          <div className="size-2 rounded-full bg-success animate-pulse" />
+          <div className="size-2 animate-pulse rounded-full bg-success" />
         </div>
         <Textarea
           {...args}
-          className="bg-state border-rule text-foreground placeholder:text-foreground/40 rounded-card p-6"
+          className="rounded-card border-rule bg-state p-6 text-foreground placeholder:text-foreground/40"
         />
       </div>
     </div>

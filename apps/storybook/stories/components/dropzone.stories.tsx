@@ -78,10 +78,10 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[600px] p-12 bg-background rounded-card border border-signal/10">
-      <div className="flex items-center gap-3 mb-8 px-4">
-        <Activity className="size-4 text-signal animate-pulse" />
-        <span className="font-mono text-[10px] text-signal uppercase tracking-[0.3em]">
+    <div className="w-[600px] rounded-card border border-signal/10 bg-background p-12">
+      <div className="mb-8 flex items-center gap-3 px-4">
+        <Activity className="size-4 animate-pulse text-signal" />
+        <span className="font-mono text-[10px] tracking-[0.3em] text-signal uppercase">
           // SIGNAL_INGESTION_SHELL
         </span>
       </div>
@@ -91,7 +91,7 @@ export const CyberTerminal: Story = {
           toast.info(`PARSING_PAYLOAD: Found ${files[0]?.name ?? 'unknown'}`)
         }
       />
-      <p className="mt-6 text-center text-[9px] font-mono text-signal uppercase tracking-widest italic">
+      <p className="mt-6 text-center font-mono text-[9px] tracking-widest text-signal uppercase italic">
         Awaiting_Secure_Packet_Stream
       </p>
     </div>
@@ -106,15 +106,15 @@ export const GlassAtmospheric: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-40 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-40">
       <div className="absolute inset-0 bg-scrim" />
-      <div className="w-[500px] relative z-10">
+      <div className="relative z-10 w-[500px]">
         <Dropzone {...args} className="border-rule text-foreground">
-          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-card bg-state border border-rule">
+          <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-card border border-rule bg-state">
             <FileIcon size={32} className="text-foreground opacity-60" />
           </div>
           <div className="space-y-2">
-            <h3 className="text-sm font-black uppercase tracking-widest">Atmospheric_Upload</h3>
+            <h3 className="text-sm font-black tracking-widest uppercase">Atmospheric_Upload</h3>
             <p className="text-[10px] text-muted-foreground">
               Drag reflection maps or layer coordinates here.
             </p>

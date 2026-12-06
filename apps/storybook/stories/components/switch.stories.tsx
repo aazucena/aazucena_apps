@@ -77,13 +77,13 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="p-8 bg-background border border-signal/10 rounded-card w-80">
-      <div className="flex items-center justify-between group">
+    <div className="w-80 rounded-card border border-signal/10 bg-background p-8">
+      <div className="group flex items-center justify-between">
         <div className="flex items-center gap-3">
           <Shield size={16} className="text-signal" />
           <Label
             htmlFor="cyber-lock"
-            className="font-mono text-xs text-signal cursor-pointer group-hover:text-signal"
+            className="cursor-pointer font-mono text-xs text-signal group-hover:text-signal"
           >
             ENCRYPTION_SYNC
           </Label>
@@ -102,11 +102,11 @@ export const LogicOverride: Story = {
     variant: 'logic',
   },
   render: (args) => (
-    <div className="flex items-center gap-4 px-6 py-3 border-2 border-dashed rounded-card bg-muted/5">
-      <Zap size={14} className="text-alert animate-pulse" />
+    <div className="flex items-center gap-4 rounded-card border-2 border-dashed bg-muted/5 px-6 py-3">
+      <Zap size={14} className="animate-pulse text-alert" />
       <Label
         htmlFor="logic-opt"
-        className="text-[10px] font-black uppercase tracking-widest text-muted-foreground cursor-pointer"
+        className="cursor-pointer text-[10px] font-black tracking-widest text-muted-foreground uppercase"
       >
         Force_Reset_Sequence
       </Label>
@@ -120,8 +120,8 @@ export const LogicOverride: Story = {
  */
 export const SettingsList: Story = {
   render: () => (
-    <div className="w-80 space-y-6 p-6 border rounded-card bg-card">
-      <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground px-1">
+    <div className="w-80 space-y-6 rounded-card border bg-card p-6">
+      <h4 className="px-1 text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase">
         SYSTEM_PREFERENCES
       </h4>
       <div className="space-y-4">

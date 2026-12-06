@@ -44,7 +44,7 @@ type Story = StoryObj<typeof meta>;
  */
 export const Basic: Story = {
   render: () => (
-    <div className="w-80 p-8 border rounded-card bg-muted/5">
+    <div className="w-80 rounded-card border bg-muted/5 p-8">
       <ThoughtTrace>
         <ThoughtStep status="completed">Initializing buffer stream</ThoughtStep>
         <ThoughtStep status="completed">Authenticating uplink</ThoughtStep>
@@ -60,10 +60,10 @@ export const Basic: Story = {
  */
 export const CyberTerminal: Story = {
   render: () => (
-    <div className="w-96 p-10 bg-background border border-signal/10 rounded-card">
-      <div className="flex items-center gap-3 mb-6">
+    <div className="w-96 rounded-card border border-signal/10 bg-background p-10">
+      <div className="mb-6 flex items-center gap-3">
         <Terminal size={14} className="text-signal opacity-40" />
-        <span className="text-[10px] font-mono text-signal uppercase tracking-[0.2em]">
+        <span className="font-mono text-[10px] tracking-[0.2em] text-signal uppercase">
           # INTERNAL_PROCESS_TRACE
         </span>
       </div>
@@ -90,11 +90,11 @@ export const CyberTerminal: Story = {
  */
 export const AIReasoning: Story = {
   render: () => (
-    <div className="w-96 p-8 border-2 border-primary/10 rounded-card bg-primary/5">
-      <div className="flex items-center justify-between mb-6">
+    <div className="w-96 rounded-card border-2 border-primary/10 bg-primary/5 p-8">
+      <div className="mb-6 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <Activity size={14} className="text-primary animate-pulse" />
-          <span className="text-[10px] font-black uppercase tracking-widest text-primary">
+          <Activity size={14} className="animate-pulse text-primary" />
+          <span className="text-[10px] font-black tracking-widest text-primary uppercase">
             Reasoning_Layer
           </span>
         </div>
@@ -127,15 +127,15 @@ export const StepStates: Story = {
   render: () => (
     <div className="space-y-6">
       <div className="space-y-2">
-        <p className="text-[9px] text-muted-foreground uppercase font-black">Completed</p>
+        <p className="text-[9px] font-black text-muted-foreground uppercase">Completed</p>
         <ThoughtStep status="completed">Protocol verification successful.</ThoughtStep>
       </div>
       <div className="space-y-2">
-        <p className="text-[9px] text-muted-foreground uppercase font-black">Active (Pulsing)</p>
+        <p className="text-[9px] font-black text-muted-foreground uppercase">Active (Pulsing)</p>
         <ThoughtStep status="active">Establishing encrypted handshake</ThoughtStep>
       </div>
       <div className="space-y-2">
-        <p className="text-[9px] text-muted-foreground uppercase font-black">Pending</p>
+        <p className="text-[9px] font-black text-muted-foreground uppercase">Pending</p>
         <ThoughtStep status="pending">Awaiting signal response...</ThoughtStep>
       </div>
     </div>

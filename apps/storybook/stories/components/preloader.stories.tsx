@@ -138,12 +138,12 @@ export const GlassAtmospheric: Story = {
 export const ComponentGallery: Story = {
   render: () => {
     return (
-      <div className="p-20 space-y-12">
+      <div className="space-y-12 p-20">
         <div className="space-y-4">
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
+          <p className="text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
             Preloader_Indicator
           </p>
-          <div className="flex gap-8 items-center">
+          <div className="flex items-center gap-8">
             <PreloaderIndicator progress={42} theme="default" />
             <PreloaderIndicator progress={85} theme="cyber" />
             <PreloaderIndicator progress={60} theme="glass" className="bg-primary/5" />
@@ -151,7 +151,7 @@ export const ComponentGallery: Story = {
         </div>
 
         <div className="space-y-4">
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
+          <p className="text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
             Step_States
           </p>
           <div className="w-80 space-y-2">
@@ -168,16 +168,16 @@ export const ComponentGallery: Story = {
         </div>
 
         <div className="space-y-4">
-          <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
+          <p className="text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
             Preloader_Content_Variants
           </p>
           <div className="grid grid-cols-2 gap-8">
             <PreloaderContent
               variant="cyber"
-              className="p-10 border border-signal/20 bg-background"
+              className="border border-signal/20 bg-background p-10"
             >
               <PreloaderHeader>
-                <PreloaderTitle className="text-signal font-mono italic tracking-tighter text-xl">
+                <PreloaderTitle className="font-mono text-xl tracking-tighter text-signal italic">
                   // SECURITY_ENCLAVE
                 </PreloaderTitle>
                 <PreloaderSubtitle className="font-mono text-[9px] text-signal">
@@ -191,15 +191,15 @@ export const ComponentGallery: Story = {
               </PreloaderActions>
             </PreloaderContent>
 
-            <PreloaderContent variant="glass" className="p-10 border-rule bg-state">
+            <PreloaderContent variant="glass" className="border-rule bg-state p-10">
               <PreloaderHeader>
-                <PreloaderTitle className="text-foreground text-xl">Cloud_Layer</PreloaderTitle>
-                <PreloaderSubtitle className="text-muted-foreground text-xs uppercase tracking-widest">
+                <PreloaderTitle className="text-xl text-foreground">Cloud_Layer</PreloaderTitle>
+                <PreloaderSubtitle className="text-xs tracking-widest text-muted-foreground uppercase">
                   Optimizing_Refraction
                 </PreloaderSubtitle>
               </PreloaderHeader>
               <PreloaderActions>
-                <Badge variant="outline" className="text-foreground border-rule">
+                <Badge variant="outline" className="border-rule text-foreground">
                   98% STABLE
                 </Badge>
               </PreloaderActions>

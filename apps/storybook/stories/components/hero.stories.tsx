@@ -64,8 +64,8 @@ export const Basic: Story = {
     <Hero {...args}>
       <HeroContent>
         <HeroHeader>
-          <div className="flex justify-center mb-8">
-            <Badge variant="outline" className="px-6 py-1.5 rounded-control border-rule">
+          <div className="mb-8 flex justify-center">
+            <Badge variant="outline" className="rounded-control border-rule px-6 py-1.5">
               v2.4.0_STABLE
             </Badge>
           </div>
@@ -77,14 +77,14 @@ export const Basic: Story = {
           <HeroActions>
             <Button
               size="lg"
-              className="rounded-control px-10 h-14 font-black tracking-widest uppercase"
+              className="h-14 rounded-control px-10 font-black tracking-widest uppercase"
             >
               View_Projects <ArrowRight className="ml-2 size-5" />
             </Button>
             <Button
               variant="outline"
               size="lg"
-              className="rounded-control px-10 h-14 font-black tracking-widest uppercase border-rule"
+              className="h-14 rounded-control border-rule px-10 font-black tracking-widest uppercase"
             >
               Get_in_Touch
             </Button>
@@ -108,18 +108,18 @@ export const CyberTerminal: Story = {
       <Hero {...args} className="border-signal/10">
         <HeroContent>
           <HeroHeader>
-            <div className="flex flex-col items-center gap-4 mb-12">
-              <div className="p-4 border border-signal/30 rounded-full animate-pulse">
+            <div className="mb-12 flex flex-col items-center gap-4">
+              <div className="animate-pulse rounded-full border border-signal/30 p-4">
                 <Zap className="size-8 text-signal" />
               </div>
-              <span className="font-mono text-[10px] text-signal uppercase tracking-[0.4em]">
+              <span className="font-mono text-[10px] tracking-[0.4em] text-signal uppercase">
                 UPLINK_STATUS: SECURE_ENCLAVE
               </span>
             </div>
-            <HeroTitle variant="cyber" size="lg" className="text-signal italic uppercase">
+            <HeroTitle variant="cyber" size="lg" className="text-signal uppercase italic">
               CORE_PROTOCOL
             </HeroTitle>
-            <HeroSubtitle className="font-mono text-signal uppercase tracking-[0.2em] max-w-2xl mx-auto text-sm md:text-base">
+            <HeroSubtitle className="mx-auto max-w-2xl font-mono text-sm tracking-[0.2em] text-signal uppercase md:text-base">
               INITIALIZING_SECURE_EXTRACTION_SEQUENCE... // ALL_NODES_ONLINE
             </HeroSubtitle>
             <HeroActions className="mt-16">
@@ -143,7 +143,7 @@ export const GlassAtmospheric: Story = {
     size: 'full',
   },
   render: (args) => (
-    <div className="bg-[url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop')] bg-cover bg-center h-screen relative overflow-hidden">
+    <div className="relative h-screen overflow-hidden bg-[url('https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=2072&auto=format&fit=crop')] bg-cover bg-center">
       <div className="absolute inset-0 bg-scrim" />
       <Hero {...args} className="h-full border-none bg-transparent">
         <HeroContent>
@@ -151,13 +151,13 @@ export const GlassAtmospheric: Story = {
             <HeroTitle variant="glass" size="lg" className="text-foreground">
               Crystal_Flow
             </HeroTitle>
-            <HeroSubtitle className="text-foreground/80 max-w-3xl leading-relaxed text-2xl md:text-3xl font-light tracking-tight">
+            <HeroSubtitle className="max-w-3xl text-2xl leading-relaxed font-light tracking-tight text-foreground/80 md:text-3xl">
               Adaptive layered surfaces with real-time backdrop blur and environmental projection.
             </HeroSubtitle>
             <HeroActions className="mt-16">
               <Button
                 variant="glass"
-                className="bg-state text-foreground border-rule hover:bg-panel-raised rounded-control px-12 h-16 text-xl"
+                className="h-16 rounded-control border-rule bg-state px-12 text-xl text-foreground hover:bg-panel-raised"
               >
                 <Globe className="mr-2 size-6" /> Explore_Enclave
               </Button>
@@ -178,14 +178,14 @@ export const IntelDashboard: Story = {
     size: 'default',
   },
   render: (args) => (
-    <div className="w-[1000px] border rounded-card overflow-hidden bg-background">
-      <Hero {...args} className="border-none py-20 bg-transparent">
+    <div className="w-[1000px] overflow-hidden rounded-card border bg-background">
+      <Hero {...args} className="border-none bg-transparent py-20">
         <HeroContent>
-          <div className="flex justify-between items-end border-b border-rule pb-12">
+          <div className="flex items-end justify-between border-b border-rule pb-12">
             <div className="space-y-4">
               <div className="flex items-center gap-2">
-                <Activity className="size-4 text-primary animate-pulse" />
-                <span className="text-[10px] font-black uppercase tracking-widest text-primary">
+                <Activity className="size-4 animate-pulse text-primary" />
+                <span className="text-[10px] font-black tracking-widest text-primary uppercase">
                   LIVE_TELEMETRY_STREAM
                 </span>
               </div>
@@ -193,9 +193,9 @@ export const IntelDashboard: Story = {
                 Neural_Stats
               </h1>
             </div>
-            <div className="text-right space-y-2">
-              <p className="text-[10px] font-mono text-muted-foreground uppercase">Assigned_Node</p>
-              <p className="text-xl font-mono text-primary font-black">0x7F42_ALPHA</p>
+            <div className="space-y-2 text-right">
+              <p className="font-mono text-[10px] text-muted-foreground uppercase">Assigned_Node</p>
+              <p className="font-mono text-xl font-black text-primary">0x7F42_ALPHA</p>
             </div>
           </div>
         </HeroContent>

@@ -47,7 +47,7 @@ export const Basic: Story = {
  */
 export const WithCheckbox: Story = {
   render: () => (
-    <div className="flex items-center gap-3 p-4 border rounded-card bg-muted/5">
+    <div className="flex items-center gap-3 rounded-card border bg-muted/5 p-4">
       <Checkbox id="terms" />
       <Label htmlFor="terms" className="cursor-pointer">
         Accept_Security_Protocol

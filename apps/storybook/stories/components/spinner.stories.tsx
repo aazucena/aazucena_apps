@@ -57,7 +57,7 @@ export const Cyber: Story = {
     className: 'size-10 text-signal drop-shadow-[0_0_8px_rgba(6,182,212,0.8)]',
   },
   render: (args) => (
-    <div className="p-12 bg-background rounded-card border border-signal/10 flex justify-center">
+    <div className="flex justify-center rounded-card border border-signal/10 bg-background p-12">
       <Spinner {...args} />
     </div>
   ),
@@ -69,21 +69,21 @@ export const Cyber: Story = {
 export const Sizes: Story = {
   render: () => (
     <div className="flex items-end gap-12">
-      <div className="text-center space-y-4">
+      <div className="space-y-4 text-center">
         <Spinner className="size-4" />
-        <p className="text-[10px] font-mono text-muted-foreground">SM (16px)</p>
+        <p className="font-mono text-[10px] text-muted-foreground">SM (16px)</p>
       </div>
-      <div className="text-center space-y-4">
+      <div className="space-y-4 text-center">
         <Spinner className="size-8" />
-        <p className="text-[10px] font-mono text-muted-foreground">DEFAULT (32px)</p>
+        <p className="font-mono text-[10px] text-muted-foreground">DEFAULT (32px)</p>
       </div>
-      <div className="text-center space-y-4">
+      <div className="space-y-4 text-center">
         <Spinner className="size-12" />
-        <p className="text-[10px] font-mono text-muted-foreground">LG (48px)</p>
+        <p className="font-mono text-[10px] text-muted-foreground">LG (48px)</p>
       </div>
-      <div className="text-center space-y-4">
+      <div className="space-y-4 text-center">
         <Spinner className="size-20" />
-        <p className="text-[10px] font-mono text-muted-foreground">XL (80px)</p>
+        <p className="font-mono text-[10px] text-muted-foreground">XL (80px)</p>
       </div>
     </div>
   ),

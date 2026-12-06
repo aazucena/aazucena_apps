@@ -64,7 +64,7 @@ export const Basic: Story = {
       <Identity {...args}>
         <IdentityProfile src="https://avatars.githubusercontent.com/u/1234567?v=4" alt="Aldrin" />
         <IdentityContent>
-          <div className="flex items-center gap-3 mb-4 justify-center md:justify-start">
+          <div className="mb-4 flex items-center justify-center gap-3 md:justify-start">
             <Badge variant="outline" animated>
               AVAILABLE_FOR_PROTOCOL
             </Badge>
@@ -73,11 +73,11 @@ export const Basic: Story = {
             <IdentityFirst>Aldrin</IdentityFirst> Azucena
           </IdentityName>
           <IdentityOccupation>Engineering Intelligence Lead</IdentityOccupation>
-          <p className="text-xl text-muted-foreground leading-relaxed max-w-xl">
+          <p className="max-w-xl text-xl leading-relaxed text-muted-foreground">
             Architecting high-fidelity decentralized interfaces and neural-adaptive telemetry
             systems for the next generation of computing.
           </p>
-          <div className="flex gap-4 justify-center md:justify-start pt-4">
+          <div className="flex justify-center gap-4 pt-4 md:justify-start">
             <Button aria-label="GitHub" variant="outline" size="icon" className="rounded-full">
               <Github size={18} />
             </Button>
@@ -102,10 +102,10 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[1000px] p-20 bg-background rounded-card border border-signal/20 relative overflow-hidden">
+    <div className="relative w-[1000px] overflow-hidden rounded-card border border-signal/20 bg-background p-20">
       <div className="absolute top-0 right-0 p-8">
         <div className="flex items-center gap-2">
-          <Activity size={12} className="text-signal animate-pulse" />
+          <Activity size={12} className="animate-pulse text-signal" />
           <span className="font-mono text-[9px] text-signal uppercase">NODE_STATUS: STABLE</span>
         </div>
       </div>
@@ -119,18 +119,18 @@ export const CyberTerminal: Story = {
           <IdentityName variant="cyber" className="font-mono italic">
             <span className="text-signal">ALDRIN</span>_AZUCENA
           </IdentityName>
-          <IdentityOccupation className="font-mono text-signal uppercase tracking-[0.3em] text-lg">
+          <IdentityOccupation className="font-mono text-lg tracking-[0.3em] text-signal uppercase">
             LEAD_SYSTEMS_ARCHITECT // UNIT_0x7F42
           </IdentityOccupation>
-          <div className="p-6 bg-signal/5 border border-signal/10 rounded-card max-w-lg">
-            <p className="font-mono text-sm text-signal leading-relaxed italic">
+          <div className="max-w-lg rounded-card border border-signal/10 bg-signal/5 p-6">
+            <p className="font-mono text-sm leading-relaxed text-signal italic">
               "Establishing high-bandwidth knowledge ingestion layers across distributed node
               clusters."
             </p>
           </div>
           <Button
             variant="cyber"
-            className="h-14 px-12 rounded-control font-black uppercase tracking-widest"
+            className="h-14 rounded-control px-12 font-black tracking-widest uppercase"
           >
             Execute_Link_Sequence
           </Button>
@@ -148,7 +148,7 @@ export const StatusGlass: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-40 rounded-card relative overflow-hidden">
+    <div className="relative overflow-hidden rounded-card p-40">
       <Identity {...args} className="relative z-10 text-foreground">
         <IdentityProfile
           src="https://avatars.githubusercontent.com/u/1234567?v=4"
@@ -158,11 +158,11 @@ export const StatusGlass: Story = {
           <IdentityName className="text-foreground">
             <span className="text-muted-foreground">Aldrin</span> Azucena
           </IdentityName>
-          <IdentityOccupation className="text-muted-foreground uppercase tracking-widest text-lg">
+          <IdentityOccupation className="text-lg tracking-widest text-muted-foreground uppercase">
             Atmospheric_Designer
           </IdentityOccupation>
           <div className="flex items-center gap-4 pt-8">
-            <div className="p-4 bg-state border border-rule rounded-card flex items-center gap-3">
+            <div className="flex items-center gap-3 rounded-card border border-rule bg-state p-4">
               <Globe size={20} className="text-signal" />
               <div className="flex flex-col">
                 <span className="text-[9px] font-bold text-muted-foreground uppercase">

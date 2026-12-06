@@ -99,7 +99,7 @@ export const Cyber: Story = {
  */
 export const Circular: Story = {
   render: () => (
-    <div className="flex gap-8 items-center">
+    <div className="flex items-center gap-8">
       <ArrowLink variant="circular" direction="left" href="#">
         Back
       </ArrowLink>
@@ -115,7 +115,7 @@ export const Circular: Story = {
  */
 export const Cards: Story = {
   render: () => (
-    <div className="grid grid-cols-1 md:grid-cols-3 gap-6 w-[1000px]">
+    <div className="grid w-[1000px] grid-cols-1 gap-6 md:grid-cols-3">
       <ArrowLink variant="card" href="#">
         <ArrowLinkTitle>PROJECTS</ArrowLinkTitle>
         <ArrowLinkSubtitle>Engineering portfolio</ArrowLinkSubtitle>

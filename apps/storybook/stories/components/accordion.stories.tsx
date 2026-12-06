@@ -390,13 +390,13 @@ export const Nested: Story = {
       <AccordionItem value="parent-1" variant="card">
         <AccordionTrigger variant="card">Frontend Architecture</AccordionTrigger>
         <AccordionContent>
-          <div className="pb-2 text-muted-foreground italic text-xs">
+          <div className="pb-2 text-xs text-muted-foreground italic">
             Explore our frontend stack:
           </div>
           <Accordion
             type="single"
             collapsible={true}
-            className="w-full border-t border-border mt-2"
+            className="mt-2 w-full border-t border-border"
           >
             <AccordionItem value="child-1">
               <AccordionTrigger className="py-2">Framework Core</AccordionTrigger>

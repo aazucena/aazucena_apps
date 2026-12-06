@@ -82,13 +82,13 @@ export const CombinedShimmers: Story = {
     <div className="flex flex-col gap-4">
       <div className="flex items-center gap-3">
         <ChatShimmer shape="avatar" />
-        <div className="flex flex-col gap-2 flex-grow">
+        <div className="flex flex-grow flex-col gap-2">
           <ChatShimmer shape="textLine" className="w-48" />
           <ChatShimmer shape="textLine" className="w-32" />
         </div>
       </div>
-      <ChatShimmer shape="bubble" className="w-full h-20" />
-      <ChatShimmer shape="card" className="w-full h-24" />
+      <ChatShimmer shape="bubble" className="h-20 w-full" />
+      <ChatShimmer shape="card" className="h-24 w-full" />
     </div>
   ),
 };

@@ -94,7 +94,7 @@ export const NominalState: Story = {
           </Badge>
         </StatusMonitorHeader>
         <StatusMonitorContent>
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             All cryptographic barriers are active. Node US_EAST_01 is reporting zero unauthorized
             handshake attempts in the current epoch.
           </p>
@@ -104,18 +104,18 @@ export const NominalState: Story = {
                 <Database size={14} className="text-success" />
                 <span className="text-xs font-bold uppercase">Buffer_Sync</span>
               </div>
-              <span className="text-[10px] font-mono text-muted-foreground uppercase">0ms_Lag</span>
+              <span className="font-mono text-[10px] text-muted-foreground uppercase">0ms_Lag</span>
             </StatusMonitorAlert>
           </div>
         </StatusMonitorContent>
         <StatusMonitorFooter>
-          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+          <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
             Auto_Audit: PASS
           </span>
           <Button
             variant="ghost"
             size="sm"
-            className="h-8 text-[10px] font-bold uppercase tracking-widest"
+            className="h-8 text-[10px] font-bold tracking-widest uppercase"
           >
             Details
           </Button>
@@ -145,20 +145,20 @@ export const CriticalTerminal: Story = {
               <StatusMonitorValue status="CRITICAL">BUFFER_OVERFLOW_0x7F</StatusMonitorValue>
             </div>
           </div>
-          <div className="size-2 rounded-full bg-alert animate-ping" />
+          <div className="size-2 animate-ping rounded-full bg-alert" />
         </StatusMonitorHeader>
         <StatusMonitorContent className="bg-background p-0">
-          <div className="p-6 font-mono text-[11px] text-alert space-y-1">
+          <div className="space-y-1 p-6 font-mono text-[11px] text-alert">
             <p className="font-bold">{'>'} CRITICAL_ERROR: MEMORY_ALLOCATION_FAILED</p>
             <p className="text-muted-foreground italic">-- generating stack trace --</p>
             <p className="text-muted-foreground italic">-- isolating affected sectors --</p>
             <p className="mt-4">{'>'} INITIATING_EMERGENCY_OVERRIDE...</p>
           </div>
           <div className="px-6 pb-6">
-            <StatusMonitorAlert level="CRITICAL" className="bg-alert/10 border-alert/20">
+            <StatusMonitorAlert level="CRITICAL" className="border-alert/20 bg-alert/10">
               <div className="flex items-center gap-3">
                 <Terminal size={14} className="text-alert" />
-                <span className="text-xs font-black uppercase text-alert">
+                <span className="text-xs font-black text-alert uppercase">
                   Manual_Init_Required
                 </span>
               </div>
@@ -166,11 +166,11 @@ export const CriticalTerminal: Story = {
           </div>
         </StatusMonitorContent>
         <StatusMonitorFooter variant="cyber" className="border-alert/20">
-          <span className="text-[10px] font-mono text-alert uppercase">Awaiting_Admin_Pulse_</span>
+          <span className="font-mono text-[10px] text-alert uppercase">Awaiting_Admin_Pulse_</span>
           <Button
             variant="destructive"
             size="sm"
-            className="h-8 rounded-control uppercase font-black tracking-widest text-[9px]"
+            className="h-8 rounded-control text-[9px] font-black tracking-widest uppercase"
           >
             Reboot_Kernel
           </Button>
@@ -188,7 +188,7 @@ export const GlassMonitor: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-20">
       <div className="absolute inset-0 bg-scrim" />
       <div className="relative z-10 w-[500px]">
         <StatusMonitor {...args} className="border-rule">
@@ -196,7 +196,7 @@ export const GlassMonitor: Story = {
             <div className="flex items-center gap-4 text-foreground">
               <StatusMonitorIcon
                 status="NOMINAL"
-                className="bg-state border-rule text-foreground shadow-none"
+                className="border-rule bg-state text-foreground shadow-none"
               >
                 <Globe size={24} />
               </StatusMonitorIcon>
@@ -217,14 +217,14 @@ export const GlassMonitor: Story = {
                 optimization is running at **98.4%** efficiency.
               </p>
               <div className="grid grid-cols-2 gap-4">
-                <div className="p-3 bg-state border border-rule rounded-card">
-                  <span className="text-[9px] font-black uppercase text-muted-foreground">
+                <div className="rounded-card border border-rule bg-state p-3">
+                  <span className="text-[9px] font-black text-muted-foreground uppercase">
                     US_East
                   </span>
                   <p className="text-lg font-black">12ms</p>
                 </div>
-                <div className="p-3 bg-state border border-rule rounded-card">
-                  <span className="text-[9px] font-black uppercase text-muted-foreground">
+                <div className="rounded-card border border-rule bg-state p-3">
+                  <span className="text-[9px] font-black text-muted-foreground uppercase">
                     EU_West
                   </span>
                   <p className="text-lg font-black text-signal">18ms</p>

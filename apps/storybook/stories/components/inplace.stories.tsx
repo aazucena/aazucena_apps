@@ -127,7 +127,7 @@ export const Cyber: Story = {
   render: () => (
     <Inplace variant="cyber" closable display={<span>CLICK_TO_EDIT</span>}>
       <input
-        className="rounded border border-signal/30 bg-panel px-2 py-1 text-sm text-signal font-mono outline-none"
+        className="rounded border border-signal/30 bg-panel px-2 py-1 font-mono text-sm text-signal outline-none"
         defaultValue="CYBER_VALUE"
       />
     </Inplace>

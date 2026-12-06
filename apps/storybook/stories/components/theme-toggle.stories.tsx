@@ -69,8 +69,8 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="p-12 bg-background rounded-card border border-signal/10 flex flex-col items-center gap-6">
-      <span className="text-[10px] font-mono text-signal uppercase tracking-[0.4em]">
+    <div className="flex flex-col items-center gap-6 rounded-card border border-signal/10 bg-background p-12">
+      <span className="font-mono text-[10px] tracking-[0.4em] text-signal uppercase">
         Atmosphere_Shift
       </span>
       <ThemeToggle {...args} />
@@ -87,7 +87,7 @@ export const GlassAtmospheric: Story = {
     size: 'lg',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <ThemeToggle {...args} />
     </div>
   ),
@@ -102,8 +102,8 @@ export const GhostNavigation: Story = {
     size: 'sm',
   },
   render: (args) => (
-    <div className="flex items-center gap-6 px-6 py-2 border rounded-control bg-card">
-      <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+    <div className="flex items-center gap-6 rounded-control border bg-card px-6 py-2">
+      <span className="text-xs font-black tracking-widest text-muted-foreground uppercase">
         System_Mode
       </span>
       <ThemeToggle {...args} />
@@ -117,17 +117,17 @@ export const GhostNavigation: Story = {
 export const Sizes: Story = {
   render: () => (
     <div className="flex items-center gap-8">
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <ThemeToggle size="sm" variant="default" />
-        <p className="text-[10px] font-mono text-muted-foreground">SM</p>
+        <p className="font-mono text-[10px] text-muted-foreground">SM</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <ThemeToggle size="default" variant="default" />
-        <p className="text-[10px] font-mono text-muted-foreground">DEFAULT</p>
+        <p className="font-mono text-[10px] text-muted-foreground">DEFAULT</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <ThemeToggle size="lg" variant="default" />
-        <p className="text-[10px] font-mono text-muted-foreground">LG</p>
+        <p className="font-mono text-[10px] text-muted-foreground">LG</p>
       </div>
     </div>
   ),

@@ -58,14 +58,14 @@ export const Basic: Story = {
     return (
       <div className="w-[500px]">
         <Reveal isOpen={isOpen}>
-          <RevealTrigger onClick={() => setIsOpen(!isOpen)} className="hover:no-underline group">
-            <span className="text-sm font-black tracking-widest uppercase text-muted-foreground group-hover:text-foreground transition-colors">
+          <RevealTrigger onClick={() => setIsOpen(!isOpen)} className="group hover:no-underline">
+            <span className="text-sm font-black tracking-widest text-muted-foreground uppercase transition-colors group-hover:text-foreground">
               Technical_Specifications
             </span>
             <RevealIndicator />
           </RevealTrigger>
           <RevealContent>
-            <p className="text-muted-foreground leading-relaxed py-2">
+            <p className="py-2 leading-relaxed text-muted-foreground">
               All infrastructure components are built using React 19 and Tailwind CSS 4. Telemetry
               is processed via ClickHouse with real-time ingestion paths.
             </p>
@@ -83,11 +83,11 @@ export const CyberTerminal: Story = {
   render: () => {
     const [isOpen, setIsOpen] = useState(true);
     return (
-      <div className="w-[500px] p-8 bg-background rounded-card border border-signal/10">
+      <div className="w-[500px] rounded-card border border-signal/10 bg-background p-8">
         <Reveal variant="cyber" isOpen={isOpen}>
           <RevealTrigger
             onClick={() => setIsOpen(!isOpen)}
-            className="font-mono text-signal hover:text-signal no-underline gap-4"
+            className="gap-4 font-mono text-signal no-underline hover:text-signal"
           >
             <div className="flex items-center gap-3">
               <Activity className="size-4 animate-pulse" />
@@ -95,7 +95,7 @@ export const CyberTerminal: Story = {
             </div>
             <RevealIndicator />
           </RevealTrigger>
-          <RevealContent className="font-mono text-signal text-[10px] space-y-1 py-4">
+          <RevealContent className="space-y-1 py-4 font-mono text-[10px] text-signal">
             <p>[0x7F42] HANDSHAKE_INITIATED...</p>
             <p>[0x7F42] ENCLAVE_AUTH_SUCCESS [KEY: RSA-4096]</p>
             <p>[0x7F42] STREAM_ESTABLISHED // BUFFER: 1024MB</p>
@@ -113,7 +113,7 @@ export const GlassAtmospheric: Story = {
   render: () => {
     const [isOpen, setIsOpen] = useState(false);
     return (
-      <div className="p-20 rounded-card">
+      <div className="rounded-card p-20">
         <div className="w-[450px]">
           <Reveal variant="glass" isOpen={isOpen}>
             <RevealTrigger
@@ -122,11 +122,11 @@ export const GlassAtmospheric: Story = {
             >
               <div className="flex items-center gap-3">
                 <Globe className="size-4 opacity-60" />
-                <span className="font-black uppercase tracking-tighter">Atmospheric_Unit</span>
+                <span className="font-black tracking-tighter uppercase">Atmospheric_Unit</span>
               </div>
               <RevealIndicator className="text-foreground" />
             </RevealTrigger>
-            <RevealContent className="text-muted-foreground pt-2">
+            <RevealContent className="pt-2 text-muted-foreground">
               <p className="text-xs">
                 Real-time environmental monitoring with adaptive frosted surfaces and backdrop blur
                 enabled across all continental nodes.
@@ -166,7 +166,7 @@ export const DisclosureList: Story = {
           <Reveal key={index} isOpen={openIndex === index}>
             <RevealTrigger
               onClick={() => setOpenIndex(openIndex === index ? null : index)}
-              className="hover:no-underline py-6"
+              className="py-6 hover:no-underline"
             >
               <span className="font-bold tracking-tight">{item.title}</span>
               <RevealIndicator />

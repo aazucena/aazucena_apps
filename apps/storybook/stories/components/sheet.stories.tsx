@@ -80,7 +80,7 @@ export const Basic: Story = {
           </div>
         </div>
         <SheetFooter>
-          <Button className="w-full h-12 rounded-full uppercase font-black tracking-widest">
+          <Button className="h-12 w-full rounded-full font-black tracking-widest uppercase">
             Commit_Changes
           </Button>
         </SheetFooter>
@@ -101,54 +101,54 @@ export const CyberTerminal: Story = {
         </Button>
       </SheetTrigger>
       <SheetContent variant="cyber" side="left" className="font-mono">
-        <SheetHeader className="border-b border-signal/10 pb-6 mb-6">
-          <div className="flex items-center gap-3 text-signal mb-2">
+        <SheetHeader className="mb-6 border-b border-signal/10 pb-6">
+          <div className="mb-2 flex items-center gap-3 text-signal">
             <Terminal size={18} />
-            <SheetTitle className="text-signal font-mono italic uppercase tracking-tighter text-2xl">
+            <SheetTitle className="font-mono text-2xl tracking-tighter text-signal uppercase italic">
               // CORE_SHELL_V4
             </SheetTitle>
           </div>
-          <SheetDescription className="text-signal text-[10px] uppercase">
+          <SheetDescription className="text-[10px] text-signal uppercase">
             Enclave_Authorization: LEVEL_01
           </SheetDescription>
         </SheetHeader>
 
         <div className="space-y-8">
-          <div className="p-4 bg-signal/5 border border-signal/10 rounded-card space-y-4">
-            <div className="flex justify-between items-center">
+          <div className="space-y-4 rounded-card border border-signal/10 bg-signal/5 p-4">
+            <div className="flex items-center justify-between">
               <span className="text-[10px] text-muted-foreground uppercase">Ingestion_Pulse</span>
               <Badge variant="cyber" size="xs">
                 NOMINAL
               </Badge>
             </div>
-            <div className="h-1 w-full bg-signal/10 rounded-full overflow-hidden">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-signal/10">
               <div className="h-full w-2/3 bg-signal" />
             </div>
           </div>
 
           <div className="space-y-4">
-            <h4 className="text-[10px] font-black uppercase text-muted-foreground tracking-[0.3em]">
+            <h4 className="text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
               Quick_Actions
             </h4>
             <div className="flex flex-col gap-2">
               <Button
                 variant="ghost"
                 size="sm"
-                className="justify-start italic hover:text-signal font-mono"
+                className="justify-start font-mono italic hover:text-signal"
               >
                 {'>'} FLUSH_BUFFER
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
-                className="justify-start italic hover:text-signal font-mono"
+                className="justify-start font-mono italic hover:text-signal"
               >
                 {'>'} ROTATE_KEYS
               </Button>
               <Button
                 variant="ghost"
                 size="sm"
-                className="justify-start italic hover:text-alert font-mono"
+                className="justify-start font-mono italic hover:text-alert"
               >
                 {'>'} EMERGENCY_REBOOT
               </Button>
@@ -165,12 +165,12 @@ export const CyberTerminal: Story = {
  */
 export const GlassFloating: Story = {
   render: () => (
-    <div className="p-40 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-40">
       <Sheet>
         <SheetTrigger asChild>
           <Button
             variant="glass"
-            className="bg-state text-foreground border-rule hover:bg-panel-raised rounded-control px-10 h-14 font-black uppercase tracking-widest"
+            className="h-14 rounded-control border-rule bg-state px-10 font-black tracking-widest text-foreground uppercase hover:bg-panel-raised"
           >
             Inspect_Environment
           </Button>
@@ -179,39 +179,39 @@ export const GlassFloating: Story = {
           variant="glass"
           side="right"
           layout="floating"
-          className="border-rule text-foreground w-[400px]"
+          className="w-[400px] border-rule text-foreground"
         >
           <SheetHeader>
-            <SheetTitle className="text-foreground text-3xl font-black tracking-tighter">
+            <SheetTitle className="text-3xl font-black tracking-tighter text-foreground">
               Atmospheric_Unit
             </SheetTitle>
             <SheetDescription className="text-muted-foreground">
               Real-time refraction metrics
             </SheetDescription>
           </SheetHeader>
-          <div className="py-12 space-y-8">
+          <div className="space-y-8 py-12">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-state rounded-card border border-rule">
+              <div className="rounded-card border border-rule bg-state p-3">
                 <Globe size={24} />
               </div>
               <div className="flex flex-col">
-                <span className="text-[9px] font-black uppercase text-muted-foreground">
+                <span className="text-[9px] font-black text-muted-foreground uppercase">
                   Current_Phase
                 </span>
                 <span className="text-sm font-bold">Mesosphere // Altitude: 62km</span>
               </div>
             </div>
-            <div className="p-6 bg-state border border-rule rounded-card">
+            <div className="rounded-card border border-rule bg-state p-6">
               <p className="text-xs leading-relaxed text-foreground/80">
                 Adaptive glass surfacing is performing within optimal parameters. Backdrop blur
                 constant set to **32px**.
               </p>
             </div>
           </div>
-          <SheetFooter className="mt-auto pt-8 border-t border-rule">
+          <SheetFooter className="mt-auto border-t border-rule pt-8">
             <Button
               variant="outline"
-              className="w-full h-12 rounded-full border-rule text-foreground hover:bg-state font-bold uppercase tracking-widest text-[10px]"
+              className="h-12 w-full rounded-full border-rule text-[10px] font-bold tracking-widest text-foreground uppercase hover:bg-state"
             >
               Sync_Atmosphere
             </Button>
@@ -238,7 +238,7 @@ export const InteractionTest: Story = {
           <SheetTitle>Test Sheet</SheetTitle>
           <SheetDescription>Sheet interaction test</SheetDescription>
         </SheetHeader>
-        <p className="text-sm mt-4">Sheet content is visible</p>
+        <p className="mt-4 text-sm">Sheet content is visible</p>
       </SheetContent>
     </Sheet>
   ),

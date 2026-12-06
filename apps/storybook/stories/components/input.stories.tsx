@@ -78,7 +78,7 @@ export const CyberTerminal: Story = {
     className: 'font-mono text-xs uppercase tracking-widest',
   },
   render: (args) => (
-    <div className="w-80 p-8 bg-background border border-signal/10 rounded-card">
+    <div className="w-80 rounded-card border border-signal/10 bg-background p-8">
       <Input {...args} />
     </div>
   ),
@@ -93,11 +93,11 @@ export const GlassAtmospheric: Story = {
     placeholder: 'Layer coordinate...',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <div className="w-80">
         <Input
           {...args}
-          className="bg-state border-rule text-foreground placeholder:text-foreground/40 rounded-card h-12 px-6"
+          className="h-12 rounded-card border-rule bg-state px-6 text-foreground placeholder:text-foreground/40"
         />
       </div>
     </div>
@@ -113,11 +113,11 @@ export const FileUpload: Story = {
     'aria-label': 'Upload file',
   },
   render: (args) => (
-    <div className="w-96 p-6 border rounded-card bg-muted/5">
-      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-4 px-1">
+    <div className="w-96 rounded-card border bg-muted/5 p-6">
+      <p className="mb-4 px-1 text-[10px] font-black tracking-widest text-muted-foreground uppercase">
         Source_Payload_Upload
       </p>
-      <Input {...args} className="h-auto py-4 cursor-pointer" />
+      <Input {...args} className="h-auto cursor-pointer py-4" />
     </div>
   ),
 };

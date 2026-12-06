@@ -67,7 +67,7 @@ type Story = StoryObj<typeof meta>;
 export const Basic: Story = {
   render: () => (
     <ContextMenu>
-      <ContextMenuTrigger className="flex h-[200px] w-[400px] items-center justify-center rounded-card border-2 border-dashed border-muted text-sm select-none hover:bg-muted/10 transition-colors">
+      <ContextMenuTrigger className="flex h-[200px] w-[400px] items-center justify-center rounded-card border-2 border-dashed border-muted text-sm transition-colors select-none hover:bg-muted/10">
         Right-click to Inspect Element
       </ContextMenuTrigger>
       <ContextMenuContent className="w-64">
@@ -101,16 +101,16 @@ export const Cyber: Story = {
   render: () => (
     <ContextMenu>
       <ContextMenuTrigger className="group flex h-[200px] w-[400px] flex-col items-center justify-center rounded-card border border-signal/20 bg-background">
-        <Activity className="size-8 text-signal mb-4 animate-pulse" />
-        <span className="font-mono text-signal text-xs tracking-widest">
+        <Activity className="mb-4 size-8 animate-pulse text-signal" />
+        <span className="font-mono text-xs tracking-widest text-signal">
           [ENCRYPTED_NODE_TERMINAL]
         </span>
-        <span className="text-[9px] text-muted-foreground uppercase mt-2">
+        <span className="mt-2 text-[9px] text-muted-foreground uppercase">
           Right-click for root access
         </span>
       </ContextMenuTrigger>
       <ContextMenuContent variant="cyber" className="w-72 font-mono">
-        <ContextMenuLabel className="text-signal uppercase italic tracking-tighter">
+        <ContextMenuLabel className="tracking-tighter text-signal uppercase italic">
           // NODE_PROTOCOLS
         </ContextMenuLabel>
         <ContextMenuSeparator className="bg-signal/20" />
@@ -129,7 +129,7 @@ export const Cyber: Story = {
           <ContextMenuLabel className="text-[10px] text-muted-foreground">
             DANGEROUS_ZONE
           </ContextMenuLabel>
-          <ContextMenuItem className="gap-3 focus:bg-alert/20 text-alert">
+          <ContextMenuItem className="gap-3 text-alert focus:bg-alert/20">
             <Trash className="size-3.5" />
             TERMINATE_CORE
           </ContextMenuItem>
@@ -144,9 +144,9 @@ export const Cyber: Story = {
  */
 export const Glass: Story = {
   render: () => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <ContextMenu>
-        <ContextMenuTrigger className="flex h-[200px] w-[400px] items-center justify-center rounded-card border border-rule bg-state text-foreground font-black tracking-widest text-xs uppercase">
+        <ContextMenuTrigger className="flex h-[200px] w-[400px] items-center justify-center rounded-card border border-rule bg-state text-xs font-black tracking-widest text-foreground uppercase">
           Atmospheric_Interaction_Zone
         </ContextMenuTrigger>
         <ContextMenuContent variant="glass" className="w-64 border-rule">

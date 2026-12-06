@@ -46,7 +46,7 @@ export const Basic: Story = {
     variant: 'default',
   },
   render: (args) => (
-    <div className="w-[600px] p-12 bg-muted/5 rounded-card">
+    <div className="w-[600px] rounded-card bg-muted/5 p-12">
       <Beacon {...args}>
         <BeaconHeader>Connect_Network</BeaconHeader>
         <BeaconGrid>
@@ -68,7 +68,7 @@ export const Cyber: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[600px] p-12 bg-background rounded-card border border-rule">
+    <div className="w-[600px] rounded-card border border-rule bg-background p-12">
       <Beacon {...args}>
         <BeaconHeader>UPLINK_CHANNELS:OPEN</BeaconHeader>
         <BeaconGrid>

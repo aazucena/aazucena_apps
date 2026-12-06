@@ -144,37 +144,37 @@ export const Basic: Story = {
  */
 export const CyberTerminal: Story = {
   render: () => (
-    <div className="p-10 bg-background border border-signal/10 rounded-card">
-      <Menubar className="font-mono bg-transparent border-none">
+    <div className="rounded-card border border-signal/10 bg-background p-10">
+      <Menubar className="border-none bg-transparent font-mono">
         <MenubarMenu>
-          <MenubarTrigger className="text-signal hover:bg-signal/10 italic font-black uppercase tracking-tighter">
+          <MenubarTrigger className="font-black tracking-tighter text-signal uppercase italic hover:bg-signal/10">
             // KERNEL
           </MenubarTrigger>
           <MenubarContent variant="cyber" className="w-64">
-            <MenubarLabel className="text-signal uppercase text-[10px]">
+            <MenubarLabel className="text-[10px] text-signal uppercase">
               # CORE_OPERATIONS
             </MenubarLabel>
             <MenubarSeparator className="bg-signal/20" />
-            <MenubarItem className="focus:bg-signal/20 focus:text-signal gap-3">
+            <MenubarItem className="gap-3 focus:bg-signal/20 focus:text-signal">
               <Activity className="size-4" /> STATUS_REPORT
             </MenubarItem>
-            <MenubarItem className="focus:bg-signal/20 focus:text-signal gap-3">
+            <MenubarItem className="gap-3 focus:bg-signal/20 focus:text-signal">
               <Zap className="size-4" /> INITIALIZE_BOOT
             </MenubarItem>
             <MenubarSeparator className="bg-signal/20" />
-            <MenubarItem className="focus:bg-alert/20 text-alert">SHUTDOWN_NODE</MenubarItem>
+            <MenubarItem className="text-alert focus:bg-alert/20">SHUTDOWN_NODE</MenubarItem>
           </MenubarContent>
         </MenubarMenu>
 
         <MenubarMenu>
-          <MenubarTrigger className="text-signal hover:bg-signal/10 italic font-black uppercase tracking-tighter">
+          <MenubarTrigger className="font-black tracking-tighter text-signal uppercase italic hover:bg-signal/10">
             // NETWORK
           </MenubarTrigger>
           <MenubarContent variant="cyber" className="w-64">
-            <MenubarItem className="focus:bg-signal/20 focus:text-signal gap-3">
+            <MenubarItem className="gap-3 focus:bg-signal/20 focus:text-signal">
               <Globe className="size-4" /> SCAN_PORTS
             </MenubarItem>
-            <MenubarItem className="focus:bg-signal/20 focus:text-signal gap-3">
+            <MenubarItem className="gap-3 focus:bg-signal/20 focus:text-signal">
               <Database className="size-4" /> SYNC_CLUSTER
             </MenubarItem>
           </MenubarContent>
@@ -189,11 +189,11 @@ export const CyberTerminal: Story = {
  */
 export const GlassToolbar: Story = {
   render: () => (
-    <div className="p-40 rounded-card relative overflow-hidden">
-      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-fit">
-        <Menubar className="bg-state border-rule text-foreground rounded-control px-4 h-12">
+    <div className="relative overflow-hidden rounded-card p-40">
+      <div className="absolute top-10 left-1/2 w-fit -translate-x-1/2">
+        <Menubar className="h-12 rounded-control border-rule bg-state px-4 text-foreground">
           <MenubarMenu>
-            <MenubarTrigger className="focus:bg-state data-[state=open]:bg-state font-black uppercase tracking-widest text-xs">
+            <MenubarTrigger className="text-xs font-black tracking-widest uppercase focus:bg-state data-[state=open]:bg-state">
               Layers
             </MenubarTrigger>
             <MenubarContent variant="glass" className="border-rule text-foreground">
@@ -203,7 +203,7 @@ export const GlassToolbar: Story = {
             </MenubarContent>
           </MenubarMenu>
           <MenubarMenu>
-            <MenubarTrigger className="focus:bg-state data-[state=open]:bg-state font-black uppercase tracking-widest text-xs">
+            <MenubarTrigger className="text-xs font-black tracking-widest uppercase focus:bg-state data-[state=open]:bg-state">
               View
             </MenubarTrigger>
             <MenubarContent variant="glass" className="border-rule text-foreground">

@@ -90,7 +90,7 @@ export const InProgress: Story = {
   args: {
     variant: 'certification',
     dashed: true,
-    icon: <Activity className="text-foreground animate-pulse" />,
+    icon: <Activity className="animate-pulse text-foreground" />,
   },
   render: (args) => (
     <HexagonCard {...args}>
@@ -110,19 +110,19 @@ export const Sizes: Story = {
         <HexagonCard size="sm" variant="award">
           <HexagonCardTitle>SM_UNIT</HexagonCardTitle>
         </HexagonCard>
-        <p className="mt-4 text-[10px] font-mono text-muted-foreground">SM</p>
+        <p className="mt-4 font-mono text-[10px] text-muted-foreground">SM</p>
       </div>
       <div className="text-center">
         <HexagonCard size="default" variant="certification">
           <HexagonCardTitle>DF_UNIT</HexagonCardTitle>
         </HexagonCard>
-        <p className="mt-4 text-[10px] font-mono text-muted-foreground">DEFAULT</p>
+        <p className="mt-4 font-mono text-[10px] text-muted-foreground">DEFAULT</p>
       </div>
       <div className="text-center">
         <HexagonCard size="lg" variant="award">
           <HexagonCardTitle>LG_UNIT</HexagonCardTitle>
         </HexagonCard>
-        <p className="mt-4 text-[10px] font-mono text-muted-foreground">LG</p>
+        <p className="mt-4 font-mono text-[10px] text-muted-foreground">LG</p>
       </div>
     </div>
   ),

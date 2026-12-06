@@ -152,7 +152,7 @@ export const VerticalFlip: Story = {
 export const CyberVariant: Story = {
   args: {
     front: (
-      <Card className="flex h-full w-full items-center justify-center bg-background text-signal border border-signal/20">
+      <Card className="flex h-full w-full items-center justify-center border border-signal/20 bg-background text-signal">
         <CardContent className="p-4 text-center font-mono">
           <h3 className="text-xl font-bold">INITIATE_HACK</h3>
           <p className="text-sm">ACCESS_GRANTED</p>
@@ -160,7 +160,7 @@ export const CyberVariant: Story = {
       </Card>
     ),
     back: (
-      <Card className="flex h-full w-full items-center justify-center bg-background text-signal border border-signal/20">
+      <Card className="flex h-full w-full items-center justify-center border border-signal/20 bg-background text-signal">
         <CardContent className="p-4 text-center font-mono">
           <h3 className="text-xl font-bold">DATA_RETRIEVED</h3>
           <p className="text-sm">ENCRYPTING_...</p>
@@ -182,7 +182,7 @@ export const CyberVariant: Story = {
 export const GlassVariant: Story = {
   args: {
     front: (
-      <Card className="flex h-full w-full items-center justify-center bg-state text-foreground border border-rule">
+      <Card className="flex h-full w-full items-center justify-center border border-rule bg-state text-foreground">
         <CardContent className="p-4 text-center">
           <h3 className="text-xl font-bold">Transparent Front</h3>
           <p className="text-sm">See through</p>
@@ -190,7 +190,7 @@ export const GlassVariant: Story = {
       </Card>
     ),
     back: (
-      <Card className="flex h-full w-full items-center justify-center bg-state text-foreground border border-rule">
+      <Card className="flex h-full w-full items-center justify-center border border-rule bg-state text-foreground">
         <CardContent className="p-4 text-center">
           <h3 className="text-xl font-bold">Reflected Back</h3>
           <p className="text-sm">What lies beneath</p>

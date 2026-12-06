@@ -193,7 +193,7 @@ export const Sizes: Story = {
     <div className="flex items-start gap-4">
       {(['sm', 'md', 'lg'] as const).map((size) => (
         <div key={size} className="space-y-1">
-          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+          <span className="text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
             {size}
           </span>
           <Tree data={fileSystemData} size={size} defaultExpanded={['src']} className="w-56" />

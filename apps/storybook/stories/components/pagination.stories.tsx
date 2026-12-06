@@ -100,8 +100,8 @@ export const ProgressDots: Story = {
     ];
 
     return (
-      <div className="flex flex-col items-center gap-8 p-12 border rounded-card bg-muted/5">
-        <h3 className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground">
+      <div className="flex flex-col items-center gap-8 rounded-card border bg-muted/5 p-12">
+        <h3 className="text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
           SECTION_NAVIGATION
         </h3>
         <PaginationDots variant="default">
@@ -128,8 +128,8 @@ export const ProgressDots: Story = {
  */
 export const CyberVertical: Story = {
   render: () => (
-    <div className="h-[400px] w-[600px] bg-background border border-signal/10 rounded-card relative overflow-hidden flex items-center justify-center">
-      <div className="text-center font-mono text-signal text-4xl font-black italic select-none uppercase">
+    <div className="relative flex h-[400px] w-[600px] items-center justify-center overflow-hidden rounded-card border border-signal/10 bg-background">
+      <div className="text-center font-mono text-4xl font-black text-signal uppercase italic select-none">
         UPLINK_TERMINAL
       </div>
       <PaginationDots variant="cyber" position="fixed-right" className="absolute">
@@ -147,14 +147,14 @@ export const CyberVertical: Story = {
  */
 export const GlassFloating: Story = {
   render: () => (
-    <div className="p-20 rounded-card flex flex-col items-center gap-8">
-      <PaginationDots variant="glass" className="bg-state border-rule px-4 py-3">
+    <div className="flex flex-col items-center gap-8 rounded-card p-20">
+      <PaginationDots variant="glass" className="border-rule bg-state px-4 py-3">
         <PaginationDot variant="glass" tooltip="Page 1" />
         <PaginationDot variant="glass" isActive tooltip="Page 2" />
         <PaginationDot variant="glass" tooltip="Page 3" />
         <PaginationDot variant="glass" tooltip="Page 4" />
       </PaginationDots>
-      <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.4em]">
+      <span className="text-[10px] font-black tracking-[0.4em] text-muted-foreground uppercase">
         Atmospheric_Control
       </span>
     </div>

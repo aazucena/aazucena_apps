@@ -90,7 +90,7 @@ export const Basic: Story = {
         <TableBody>
           {mockNodes.map((node) => (
             <TableRow key={node.id}>
-              <TableCell className="font-bold font-mono">{node.id}</TableCell>
+              <TableCell className="font-mono font-bold">{node.id}</TableCell>
               <TableCell>{node.sector}</TableCell>
               <TableCell>
                 <Badge
@@ -128,19 +128,19 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[800px] p-8 bg-background rounded-card">
-      <div className="flex items-center gap-3 mb-6 px-4">
-        <Activity className="size-4 text-signal animate-pulse" />
-        <span className="font-mono text-[10px] text-signal uppercase tracking-[0.3em]">
+    <div className="w-[800px] rounded-card bg-background p-8">
+      <div className="mb-6 flex items-center gap-3 px-4">
+        <Activity className="size-4 animate-pulse text-signal" />
+        <span className="font-mono text-[10px] tracking-[0.3em] text-signal uppercase">
           // KERNEL_INGESTION_BUFFER
         </span>
       </div>
       <Table {...args} className="font-mono text-xs">
         <TableHeader variant="cyber">
           <TableRow variant="cyber" className="hover:bg-transparent">
-            <TableHead className="text-signal font-black uppercase">Sector</TableHead>
-            <TableHead className="text-signal font-black uppercase">Buffer_Load</TableHead>
-            <TableHead className="text-right text-signal font-black uppercase">Stability</TableHead>
+            <TableHead className="font-black text-signal uppercase">Sector</TableHead>
+            <TableHead className="font-black text-signal uppercase">Buffer_Load</TableHead>
+            <TableHead className="text-right font-black text-signal uppercase">Stability</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -149,7 +149,7 @@ export const CyberTerminal: Story = {
               <TableCell className="text-foreground">{node.sector}</TableCell>
               <TableCell>
                 <div className="flex items-center gap-4">
-                  <div className="h-1 w-24 bg-signal/10 rounded-full overflow-hidden">
+                  <div className="h-1 w-24 overflow-hidden rounded-full bg-signal/10">
                     <div className="h-full bg-signal" style={{ width: `${node.load}%` }} />
                   </div>
                   <span className="text-muted-foreground">{node.load}%</span>
@@ -176,19 +176,19 @@ export const GlassAtmospheric: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-20">
       <div className="absolute inset-0 bg-scrim" />
-      <div className="w-[700px] relative z-10">
+      <div className="relative z-10 w-[700px]">
         <Table {...args} className="border-rule text-foreground">
           <TableHeader variant="glass">
             <TableRow variant="glass" className="hover:bg-transparent">
-              <TableHead className="text-muted-foreground uppercase tracking-widest font-black text-[10px]">
+              <TableHead className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                 Resource
               </TableHead>
-              <TableHead className="text-muted-foreground uppercase tracking-widest font-black text-[10px]">
+              <TableHead className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                 Encryption
               </TableHead>
-              <TableHead className="text-right text-muted-foreground uppercase tracking-widest font-black text-[10px]">
+              <TableHead className="text-right text-[10px] font-black tracking-widest text-muted-foreground uppercase">
                 Availability
               </TableHead>
             </TableRow>
@@ -203,7 +203,7 @@ export const GlassAtmospheric: Story = {
                   <Shield size={12} /> AES-256
                 </div>
               </TableCell>
-              <TableCell className="text-right text-success font-bold">100%</TableCell>
+              <TableCell className="text-right font-bold text-success">100%</TableCell>
             </TableRow>
             <TableRow variant="glass">
               <TableCell className="flex items-center gap-3">
@@ -214,7 +214,7 @@ export const GlassAtmospheric: Story = {
                   <Shield size={12} /> ChaCha20
                 </div>
               </TableCell>
-              <TableCell className="text-right text-signal font-bold">98.2%</TableCell>
+              <TableCell className="text-right font-bold text-signal">98.2%</TableCell>
             </TableRow>
           </TableBody>
         </Table>

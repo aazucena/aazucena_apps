@@ -154,7 +154,7 @@ export const GlassModal: Story = {
   render: (args) => {
     const [open, setOpen] = React.useState(args.open);
     return (
-      <div className="p-20 rounded-card">
+      <div className="rounded-card p-20">
         <Button onClick={() => setOpen(true)}>Open Glass Modal</Button>
         <ChatConfirmation {...args} open={open} onOpenChange={setOpen} />
       </div>

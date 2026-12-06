@@ -129,18 +129,18 @@ export const CyberSpec: Story = {
             <Shield className="size-8" />
           </DialogIcon>
         </div>
-        <div className="pt-12 px-8">
+        <div className="px-8 pt-12">
           <DialogHeader className="p-0 text-left">
-            <DialogTitle className="font-mono uppercase italic tracking-tighter text-2xl text-signal">
+            <DialogTitle className="font-mono text-2xl tracking-tighter text-signal uppercase italic">
               // TERMINATE_CORE_PROTOCOL
             </DialogTitle>
             <DialogDescription className="font-mono text-[10px] text-signal">
               UPLINK_SECURITY_CLEARANCE: LEVEL_01
             </DialogDescription>
           </DialogHeader>
-          <DialogBody className="p-0 py-8 font-mono text-xs space-y-4">
-            <div className="p-4 bg-alert/5 border border-alert/20 rounded-card text-alert">
-              <p className="font-black uppercase mb-1 underline">WARNING_DESTRUCTION_NOTICE</p>
+          <DialogBody className="space-y-4 p-0 py-8 font-mono text-xs">
+            <div className="rounded-card border border-alert/20 bg-alert/5 p-4 text-alert">
+              <p className="mb-1 font-black uppercase underline">WARNING_DESTRUCTION_NOTICE</p>
               <p>
                 Proceeding will purge all cached telemetry packets and reset local node identifiers.
                 This action is **IRREVERSIBLE**.
@@ -151,7 +151,7 @@ export const CyberSpec: Story = {
             </p>
           </DialogBody>
         </div>
-        <DialogFooter className="px-8 border-signal/10">
+        <DialogFooter className="border-signal/10 px-8">
           <Button variant="ghost" className="text-signal">
             Abort
           </Button>
@@ -171,20 +171,20 @@ export const GlassHero: Story = {
   render: () => (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="glass" className="bg-primary/20 text-foreground rounded-control px-8">
+        <Button variant="glass" className="rounded-control bg-primary/20 px-8 text-foreground">
           <Sparkles className="mr-2" /> Upgrade Intel
         </Button>
       </DialogTrigger>
-      <DialogContent variant="glass" className="p-0 border-rule">
-        <DialogHero className="h-48 flex items-center justify-center p-0">
+      <DialogContent variant="glass" className="border-rule p-0">
+        <DialogHero className="flex h-48 items-center justify-center p-0">
           <div className="absolute inset-0" />
-          <DialogIcon className="relative z-10 border-rule bg-state text-foreground size-20">
+          <DialogIcon className="relative z-10 size-20 border-rule bg-state text-foreground">
             <Zap className="size-10" />
           </DialogIcon>
         </DialogHero>
         <div className="p-8 pt-6">
-          <DialogHeader className="p-0 text-center items-center">
-            <DialogTitle className="text-foreground text-3xl">Unlock Advanced Intel</DialogTitle>
+          <DialogHeader className="items-center p-0 text-center">
+            <DialogTitle className="text-3xl text-foreground">Unlock Advanced Intel</DialogTitle>
             <DialogDescription className="text-foreground">
               Access real-time trajectory predictions and global node distribution.
             </DialogDescription>
@@ -195,11 +195,11 @@ export const GlassHero: Story = {
               optimization.
             </p>
           </DialogBody>
-          <DialogFooter className="p-0 border-rule justify-center">
+          <DialogFooter className="justify-center border-rule p-0">
             <Button
               variant="glass"
               size="lg"
-              className="rounded-control px-12 bg-panel border-rule/80 text-foreground hover:bg-panel-raised"
+              className="rounded-control border-rule/80 bg-panel px-12 text-foreground hover:bg-panel-raised"
             >
               Upgrade_Now
             </Button>

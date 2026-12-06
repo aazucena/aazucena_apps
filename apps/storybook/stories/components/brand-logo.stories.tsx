@@ -104,29 +104,29 @@ export const Sizes: Story = {
   },
   render: () => (
     <div className="flex items-end gap-6">
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <BrandLogo size="sm" name="Small">
           <BrandLogoInitials>SM</BrandLogoInitials>
         </BrandLogo>
-        <p className="text-[10px] font-mono text-muted-foreground">SM</p>
+        <p className="font-mono text-[10px] text-muted-foreground">SM</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <BrandLogo size="default" name="Default">
           <BrandLogoInitials>DF</BrandLogoInitials>
         </BrandLogo>
-        <p className="text-[10px] font-mono text-muted-foreground">DEFAULT</p>
+        <p className="font-mono text-[10px] text-muted-foreground">DEFAULT</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <BrandLogo size="lg" name="Large">
           <BrandLogoInitials>LG</BrandLogoInitials>
         </BrandLogo>
-        <p className="text-[10px] font-mono text-muted-foreground">LG</p>
+        <p className="font-mono text-[10px] text-muted-foreground">LG</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <BrandLogo size="xl" name="ExtraLarge">
           <BrandLogoInitials>XL</BrandLogoInitials>
         </BrandLogo>
-        <p className="text-[10px] font-mono text-muted-foreground">XL</p>
+        <p className="font-mono text-[10px] text-muted-foreground">XL</p>
       </div>
     </div>
   ),
@@ -142,7 +142,7 @@ export const Glass: Story = {
     size: 'xl',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <BrandLogo {...args}>
         <BrandLogoInitials>GD</BrandLogoInitials>
       </BrandLogo>

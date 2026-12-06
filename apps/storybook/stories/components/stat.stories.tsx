@@ -101,9 +101,9 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="p-12 bg-background border border-signal/10 rounded-card">
+    <div className="rounded-card border border-signal/10 bg-background p-12">
       <Stat {...args} className="w-64">
-        <div className="flex justify-between items-start mb-6">
+        <div className="mb-6 flex items-start justify-between">
           <StatIcon variant="cyber" size="sm">
             <Zap className="size-5 text-signal" />
           </StatIcon>
@@ -129,17 +129,17 @@ export const GlassAtmospheric: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <div className="w-64">
         <Stat {...args}>
-          <div className="flex items-center gap-3 mb-4 opacity-60">
+          <div className="mb-4 flex items-center gap-3 opacity-60">
             <Globe className="size-5 text-foreground" />
             <StatLabel variant="glass" className="mb-0">
               Global_Reach
             </StatLabel>
           </div>
-          <StatValue className="text-foreground text-5xl">14.2K</StatValue>
-          <StatDescription className="text-muted-foreground font-bold mt-2 tracking-widest uppercase">
+          <StatValue className="text-5xl text-foreground">14.2K</StatValue>
+          <StatDescription className="mt-2 font-bold tracking-widest text-muted-foreground uppercase">
             Nodes_Active
           </StatDescription>
         </Stat>
@@ -158,7 +158,7 @@ export const DashboardBoard: Story = {
         <StatBoardHeader>
           <div className="space-y-1">
             <h3 className="text-xl font-black tracking-tighter uppercase">Cluster_Inference</h3>
-            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-[0.3em]">
+            <p className="font-mono text-[10px] tracking-[0.3em] text-muted-foreground uppercase">
               Real-time node analysis
             </p>
           </div>

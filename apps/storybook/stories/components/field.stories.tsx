@@ -95,7 +95,7 @@ export const Basic: Story = {
  */
 export const TechnicalField: Story = {
   render: () => (
-    <div className="w-[450px] p-8 border rounded-card bg-card">
+    <div className="w-[450px] rounded-card border bg-card p-8">
       <FieldHeader>
         <FieldTitle className="gap-2">
           <Shield size={14} className="text-primary" /> Security_Key
@@ -106,7 +106,7 @@ export const TechnicalField: Story = {
         <FieldControl>
           <Input type="password" value="••••••••••••" readOnly aria-label="Security key" />
         </FieldControl>
-        <div className="mt-3 flex justify-between items-center">
+        <div className="mt-3 flex items-center justify-between">
           <FieldDescription className="text-[10px]">RSA-4096 // Rotated 12d ago</FieldDescription>
           <Badge variant="outline" size="xs">
             ACTIVE
@@ -125,7 +125,7 @@ export const HorizontalToggle: Story = {
     orientation: 'horizontal',
   },
   render: (args) => (
-    <div className="w-[450px] p-6 border rounded-card bg-muted/5">
+    <div className="w-[450px] rounded-card border bg-muted/5 p-6">
       <Field {...args}>
         <div className="flex-1 space-y-1">
           <FieldLabel className="text-sm font-bold">Enable_Edge_Ingestion</FieldLabel>

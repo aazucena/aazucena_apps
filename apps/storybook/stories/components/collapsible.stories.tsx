@@ -59,10 +59,10 @@ export const Basic: Story = {
 
     return (
       <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-[400px] space-y-2">
-        <div className="flex items-center justify-between space-x-4 px-4 py-2 border rounded-card bg-muted/30">
+        <div className="flex items-center justify-between space-x-4 rounded-card border bg-muted/30 px-4 py-2">
           <div className="flex items-center gap-3">
-            <Cog className="size-4 animate-spin-slow opacity-40" />
-            <h4 className="text-[10px] font-black italic uppercase tracking-[0.3em] text-muted-foreground">
+            <Cog className="animate-spin-slow size-4 opacity-40" />
+            <h4 className="text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase italic">
               SYSTEM_BOOT_LOG
             </h4>
           </div>
@@ -76,15 +76,15 @@ export const Basic: Story = {
           </CollapsibleTrigger>
         </div>
 
-        <div className="rounded-card border border-border px-4 py-3 font-mono text-[10px] bg-muted/10 opacity-80">
+        <div className="rounded-card border border-border bg-muted/10 px-4 py-3 font-mono text-[10px] opacity-80">
           {'>'} INITIALIZING_KERNEL... [OK]
         </div>
 
-        <CollapsibleContent className="space-y-2 overflow-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 duration-300">
-          <div className="rounded-card border border-border px-4 py-3 font-mono text-[10px] bg-muted/10 opacity-80">
+        <CollapsibleContent className="space-y-2 overflow-hidden duration-300 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=closed]:zoom-out-95 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95">
+          <div className="rounded-card border border-border bg-muted/10 px-4 py-3 font-mono text-[10px] opacity-80">
             {'>'} MOUNTING_VIRTUAL_VOLUMES... [OK]
           </div>
-          <div className="rounded-card border border-border px-4 py-3 font-mono text-[10px] bg-muted/10 opacity-80">
+          <div className="rounded-card border border-border bg-muted/10 px-4 py-3 font-mono text-[10px] opacity-80">
             {'>'} ESTABLISHING_ENCRYPTED_TUNNEL... [OK]
           </div>
         </CollapsibleContent>
@@ -101,51 +101,51 @@ export const DetailInspection: Story = {
     const [isOpen, setIsOpen] = useState(false);
 
     return (
-      <div className="w-[450px] p-8 border rounded-card bg-card">
-        <div className="flex justify-between items-start mb-6">
+      <div className="w-[450px] rounded-card border bg-card p-8">
+        <div className="mb-6 flex items-start justify-between">
           <div>
             <h3 className="text-lg font-black tracking-tighter">NODE_TRANSCEIVER</h3>
             <p className="text-xs text-muted-foreground">Standard Signal Processor v4</p>
           </div>
-          <div className="p-2 bg-success/10 rounded-control">
-            <div className="size-2 rounded-full bg-success animate-pulse" />
+          <div className="rounded-control bg-success/10 p-2">
+            <div className="size-2 animate-pulse rounded-full bg-success" />
           </div>
         </div>
 
         <Collapsible open={isOpen} onOpenChange={setIsOpen}>
-          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-4 px-1">
+          <div className="mb-4 flex items-center justify-between px-1 text-[10px] font-bold tracking-widest text-muted-foreground uppercase">
             <span>Core_Metrics</span>
             <CollapsibleTrigger asChild>
-              <button className="hover:text-primary transition-colors flex items-center gap-1">
+              <button className="flex items-center gap-1 transition-colors hover:text-primary">
                 {isOpen ? 'Hide' : 'Inspect'} <Info size={12} />
               </button>
             </CollapsibleTrigger>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <div className="p-3 bg-muted rounded-card border">
+            <div className="rounded-card border bg-muted p-3">
               <p className="text-[9px] text-muted-foreground uppercase">Bandwidth</p>
               <p className="text-lg font-black">1.2 Gbps</p>
             </div>
-            <div className="p-3 bg-muted rounded-card border">
+            <div className="rounded-card border bg-muted p-3">
               <p className="text-[9px] text-muted-foreground uppercase">Latency</p>
               <p className="text-lg font-black text-signal">12ms</p>
             </div>
           </div>
 
-          <CollapsibleContent className="pt-4 overflow-hidden data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 duration-300">
-            <div className="p-4 rounded-card border-2 border-dashed bg-muted/20 space-y-3">
-              <div className="flex justify-between text-[10px] font-mono">
+          <CollapsibleContent className="overflow-hidden pt-4 duration-300 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0">
+            <div className="space-y-3 rounded-card border-2 border-dashed bg-muted/20 p-4">
+              <div className="flex justify-between font-mono text-[10px]">
                 <span className="text-muted-foreground uppercase">Packet_Loss</span>
                 <span className="text-success">0.0001%</span>
               </div>
-              <div className="flex justify-between text-[10px] font-mono">
+              <div className="flex justify-between font-mono text-[10px]">
                 <span className="text-muted-foreground uppercase">Signal_Jitter</span>
                 <span className="text-signal">0.42ms</span>
               </div>
-              <div className="flex justify-between text-[10px] font-mono">
+              <div className="flex justify-between font-mono text-[10px]">
                 <span className="text-muted-foreground uppercase">Auth_Status</span>
-                <span className="text-primary font-bold">VERIFIED</span>
+                <span className="font-bold text-primary">VERIFIED</span>
               </div>
             </div>
           </CollapsibleContent>
@@ -164,7 +164,7 @@ export const InteractionTest: Story = {
     const [isOpen, setIsOpen] = useState(false);
     return (
       <Collapsible open={isOpen} onOpenChange={setIsOpen} className="w-[400px] space-y-2">
-        <div className="flex items-center justify-between space-x-4 px-4 py-2 border rounded-card bg-muted/30">
+        <div className="flex items-center justify-between space-x-4 rounded-card border bg-muted/30 px-4 py-2">
           <h4 className="text-sm font-semibold">System Log</h4>
           <CollapsibleTrigger asChild>
             <Button variant="ghost" size="icon" className="size-8" aria-label="Toggle system log">

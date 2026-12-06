@@ -44,22 +44,22 @@ export function findModule(
 export function UsageList({ module }: { module: ModuleUsage }) {
   const apps = Object.entries(module.apps) as [AppName, { file: string; names: string[] }[]][];
   if (!apps.length) {
-    return <p className="text-muted-foreground text-sm">Catalog only: no app imports it yet.</p>;
+    return <p className="text-sm text-muted-foreground">Catalog only: no app imports it yet.</p>;
   }
   const showNames = module.exports.length > 1;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {apps.map(([app, uses]) => (
-        <div key={app} className="bg-panel rounded-card p-panel">
+        <div key={app} className="rounded-card bg-panel p-panel">
           <p className="micro-label text-muted-foreground">
             {APP_LABEL[app]} · {uses.length} {uses.length === 1 ? 'file' : 'files'}
           </p>
           <ul className="mt-2 grid gap-1">
             {uses.map(({ file, names }) => (
               <li key={file} className="text-sm">
-                <code className="text-foreground block font-mono text-xs break-all">{file}</code>
+                <code className="block font-mono text-xs break-all text-foreground">{file}</code>
                 {showNames && (
-                  <span className="text-muted-foreground block text-xs">{names.join(', ')}</span>
+                  <span className="block text-xs text-muted-foreground">{names.join(', ')}</span>
                 )}
               </li>
             ))}
@@ -96,10 +96,10 @@ export function UsedIn() {
 
   return (
     <section aria-labelledby="used-in" className="sb-unstyled my-8">
-      <h2 id="used-in" className="text-foreground mb-1 text-xl font-bold">
+      <h2 id="used-in" className="mb-1 text-xl font-bold text-foreground">
         Used in
       </h2>
-      <p className="text-muted-foreground mb-4 text-sm">
+      <p className="mb-4 text-sm text-muted-foreground">
         Where the analytics app and the portfolio import{' '}
         {single ? <code className="font-mono text-xs">{single.key}</code> : 'these components'},
         read from their source when Storybook starts.{' '}
@@ -114,12 +114,12 @@ export function UsedIn() {
         <div className="grid gap-6">
           {used.map((m) => (
             <div key={m.key}>
-              <h3 className="text-foreground mb-2 font-mono text-sm">{m.key}</h3>
+              <h3 className="mb-2 font-mono text-sm text-foreground">{m.key}</h3>
               <UsageList module={m} />
             </div>
           ))}
           {unused.length > 0 && (
-            <p className="text-muted-foreground text-sm">
+            <p className="text-sm text-muted-foreground">
               Catalog only: {unused.map((m) => m.key.split('/').pop()).join(', ')}.
             </p>
           )}

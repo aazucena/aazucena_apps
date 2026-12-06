@@ -78,7 +78,7 @@ export const Basic: Story = {
     orientation: 'horizontal',
   },
   render: (args) => (
-    <div className="h-[300px] w-full bg-muted/10 relative overflow-hidden flex flex-col items-center justify-center italic text-xs text-muted-foreground uppercase tracking-widest">
+    <div className="relative flex h-[300px] w-full flex-col items-center justify-center overflow-hidden bg-muted/10 text-xs tracking-widest text-muted-foreground uppercase italic">
       <Toolbar {...args}>
         <ToolbarButton icon={<Layout size={20} />} label="Dashboard" isActive />
         <ToolbarButton icon={<Globe size={20} />} label="Globe_View" />
@@ -100,17 +100,17 @@ export const CyberTerminal: Story = {
     orientation: 'vertical',
   },
   render: (args) => (
-    <div className="h-[400px] w-full bg-background relative overflow-hidden border border-signal/10">
-      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.3)_0%,transparent_70%)]" />
+    <div className="relative h-[400px] w-full overflow-hidden border border-signal/10 bg-background">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(6,182,212,0.3)_0%,transparent_70%)] opacity-10" />
       <Toolbar {...args}>
         <ToolbarButton variant="cyber" icon={<Zap size={20} />} label="INIT_PULSE" />
         <ToolbarButton variant="cyber" icon={<Shield size={20} />} label="AUTH_ENCLAVE" isActive />
         <ToolbarButton variant="cyber" icon={<Search size={20} />} label="SCAN_SECTOR" />
-        <div className="h-px w-8 bg-signal/20 my-2" />
+        <div className="my-2 h-px w-8 bg-signal/20" />
         <ToolbarButton variant="cyber" icon={<Cog size={20} />} label="SYS_CONFIG" />
       </Toolbar>
-      <div className="h-full flex items-center justify-center">
-        <h1 className="font-mono text-signal text-4xl font-black italic select-none uppercase tracking-[0.2em]">
+      <div className="flex h-full items-center justify-center">
+        <h1 className="font-mono text-4xl font-black tracking-[0.2em] text-signal uppercase italic select-none">
           UPLINK_TERMINAL
         </h1>
       </div>
@@ -128,9 +128,9 @@ export const GlassAtmospheric: Story = {
     orientation: 'horizontal',
   },
   render: (args) => (
-    <div className="h-[400px] w-full relative overflow-hidden flex flex-col items-center justify-center">
+    <div className="relative flex h-[400px] w-full flex-col items-center justify-center overflow-hidden">
       <div className="absolute inset-0 bg-scrim" />
-      <Toolbar {...args} className="bg-state border-rule">
+      <Toolbar {...args} className="border-rule bg-state">
         <ToolbarButton
           variant="glass"
           icon={<Layout size={20} className="text-foreground" />}
@@ -148,7 +148,7 @@ export const GlassAtmospheric: Story = {
           label="Telemetry"
         />
       </Toolbar>
-      <span className="font-black text-3xl tracking-tighter uppercase text-muted-foreground">
+      <span className="text-3xl font-black tracking-tighter text-muted-foreground uppercase">
         Crystal_Layer_Sync
       </span>
     </div>
@@ -162,7 +162,7 @@ export const Interactive: Story = {
   render: () => {
     const [active, setActive] = useState('d');
     return (
-      <div className="h-[200px] w-full flex items-center justify-center bg-muted/5 border-2 border-dashed rounded-card">
+      <div className="flex h-[200px] w-full items-center justify-center rounded-card border-2 border-dashed bg-muted/5">
         <Toolbar
           position="top-center"
           variant="glass"

@@ -48,7 +48,7 @@ export const ShortcutCombo: Story = {
   render: () => (
     <div className="flex flex-col items-center gap-6">
       <div className="flex items-center gap-4">
-        <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-black tracking-widest text-muted-foreground uppercase">
           Open_Command_Palette
         </span>
         <KbdGroup>
@@ -58,7 +58,7 @@ export const ShortcutCombo: Story = {
       </div>
 
       <div className="flex items-center gap-4">
-        <span className="text-xs font-black uppercase tracking-widest text-muted-foreground">
+        <span className="text-xs font-black tracking-widest text-muted-foreground uppercase">
           Hard_Refresh
         </span>
         <KbdGroup>
@@ -76,16 +76,16 @@ export const ShortcutCombo: Story = {
  */
 export const TechnicalContext: Story = {
   render: () => (
-    <div className="p-8 border-2 border-dashed rounded-card bg-muted/5 flex flex-col items-center gap-4">
-      <div className="bg-background text-foreground p-4 rounded-card border border-rule flex items-center gap-4">
-        <span className="text-[10px] font-mono uppercase tracking-tighter text-muted-foreground">
+    <div className="flex flex-col items-center gap-4 rounded-card border-2 border-dashed bg-muted/5 p-8">
+      <div className="flex items-center gap-4 rounded-card border border-rule bg-background p-4 text-foreground">
+        <span className="font-mono text-[10px] tracking-tighter text-muted-foreground uppercase">
           Terminal_Toggle
         </span>
-        <Kbd className="bg-state text-foreground border-rule h-6 px-2 min-w-6 rounded-control">
+        <Kbd className="h-6 min-w-6 rounded-control border-rule bg-state px-2 text-foreground">
           F12
         </Kbd>
       </div>
-      <p className="text-[9px] font-mono text-muted-foreground italic">// AUTO_LINKING_DETECTED</p>
+      <p className="font-mono text-[9px] text-muted-foreground italic">// AUTO_LINKING_DETECTED</p>
     </div>
   ),
 };

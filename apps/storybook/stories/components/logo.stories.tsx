@@ -75,7 +75,7 @@ export const Cyber: Story = {
     size: 'xl',
   },
   render: (args) => (
-    <div className="p-12 bg-background rounded-card border border-signal/10 flex justify-center">
+    <div className="flex justify-center rounded-card border border-signal/10 bg-background p-12">
       <Logo {...args} />
     </div>
   ),
@@ -87,29 +87,29 @@ export const Cyber: Story = {
 export const Sizes: Story = {
   render: () => (
     <div className="flex items-end gap-8">
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <Logo size="xs" />
-        <p className="text-[10px] font-mono text-muted-foreground">XS</p>
+        <p className="font-mono text-[10px] text-muted-foreground">XS</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <Logo size="sm" />
-        <p className="text-[10px] font-mono text-muted-foreground">SM</p>
+        <p className="font-mono text-[10px] text-muted-foreground">SM</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <Logo size="default" />
-        <p className="text-[10px] font-mono text-muted-foreground">DEFAULT</p>
+        <p className="font-mono text-[10px] text-muted-foreground">DEFAULT</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <Logo size="lg" />
-        <p className="text-[10px] font-mono text-muted-foreground">LG</p>
+        <p className="font-mono text-[10px] text-muted-foreground">LG</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <Logo size="xl" />
-        <p className="text-[10px] font-mono text-muted-foreground">XL</p>
+        <p className="font-mono text-[10px] text-muted-foreground">XL</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <Logo size="2xl" />
-        <p className="text-[10px] font-mono text-muted-foreground">2XL</p>
+        <p className="font-mono text-[10px] text-muted-foreground">2XL</p>
       </div>
     </div>
   ),
@@ -135,7 +135,7 @@ export const OnDark: Story = {
     size: 'xl',
   },
   render: (args) => (
-    <div className="p-12 bg-background rounded-card border border-rule flex justify-center">
+    <div className="flex justify-center rounded-card border border-rule bg-background p-12">
       <Logo {...args} />
     </div>
   ),

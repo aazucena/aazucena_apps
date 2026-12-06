@@ -111,13 +111,13 @@ export const TechnicalItem: Story = {
   render: (args) => (
     <div className="w-[450px]">
       <Item {...args} className="rounded-card">
-        <ItemMedia variant="icon" className="bg-primary/10 border-primary/20 text-primary">
+        <ItemMedia variant="icon" className="border-primary/20 bg-primary/10 text-primary">
           <Activity size={14} />
         </ItemMedia>
         <ItemContent>
           <div className="flex items-center gap-2">
             <ItemTitle className="text-xs font-black uppercase">Ingestion_Pulse</ItemTitle>
-            <div className="size-1.5 rounded-full bg-success animate-pulse" />
+            <div className="size-1.5 animate-pulse rounded-full bg-success" />
           </div>
           <ItemDescription className="font-mono text-[10px]">
             FREQ: 2.4GHz // SYNC: TRUE
@@ -136,9 +136,9 @@ export const TechnicalItem: Story = {
  */
 export const NavigationList: Story = {
   render: () => (
-    <div className="w-[350px] border rounded-card overflow-hidden bg-card">
-      <div className="p-4 border-b bg-muted/30">
-        <h3 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+    <div className="w-[350px] overflow-hidden rounded-card border bg-card">
+      <div className="border-b bg-muted/30 p-4">
+        <h3 className="text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase">
           SYSTEM_REGISTRY
         </h3>
       </div>
@@ -180,7 +180,7 @@ export const NavigationList: Story = {
               <ItemDescription>Real-time pulse monitoring</ItemDescription>
             </ItemContent>
             <ItemActions>
-              <div className="size-2 rounded-full bg-success animate-pulse" />
+              <div className="size-2 animate-pulse rounded-full bg-success" />
             </ItemActions>
           </a>
         </Item>
@@ -195,23 +195,23 @@ export const NavigationList: Story = {
 export const RichContent: Story = {
   render: () => (
     <div className="w-[500px]">
-      <Item className="flex-col items-stretch gap-4 p-6 border-2 border-dashed rounded-card">
+      <Item className="flex-col items-stretch gap-4 rounded-card border-2 border-dashed p-6">
         <ItemHeader>
           <div className="flex items-center gap-3">
-            <Globe className="text-primary size-5" />
+            <Globe className="size-5 text-primary" />
             <ItemTitle className="text-lg">Orbital_Sync_Protocol</ItemTitle>
           </div>
           <Badge variant="outline">STABLE</Badge>
         </ItemHeader>
 
         <ItemContent>
-          <ItemDescription className="text-base line-clamp-none">
+          <ItemDescription className="line-clamp-none text-base">
             Detailed telemetry analysis for the US_EAST sector. Ingestion rates have stabilized
             after the buffer flush sequence.
           </ItemDescription>
         </ItemContent>
 
-        <ItemFooter className="pt-4 border-t">
+        <ItemFooter className="border-t pt-4">
           <div className="flex items-center gap-4">
             <div className="flex -space-x-2">
               {[1, 2, 3].map((i) => (

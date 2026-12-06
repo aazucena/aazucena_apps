@@ -80,13 +80,13 @@ export const CyberTerminal: Story = {
     thickness: 'default',
   },
   render: (args) => (
-    <div className="w-[500px] p-8 bg-background border border-signal/10 rounded-card space-y-6">
-      <div className="flex justify-between items-center text-signal font-mono text-[10px]">
+    <div className="w-[500px] space-y-6 rounded-card border border-signal/10 bg-background p-8">
+      <div className="flex items-center justify-between font-mono text-[10px] text-signal">
         <span>// SESSION_ID: 0x7F42</span>
         <span>STATUS: ACTIVE</span>
       </div>
       <Separator {...args} />
-      <div className="flex justify-between items-center text-signal font-mono text-[9px]">
+      <div className="flex items-center justify-between font-mono text-[9px] text-signal">
         <span>UPLINK_READY</span>
         <span>LATENCY: 12ms</span>
       </div>
@@ -106,7 +106,7 @@ export const Highlight: Story = {
     <div className="w-[600px] space-y-8">
       <h2 className="text-4xl font-black tracking-tighter uppercase">Project_Intelligence</h2>
       <Separator {...args} />
-      <div className="h-20 bg-muted/20 rounded-card border border-dashed flex items-center justify-center italic text-xs text-muted-foreground uppercase tracking-widest">
+      <div className="flex h-20 items-center justify-center rounded-card border border-dashed bg-muted/20 text-xs tracking-widest text-muted-foreground uppercase italic">
         Main_Content_Stage
       </div>
     </div>
@@ -121,12 +121,12 @@ export const VerticalSplit: Story = {
     orientation: 'vertical',
   },
   render: (args) => (
-    <div className="flex h-12 items-center space-x-6 px-6 py-2 border rounded-control bg-card">
-      <div className="font-black uppercase tracking-widest text-xs">Blog</div>
+    <div className="flex h-12 items-center space-x-6 rounded-control border bg-card px-6 py-2">
+      <div className="text-xs font-black tracking-widest uppercase">Blog</div>
       <Separator {...args} />
-      <div className="font-black uppercase tracking-widest text-xs">Docs</div>
+      <div className="text-xs font-black tracking-widest uppercase">Docs</div>
       <Separator {...args} />
-      <div className="font-black uppercase tracking-widest text-xs">Intel</div>
+      <div className="text-xs font-black tracking-widest uppercase">Intel</div>
     </div>
   ),
 };
@@ -139,12 +139,12 @@ export const GlassAtmospheric: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card w-[600px] flex flex-col items-center gap-6">
-      <span className="text-muted-foreground font-black uppercase tracking-[0.4em] text-[10px]">
+    <div className="flex w-[600px] flex-col items-center gap-6 rounded-card p-20">
+      <span className="text-[10px] font-black tracking-[0.4em] text-muted-foreground uppercase">
         Atmospheric_Control
       </span>
       <Separator {...args} className="w-1/2" />
-      <div className="p-8 glass border-rule rounded-card text-foreground font-bold uppercase text-xs">
+      <div className="rounded-card border-rule glass p-8 text-xs font-bold text-foreground uppercase">
         Layer_Sync_Active
       </div>
     </div>

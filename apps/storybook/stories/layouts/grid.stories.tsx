@@ -58,9 +58,9 @@ const Cell = ({
   className?: string;
 }) => (
   <div
-    className={`bg-gradient-to-br ${color} border rounded-xl flex items-center justify-center py-6 ${className}`}
+    className={`bg-gradient-to-br ${color} flex items-center justify-center rounded-xl border py-6 ${className}`}
   >
-    <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+    <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
       {label}
     </span>
   </div>
@@ -116,8 +116,8 @@ export const AsymmetricLayout: Story = {
   render: () => (
     <Grid cols={12} gap="lg">
       <GridItem span={12} md={8}>
-        <div className="border border-primary/20 rounded-card p-6 min-h-[200px] flex flex-col gap-3">
-          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+        <div className="flex min-h-[200px] flex-col gap-3 rounded-card border border-primary/20 p-6">
+          <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
             Main Content — span=12 / md:8
           </span>
           <div className="flex-1 space-y-2">
@@ -128,8 +128,8 @@ export const AsymmetricLayout: Story = {
         </div>
       </GridItem>
       <GridItem span={12} md={4}>
-        <div className="bg-card border border-border rounded-card p-6 min-h-[200px] flex flex-col gap-3 border-dashed">
-          <span className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+        <div className="flex min-h-[200px] flex-col gap-3 rounded-card border border-dashed border-border bg-card p-6">
+          <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
             Sidebar — span=12 / md:4
           </span>
           <div className="flex-1 space-y-2">
@@ -181,7 +181,7 @@ export const GapVariants: Story = {
     <div className="space-y-8">
       {(['none', 'xs', 'sm', 'md', 'lg', 'xl'] as const).map((gap) => (
         <div key={gap}>
-          <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-2">
+          <p className="mb-2 text-[10px] font-black tracking-widest text-muted-foreground uppercase">
             gap=&quot;{gap}&quot;
           </p>
           <Grid cols={6} gap={gap}>

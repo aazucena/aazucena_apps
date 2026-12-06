@@ -99,22 +99,22 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="p-12 bg-background border border-signal/10 rounded-card">
+    <div className="rounded-card border border-signal/10 bg-background p-12">
       <SplitButtonMenu>
         <SplitButton {...args}>
           <SplitButtonPrimary
             variant="cyber"
-            className="font-mono italic uppercase tracking-tighter text-sm h-12"
+            className="h-12 font-mono text-sm tracking-tighter uppercase italic"
           >
             <Play className="mr-2 animate-pulse" /> EXECUTE_INIT
           </SplitButtonPrimary>
           <SplitButtonTrigger variant="cyber" className="h-12 border-signal/40" />
         </SplitButton>
         <SplitButtonContent variant="cyber" className="font-mono">
-          <SplitButtonItem className="focus:bg-signal/20 focus:text-signal gap-3">
+          <SplitButtonItem className="gap-3 focus:bg-signal/20 focus:text-signal">
             <Zap className="size-4" /> PULSE_SYNC
           </SplitButtonItem>
-          <SplitButtonItem className="focus:bg-signal/20 focus:text-signal gap-3">
+          <SplitButtonItem className="gap-3 focus:bg-signal/20 focus:text-signal">
             <Shield className="size-4" /> AUTH_ENCLAVE
           </SplitButtonItem>
         </SplitButtonContent>
@@ -135,13 +135,13 @@ export const Highlight: Story = {
       <SplitButton {...args}>
         <SplitButtonPrimary
           variant="gradient"
-          className="rounded-control rounded-r-none px-10 h-14 font-black uppercase tracking-widest"
+          className="h-14 rounded-control rounded-r-none px-10 font-black tracking-widest uppercase"
         >
           DOWNLOAD_INTEL
         </SplitButtonPrimary>
         <SplitButtonTrigger
           variant="gradient"
-          className="rounded-control rounded-l-none h-14 px-6 border-rule text-foreground"
+          className="h-14 rounded-control rounded-l-none border-rule px-6 text-foreground"
         />
       </SplitButton>
       <SplitButtonContent className="rounded-card">
@@ -164,19 +164,19 @@ export const GlassAtmospheric: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-20">
       <div className="absolute inset-0 bg-scrim" />
       <SplitButtonMenu>
         <SplitButton {...args} className="">
           <SplitButtonPrimary
             variant="glass"
-            className="bg-state text-foreground border-rule hover:bg-panel-raised rounded-l-card h-12"
+            className="h-12 rounded-l-card border-rule bg-state text-foreground hover:bg-panel-raised"
           >
             Share_Uplink
           </SplitButtonPrimary>
           <SplitButtonTrigger
             variant="glass"
-            className="bg-state text-foreground border-rule hover:bg-panel-raised rounded-r-card h-12"
+            className="h-12 rounded-r-card border-rule bg-state text-foreground hover:bg-panel-raised"
           />
         </SplitButton>
         <SplitButtonContent variant="glass" className="border-rule text-foreground">

@@ -55,7 +55,7 @@ type Story = StoryObj;
  */
 export const TrendIndicators: Story = {
   render: () => (
-    <div className="flex gap-12 items-center p-10 bg-muted/5 rounded-card border border-dashed">
+    <div className="flex items-center gap-12 rounded-card border border-dashed bg-muted/5 p-10">
       <Trend direction="up" value="+24.5%" variant="default" />
       <Trend direction="down" value="-12.2%" variant="pill" />
       <Trend direction="neutral" value="STABLE" variant="ghost" />
@@ -68,7 +68,7 @@ export const TrendIndicators: Story = {
  */
 export const AIThoughtTrace: Story = {
   render: () => (
-    <div className="w-96 p-8 border border-border rounded-card bg-linear-to-br from-background to-muted/20">
+    <div className="w-96 rounded-card border border-border bg-linear-to-br from-background to-muted/20 p-8">
       <ThoughtTrace variant="ai">
         <ThoughtStep status="completed">Querying kernel metrics</ThoughtStep>
         <ThoughtStep status="completed">Analyzing buffer lag</ThoughtStep>
@@ -84,9 +84,9 @@ export const AIThoughtTrace: Story = {
  */
 export const ModelSelector: Story = {
   render: () => (
-    <div className="space-y-8 p-10 bg-panel dark:bg-background border rounded-card">
+    <div className="space-y-8 rounded-card border bg-panel p-10 dark:bg-background">
       <div className="space-y-2">
-        <h4 className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-4">
+        <h4 className="ml-4 text-[10px] font-black tracking-widest text-muted-foreground uppercase">
           Primary_Engine
         </h4>
         <SegmentedControl variant="default">
@@ -99,7 +99,7 @@ export const ModelSelector: Story = {
       </div>
 
       <div className="space-y-2">
-        <h4 className="text-[10px] font-mono italic uppercase tracking-widest text-signal ml-4">
+        <h4 className="ml-4 font-mono text-[10px] tracking-widest text-signal uppercase italic">
           // RUNTIME_ENVIRONMENT
         </h4>
         <SegmentedControl variant="cyber">
@@ -120,7 +120,7 @@ export const ModelSelector: Story = {
  */
 export const StepSequence: Story = {
   render: () => (
-    <div className="w-[600px] space-y-12 p-10 border rounded-card bg-muted/10">
+    <div className="w-[600px] space-y-12 rounded-card border bg-muted/10 p-10">
       <Stepper>
         <Step status="completed">
           <StepIndicator index={0} status="completed" />
@@ -146,7 +146,7 @@ export const StepSequence: Story = {
  */
 export const PlaybackController: Story = {
   render: () => (
-    <div className="w-[800px] p-10 border rounded-card bg-background">
+    <div className="w-[800px] rounded-card border bg-background p-10">
       <Playback variant="cyber">
         <PlaybackCounter current={42} total={120} />
         <PlaybackControls>

@@ -65,7 +65,7 @@ export const Basic: Story = {
         <CarouselContent>
           {Array.from({ length: 5 }).map((_, index) => (
             <CarouselItem key={index}>
-              <Card variant="outline" className="aspect-square flex items-center justify-center">
+              <Card variant="outline" className="flex aspect-square items-center justify-center">
                 <p className="text-4xl font-black text-muted-foreground">{index + 1}</p>
               </Card>
             </CarouselItem>
@@ -117,10 +117,10 @@ export const Vertical: Story = {
       <Carousel orientation="vertical" className="w-64">
         <CarouselContent className="-mt-1 h-[300px]">
           {Array.from({ length: 5 }).map((_, index) => (
-            <CarouselItem key={index} className="pt-1 basis-1/2">
+            <CarouselItem key={index} className="basis-1/2 pt-1">
               <Card
                 variant="glass"
-                className="h-full flex items-center justify-center bg-panel border-rule"
+                className="flex h-full items-center justify-center border-rule bg-panel"
               >
                 <span className="text-2xl font-bold text-muted-foreground">{index + 1}</span>
               </Card>
@@ -139,7 +139,7 @@ export const Vertical: Story = {
  */
 export const ProjectShowcase: Story = {
   render: () => (
-    <div className="w-[1000px] px-12 p-20 rounded-card">
+    <div className="w-[1000px] rounded-card p-20 px-12">
       <Carousel opts={{ loop: true }}>
         <CarouselContent>
           {[
@@ -150,22 +150,22 @@ export const ProjectShowcase: Story = {
             <CarouselItem key={index}>
               <Card variant="glass" className="h-96 border-rule bg-state">
                 <CardHeader>
-                  <div className="flex justify-between items-center">
+                  <div className="flex items-center justify-between">
                     <CardTitle className="text-3xl font-black tracking-tighter text-foreground">
                       {item.title}
                     </CardTitle>
                     <Badge variant="cyber">{item.type}</Badge>
                   </div>
                 </CardHeader>
-                <CardContent className="h-full flex items-center justify-center">
-                  <div className="w-full h-40 bg-primary/10 border border-primary/20 rounded-card animate-pulse" />
+                <CardContent className="flex h-full items-center justify-center">
+                  <div className="h-40 w-full animate-pulse rounded-card border border-primary/20 bg-primary/10" />
                 </CardContent>
               </Card>
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious className="bg-state border-rule text-foreground hover:bg-panel-raised" />
-        <CarouselNext className="bg-state border-rule text-foreground hover:bg-panel-raised" />
+        <CarouselPrevious className="border-rule bg-state text-foreground hover:bg-panel-raised" />
+        <CarouselNext className="border-rule bg-state text-foreground hover:bg-panel-raised" />
       </Carousel>
     </div>
   ),

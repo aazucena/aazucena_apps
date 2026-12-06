@@ -53,7 +53,7 @@ export default meta;
 export const ContainerDefault: StoryObj = {
   render: () => (
     <ChartContainer className="h-48">
-      <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">
         Empty ChartContainer
       </div>
     </ChartContainer>
@@ -74,18 +74,18 @@ export const ComposedLayout: StoryObj = {
         </div>
       </ChartHeader>
       <ChartContent className="h-48">
-        <div className="flex items-center justify-center h-full border-2 border-dashed border-border/30 rounded-control text-muted-foreground text-sm">
+        <div className="flex h-full items-center justify-center rounded-control border-2 border-dashed border-border/30 text-sm text-muted-foreground">
           Chart SVG renders here
         </div>
       </ChartContent>
       <ChartFooter>
         <div className="flex items-center gap-4 text-xs text-muted-foreground">
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-signal" />
+            <span className="h-2 w-2 rounded-full bg-signal" />
             Series A
           </span>
           <span className="flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-success" />
+            <span className="h-2 w-2 rounded-full bg-success" />
             Series B
           </span>
         </div>
@@ -103,7 +103,7 @@ function ExportControlDemo() {
 
   return (
     <div className="flex flex-col items-center gap-4 p-8">
-      <svg ref={svgRef} width={200} height={100} className="border border-border/50 rounded">
+      <svg ref={svgRef} width={200} height={100} className="rounded border border-border/50">
         <rect x={10} y={10} width={80} height={80} fill={categorical[0]} rx={8} />
         <rect x={110} y={30} width={80} height={60} fill={categorical[1]} rx={8} />
       </svg>

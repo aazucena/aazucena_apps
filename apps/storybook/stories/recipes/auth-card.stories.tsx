@@ -61,11 +61,11 @@ export const SignIn: Story = {
         </div>
         <div className="flex items-center gap-2">
           <Checkbox id="remember" />
-          <Label htmlFor="remember" className="text-sm cursor-pointer">
+          <Label htmlFor="remember" className="cursor-pointer text-sm">
             Remember me for 30 days
           </Label>
         </div>
-        <Button className="w-full h-11" size="default">
+        <Button className="h-11 w-full" size="default">
           Sign In
         </Button>
         <div className="relative">
@@ -74,14 +74,14 @@ export const SignIn: Story = {
             OR
           </span>
         </div>
-        <Button variant="outline" className="w-full h-11">
+        <Button variant="outline" className="h-11 w-full">
           Continue with GitHub
         </Button>
       </CardContent>
       <CardFooter className="justify-center">
         <p className="text-sm text-muted-foreground">
           Don't have an account?{' '}
-          <a href="#" className="text-primary hover:underline font-medium">
+          <a href="#" className="font-medium text-primary hover:underline">
             Sign up
           </a>
         </p>
@@ -135,7 +135,7 @@ export const SignUp: Story = {
         </div>
         <div className="flex items-center gap-2">
           <Checkbox id="terms" />
-          <Label htmlFor="terms" className="text-sm cursor-pointer">
+          <Label htmlFor="terms" className="cursor-pointer text-sm">
             I agree to the{' '}
             <a href="#" className="text-primary hover:underline">
               terms of service
@@ -147,7 +147,7 @@ export const SignUp: Story = {
             .
           </Label>
         </div>
-        <Button className="w-full h-11">Create Account</Button>
+        <Button className="h-11 w-full">Create Account</Button>
       </CardContent>
     </Card>
   ),

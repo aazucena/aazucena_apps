@@ -45,10 +45,10 @@ export const Basic: Story = {
     variant: 'default',
   },
   render: (args) => (
-    <div className="h-[200vh] w-full relative bg-muted/5">
+    <div className="relative h-[200vh] w-full bg-muted/5">
       <ReadingProgress {...args} />
-      <div className="flex flex-col items-center justify-center h-screen space-y-4">
-        <p className="font-mono text-xs text-muted-foreground uppercase tracking-[0.4em]">
+      <div className="flex h-screen flex-col items-center justify-center space-y-4">
+        <p className="font-mono text-xs tracking-[0.4em] text-muted-foreground uppercase">
           ↓ SCROLL_TO_FILL_BAR ↓
         </p>
         <div className="h-96 w-px bg-current/10" />
@@ -65,10 +65,10 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="h-[200vh] w-full relative bg-background">
+    <div className="relative h-[200vh] w-full bg-background">
       <ReadingProgress {...args} />
-      <div className="flex flex-col items-center justify-center h-screen">
-        <h1 className="text-signal font-mono text-xl animate-pulse uppercase tracking-[0.3em]">
+      <div className="flex h-screen flex-col items-center justify-center">
+        <h1 className="animate-pulse font-mono text-xl tracking-[0.3em] text-signal uppercase">
           // DATA_STREAM_INBOUND
         </h1>
       </div>
@@ -84,11 +84,11 @@ export const GlassAtmospheric: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="h-[200vh] w-full relative">
+    <div className="relative h-[200vh] w-full">
       <ReadingProgress {...args} className="h-2 border-b border-rule" />
-      <div className="flex flex-col items-center justify-center h-screen">
-        <div className="p-12 glass border-rule rounded-card text-foreground">
-          <h2 className="text-2xl font-black uppercase tracking-tighter">Atmospheric_Reading</h2>
+      <div className="flex h-screen flex-col items-center justify-center">
+        <div className="rounded-card border-rule glass p-12 text-foreground">
+          <h2 className="text-2xl font-black tracking-tighter uppercase">Atmospheric_Reading</h2>
         </div>
       </div>
     </div>

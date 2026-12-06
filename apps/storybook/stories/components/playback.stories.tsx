@@ -67,7 +67,7 @@ export const Basic: Story = {
   render: () => {
     const [current, setCurrent] = useState(12);
     return (
-      <div className="w-[800px] border rounded-card overflow-hidden">
+      <div className="w-[800px] overflow-hidden rounded-card border">
         <Playback>
           <PlaybackCounter current={current} total={45} />
           <PlaybackControls>
@@ -82,9 +82,9 @@ export const Basic: Story = {
             </PlaybackButton>
           </PlaybackControls>
           <PlaybackActions>
-            <div className="flex items-center gap-2 mr-4">
+            <div className="mr-4 flex items-center gap-2">
               <Activity size={14} className="text-success" />
-              <span className="text-[10px] font-black uppercase text-muted-foreground">
+              <span className="text-[10px] font-black text-muted-foreground uppercase">
                 Uplink_Active
               </span>
             </div>
@@ -96,7 +96,7 @@ export const Basic: Story = {
             </Button>
           </PlaybackActions>
         </Playback>
-        <div className="h-40 bg-muted/10 flex items-center justify-center italic text-xs text-muted-foreground uppercase tracking-widest">
+        <div className="flex h-40 items-center justify-center bg-muted/10 text-xs tracking-widest text-muted-foreground uppercase italic">
           Content_Sequence_Stage
         </div>
       </div>
@@ -112,7 +112,7 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[800px] bg-background border border-signal/10 rounded-card overflow-hidden">
+    <div className="w-[800px] overflow-hidden rounded-card border border-signal/10 bg-background">
       <Playback {...args}>
         <PlaybackCounter current={1} total={10} className="text-signal" />
         <PlaybackControls>
@@ -120,7 +120,7 @@ export const CyberTerminal: Story = {
             <Play size={16} />
           </PlaybackButton>
         </PlaybackControls>
-        <div className="ml-4 font-mono text-[10px] text-signal uppercase animate-pulse tracking-widest flex-1">
+        <div className="ml-4 flex-1 animate-pulse font-mono text-[10px] tracking-widest text-signal uppercase">
           AWAITING_ROOT_ACCESS_
         </div>
         <PlaybackActions>
@@ -129,8 +129,8 @@ export const CyberTerminal: Story = {
           </Badge>
         </PlaybackActions>
       </Playback>
-      <div className="h-32 bg-signal/5 p-8 flex flex-col justify-center">
-        <div className="h-1 w-full bg-signal/10 rounded-full overflow-hidden">
+      <div className="flex h-32 flex-col justify-center bg-signal/5 p-8">
+        <div className="h-1 w-full overflow-hidden rounded-full bg-signal/10">
           <div className="h-full w-1/10 bg-signal" />
         </div>
       </div>
@@ -146,10 +146,10 @@ export const GlassMonitor: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card relative overflow-hidden">
+    <div className="relative overflow-hidden rounded-card p-20">
       <div className="absolute inset-0 bg-scrim" />
       <div className="relative z-10 w-[700px]">
-        <Playback {...args} className="border-rule rounded-t-card">
+        <Playback {...args} className="rounded-t-card border-rule">
           <PlaybackCounter current={42} total={100} className="text-foreground" />
           <PlaybackControls>
             <PlaybackButton aria-label="Previous" className="text-foreground hover:bg-state">
@@ -167,13 +167,13 @@ export const GlassMonitor: Story = {
             </PlaybackButton>
           </PlaybackControls>
           <PlaybackActions>
-            <Badge variant="outline" className="text-foreground border-rule">
+            <Badge variant="outline" className="border-rule text-foreground">
               LIVE_TRACK
             </Badge>
           </PlaybackActions>
         </Playback>
-        <div className="h-32 glass border-rule border-t-0 rounded-b-card flex items-center justify-center">
-          <Globe className="text-muted-foreground animate-spin-slow size-12" />
+        <div className="flex h-32 items-center justify-center rounded-b-card border-t-0 border-rule glass">
+          <Globe className="animate-spin-slow size-12 text-muted-foreground" />
         </div>
       </div>
     </div>

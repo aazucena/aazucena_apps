@@ -72,11 +72,11 @@ type Story = StoryObj<typeof meta>;
  */
 export const FullInterface: Story = {
   render: () => (
-    <div className="h-[600px] flex flex-col bg-background border m-10 rounded-card overflow-hidden">
+    <div className="m-10 flex h-[600px] flex-col overflow-hidden rounded-card border bg-background">
       <Chat>
-        <div className="p-4 border-b bg-muted/30 flex justify-between items-center px-6">
+        <div className="flex items-center justify-between border-b bg-muted/30 p-4 px-6">
           <div className="flex items-center gap-3">
-            <div className="size-2 rounded-full bg-success animate-pulse" />
+            <div className="size-2 animate-pulse rounded-full bg-success" />
             <span className="text-[10px] font-black tracking-widest uppercase">
               AZUCENA_AI // AGENT_01
             </span>
@@ -139,7 +139,7 @@ export const FullInterface: Story = {
               <span>Latency: 42ms</span>
               <span>Tokens: 1.2K</span>
             </div>
-            <span className="text-primary tracking-tighter">ENCRYPTION_ACTIVE</span>
+            <span className="tracking-tighter text-primary">ENCRYPTION_ACTIVE</span>
           </ChatInputFooter>
         </ChatInputContainer>
       </Chat>
@@ -152,9 +152,9 @@ export const FullInterface: Story = {
  */
 export const MessageVariants: Story = {
   render: () => (
-    <div className="max-w-2xl mx-auto p-10 space-y-12">
+    <div className="mx-auto max-w-2xl space-y-12 p-10">
       <div className="space-y-4">
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground text-center">
+        <p className="text-center text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
           DEFAULT_THEME
         </p>
         <ChatMessage role="assistant">
@@ -168,7 +168,7 @@ export const MessageVariants: Story = {
       </div>
 
       <div className="space-y-4">
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground text-center">
+        <p className="text-center text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
           CYBER_THEME
         </p>
         <ChatMessage role="assistant">
@@ -182,10 +182,10 @@ export const MessageVariants: Story = {
       </div>
 
       <div className="space-y-4">
-        <p className="text-[10px] font-black uppercase tracking-[0.3em] text-muted-foreground text-center">
+        <p className="text-center text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
           GLASS_THEME
         </p>
-        <div className="p-10 rounded-card">
+        <div className="rounded-card p-10">
           <ChatMessage role="assistant">
             <ChatAvatar variant="glass" />
             <ChatContent role="assistant">
@@ -205,8 +205,8 @@ export const MessageVariants: Story = {
  */
 export const ThreadList: Story = {
   render: () => (
-    <div className="max-w-md mx-auto p-10 space-y-4">
-      <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground mb-6">
+    <div className="mx-auto max-w-md space-y-4 p-10">
+      <h3 className="mb-6 text-xs font-black tracking-widest text-muted-foreground uppercase">
         Archive_Threads
       </h3>
 

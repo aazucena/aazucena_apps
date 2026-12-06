@@ -65,10 +65,10 @@ const renderPipeline = async (context: RenderContext) => {
 export const Default: Story = {
   render: () => (
     <div className="relative pt-20">
-      <ReadingProgress variant="default" className="fixed top-0 left-0 w-full z-50" />
-      <div className="max-w-3xl mx-auto px-6 pb-40">
+      <ReadingProgress variant="default" className="fixed top-0 left-0 z-50 w-full" />
+      <div className="mx-auto max-w-3xl px-6 pb-40">
         <header className="mb-12 border-b pb-8">
-          <h1 className="text-5xl font-black tracking-tighter mb-4">The_Adaptive_Buffer</h1>
+          <h1 className="mb-4 text-5xl font-black tracking-tighter">The_Adaptive_Buffer</h1>
           <ReadingTime variant="muted">
             <ReadingTimeIcon />
             <ReadingTimeValue>8 MIN READ</ReadingTimeValue>
@@ -88,11 +88,11 @@ export const Default: Story = {
  */
 export const Cyber: Story = {
   render: () => (
-    <div className="relative pt-20 bg-background border min-h-screen text-foreground selection:bg-signal/30">
-      <ReadingProgress variant="cyber" className="fixed top-0 left-0 w-full z-50" />
-      <div className="max-w-3xl mx-auto px-6 pb-40">
+    <div className="relative min-h-screen border bg-background pt-20 text-foreground selection:bg-signal/30">
+      <ReadingProgress variant="cyber" className="fixed top-0 left-0 z-50 w-full" />
+      <div className="mx-auto max-w-3xl px-6 pb-40">
         <header className="mb-12 border-b border-signal/20 pb-8">
-          <h1 className="text-5xl font-mono italic font-black tracking-tighter text-signal mb-4 animate-in fade-in slide-in-from-left-4 duration-700">
+          <h1 className="mb-4 animate-in font-mono text-5xl font-black tracking-tighter text-signal italic duration-700 fade-in slide-in-from-left-4">
             // CORE_PROTOCOL_v4
           </h1>
           <ReadingTime variant="cyber">
@@ -114,11 +114,11 @@ export const Cyber: Story = {
  */
 export const Glass: Story = {
   render: () => (
-    <div className="relative pt-20 bg-linear-to-br via-background min-h-screen">
-      <ReadingProgress variant="glass" className="fixed top-0 left-0 w-full z-50" />
-      <div className="max-w-3xl mx-auto px-6 pb-40 glass-morphism rounded-card p-12 mt-12 border border-rule">
+    <div className="relative min-h-screen bg-linear-to-br via-background pt-20">
+      <ReadingProgress variant="glass" className="fixed top-0 left-0 z-50 w-full" />
+      <div className="glass-morphism mx-auto mt-12 max-w-3xl rounded-card border border-rule p-12 px-6 pb-40">
         <header className="mb-12 border-b border-rule pb-8">
-          <h1 className="text-5xl font-black tracking-tighter text-signal mb-4">
+          <h1 className="mb-4 text-5xl font-black tracking-tighter text-signal">
             Atmospheric_Ingestion
           </h1>
           <ReadingTime variant="muted">

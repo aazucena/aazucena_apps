@@ -128,7 +128,7 @@ export const TimePickerGroup: Story = {
             onChange={setHour}
             size="md"
           />
-          <span className="text-2xl font-black text-muted-foreground px-1">:</span>
+          <span className="px-1 text-2xl font-black text-muted-foreground">:</span>
           <ReactWheelPicker
             {...args}
             aria-label="Minute"
@@ -149,9 +149,9 @@ export const TimePickerGroup: Story = {
           />
         </ReactWheelPickerGroup>
 
-        <div className="text-center font-mono text-sm border p-2 rounded-control bg-muted/20">
+        <div className="rounded-control border bg-muted/20 p-2 text-center font-mono text-sm">
           SELECTED_TIME:{' '}
-          <span className="text-primary font-bold">
+          <span className="font-bold text-primary">
             {hour}:{minute} {meridiem}
           </span>
         </div>
@@ -169,8 +169,8 @@ export const TimePickerGroup: Story = {
 export const CyberDate: Story = {
   render: (args) => {
     return (
-      <div className="bg-background p-12 rounded-card border border-signal/20">
-        <ReactWheelPickerGroup className="bg-signal/5 border-signal/20">
+      <div className="rounded-card border border-signal/20 bg-background p-12">
+        <ReactWheelPickerGroup className="border-signal/20 bg-signal/5">
           <ReactWheelPicker
             {...args}
             aria-label="Year"
@@ -209,7 +209,7 @@ export const GlassVariant: Story = {
   },
   decorators: [
     (Story) => (
-      <div className="p-20 rounded-card">
+      <div className="rounded-card p-20">
         <Story />
       </div>
     ),

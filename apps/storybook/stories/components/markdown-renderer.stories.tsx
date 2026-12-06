@@ -68,7 +68,7 @@ export const Basic: Story = {
     content: complexMarkdown,
   },
   render: (args) => (
-    <div className="w-[700px] p-12 border rounded-card bg-card">
+    <div className="w-[700px] rounded-card border bg-card p-12">
       <MarkdownRenderer {...args} />
     </div>
   ),
@@ -89,7 +89,7 @@ export const TechnicalDocs: Story = {
     `,
   },
   render: (args) => (
-    <div className="w-[500px] p-8 border border-rule rounded-card">
+    <div className="w-[500px] rounded-card border border-rule p-8">
       <MarkdownRenderer {...args} />
     </div>
   ),
@@ -114,7 +114,7 @@ export const CyberAesthetic: Story = {
     `,
   },
   render: (args) => (
-    <div className="w-[600px] p-12 bg-background border border-signal/20 rounded-card text-foreground">
+    <div className="w-[600px] rounded-card border border-signal/20 bg-background p-12 text-foreground">
       <MarkdownRenderer {...args} className="font-mono text-signal" />
     </div>
   ),

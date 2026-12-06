@@ -77,16 +77,16 @@ export const Basic: Story = {
 export const CyberTerminal: Story = {
   render: () => (
     <Tabs defaultValue="kernel" className="w-[500px]">
-      <TabsList variant="cyber" className="grid w-full grid-cols-2 gap-2 h-12">
-        <TabsTrigger variant="cyber" value="kernel" className="font-mono italic uppercase">
+      <TabsList variant="cyber" className="grid h-12 w-full grid-cols-2 gap-2">
+        <TabsTrigger variant="cyber" value="kernel" className="font-mono uppercase italic">
           <Terminal className="mr-2 size-4" /> // KERNEL
         </TabsTrigger>
-        <TabsTrigger variant="cyber" value="buffer" className="font-mono italic uppercase">
+        <TabsTrigger variant="cyber" value="buffer" className="font-mono uppercase italic">
           <Database className="mr-2 size-4" /> // BUFFER
         </TabsTrigger>
       </TabsList>
       <TabsContent value="kernel" className="mt-6">
-        <div className="bg-background border border-signal/20 p-8 rounded-card font-mono text-[11px] text-signal space-y-2">
+        <div className="space-y-2 rounded-card border border-signal/20 bg-background p-8 font-mono text-[11px] text-signal">
           <p className="font-bold">{'>'} INITIALIZING_BOOT_LOADER...</p>
           <p className="text-muted-foreground italic">-- loading virtual environment --</p>
           <p className="text-muted-foreground italic">-- synchronizing pulse clock --</p>
@@ -94,18 +94,18 @@ export const CyberTerminal: Story = {
         </div>
       </TabsContent>
       <TabsContent value="buffer" className="mt-6">
-        <div className="bg-background border border-signal/20 p-8 rounded-card font-mono text-[11px] text-signal space-y-4">
-          <div className="flex justify-between items-center border-b border-rule pb-2">
+        <div className="space-y-4 rounded-card border border-signal/20 bg-background p-8 font-mono text-[11px] text-signal">
+          <div className="flex items-center justify-between border-b border-rule pb-2">
             <span className="text-muted-foreground">SECTOR_0x7F</span>
-            <span className="text-success font-black">STABLE</span>
+            <span className="font-black text-success">STABLE</span>
           </div>
-          <div className="flex justify-between items-center border-b border-rule pb-2">
+          <div className="flex items-center justify-between border-b border-rule pb-2">
             <span className="text-muted-foreground">SECTOR_0x1A</span>
-            <span className="text-success font-black">STABLE</span>
+            <span className="font-black text-success">STABLE</span>
           </div>
-          <div className="flex justify-between items-center">
+          <div className="flex items-center justify-between">
             <span className="text-muted-foreground">SECTOR_0x9C</span>
-            <span className="text-warning font-black animate-pulse">DEGRADED</span>
+            <span className="animate-pulse font-black text-warning">DEGRADED</span>
           </div>
         </div>
       </TabsContent>
@@ -118,37 +118,37 @@ export const CyberTerminal: Story = {
  */
 export const GlassAtmospheric: Story = {
   render: () => (
-    <div className="p-40 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-40">
       <div className="absolute inset-0 bg-panel" />
-      <Tabs defaultValue="stratosphere" className="w-[450px] relative z-10">
+      <Tabs defaultValue="stratosphere" className="relative z-10 w-[450px]">
         <TabsList
           variant="glass"
-          className="grid w-full grid-cols-2 rounded-control border-rule bg-state px-2 py-1.5 h-12"
+          className="grid h-12 w-full grid-cols-2 rounded-control border-rule bg-state px-2 py-1.5"
         >
           <TabsTrigger
             variant="glass"
             value="stratosphere"
-            className="rounded-full text-foreground font-black uppercase tracking-widest text-[10px]"
+            className="rounded-full text-[10px] font-black tracking-widest text-foreground uppercase"
           >
             Stratosphere
           </TabsTrigger>
           <TabsTrigger
             variant="glass"
             value="exosphere"
-            className="rounded-full text-foreground font-black uppercase tracking-widest text-[10px]"
+            className="rounded-full text-[10px] font-black tracking-widest text-foreground uppercase"
           >
             Exosphere
           </TabsTrigger>
         </TabsList>
         <TabsContent value="stratosphere" className="mt-8 text-center text-foreground">
-          <h3 className="text-3xl font-black tracking-tighter uppercase mb-4">Middle_Layer</h3>
-          <p className="text-muted-foreground text-sm leading-relaxed">
+          <h3 className="mb-4 text-3xl font-black tracking-tighter uppercase">Middle_Layer</h3>
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Altitude: 12km - 50km. Primary ingestion zone for high-altitude telemetry data points.
           </p>
         </TabsContent>
         <TabsContent value="exosphere" className="mt-8 text-center text-foreground">
-          <h3 className="text-3xl font-black tracking-tighter uppercase mb-4">Outer_Enclave</h3>
-          <p className="text-muted-foreground text-sm leading-relaxed">
+          <h3 className="mb-4 text-3xl font-black tracking-tighter uppercase">Outer_Enclave</h3>
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Altitude: 10,000km+. Secure buffer synchronization zone for orbital node clusters.
           </p>
         </TabsContent>
@@ -162,8 +162,8 @@ export const GlassAtmospheric: Story = {
  */
 export const PhoneDial: Story = {
   render: () => (
-    <div className="w-[600px] flex flex-col items-center">
-      <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground mb-12">
+    <div className="flex w-[600px] flex-col items-center">
+      <p className="mb-12 text-[10px] font-black tracking-[0.4em] text-muted-foreground uppercase">
         CLICK_AND_DRAG_TO_ROTATE_DIAL
       </p>
       <Tabs defaultValue="t1">
@@ -189,33 +189,33 @@ export const PhoneDial: Story = {
             <span className="text-[9px] font-black uppercase">Epsilon</span>
           </TabsTrigger>
         </TabsList>
-        <div className="text-center pt-8">
-          <TabsContent value="t1" className="animate-in fade-in zoom-in duration-500">
-            <h4 className="text-2xl font-black tracking-tighter uppercase mb-2">Alpha_Node_Sync</h4>
+        <div className="pt-8 text-center">
+          <TabsContent value="t1" className="animate-in duration-500 fade-in zoom-in">
+            <h4 className="mb-2 text-2xl font-black tracking-tighter uppercase">Alpha_Node_Sync</h4>
             <Badge variant="secondary">STABLE</Badge>
           </TabsContent>
-          <TabsContent value="t2" className="animate-in fade-in zoom-in duration-500">
-            <h4 className="text-2xl font-black tracking-tighter uppercase mb-2">
+          <TabsContent value="t2" className="animate-in duration-500 fade-in zoom-in">
+            <h4 className="mb-2 text-2xl font-black tracking-tighter uppercase">
               Beta_Signal_Gain
             </h4>
             <Badge variant="outline">BOOSTING</Badge>
           </TabsContent>
-          <TabsContent value="t3" className="animate-in fade-in zoom-in duration-500">
-            <h4 className="text-2xl font-black tracking-tighter uppercase mb-2">
+          <TabsContent value="t3" className="animate-in duration-500 fade-in zoom-in">
+            <h4 className="mb-2 text-2xl font-black tracking-tighter uppercase">
               Gamma_Enclave_Lock
             </h4>
             <Badge variant="cyber">SECURE</Badge>
           </TabsContent>
-          <TabsContent value="t4" className="animate-in fade-in zoom-in duration-500">
-            <h4 className="text-2xl font-black tracking-tighter uppercase mb-2">
+          <TabsContent value="t4" className="animate-in duration-500 fade-in zoom-in">
+            <h4 className="mb-2 text-2xl font-black tracking-tighter uppercase">
               Delta_Pulse_Trace
             </h4>
             <Badge variant="outline" animated>
               LIVE
             </Badge>
           </TabsContent>
-          <TabsContent value="t5" className="animate-in fade-in zoom-in duration-500">
-            <h4 className="text-2xl font-black tracking-tighter uppercase mb-2">
+          <TabsContent value="t5" className="animate-in duration-500 fade-in zoom-in">
+            <h4 className="mb-2 text-2xl font-black tracking-tighter uppercase">
               Epsilon_Storage_Init
             </h4>
             <Badge variant="secondary">READY</Badge>
@@ -239,10 +239,10 @@ export const InteractionTest: Story = {
         <TabsTrigger value="password">Password</TabsTrigger>
       </TabsList>
       <TabsContent value="account">
-        <p className="text-sm p-4">Account panel content</p>
+        <p className="p-4 text-sm">Account panel content</p>
       </TabsContent>
       <TabsContent value="password">
-        <p className="text-sm p-4">Password panel content</p>
+        <p className="p-4 text-sm">Password panel content</p>
       </TabsContent>
     </Tabs>
   ),

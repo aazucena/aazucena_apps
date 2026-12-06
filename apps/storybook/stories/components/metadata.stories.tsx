@@ -116,10 +116,10 @@ export const CyberTelemetry: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[600px] p-8 bg-background rounded-card border border-signal/10">
+    <div className="w-[600px] rounded-card border border-signal/10 bg-background p-8">
       <MetaData {...args} className="space-y-8">
         <MetaDataHeader>
-          <div className="flex items-center gap-3 text-signal mb-2">
+          <div className="mb-2 flex items-center gap-3 text-signal">
             <Activity className="size-4 animate-pulse" />
             <MetaDataTitle variant="cyber">// NODE_TELEMETRY</MetaDataTitle>
           </div>
@@ -154,10 +154,10 @@ export const CyberTelemetry: Story = {
  */
 export const HeaderReadout: Story = {
   render: () => (
-    <div className="flex items-center bg-muted/30 border rounded-control px-6 py-2 gap-2">
-      <div className="flex items-center gap-2 mr-4 opacity-40">
+    <div className="flex items-center gap-2 rounded-control border bg-muted/30 px-6 py-2">
+      <div className="mr-4 flex items-center gap-2 opacity-40">
         <Shield size={14} />
-        <span className="text-[10px] font-black uppercase tracking-widest">Live_Stats:</span>
+        <span className="text-[10px] font-black tracking-widest uppercase">Live_Stats:</span>
       </div>
       <MetaData variant="readout">
         <MetaDataLabel variant="readout">LATENCY</MetaDataLabel>
@@ -183,7 +183,7 @@ export const GlassSidebar: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <MetaData {...args} className="w-[300px] border-rule">
         <MetaDataHeader>
           <MetaDataTitle size="lg" className="text-foreground">
@@ -193,15 +193,15 @@ export const GlassSidebar: Story = {
         <div className="space-y-6">
           <MetaDataItem>
             <MetaDataLabel className="text-muted-foreground">Resource_Type</MetaDataLabel>
-            <MetaDataValue className="text-foreground font-bold">Encrypted_Payload</MetaDataValue>
+            <MetaDataValue className="font-bold text-foreground">Encrypted_Payload</MetaDataValue>
           </MetaDataItem>
           <MetaDataItem>
             <MetaDataLabel className="text-muted-foreground">Size_Weight</MetaDataLabel>
-            <MetaDataValue className="text-foreground font-mono">1.42 GB</MetaDataValue>
+            <MetaDataValue className="font-mono text-foreground">1.42 GB</MetaDataValue>
           </MetaDataItem>
           <MetaDataItem>
             <MetaDataLabel className="text-muted-foreground">Encryption</MetaDataLabel>
-            <MetaDataValue className="text-foreground flex items-center gap-2">
+            <MetaDataValue className="flex items-center gap-2 text-foreground">
               <Zap size={14} className="text-warning" /> AES-256-GCM
             </MetaDataValue>
           </MetaDataItem>

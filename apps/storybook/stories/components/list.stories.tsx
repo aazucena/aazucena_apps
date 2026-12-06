@@ -140,7 +140,7 @@ export const Sizes: Story = {
     <div className="space-y-6">
       {(['sm', 'md', 'lg'] as const).map((s) => (
         <div key={s}>
-          <p className="mb-1 text-xs font-mono text-muted-foreground">size=&quot;{s}&quot;</p>
+          <p className="mb-1 font-mono text-xs text-muted-foreground">size=&quot;{s}&quot;</p>
           <List size={s}>
             <ListItem>First item</ListItem>
             <ListItem>Second item</ListItem>

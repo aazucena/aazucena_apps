@@ -81,7 +81,7 @@ export const Basic: Story = {
               <TimelineTitle>System_v4_Release</TimelineTitle>
               <TimelineDescription>Primary node infrastructure deployment.</TimelineDescription>
             </TimelineHeader>
-            <p className="text-sm text-muted-foreground leading-relaxed">
+            <p className="text-sm leading-relaxed text-muted-foreground">
               Successfully established the neural-adaptive ingestion layer across all US_EAST
               continental clusters.
             </p>
@@ -123,20 +123,20 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[600px] p-12 bg-background rounded-card border border-signal/10">
+    <div className="w-[600px] rounded-card border border-signal/10 bg-background p-12">
       <Timeline {...args}>
         <TimelineItem>
           <TimelineDot variant="cyber" />
           <TimelineLine variant="cyber" />
           <TimelineContent>
-            <div className="flex items-center gap-3 mb-4">
+            <div className="mb-4 flex items-center gap-3">
               <Badge variant="cyber" size="xs">
                 EPOCH_1742
               </Badge>
-              <Activity className="size-3 text-signal animate-pulse" />
+              <Activity className="size-3 animate-pulse text-signal" />
             </div>
             <TimelineHeader>
-              <TimelineTitle className="font-mono italic text-signal uppercase tracking-tighter text-xl">
+              <TimelineTitle className="font-mono text-xl tracking-tighter text-signal uppercase italic">
                 // KERNEL_SYNC_INIT
               </TimelineTitle>
               <TimelineDescription className="font-mono text-[10px] text-signal uppercase">
@@ -149,13 +149,13 @@ export const CyberTerminal: Story = {
         <TimelineItem>
           <TimelineDot variant="cyber" />
           <TimelineContent>
-            <div className="flex items-center gap-3 mb-4">
+            <div className="mb-4 flex items-center gap-3">
               <Badge variant="cyber" size="xs">
                 EPOCH_1741
               </Badge>
             </div>
             <TimelineHeader>
-              <TimelineTitle className="font-mono italic text-signal uppercase tracking-tighter text-xl">
+              <TimelineTitle className="font-mono text-xl tracking-tighter text-signal uppercase italic">
                 // BUFFER_FLUSH
               </TimelineTitle>
               <TimelineDescription className="font-mono text-[10px] text-signal uppercase">
@@ -183,7 +183,7 @@ export const Alternating: Story = {
           <TimelineDot variant="primary" position="center" />
           <TimelineLine position="center" />
           <TimelineContent side="left">
-            <h3 className="text-3xl font-black tracking-tighter uppercase mb-4">The_Beginning</h3>
+            <h3 className="mb-4 text-3xl font-black tracking-tighter uppercase">The_Beginning</h3>
             <p className="text-muted-foreground">
               Architecting the first high-fidelity telemetry bridges for decentralized edge
               computing.
@@ -195,7 +195,7 @@ export const Alternating: Story = {
           <TimelineDot variant="success" position="center" />
           <TimelineLine position="center" />
           <TimelineContent side="right">
-            <h3 className="text-3xl font-black tracking-tighter uppercase mb-4">
+            <h3 className="mb-4 text-3xl font-black tracking-tighter uppercase">
               Global_Expansion
             </h3>
             <p className="text-muted-foreground">
@@ -207,7 +207,7 @@ export const Alternating: Story = {
         <TimelineItem side="left">
           <TimelineDot variant="warning" position="center" />
           <TimelineContent side="left">
-            <h3 className="text-3xl font-black tracking-tighter uppercase mb-4">
+            <h3 className="mb-4 text-3xl font-black tracking-tighter uppercase">
               Neural_Integration
             </h3>
             <p className="text-muted-foreground">

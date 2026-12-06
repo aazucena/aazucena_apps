@@ -39,17 +39,17 @@ const AnimationBox = ({
     <div className="flex flex-col items-center gap-4">
       <div
         ref={boxRef}
-        className="w-24 h-24 bg-signal rounded-card flex items-center justify-center text-signal-foreground font-bold"
+        className="flex h-24 w-24 items-center justify-center rounded-card bg-signal font-bold text-signal-foreground"
       >
         Box
       </div>
-      <span className="text-sm font-mono text-muted-foreground">{name}</span>
+      <span className="font-mono text-sm text-muted-foreground">{name}</span>
       <button
         onClick={() => {
           gsap.set(boxRef.current, { clearProps: 'all' });
           applyPreset(boxRef.current, preset);
         }}
-        className="px-3 py-1 bg-panel-raised hover:bg-panel-raised text-foreground rounded text-xs transition-colors"
+        className="rounded bg-panel-raised px-3 py-1 text-xs text-foreground transition-colors hover:bg-panel-raised"
       >
         Replay
       </button>
@@ -98,7 +98,7 @@ export const StaggeredGroup: StoryObj = {
           {[1, 2, 3, 4, 5].map((i) => (
             <div
               key={i}
-              className="stagger-item w-16 h-16 bg-warning rounded-control flex items-center justify-center text-foreground font-bold"
+              className="stagger-item flex h-16 w-16 items-center justify-center rounded-control bg-warning font-bold text-foreground"
             >
               {i}
             </div>
@@ -112,7 +112,7 @@ export const StaggeredGroup: StoryObj = {
               staggerFadeIn(Array.from(children), 0.1);
             }
           }}
-          className="px-4 py-2 bg-panel-raised hover:bg-panel-raised text-foreground rounded-control text-sm transition-colors"
+          className="rounded-control bg-panel-raised px-4 py-2 text-sm text-foreground transition-colors hover:bg-panel-raised"
         >
           Replay Stagger
         </button>

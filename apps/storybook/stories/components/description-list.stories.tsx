@@ -109,7 +109,7 @@ export const GlassVariant: Story = {
 
 export const DifferentSizes: Story = {
   render: () => (
-    <div className="space-y-4 w-80">
+    <div className="w-80 space-y-4">
       <DescriptionList title="Small Info" items={sampleItems.slice(0, 2)} size="sm" />
       <DescriptionList title="Default Info" items={sampleItems.slice(0, 2)} size="default" />
       <DescriptionList title="Large Info" items={sampleItems.slice(0, 2)} size="lg" />

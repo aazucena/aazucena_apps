@@ -33,7 +33,7 @@ type Story = StoryObj<ComponentProps<typeof ObjectViewer>>;
 
 const Template: Story = {
   render: (args) => (
-    <div className="w-full h-screen">
+    <div className="h-screen w-full">
       <ObjectViewer {...args} />
     </div>
   ),

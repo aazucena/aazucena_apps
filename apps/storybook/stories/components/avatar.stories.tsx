@@ -92,7 +92,7 @@ export const Glass: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-12 rounded-card">
+    <div className="rounded-card p-12">
       <Avatar {...args}>
         <AvatarImage src="https://github.com/shadcn.png" alt="" />
         <AvatarFallback>CN</AvatarFallback>
@@ -107,29 +107,29 @@ export const Glass: Story = {
 export const Sizes: Story = {
   render: () => (
     <div className="flex items-end gap-6">
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <Avatar size="sm">
           <AvatarFallback>SM</AvatarFallback>
         </Avatar>
-        <p className="text-[10px] font-mono text-muted-foreground">SM</p>
+        <p className="font-mono text-[10px] text-muted-foreground">SM</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <Avatar size="default">
           <AvatarFallback>DF</AvatarFallback>
         </Avatar>
-        <p className="text-[10px] font-mono text-muted-foreground">DEFAULT</p>
+        <p className="font-mono text-[10px] text-muted-foreground">DEFAULT</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <Avatar size="lg">
           <AvatarFallback>LG</AvatarFallback>
         </Avatar>
-        <p className="text-[10px] font-mono text-muted-foreground">LG</p>
+        <p className="font-mono text-[10px] text-muted-foreground">LG</p>
       </div>
-      <div className="text-center space-y-2">
+      <div className="space-y-2 text-center">
         <Avatar size="xl">
           <AvatarFallback>XL</AvatarFallback>
         </Avatar>
-        <p className="text-[10px] font-mono text-muted-foreground">XL</p>
+        <p className="font-mono text-[10px] text-muted-foreground">XL</p>
       </div>
     </div>
   ),

@@ -51,7 +51,7 @@ const meta = {
     (Story) => (
       <AnimationProvider>
         <PortfolioProvider totalSections={8}>
-          <div className="w-full h-screen bg-background">
+          <div className="h-screen w-full bg-background">
             <Canvas
               frameloop="demand"
               camera={{ position: [0, 0, 0], fov: 15 }}

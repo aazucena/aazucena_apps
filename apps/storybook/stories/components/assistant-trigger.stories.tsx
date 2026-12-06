@@ -96,10 +96,10 @@ export const FullInterface: Story = {
   render: (args) => {
     const [isOpen, setIsOpen] = useState(args.isOpen || false);
     return (
-      <div className="h-[500px] w-[500px] relative border border-dashed rounded-card flex items-center justify-center bg-muted/5">
-        <div className="text-center space-y-2 text-muted-foreground select-none">
+      <div className="relative flex h-[500px] w-[500px] items-center justify-center rounded-card border border-dashed bg-muted/5">
+        <div className="space-y-2 text-center text-muted-foreground select-none">
           <p className="text-sm font-black tracking-widest uppercase">STAGE_ENVIRONMENT</p>
-          <p className="text-[10px] font-mono italic">// TRIGGER_IS_BOTTOM_RIGHT</p>
+          <p className="font-mono text-[10px] italic">// TRIGGER_IS_BOTTOM_RIGHT</p>
         </div>
 
         <AnimatePresence>
@@ -108,15 +108,15 @@ export const FullInterface: Story = {
               initial={{ opacity: 0, scale: 0.9, y: 20, filter: 'blur(10px)' }}
               animate={{ opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }}
               exit={{ opacity: 0, scale: 0.9, y: 20, filter: 'blur(10px)' }}
-              className="absolute bottom-24 right-4 w-80 z-50"
+              className="absolute right-4 bottom-24 z-50 w-80"
             >
               <Card
                 variant="cyber"
-                className="h-[400px] flex flex-col overflow-hidden border-signal/30"
+                className="flex h-[400px] flex-col overflow-hidden border-signal/30"
               >
                 <Chat>
-                  <div className="p-4 border-b border-signal/10 bg-signal/5">
-                    <p className="text-[10px] font-mono text-signal tracking-tighter">
+                  <div className="border-b border-signal/10 bg-signal/5 p-4">
+                    <p className="font-mono text-[10px] tracking-tighter text-signal">
                       INTELLIGENCE_UPLINK_ESTABLISHED
                     </p>
                   </div>
@@ -131,7 +131,7 @@ export const FullInterface: Story = {
                       </ChatContent>
                     </ChatMessage>
                   </ChatFeed>
-                  <ChatInputContainer className="p-4 border-t border-signal/10">
+                  <ChatInputContainer className="border-t border-signal/10 p-4">
                     <ChatInputWrapper>
                       <ChatInputArea
                         placeholder="Command input..."
@@ -148,7 +148,7 @@ export const FullInterface: Story = {
 
         <AssistantTrigger
           {...args}
-          className="absolute bottom-4 right-4"
+          className="absolute right-4 bottom-4"
           isOpen={isOpen}
           onClick={() => setIsOpen(!isOpen)}
         />

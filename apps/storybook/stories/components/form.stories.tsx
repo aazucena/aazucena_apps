@@ -76,13 +76,13 @@ export const Basic: Story = {
     } as any);
 
     return (
-      <div className="w-[400px] p-8 border rounded-card bg-card relative">
+      <div className="relative w-[400px] rounded-card border bg-card p-8">
         <Toaster />
-        <div className="flex items-center gap-3 mb-8">
-          <div className="p-2 bg-primary/10 rounded-control text-primary">
+        <div className="mb-8 flex items-center gap-3">
+          <div className="rounded-control bg-primary/10 p-2 text-primary">
             <Shield size={20} />
           </div>
-          <h3 className="font-black tracking-tighter uppercase text-xl">Identity_Auth</h3>
+          <h3 className="text-xl font-black tracking-tighter uppercase">Identity_Auth</h3>
         </div>
 
         <Form
@@ -109,7 +109,7 @@ export const Basic: Story = {
             {...({ type: 'password' } as any)}
           />
 
-          <FormButton className="w-full h-12 rounded-full font-black uppercase tracking-widest mt-4">
+          <FormButton className="mt-4 h-12 w-full rounded-full font-black tracking-widest uppercase">
             Initialize_Session
           </FormButton>
           <FormDebugger />
@@ -138,12 +138,12 @@ const CyberConfigFormInner = () => {
   });
 
   return (
-    <div className="w-[500px] p-8 border border-signal/20 bg-background rounded-card text-foreground relative">
+    <div className="relative w-[500px] rounded-card border border-signal/20 bg-background p-8 text-foreground">
       <Toaster />
-      <div className="flex justify-between items-center mb-8 border-b border-rule pb-6">
+      <div className="mb-8 flex items-center justify-between border-b border-rule pb-6">
         <div className="flex items-center gap-3">
-          <Activity className="size-4 text-signal animate-pulse" />
-          <span className="font-mono text-xs text-signal italic uppercase tracking-tighter text-glow-cyan">
+          <Activity className="size-4 animate-pulse text-signal" />
+          <span className="text-glow-cyan font-mono text-xs tracking-tighter text-signal uppercase italic">
             // NODE_CALIBRATION_v4
           </span>
         </div>
@@ -179,7 +179,7 @@ const CyberConfigFormInner = () => {
           } as any)}
         />
 
-        <FormButton variant="cyber" className="w-full h-12 uppercase font-black tracking-widest">
+        <FormButton variant="cyber" className="h-12 w-full font-black tracking-widest uppercase">
           <Zap className="mr-2 size-4" /> COMMIT_CHANGES
         </FormButton>
         <FormDebugger />
@@ -215,7 +215,7 @@ export const DetailedSubmission: Story = {
     } as any);
 
     return (
-      <div className="w-[600px] relative">
+      <div className="relative w-[600px]">
         <Toaster />
         <Form
           form={form}
@@ -244,7 +244,7 @@ export const DetailedSubmission: Story = {
           />
 
           <div className="flex justify-end pt-4">
-            <FormButton size="lg" className="rounded-control px-12 h-14 font-black tracking-widest">
+            <FormButton size="lg" className="h-14 rounded-control px-12 font-black tracking-widest">
               Transmit_Report <Send className="ml-2 size-5" />
             </FormButton>
           </div>

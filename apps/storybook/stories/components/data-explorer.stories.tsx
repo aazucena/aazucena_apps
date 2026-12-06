@@ -82,7 +82,7 @@ export const Basic: Story = {
     initialExpanded: true,
   },
   render: (args) => (
-    <div tabIndex={0} className="w-[600px] h-[400px] overflow-auto p-8 border rounded-card bg-card">
+    <div tabIndex={0} className="h-[400px] w-[600px] overflow-auto rounded-card border bg-card p-8">
       <DataExplorer {...args} />
     </div>
   ),
@@ -99,7 +99,7 @@ export const Cyber: Story = {
   render: (args) => (
     <div
       tabIndex={0}
-      className="w-[600px] h-[400px] overflow-auto p-8 border border-signal/20 bg-background rounded-card"
+      className="h-[400px] w-[600px] overflow-auto rounded-card border border-signal/20 bg-background p-8"
     >
       <DataExplorer {...args} />
     </div>
@@ -123,7 +123,7 @@ export const AuditFailure: Story = {
   render: (args) => (
     <div
       tabIndex={0}
-      className="w-[600px] h-[450px] overflow-auto p-8 border border-alert/20 bg-card rounded-card"
+      className="h-[450px] w-[600px] overflow-auto rounded-card border border-alert/20 bg-card p-8"
     >
       <DataExplorer {...args} />
     </div>
@@ -144,7 +144,7 @@ export const KnowledgeSignal: Story = {
     },
   },
   render: (args) => (
-    <div className="w-[600px] p-8 border rounded-card bg-card">
+    <div className="w-[600px] rounded-card border bg-card p-8">
       <DataExplorer {...args} />
     </div>
   ),

@@ -60,7 +60,7 @@ export const Basic: Story = {
     variant: 'default',
   },
   render: (args) => (
-    <div className="w-[500px] p-8 border rounded-card bg-card">
+    <div className="w-[500px] rounded-card border bg-card p-8">
       <Distribution {...args}>
         <DistributionGroup>
           <DistributionHeader>Regional_Intelligence_Metrics</DistributionHeader>
@@ -94,11 +94,11 @@ export const Cyber: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[500px] p-8 border border-signal/20 bg-background rounded-card">
+    <div className="w-[500px] rounded-card border border-signal/20 bg-background p-8">
       <Distribution {...args}>
         <DistributionGroup>
-          <div className="flex items-center gap-3 mb-6">
-            <Activity className="size-4 text-signal animate-pulse" />
+          <div className="mb-6 flex items-center gap-3">
+            <Activity className="size-4 animate-pulse text-signal" />
             <DistributionHeader className="mb-0 text-signal opacity-60">
               SYSTEM_SECURITY_DISTRIBUTION
             </DistributionHeader>
@@ -158,7 +158,7 @@ export const WeightedTags: Story = {
   render: () => (
     <div className="w-[400px] text-center">
       <DistributionHeader>CLUSTERING_HIERARCHY</DistributionHeader>
-      <div className="flex flex-wrap justify-center gap-2 mt-4">
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
         <DistributionTag weight="emphasis">PRIMARY_NODE</DistributionTag>
         <DistributionTag weight="emphasis">CORE_SIGNAL</DistributionTag>
         <DistributionTag>Secondary_Tracer</DistributionTag>

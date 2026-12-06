@@ -70,7 +70,7 @@ export const CyberMode: Story = {
     packetId: '0xBB-99',
   },
   render: (args) => (
-    <div className="bg-background p-12 rounded-card w-[700px]">
+    <div className="w-[700px] rounded-card bg-background p-12">
       <ComingSoon {...args} />
     </div>
   ),
@@ -85,7 +85,7 @@ export const GlassVariant: Story = {
     expectedDate: 'JUNE_2026',
   },
   render: (args) => (
-    <div className="p-20 rounded-card w-[800px]">
+    <div className="w-[800px] rounded-card p-20">
       <ComingSoon {...args} />
     </div>
   ),
@@ -130,7 +130,7 @@ export const LargeHero: Story = {
     expectedDate: 'PROJECTED_AUGUST_2026',
   },
   render: (args) => (
-    <div className="bg-background p-4 w-[900px]">
+    <div className="w-[900px] bg-background p-4">
       <ComingSoon {...args} />
     </div>
   ),

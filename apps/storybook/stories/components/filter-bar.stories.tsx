@@ -68,10 +68,10 @@ export const Basic: Story = {
             <FilterBarSearch label="Signal_Query" placeholder="Filter by tech or title..." />
           </FilterBarItem>
           <FilterBarItem>
-            <label className="ml-2 block text-[10px] font-black tracking-widest uppercase text-muted-foreground mb-3">
+            <label className="mb-3 ml-2 block text-[10px] font-black tracking-widest text-muted-foreground uppercase">
               Domain_Sector
             </label>
-            <NativeSelect aria-label="Category" className="rounded-card h-12">
+            <NativeSelect aria-label="Category" className="h-12 rounded-card">
               <option>All_Sectors</option>
               <option>Frontend_Engineering</option>
               <option>Intelligence_AI</option>
@@ -79,7 +79,7 @@ export const Basic: Story = {
             </NativeSelect>
           </FilterBarItem>
           <FilterBarItem>
-            <label className="ml-2 block text-[10px] font-black tracking-widest uppercase text-muted-foreground mb-3">
+            <label className="mb-3 ml-2 block text-[10px] font-black tracking-widest text-muted-foreground uppercase">
               Sort_Order
             </label>
             <div className="flex gap-2">
@@ -117,21 +117,21 @@ export const CyberTerminal: Story = {
       <FilterBar {...args}>
         <FilterBarHeader>
           <div className="flex items-center gap-3">
-            <Activity className="size-4 text-signal animate-pulse" />
+            <Activity className="size-4 animate-pulse text-signal" />
             <span>// NODE_QUERY_TERMINAL</span>
           </div>
         </FilterBarHeader>
         <FilterBarGrid className="lg:grid-cols-2">
           <FilterBarSearch label="IDENT_SEARCH" variant="cyber" placeholder="Enter sector ID..." />
           <FilterBarItem>
-            <label className="ml-2 block font-mono text-[10px] text-signal uppercase mb-3">
+            <label className="mb-3 ml-2 block font-mono text-[10px] text-signal uppercase">
               PROTOCOL_LEVEL
             </label>
             <div className="flex gap-4">
               <Badge variant="cyber">CORE_NOMINAL</Badge>
               <Badge
                 variant="outline"
-                className="text-signal border-signal/10 uppercase tracking-tighter"
+                className="border-signal/10 tracking-tighter text-signal uppercase"
               >
                 Legacy_Buffer
               </Badge>
@@ -151,27 +151,27 @@ export const GlassOverlay: Story = {
     variant: 'glass',
   },
   render: (args) => (
-    <div className="p-20 rounded-card">
+    <div className="rounded-card p-20">
       <FilterBar {...args} className="w-[800px] border-rule">
         <FilterBarHeader className="text-muted-foreground">LAYER_COORDINATES</FilterBarHeader>
         <FilterBarGrid className="md:grid-cols-2">
           <FilterBarSearch
             label="Vector_Search"
             placeholder="Search spatial data..."
-            className="bg-state border-rule text-foreground placeholder:text-foreground/40"
+            className="border-rule bg-state text-foreground placeholder:text-foreground/40"
           />
           <FilterBarItem>
-            <label className="ml-2 block text-[10px] font-black tracking-widest text-muted-foreground uppercase mb-3">
+            <label className="mb-3 ml-2 block text-[10px] font-black tracking-widest text-muted-foreground uppercase">
               Visibility_Range
             </label>
             <div className="flex gap-3">
-              <Badge variant="outline" className="bg-state border-rule text-foreground">
+              <Badge variant="outline" className="border-rule bg-state text-foreground">
                 NEAR
               </Badge>
               <Badge variant="primary" className="bg-panel text-foreground hover:bg-panel-raised">
                 ORBITAL
               </Badge>
-              <Badge variant="outline" className="bg-state border-rule text-foreground">
+              <Badge variant="outline" className="border-rule bg-state text-foreground">
                 DEEP_SPACE
               </Badge>
             </div>

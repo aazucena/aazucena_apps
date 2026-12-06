@@ -61,7 +61,7 @@ export const Basic: Story = {
     <div className="w-[800px]">
       <ResponsiveGrid {...args}>
         {Array.from({ length: 6 }).map((_, i) => (
-          <Card key={i} variant="outline" className="h-32 flex items-center justify-center">
+          <Card key={i} variant="outline" className="flex h-32 items-center justify-center">
             <span className="text-xs font-black text-muted-foreground">UNIT_0{i + 1}</span>
           </Card>
         ))}
@@ -84,7 +84,7 @@ export const DenseGrid: Story = {
         {Array.from({ length: 12 }).map((_, i) => (
           <div
             key={i}
-            className="aspect-square bg-muted/30 border-2 border-dashed rounded-card flex items-center justify-center"
+            className="flex aspect-square items-center justify-center rounded-card border-2 border-dashed bg-muted/30"
           >
             <div className="size-2 rounded-full bg-primary/20" />
           </div>
@@ -106,10 +106,10 @@ export const HeroGrid: Story = {
     <div className="w-[800px]">
       <ResponsiveGrid {...args}>
         <div className="h-64 rounded-card border p-8">
-          <h3 className="text-xl font-black uppercase tracking-tighter">Primary_Sector</h3>
+          <h3 className="text-xl font-black tracking-tighter uppercase">Primary_Sector</h3>
         </div>
         <div className="h-64 rounded-card border p-8">
-          <h3 className="text-xl font-black uppercase tracking-tighter">Secondary_Buffer</h3>
+          <h3 className="text-xl font-black tracking-tighter uppercase">Secondary_Buffer</h3>
         </div>
       </ResponsiveGrid>
     </div>
@@ -125,14 +125,14 @@ export const AdaptiveColumns: Story = {
     gap: 'md',
   },
   render: (args) => (
-    <div className="w-[900px] border border-dashed p-8 rounded-card">
-      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-8 text-center">
+    <div className="w-[900px] rounded-card border border-dashed p-8">
+      <p className="mb-8 text-center text-[10px] font-black tracking-widest text-muted-foreground uppercase">
         Breakpoints: SM(2) // MD(3) // LG(4)
       </p>
       <ResponsiveGrid {...args}>
         {Array.from({ length: 8 }).map((_, i) => (
           <Card key={i} hover className="h-24">
-            <CardContent className="h-full flex items-center justify-center p-0">
+            <CardContent className="flex h-full items-center justify-center p-0">
               <span className="font-mono text-[10px]">0x7F_{i}</span>
             </CardContent>
           </Card>

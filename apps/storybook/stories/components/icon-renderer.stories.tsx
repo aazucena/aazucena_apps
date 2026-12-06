@@ -102,56 +102,56 @@ export const TechnicalIcons: Story = {
     icon: Activity,
   },
   render: () => (
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-12 p-8 border rounded-card bg-muted/5">
-      <div className="flex flex-col items-center gap-4 group">
+    <div className="grid grid-cols-2 gap-12 rounded-card border bg-muted/5 p-8 md:grid-cols-4">
+      <div className="group flex flex-col items-center gap-4">
         <IconRenderer
           icon={Zap}
           size={40}
           className="text-warning transition-transform group-hover:scale-125"
         />
-        <span className="text-[10px] font-black uppercase text-muted-foreground">
+        <span className="text-[10px] font-black text-muted-foreground uppercase">
           ENERGY_SIGNAL
         </span>
       </div>
-      <div className="flex flex-col items-center gap-4 group">
+      <div className="group flex flex-col items-center gap-4">
         <IconRenderer
           icon="Terminal"
           size={40}
           className="text-signal transition-transform group-hover:scale-125"
         />
-        <span className="text-[10px] font-black uppercase text-muted-foreground">SYSTEM_SHELL</span>
+        <span className="text-[10px] font-black text-muted-foreground uppercase">SYSTEM_SHELL</span>
       </div>
-      <div className="flex flex-col items-center gap-4 group">
+      <div className="group flex flex-col items-center gap-4">
         <IconRenderer
           icon={Database}
           size={40}
           className="text-signal transition-transform group-hover:scale-125"
         />
-        <span className="text-[10px] font-black uppercase text-muted-foreground">DATA_CLUSTER</span>
+        <span className="text-[10px] font-black text-muted-foreground uppercase">DATA_CLUSTER</span>
       </div>
-      <div className="flex flex-col items-center gap-4 group">
+      <div className="group flex flex-col items-center gap-4">
         <IconRenderer
           icon={Github}
           size={40}
           className="text-muted-foreground transition-transform group-hover:scale-125"
         />
-        <span className="text-[10px] font-black uppercase text-muted-foreground">SOURCE_CORE</span>
+        <span className="text-[10px] font-black text-muted-foreground uppercase">SOURCE_CORE</span>
       </div>
-      <div className="flex flex-col items-center gap-4 group">
+      <div className="group flex flex-col items-center gap-4">
         <IconRenderer
           icon={Lightbulb}
           size={40}
           className="text-warning transition-transform group-hover:scale-125"
         />
-        <span className="text-[10px] font-black uppercase text-muted-foreground">IDEA_OUTLINE</span>
+        <span className="text-[10px] font-black text-muted-foreground uppercase">IDEA_OUTLINE</span>
       </div>
-      <div className="flex flex-col items-center gap-4 group">
+      <div className="group flex flex-col items-center gap-4">
         <IconRenderer
           icon={LightbulbSolid}
           size={40}
           className="text-warning transition-transform group-hover:scale-125"
         />
-        <span className="text-[10px] font-black uppercase text-muted-foreground">IDEA_SOLID</span>
+        <span className="text-[10px] font-black text-muted-foreground uppercase">IDEA_SOLID</span>
       </div>
     </div>
   ),
@@ -164,7 +164,7 @@ export const ErrorFallback: Story = {
   args: {
     icon: 'NonExistentIcon',
     fallback: (
-      <div className="p-4 border border-alert/20 bg-alert/5 rounded-control text-alert text-[10px] font-mono">
+      <div className="rounded-control border border-alert/20 bg-alert/5 p-4 font-mono text-[10px] text-alert">
         RENDER_FAILED // INVALID_ID
       </div>
     ),

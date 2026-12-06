@@ -74,7 +74,7 @@ const ConditionDemo = (props: Partial<React.ComponentProps<typeof ConditionRules
     <div className="space-y-4">
       <ConditionRules fields={fields} value={value} onChange={setValue} {...props} />
       <div className="rounded-control bg-muted p-4">
-        <p className="mb-2 text-xs font-mono font-bold uppercase text-muted-foreground">
+        <p className="mb-2 font-mono text-xs font-bold text-muted-foreground uppercase">
           Output JSON:
         </p>
         <pre className="overflow-auto text-[10px] leading-tight text-foreground">
@@ -120,7 +120,7 @@ export const Nested: Story = {
       <div className="space-y-4">
         <ConditionRules fields={fields} value={value} onChange={setValue} />
         <div className="rounded-control bg-muted p-4">
-          <p className="mb-2 text-xs font-mono font-bold uppercase text-muted-foreground">
+          <p className="mb-2 font-mono text-xs font-bold text-muted-foreground uppercase">
             Output JSON:
           </p>
           <pre className="overflow-auto text-[10px] leading-tight text-foreground">

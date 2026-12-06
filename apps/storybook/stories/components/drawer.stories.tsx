@@ -63,9 +63,9 @@ export const Basic: Story = {
             <DrawerTitle>Signal Target</DrawerTitle>
             <DrawerDescription>Set your daily node ingestion goal.</DrawerDescription>
           </DrawerHeader>
-          <div className="p-8 text-center space-y-4">
+          <div className="space-y-4 p-8 text-center">
             <div className="text-7xl font-black tracking-tighter">14.2K</div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground">
+            <p className="text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase">
               NODES_PER_CYCLE
             </p>
           </div>
@@ -96,7 +96,7 @@ export const SystemSettings: Story = {
         <div className="mx-auto w-full max-w-lg">
           <DrawerHeader className="border-b border-current/5 py-8">
             <div className="flex items-center gap-4">
-              <div className="p-3 bg-primary/10 rounded-card text-primary">
+              <div className="rounded-card bg-primary/10 p-3 text-primary">
                 <Shield size={24} />
               </div>
               <div className="text-left">
@@ -109,15 +109,15 @@ export const SystemSettings: Story = {
               </div>
             </div>
           </DrawerHeader>
-          <div className="p-8 space-y-6">
-            <div className="flex items-center justify-between p-4 border rounded-card bg-muted/20">
-              <span className="text-sm font-bold opacity-80 uppercase tracking-widest">
+          <div className="space-y-6 p-8">
+            <div className="flex items-center justify-between rounded-card border bg-muted/20 p-4">
+              <span className="text-sm font-bold tracking-widest uppercase opacity-80">
                 Encryption_Sync
               </span>
-              <div className="size-2 rounded-full bg-success animate-pulse" />
+              <div className="size-2 animate-pulse rounded-full bg-success" />
             </div>
-            <div className="flex items-center justify-between p-4 border rounded-card bg-muted/20">
-              <span className="text-sm font-bold opacity-80 uppercase tracking-widest">
+            <div className="flex items-center justify-between rounded-card border bg-muted/20 p-4">
+              <span className="text-sm font-bold tracking-widest uppercase opacity-80">
                 Knowledge_Index
               </span>
               <span className="font-mono text-xs text-primary">STABLE</span>
@@ -126,7 +126,7 @@ export const SystemSettings: Story = {
           <DrawerFooter className="pb-12">
             <Button
               size="lg"
-              className="w-full h-14 rounded-full font-black uppercase tracking-widest"
+              className="h-14 w-full rounded-full font-black tracking-widest uppercase"
             >
               Apply_Sequence
             </Button>
@@ -148,26 +148,26 @@ export const LiveMonitor: Story = {
           <Activity className="mr-2 animate-pulse" /> OPEN_PULSE_MONITOR
         </Button>
       </DrawerTrigger>
-      <DrawerContent className="bg-background text-foreground border-rule">
+      <DrawerContent className="border-rule bg-background text-foreground">
         <div className="mx-auto w-full max-w-md">
           <DrawerHeader>
-            <DrawerTitle className="text-signal font-mono italic">// LIVE_TRAJECTORY</DrawerTitle>
-            <DrawerDescription className="text-muted-foreground font-mono text-[10px]">
+            <DrawerTitle className="font-mono text-signal italic">// LIVE_TRAJECTORY</DrawerTitle>
+            <DrawerDescription className="font-mono text-[10px] text-muted-foreground">
               Real-time node telemetry
             </DrawerDescription>
           </DrawerHeader>
           <div className="px-8 py-12">
-            <div className="h-24 flex items-end gap-1">
+            <div className="flex h-24 items-end gap-1">
               {[40, 70, 45, 90, 65, 80, 30, 50, 85, 60, 40, 75].map((h, i) => (
                 <div
                   key={i}
-                  className="flex-1 bg-signal/20 rounded-t-sm hover:bg-signal transition-colors"
+                  className="flex-1 rounded-t-sm bg-signal/20 transition-colors hover:bg-signal"
                   style={{ height: `${h}%` }}
                 />
               ))}
             </div>
           </div>
-          <DrawerFooter className="pb-12 border-t border-rule">
+          <DrawerFooter className="border-t border-rule pb-12">
             <Button variant="cyber" className="w-full">
               REFRESH_UPLINK
             </Button>

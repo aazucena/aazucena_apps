@@ -75,16 +75,16 @@ export const CyberTerminal: Story = {
   render: () => (
     <Tooltip>
       <TooltipTrigger asChild>
-        <div className="flex items-center gap-3 p-4 bg-background border border-signal/10 rounded-card cursor-help group">
+        <div className="group flex cursor-help items-center gap-3 rounded-card border border-signal/10 bg-background p-4">
           <Activity size={16} className="text-signal" />
           <span className="font-mono text-xs text-signal group-hover:text-signal">
             UPLINK_US_EAST
           </span>
         </div>
       </TooltipTrigger>
-      <TooltipContent variant="cyber" side="top" className="font-mono p-4">
+      <TooltipContent variant="cyber" side="top" className="p-4 font-mono">
         <div className="space-y-2">
-          <div className="flex justify-between gap-8 text-[9px] uppercase font-black italic text-signal">
+          <div className="flex justify-between gap-8 text-[9px] font-black text-signal uppercase italic">
             <span># BUFFER_SYNC</span>
             <Badge variant="cyber" size="xs">
               NOMINAL
@@ -102,13 +102,13 @@ export const CyberTerminal: Story = {
  */
 export const GlassAtmospheric: Story = {
   render: () => (
-    <div className="p-40 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-40">
       <div className="absolute inset-0 bg-scrim" />
       <Tooltip>
         <TooltipTrigger asChild>
           <button
             aria-label="More info"
-            className="text-foreground hover:opacity-80 transition-opacity"
+            className="text-foreground transition-opacity hover:opacity-80"
           >
             <Info size={24} />
           </button>
@@ -116,11 +116,11 @@ export const GlassAtmospheric: Story = {
         <TooltipContent
           variant="glass"
           side="bottom"
-          className="w-64 border-rule text-foreground p-4"
+          className="w-64 border-rule p-4 text-foreground"
         >
           <div className="flex flex-col gap-2">
-            <h4 className="font-black uppercase tracking-tighter">Atmospheric_Unit</h4>
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <h4 className="font-black tracking-tighter uppercase">Atmospheric_Unit</h4>
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Real-time environmental monitoring with adaptive frosted surfaces and backdrop blur.
             </p>
           </div>

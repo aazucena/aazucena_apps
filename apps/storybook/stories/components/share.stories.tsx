@@ -46,12 +46,12 @@ export const Basic: Story = {
     variant: 'default',
   },
   render: (args) => (
-    <div className="w-[600px] p-8 border rounded-card bg-card">
+    <div className="w-[600px] rounded-card border bg-card p-8">
       <Share {...args}>
         <ShareHeader>
           <div className="flex flex-col gap-1">
             <span className="text-sm font-bold tracking-tight">Share_Intelligence</span>
-            <span className="text-[10px] uppercase font-black tracking-widest text-muted-foreground">
+            <span className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">
               Broadcast this report
             </span>
           </div>
@@ -80,10 +80,10 @@ export const CyberTerminal: Story = {
     variant: 'cyber',
   },
   render: (args) => (
-    <div className="w-[600px] p-8 bg-background border border-signal/10 rounded-card">
+    <div className="w-[600px] rounded-card border border-signal/10 bg-background p-8">
       <Share {...args}>
         <ShareHeader>
-          <span className="font-mono text-[10px] uppercase tracking-[0.3em] text-signal">
+          <span className="font-mono text-[10px] tracking-[0.3em] text-signal uppercase">
             // BROADCAST_SIGNAL_ENCLAVE
           </span>
           <ShareGroup>
@@ -108,24 +108,24 @@ export const CyberTerminal: Story = {
  */
 export const GlassAtmospheric: Story = {
   render: () => (
-    <div className="p-40 rounded-card relative overflow-hidden flex items-center justify-center">
+    <div className="relative flex items-center justify-center overflow-hidden rounded-card p-40">
       <div className="absolute inset-0 bg-scrim" />
-      <div className="w-[500px] relative z-10">
+      <div className="relative z-10 w-[500px]">
         <Share className="border-t-rule">
           <ShareHeader>
-            <span className="text-foreground font-black uppercase tracking-[0.4em] text-[10px]">
+            <span className="text-[10px] font-black tracking-[0.4em] text-foreground uppercase">
               Cloud_Distribution
             </span>
             <ShareGroup>
               <ShareAction
                 variant="glass"
-                className="bg-state border-rule text-foreground rounded-full"
+                className="rounded-full border-rule bg-state text-foreground"
               >
                 <Send size={18} />
               </ShareAction>
               <ShareAction
                 variant="glass"
-                className="bg-state border-rule text-foreground rounded-full"
+                className="rounded-full border-rule bg-state text-foreground"
               >
                 <Link size={18} />
               </ShareAction>

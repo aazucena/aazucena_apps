@@ -45,8 +45,8 @@ export const LeftToRight: Story = {
   },
   render: (args) => (
     <DirectionProvider {...args}>
-      <div className="flex items-center gap-4 p-8 border rounded-card bg-muted/5">
-        <span className="text-sm font-bold uppercase tracking-widest">Signal_Flow</span>
+      <div className="flex items-center gap-4 rounded-card border bg-muted/5 p-8">
+        <span className="text-sm font-bold tracking-widest uppercase">Signal_Flow</span>
         <ArrowRight className="size-4 text-primary" />
       </div>
     </DirectionProvider>
@@ -62,8 +62,8 @@ export const RightToLeft: Story = {
   },
   render: (args) => (
     <DirectionProvider {...args}>
-      <div className="flex items-center gap-4 p-8 border rounded-card bg-muted/5">
-        <span className="text-sm font-bold uppercase tracking-widest">Signal_Flow</span>
+      <div className="flex items-center gap-4 rounded-card border bg-muted/5 p-8">
+        <span className="text-sm font-bold tracking-widest uppercase">Signal_Flow</span>
         <ArrowLeft className="size-4 text-primary" />
       </div>
     </DirectionProvider>
@@ -79,15 +79,15 @@ export const ComponentResponse: Story = {
   },
   render: (args) => (
     <div className="space-y-8">
-      <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground text-center">
+      <p className="text-center text-[10px] font-black tracking-widest text-muted-foreground uppercase">
         RTL_CONTEXT_ACTIVE
       </p>
       <DirectionProvider {...args}>
-        <div className="w-[400px] p-8 border rounded-card space-y-4">
-          <div className="h-2 w-full bg-primary/10 rounded-full overflow-hidden">
+        <div className="w-[400px] space-y-4 rounded-card border p-8">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-primary/10">
             <div className="h-full w-2/3 bg-primary" />
           </div>
-          <p className="text-xs italic text-muted-foreground">
+          <p className="text-xs text-muted-foreground italic">
             Notice how the progress bar and text alignment would naturally shift in a full RTL
             implementation.
           </p>

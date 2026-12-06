@@ -324,7 +324,7 @@ export const WithList: Story = {
     <Alert {...args}>
       <AlertTitle>Update Requirements</AlertTitle>
       <AlertDescription>
-        <ul className="list-disc list-inside mt-2 space-y-1">
+        <ul className="mt-2 list-inside list-disc space-y-1">
           <li>Node.js version {'>'}= 18.0.0</li>
           <li>Latest pnpm workspace config</li>
           <li>Strapi v5 authorization token</li>
@@ -351,9 +351,9 @@ export const Dismissible: Story = {
             </AlertDescription>
           </Alert>
         ) : (
-          <div className="flex justify-center p-4 border border-dashed rounded-card border-rule">
+          <div className="flex justify-center rounded-card border border-dashed border-rule p-4">
             <Button variant="outline" size="sm" onClick={() => setIsVisible(true)}>
-              <Refresh className="h-3 w-3 mr-2" />
+              <Refresh className="mr-2 h-3 w-3" />
               Reset Alert
             </Button>
           </div>
@@ -388,12 +388,12 @@ export const ComplexContent: Story = {
     <Alert {...args}>
       <AlertTitle>Uploading Logs</AlertTitle>
       <AlertDescription>
-        <div className="flex flex-col gap-2 mt-2">
+        <div className="mt-2 flex flex-col gap-2">
           <p>Transferring 4.2GB of telemetry data to the cloud...</p>
-          <div className="h-1 w-full bg-state dark:bg-panel-raised rounded-full overflow-hidden">
-            <div className="h-full bg-primary w-2/3" />
+          <div className="h-1 w-full overflow-hidden rounded-full bg-state dark:bg-panel-raised">
+            <div className="h-full w-2/3 bg-primary" />
           </div>
-          <span className="text-[10px] text-muted-foreground uppercase font-mono tracking-widest">
+          <span className="font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
             67% COMPLETED
           </span>
         </div>
