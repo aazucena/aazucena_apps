@@ -186,13 +186,13 @@ Never edit the manifests by hand; a test fails when they differ from a fresh gen
 
 **Guards.**
 
-| Guard                                | Where it runs                                                                                                |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Manifests are fresh                  | `packages/icons/tests/manifest.test.ts` (`committed manifest is fresh`, `committed brand manifest is fresh`) |
-| Exact icon package pins              | `packages/icons/tests/pins.test.ts`                                                                          |
-| Every preview is what the site draws | `packages/icons/tests/manifest.test.ts` (main list and brands)                                               |
-| Every stored value draws             | `node scripts/migrate-icons.js --check` (exit 1 while a stored value is not an icon name)                    |
-| No icon disappears unnoticed         | CircleCI `icons_guard`: `manifest:diff` against `main` fails when a name was removed                         |
+| Guard                                | Where it runs                                                                                                                     |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Manifests are fresh                  | `packages/icons/scripts/manifest/__tests__/manifest.test.ts` (`committed manifest is fresh`, `committed brand manifest is fresh`) |
+| Exact icon package pins              | `packages/icons/src/__tests__/pins.test.ts`                                                                                       |
+| Every preview is what the site draws | `packages/icons/scripts/manifest/__tests__/manifest.test.ts` (main list and brands)                                               |
+| Every stored value draws             | `node scripts/migrate-icons.js --check` (exit 1 while a stored value is not an icon name)                                         |
+| No icon disappears unnoticed         | CircleCI `icons_guard`: `manifest:diff` against `main` fails when a name was removed                                              |
 
 The save rule above is enforced by the CMS itself (`src/icon-field/server/middleware.ts`, tests beside it). The guard tests, the CMS tests and the `@aazucena/api` tests also run on `main` in CircleCI's `test_packages` job.
 

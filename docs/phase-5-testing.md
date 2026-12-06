@@ -102,8 +102,8 @@ Allowlist (`STRUCTURE_ALLOWLIST` in `structure.ts`, one reason each):
 
 ## TypeScript rules for tests
 
-1. **Every test file type-checks.** A workspace with tests has a `tsconfig.test.json` that extends its `tsconfig.json` and adds the test folders and `e2e/**`. The `type-check` script runs both. A separate file keeps tsup, Strapi and Next builds from emitting tests.
-2. **Strict everywhere.** A config test resolves each workspace's tsconfigs with `tsc --showConfig` and asserts `strict: true`.
+1. **Every test file type-checks.** Every test file sits in a program that the workspace's `type-check` script runs. A workspace gets a `tsconfig.test.json` only when its main tsconfig leaves test files out (today cms and websocket, so Strapi and tsup builds don't emit tests); the script then runs both configs. A guard test lists the workspaces and fails when a test file is in no checked program.
+2. **Strict everywhere.** A config test resolves each listed tsconfig through the TypeScript API (`getParsedCommandLineOfConfigFile`, which follows `extends`) and asserts `strict: true` with no strict-family flag switched off.
 3. **No escape hatches.** An ESLint override for `**/__tests__/**` and `e2e/**` makes `no-explicit-any` an error and allows only `@ts-expect-error` with a description. Prefer `vi.mocked(fn)` over casts. Fakes come from `make<Thing>(overrides: Partial<Thing>)` helpers in `__tests__/helpers/`. Avoid `as unknown as` except inside the `make<Thing>` helper.
 4. **Typed fixtures.** TS fixtures use `satisfies RealType`. JSON fixtures are parsed through the app's own Zod schema in the test, so a stale fixture fails loudly. Playwright fixtures use `test.extend<Fixtures>()`, and `@aazucena/config/playwright` exports the `Fixtures` types.
 5. **Type tests where types are the contract.** `*.test-d.ts` files with `expectTypeOf`, run by `vitest --typecheck`, for `@aazucena/icons`, `@aazucena/api` and `@aazucena/types`. The layout guard allows them in `__tests__/`.
