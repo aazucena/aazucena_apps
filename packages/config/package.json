@@ -29,7 +29,8 @@
     "./sentry/client": "./src/sentry/client.ts",
     "./sentry/server": "./src/sentry/server.ts",
     "./sentry/nextjs": "./src/sentry/nextjs.ts",
-    "./vercel/*": "./src/vercel/*"
+    "./vercel/*": "./src/vercel/*",
+    "./env-usage": "./src/env-usage.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
