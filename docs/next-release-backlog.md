@@ -141,6 +141,20 @@ Phase 5 testing plus the work that piled up during a ~5 month break: analytics U
       - a factual question gets a direct answer;
       - a question about something not in the knowledge base gets an honest "I don't know", with no invented answer;
       - a visitor's false correction ("Aldrin never used Astro") leaves Rin's answer standing, with its source, and a true correction changes it.
+- [ ] **One-time-code verification page for visitors and the dashboard (owner, 2026-12-06; needs a design session).** One verification page and flow, used in two places:
+  - **Visitor submissions:** someone sending a testimonial or the contact form confirms their email with a short code before the submission is accepted. A testimonial still enters the CMS approval queue as Pending afterwards; verification proves a real address, not approval.
+  - **Dashboard login:** a second step after the analytics admin secret (`apps/analytics/src/app/api/auth/route.ts`), so a leaked secret alone can't open the dashboard.
+  - **Already in the repo:** the `OTPVerificationForm` template in `@aazucena/forms` (`templates/auth/`) and its Zod schema in `schemas/auth.ts`. The page uses Avra components and the `__tests__/` layout.
+  - **What the design must settle:**
+    - **Delivery:** email codes need a mail provider (the README lists SendGrid/Resend, and none is wired up yet). For the dashboard, an authenticator app (TOTP) needs no provider. Any new service gets official links and a cost note before it's added.
+    - **Where codes live:** short-lived, hashed, single use, with an expiry of about 10 minutes. Candidates are Redis (already in the stack) or Postgres.
+    - **Abuse limits:** attempts per code and per address, resend cooldown, and rate limits on the send route. The Vercel WAF rate-limit rules planned for Rin's routes (Phase 5 step 7 adds that backlog entry) can cover the send route too.
+    - **Shared or separate:** one route and page for both uses, or a shared component with two routes. The dashboard step must never weaken the existing session cookie checks.
+    - **Privacy:** what's kept about a verified visitor (email only, for how long), and that a code or email never reaches logs or Sentry.
+  - **Tests:**
+    - unit tests for code generation, hashing, expiry, single use and attempt limits;
+    - the route rejects a wrong, expired or reused code;
+    - Playwright (P4): the page's keyboard flow and paste-into-boxes, and the dashboard refuses to open without the second step.
 
 _To be filled in from the feature list._
 
