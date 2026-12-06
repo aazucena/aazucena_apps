@@ -8,3 +8,6 @@ apps/cms/src/icon-field/brand-manifest.json
 
 # Prettier test fixtures: input.tsx must stay unformatted
 packages/config/src/__tests__/fixtures/prettier/
+
+# Secret-scan fixtures: planted fake values must stay as written
+packages/config/src/__tests__/fixtures/secrets/

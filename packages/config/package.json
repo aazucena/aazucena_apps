@@ -30,7 +30,8 @@
     "./sentry/server": "./src/sentry/server.ts",
     "./sentry/nextjs": "./src/sentry/nextjs.ts",
     "./vercel/*": "./src/vercel/*",
-    "./env-usage": "./src/env-usage.ts"
+    "./env-usage": "./src/env-usage.ts",
+    "./secrets": "./src/secrets.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
