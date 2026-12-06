@@ -49,6 +49,15 @@ describe('test suites', () => {
     expect(task?.cache).not.toBe(false);
   });
 
+  it('the suites that read outside their package are never cached', () => {
+    const turbo = JSON.parse(readFileSync(join(repoRoot, 'turbo.json'), 'utf8')) as {
+      tasks: Record<string, { dependsOn?: string[]; outputs?: string[]; cache?: boolean }>;
+    };
+    for (const name of ['@aazucena/config#test', '@aazucena/design-system#test']) {
+      expect(turbo.tasks[name], name).toEqual({ dependsOn: [], outputs: [], cache: false });
+    }
+  });
+
   it('unmatchedTestFiles reports a .test.tsx the include misses', async () => {
     const dir = mkdtempSync(join(tmpdir(), 'test-suites-'));
     try {
