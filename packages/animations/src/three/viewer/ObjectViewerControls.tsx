@@ -57,22 +57,22 @@ export function ObjectViewerControls() {
   } = useObjectViewer();
 
   return (
-    <div className="absolute top-6 right-6 z-20 w-52 transition-all duration-500 opacity-90 hover:opacity-100 scale-95 hover:scale-100 origin-top-right">
+    <div className="absolute top-6 right-6 z-20 w-52 origin-top-right scale-95 opacity-90 transition-all duration-500 hover:scale-100 hover:opacity-100">
       <Card
         variant="cyber"
         padding="none"
-        className="overflow-hidden backdrop-blur-xl border-cyan-500/30 shadow-[0_0_30px_rgba(6,182,212,0.1)]"
+        className="overflow-hidden border-cyan-500/30 shadow-[0_0_30px_rgba(6,182,212,0.1)] backdrop-blur-xl"
       >
-        <CardHeader className="p-3 border-b border-cyan-500/20 bg-cyan-500/5">
-          <CardTitle className="text-[10px] font-mono uppercase tracking-[0.2em] text-cyan-400 flex items-center justify-between">
+        <CardHeader className="border-b border-cyan-500/20 bg-cyan-500/5 p-3">
+          <CardTitle className="flex items-center justify-between font-mono text-[10px] tracking-[0.2em] text-cyan-400 uppercase">
             <div className="flex items-center gap-2">
               <Icons.Cog size={12} className="animate-spin-slow" />
               Inspector_v1.2
             </div>
-            <div className="w-1.5 h-1.5 rounded-full bg-cyan-500 animate-pulse shadow-[0_0_8px_cyan]" />
+            <div className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-500 shadow-[0_0_8px_cyan]" />
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-2.5 flex flex-col gap-1.5">
+        <CardContent className="flex flex-col gap-1.5 p-2.5">
           {/* Visibility Group */}
           <Tooltip>
             <TooltipTrigger asChild>
@@ -80,15 +80,15 @@ export function ObjectViewerControls() {
                 variant={showGrid ? 'cyber' : 'ghost'}
                 size="sm"
                 onClick={() => setShowGrid(!showGrid)}
-                className="justify-between px-2 h-8 w-full border-none shadow-none group/btn"
+                className="group/btn h-8 w-full justify-between border-none px-2 shadow-none"
               >
                 <div className="flex items-center">
                   <Icons.Dots size={14} className="group-hover/btn:text-cyan-400" />
-                  <span className="text-[9px] font-mono uppercase tracking-widest ml-2">
+                  <span className="ml-2 font-mono text-[9px] tracking-widest uppercase">
                     Show_Grid
                   </span>
                 </div>
-                <Kbd className="text-[8px] opacity-50 bg-black/20">G</Kbd>
+                <Kbd className="bg-black/20 text-[8px] opacity-50">G</Kbd>
               </Button>
             </TooltipTrigger>
             <TooltipContent variant="cyber" side="left">
@@ -102,7 +102,7 @@ export function ObjectViewerControls() {
                 variant={autoRotate ? 'cyber' : 'ghost'}
                 size="sm"
                 onClick={() => setAutoRotate(!autoRotate)}
-                className="justify-between px-2 h-8 w-full border-none shadow-none group/btn"
+                className="group/btn h-8 w-full justify-between border-none px-2 shadow-none"
               >
                 <div className="flex items-center">
                   <Icons.Refresh
@@ -113,11 +113,11 @@ export function ObjectViewerControls() {
                         : 'group-hover/btn:text-cyan-400'
                     }
                   />
-                  <span className="text-[9px] font-mono uppercase tracking-widest ml-2">
+                  <span className="ml-2 font-mono text-[9px] tracking-widest uppercase">
                     Orbit_Mode
                   </span>
                 </div>
-                <Kbd className="text-[8px] opacity-50 bg-black/20">R</Kbd>
+                <Kbd className="bg-black/20 text-[8px] opacity-50">R</Kbd>
               </Button>
             </TooltipTrigger>
             <TooltipContent variant="cyber" side="left">
@@ -131,15 +131,15 @@ export function ObjectViewerControls() {
                 variant={wireframe ? 'cyber' : 'ghost'}
                 size="sm"
                 onClick={() => setWireframe(!wireframe)}
-                className="justify-between px-2 h-8 w-full border-none shadow-none group/btn"
+                className="group/btn h-8 w-full justify-between border-none px-2 shadow-none"
               >
                 <div className="flex items-center">
                   <Icons.Terminal size={14} className="group-hover/btn:text-cyan-400" />
-                  <span className="text-[9px] font-mono uppercase tracking-widest ml-2">
+                  <span className="ml-2 font-mono text-[9px] tracking-widest uppercase">
                     Wireframe
                   </span>
                 </div>
-                <Kbd className="text-[8px] opacity-50 bg-black/20">W</Kbd>
+                <Kbd className="bg-black/20 text-[8px] opacity-50">W</Kbd>
               </Button>
             </TooltipTrigger>
             <TooltipContent variant="cyber" side="left">
@@ -154,11 +154,11 @@ export function ObjectViewerControls() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="justify-between px-2 h-8 w-full text-zinc-900 dark:text-zinc-100 hover:text-cyan-400 border-none"
+                    className="h-8 w-full justify-between border-none px-2 text-zinc-900 hover:text-cyan-400 dark:text-zinc-100"
                   >
                     <div className="flex items-center">
                       <Icons.Sun size={14} />
-                      <span className="text-[9px] font-mono uppercase tracking-widest ml-2 truncate">
+                      <span className="ml-2 truncate font-mono text-[9px] tracking-widest uppercase">
                         Env: {envPreset}
                       </span>
                     </div>
@@ -171,7 +171,7 @@ export function ObjectViewerControls() {
               </TooltipContent>
             </Tooltip>
             <DropdownMenuContent variant="cyber" side="left" align="start" className="w-48">
-              <DropdownMenuLabel className="text-[9px] font-mono uppercase tracking-widest text-zinc-500 px-2 py-1.5">
+              <DropdownMenuLabel className="px-2 py-1.5 font-mono text-[9px] tracking-widest text-zinc-500 uppercase">
                 Lighting_Presets
               </DropdownMenuLabel>
               <DropdownMenuSeparator className="bg-cyan-500/10" />
@@ -183,7 +183,7 @@ export function ObjectViewerControls() {
                   <DropdownMenuRadioItem
                     key={preset}
                     value={preset}
-                    className="text-[10px] font-mono uppercase tracking-widest focus:bg-cyan-500/10 focus:text-cyan-400 py-2"
+                    className="py-2 font-mono text-[10px] tracking-widest uppercase focus:bg-cyan-500/10 focus:text-cyan-400"
                   >
                     {preset}
                   </DropdownMenuRadioItem>
@@ -199,51 +199,51 @@ export function ObjectViewerControls() {
             variant={showStats ? 'cyber' : 'ghost'}
             size="sm"
             onClick={() => setShowStats(!showStats)}
-            className="justify-start px-2 h-8 w-full border-none shadow-none"
+            className="h-8 w-full justify-start border-none px-2 shadow-none"
           >
             <Icons.Activity size={14} />
-            <span className="text-[9px] font-mono uppercase tracking-widest ml-2">Performance</span>
+            <span className="ml-2 font-mono text-[9px] tracking-widest uppercase">Performance</span>
           </Button>
 
           <Button
             variant={showBBox ? 'cyber' : 'ghost'}
             size="sm"
             onClick={() => setShowBBox(!showBBox)}
-            className="justify-start px-2 h-8 w-full border-none shadow-none"
+            className="h-8 w-full justify-start border-none px-2 shadow-none"
           >
             <Icons.Shield size={14} />
-            <span className="text-[9px] font-mono uppercase tracking-widest ml-2">Hitbox_View</span>
+            <span className="ml-2 font-mono text-[9px] tracking-widest uppercase">Hitbox_View</span>
           </Button>
 
           <Button
             variant={showAxes ? 'cyber' : 'ghost'}
             size="sm"
             onClick={() => setShowAxes(!showAxes)}
-            className="justify-start px-2 h-8 w-full border-none shadow-none"
+            className="h-8 w-full justify-start border-none px-2 shadow-none"
           >
             <Icons.Zap size={14} />
-            <span className="text-[9px] font-mono uppercase tracking-widest ml-2">Origin_Axes</span>
+            <span className="ml-2 font-mono text-[9px] tracking-widest uppercase">Origin_Axes</span>
           </Button>
 
           <Button
             variant={isSlowMo ? 'cyber' : 'ghost'}
             size="sm"
             onClick={() => setIsSlowMo(!isSlowMo)}
-            className="justify-start px-2 h-8 w-full border-none shadow-none"
+            className="h-8 w-full justify-start border-none px-2 shadow-none"
           >
             <Icons.ClockCircle size={14} />
-            <span className="text-[9px] font-mono uppercase tracking-widest ml-2">Slow_Motion</span>
+            <span className="ml-2 font-mono text-[9px] tracking-widest uppercase">Slow_Motion</span>
           </Button>
 
           <Separator variant="cyber" thickness="thin" className="my-1 opacity-20" />
 
           {/* Intensity Slider */}
-          <div className="px-2 py-2 flex flex-col gap-2.5">
-            <div className="flex justify-between items-center px-0.5">
-              <span className="text-[8px] font-mono text-zinc-500 uppercase tracking-[0.15em]">
+          <div className="flex flex-col gap-2.5 px-2 py-2">
+            <div className="flex items-center justify-between px-0.5">
+              <span className="font-mono text-[8px] tracking-[0.15em] text-zinc-500 uppercase">
                 Luma_Intensity
               </span>
-              <span className="text-[8px] font-mono text-cyan-400">{intensity.toFixed(1)}x</span>
+              <span className="font-mono text-[8px] text-cyan-400">{intensity.toFixed(1)}x</span>
             </div>
             <Slider
               variant="cyber"
@@ -259,12 +259,12 @@ export function ObjectViewerControls() {
           <Separator variant="cyber" thickness="thin" className="my-1 opacity-20" />
 
           {/* Quick Actions */}
-          <div className="flex gap-1 mb-4">
+          <div className="mb-4 flex gap-1">
             <Button
               variant={isCapturing ? 'cyber' : 'ghost'}
               size="sm"
               onClick={takeScreenshot}
-              className="flex-1 h-8 text-zinc-400 hover:text-cyan-400 border-none group/snap"
+              className="group/snap h-8 flex-1 border-none text-zinc-400 hover:text-cyan-400"
               title="Save PNG Screenshot"
             >
               <Icons.Camera
@@ -277,7 +277,7 @@ export function ObjectViewerControls() {
               variant={isResetting ? 'cyber' : 'ghost'}
               size="sm"
               onClick={resetCamera}
-              className="flex-1 h-8 text-zinc-400 hover:text-cyan-400 border-none group/reset"
+              className="group/reset h-8 flex-1 border-none text-zinc-400 hover:text-cyan-400"
               title="Reset Camera"
             >
               <Icons.Refresh

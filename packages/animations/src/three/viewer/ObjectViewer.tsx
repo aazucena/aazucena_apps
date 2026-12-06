@@ -42,11 +42,11 @@ function ObjectViewInternal({ showGrid: _initialShowGrid }: { showGrid: boolean 
     <Section
       contentWidth="full"
       variant="default"
-      className="relative flex flex-col group h-full overflow-hidden"
+      className="group relative flex h-full flex-col overflow-hidden"
     >
       {/* Shutter Flash Effect */}
       <div
-        className={`absolute inset-0 z-50 bg-white pointer-events-none transition-opacity duration-300 ${isCapturing ? 'opacity-40' : 'opacity-0'}`}
+        className={`pointer-events-none absolute inset-0 z-50 bg-white transition-opacity duration-300 ${isCapturing ? 'opacity-40' : 'opacity-0'}`}
       />
 
       {/* Layer 1: HUD & Metadata */}
@@ -65,7 +65,7 @@ function ObjectViewInternal({ showGrid: _initialShowGrid }: { showGrid: boolean 
 
         {showGrid && <gridHelper args={[20, 20, 0x444444, 0x222222]} />}
 
-        {showStats && <Stats className="!left-auto !right-0 !top-auto !bottom-0" />}
+        {showStats && <Stats className="!top-auto !right-0 !bottom-0 !left-auto" />}
 
         <OrbitControls
           ref={controlsRef}
@@ -95,7 +95,7 @@ export function ObjectViewer(props: ObjectViewerProps): JSX.Element {
         initialShowGrid={props.showGrid}
         initialAutoRotate={props.autoRotate}
       >
-        <div className={`w-full h-full ${props.className || 'bg-zinc-100 dark:bg-zinc-950'}`}>
+        <div className={`h-full w-full ${props.className || 'bg-zinc-100 dark:bg-zinc-950'}`}>
           <ObjectViewInternal showGrid={props.showGrid ?? true} />
         </div>
       </ObjectViewerProvider>

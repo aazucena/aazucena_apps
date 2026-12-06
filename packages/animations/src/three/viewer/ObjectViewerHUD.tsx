@@ -17,9 +17,9 @@ export function ObjectViewerHUD() {
   return (
     <>
       {/* Top Left: Metadata */}
-      <div className="absolute top-6 left-6 z-10 pointer-events-none">
+      <div className="pointer-events-none absolute top-6 left-6 z-10">
         <div className="flex flex-col gap-3">
-          <h2 className="text-left text-zinc-900 dark:text-zinc-100 font-bold text-3xl uppercase tracking-tighter drop-shadow-lg">
+          <h2 className="text-left text-3xl font-bold tracking-tighter text-zinc-900 uppercase drop-shadow-lg dark:text-zinc-100">
             {objectKey.replace(/-/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase())}
           </h2>
           <div className="flex gap-2">
@@ -34,8 +34,8 @@ export function ObjectViewerHUD() {
       </div>
 
       {/* Bottom Left: Interaction Status */}
-      <div className="absolute bottom-6 left-6 z-10 pointer-events-none">
-        <Status variant="cyber" className="bg-transparent border-none p-0 gap-3">
+      <div className="pointer-events-none absolute bottom-6 left-6 z-10">
+        <Status variant="cyber" className="gap-3 border-none bg-transparent p-0">
           <div className="flex items-center gap-2">
             <StatusDot
               state={actionStatus ? 'loading' : autoRotate ? 'intel' : 'neutral'}
@@ -43,12 +43,12 @@ export function ObjectViewerHUD() {
               animated={!!actionStatus || autoRotate}
               pulse={!!actionStatus || autoRotate}
             />
-            <span className="text-zinc-500 text-[10px] font-mono uppercase tracking-widest">
+            <span className="font-mono text-[10px] tracking-widest text-zinc-500 uppercase">
               System_Status: {actionStatus || (autoRotate ? 'Orbiting' : 'Manual_Inspect')}
               {isSlowMo && ' • SLOW_MO_ACTIVE'}
             </span>
           </div>
-          <p className="text-zinc-400 dark:text-zinc-600 text-[9px] font-mono uppercase tracking-widest ml-4 opacity-60">
+          <p className="ml-4 font-mono text-[9px] tracking-widest text-zinc-400 uppercase opacity-60 dark:text-zinc-600">
             [Scroll]: Zoom • [Drag]: Rotate • [R-Click]: Pan
           </p>
         </Status>
