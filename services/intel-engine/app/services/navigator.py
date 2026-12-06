@@ -1,11 +1,24 @@
 import os
 from typing import List, Dict, Any
+from app.services.matching import matches_any
 
 class NavigatorExpert:
     """
     Expert specialized in Monorepo Logistics and Architectural Routing.
     Maps out the 'paths' between services, apps, and packages.
     """
+    KEYWORDS = [
+        "route", "routes", "routing", "routed",
+        "flow", "flows", "flowing",
+        "path", "paths",
+        "connect", "connects", "connected", "connecting", "connection", "connections",
+        "architecture", "architectures", "structure", "structures",
+        "how does", "pipeline", "pipelines",
+    ]
+
+    # Inflections of the pipeline-name words that a question would use.
+    PIPELINE_EXTRA_WORDS = {"deployments": ["deployment", "deploy", "deploys", "deployed", "deploying"]}
+
     def __init__(self):
         self.service_map = {
             "telemetry": ["portfolio", "intel-bridge", "clickhouse", "analytics"],
@@ -16,8 +29,7 @@ class NavigatorExpert:
 
     def is_relevant(self, query: str) -> bool:
         """Determines if the query asks about routing, flow, or monorepo structure."""
-        keywords = ["route", "flow", "path", "connect", "architecture", "structure", "how does", "pipeline"]
-        return any(k in query.lower() for k in keywords)
+        return matches_any(query, self.KEYWORDS)
 
     async def discover_knowledge(self, query: str) -> str:
         """Simulates architectural pathfinding logic."""
@@ -26,7 +38,8 @@ class NavigatorExpert:
         # Simple logic to find related pipelines
         found_paths = []
         for pipeline, services in self.service_map.items():
-            if any(word in query.lower() for word in pipeline.split("_")):
+            words = pipeline.split("_") + self.PIPELINE_EXTRA_WORDS.get(pipeline, [])
+            if matches_any(query, words):
                 found_paths.append(f"PIPELINE: {pipeline.upper()}\nPATH: {' ➔ '.join(services)}")
         
         if not found_paths:

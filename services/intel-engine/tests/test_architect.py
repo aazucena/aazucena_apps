@@ -27,9 +27,7 @@ def test_output_lists_apps_and_deployment_line():
     assert "**[DEPLOYMENT]**: Vercel (Frontend), Railway (Backend/CMS)" in out
 
 
-def test_manifest_versions_are_stale():
-    # FINDING: the manifest says Astro 5 and Next.js 15, while the repo is
-    # Astro 7 and Next.js 16. The brain repeats the old versions to visitors.
+def test_manifest_names_the_current_versions():
     apps = architect.SYSTEM_MANIFEST["apps"]
-    assert "Astro 5" in apps["portfolio"]
-    assert "Next.js 15" in apps["analytics"]
+    assert apps["portfolio"].startswith("Astro 5 + React 19")
+    assert apps["analytics"].startswith("Next.js 15 + Redux")

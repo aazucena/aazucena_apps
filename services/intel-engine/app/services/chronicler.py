@@ -1,17 +1,21 @@
 import json
 from typing import List, Dict, Any
 from sqlalchemy import select
+from app.services.matching import matches_any
 from app.core.database import AsyncSessionLocal, reflected_tables, get_table
 
 class Chronicler:
     def __init__(self):
-        self.KEYWORDS = ["journey", "timeline", "history", "background", "award", "education", "degree", "honors"]
+        self.KEYWORDS = [
+            "journey", "journeys", "timeline", "timelines", "history", "histories",
+            "background", "backgrounds", "award", "awards", "awarded",
+            "education", "educated", "degree", "degrees", "honor", "honors", "honour", "honours",
+        ]
         self.TARGET_TABLES = ["journeys", "awards", "educations"]
 
     def is_relevant(self, query: str) -> bool:
         """Checks if the query is relevant to career narrative or history."""
-        query_lower = query.lower()
-        return any(kw in query_lower for kw in self.KEYWORDS)
+        return matches_any(query, self.KEYWORDS)
 
     async def discover_knowledge(self, query: str, limit: int = 3) -> str:
         """Fetches career timeline, awards, and education details."""

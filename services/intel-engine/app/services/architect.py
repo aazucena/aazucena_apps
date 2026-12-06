@@ -1,10 +1,16 @@
 import os
 import json
 from typing import List, Dict, Any
+from app.services.matching import matches_any
 
 class Architect:
     def __init__(self):
-        self.KEYWORDS = ["architecture", "stack", "monorepo", "structure", "folder", "deployment", "tech", "turborepo", "pnpm"]
+        self.KEYWORDS = [
+            "architecture", "architectures", "stack", "stacks", "monorepo", "monorepos",
+            "structure", "structures", "folder", "folders",
+            "deployment", "deployments", "deploy", "deploys", "deployed", "deploying",
+            "tech", "technology", "technologies", "technical", "turborepo", "pnpm",
+        ]
         
         # High-level structural knowledge (Static for performance, can be expanded to file-read)
         self.SYSTEM_MANIFEST = {
@@ -22,8 +28,7 @@ class Architect:
 
     def is_relevant(self, query: str) -> bool:
         """Checks if the query is relevant to technical architecture."""
-        query_lower = query.lower()
-        return any(kw in query_lower for kw in self.KEYWORDS)
+        return matches_any(query, self.KEYWORDS)
 
     async def discover_knowledge(self, query: str) -> str:
         """Returns a formatted string of the system's technical architecture."""

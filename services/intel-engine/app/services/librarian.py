@@ -1,3 +1,4 @@
+from app.services.matching import matches_any
 from app.services.retriever import retriever
 
 
@@ -5,22 +6,21 @@ class Librarian:
     def __init__(self):
         # Keywords that make a query worth sending to the public CMS index.
         self.ENTITY_KEYWORDS = (
-            "project",
-            "skill",
-            "experience",
-            "award",
-            "education",
-            "portfolio",
-            "blog",
-            "post",
-            "testimonial",
-            "prompt",
+            "project", "projects",
+            "skill", "skills",
+            "experience", "experiences", "experienced",
+            "award", "awards", "awarded",
+            "education", "educated",
+            "portfolio", "portfolios",
+            "blog", "blogs",
+            "post", "posts", "posted",
+            "testimonial", "testimonials",
+            "prompt", "prompts", "prompting",
         )
 
     def is_relevant(self, query: str) -> bool:
         """Checks if any entity keywords exist in the query."""
-        query_lower = query.lower()
-        return any(keyword in query_lower for keyword in self.ENTITY_KEYWORDS)
+        return matches_any(query, self.ENTITY_KEYWORDS)
 
     async def discover_knowledge(self, query: str, limit: int = 3) -> str:
         """Searches the public indexed CMS content and returns one section per hit.

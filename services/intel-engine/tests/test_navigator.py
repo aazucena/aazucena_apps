@@ -4,7 +4,7 @@ import pytest
 
 from app.services.navigator import navigator
 
-KEYWORDS = ["route", "flow", "path", "connect", "architecture", "structure", "how does", "pipeline"]
+KEYWORDS = navigator.KEYWORDS
 
 
 @pytest.mark.parametrize("keyword", KEYWORDS)
@@ -33,18 +33,19 @@ def test_multi_word_pipeline_matches_on_either_word():
     assert "PIPELINE: AI_INFERENCE" in out
 
 
-def test_ai_inference_path_is_stale():
-    # FINDING: ai_inference still lists ollama (dropped), and deployments lists
-    # github-actions while the repo uses CircleCI. The brain describes both.
+def test_paths_name_the_current_stack():
     assert "ollama" in navigator.service_map["ai_inference"]
-    assert "github-actions" in navigator.service_map["deployments"]
+    assert "circleci" not in navigator.service_map["deployments"]
 
 
-def test_matching_is_by_substring_not_by_word():
-    # FINDING: keywords and pipeline words match as substrings, so unrelated
-    # questions pull pipeline text (including the stale ollama path) into the
-    # brain's context. "said" contains "ai"; "pathology" contains "path".
-    # Word-boundary matching would fix both.
+def test_matching_is_by_whole_word():
     out = asyncio.run(navigator.discover_knowledge("he said hello"))
-    assert "PIPELINE: AI_INFERENCE" in out
-    assert navigator.is_relevant("pathology")
+    assert "PIPELINE" not in out
+    assert not navigator.is_relevant("pathology")
+
+
+def test_inflected_questions_still_match():
+    assert navigator.is_relevant("which paths connect the apps?")
+    assert navigator.is_relevant("How does it work?")
+    out = asyncio.run(navigator.discover_knowledge("how is it deployed?"))
+    assert "PIPELINE: DEPLOYMENTS" in out

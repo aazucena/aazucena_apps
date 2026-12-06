@@ -1,15 +1,20 @@
 import json
 from typing import List, Dict, Any
 from app.core.clickhouse import ch_core
+from app.services.matching import matches_any
 
 class Sage:
     def __init__(self):
-        self.ENTITY_KEYWORDS = ["traffic", "visitor", "popular", "performance", "health", "latency", "uptime"]
+        self.TRAFFIC_KEYWORDS = ["traffic", "visitor", "visitors", "popular", "popularity"]
+        self.HEALTH_KEYWORDS = [
+            "performance", "perform", "performs", "performing", "performed",
+            "health", "healthy", "latency", "latencies", "uptime",
+        ]
+        self.ENTITY_KEYWORDS = self.TRAFFIC_KEYWORDS + self.HEALTH_KEYWORDS
 
     def is_relevant(self, query: str) -> bool:
         """Checks if the query is relevant to telemetry or traffic."""
-        query_lower = query.lower()
-        return any(kw in query_lower for kw in self.ENTITY_KEYWORDS)
+        return matches_any(query, self.ENTITY_KEYWORDS)
 
     async def get_traffic_summary(self) -> str:
         """Fetches a summary of traffic from first-party telemetry (visits and page views)."""
@@ -61,11 +66,10 @@ class Sage:
         """Combined insights based on query context."""
         insights = "\n---\n[KNOWLEDGE_SOURCE]: Telemetry Sage (Real-time Analytics)\n"
         
-        query_lower = query.lower()
-        if any(kw in query_lower for kw in ["traffic", "visitor", "popular"]):
+        if matches_any(query, self.TRAFFIC_KEYWORDS):
             insights += await self.get_traffic_summary() + "\n"
             
-        if any(kw in query_lower for kw in ["performance", "health", "latency", "uptime"]):
+        if matches_any(query, self.HEALTH_KEYWORDS):
             insights += await self.get_health_summary() + "\n"
             
         insights += "---\n"
