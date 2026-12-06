@@ -100,6 +100,22 @@ Phase 5 testing plus the work that piled up during a ~5 month break: analytics U
     - **Cost:** compare Modal's pricing ([modal.com/pricing](https://modal.com/pricing)) against the current Railway bill for real Rin traffic before switching.
   - **Steps once approved:** a throwaway spike (deploy the engine as a Modal `asgi_app`, measure cold start, call it once through a private provider), then a design doc, then the move, with Railway kept running until the Modal endpoint passes the same checks.
 
+- [ ] **Rin explains how Rin works (owner, 2026-12-06; after Phase 5, alongside the `.riv` work).** The repo is public so that the work can be shown and explained by the agent itself, as a way to learn how the system works rather than to "solve" for the visitor. Rin knows the portfolio well but not itself: since the auditor was removed (2026-12-06, commit `1828ba8e`), it can't answer "how are you built?". Give Rin a curated description of itself, written by the owner, from public sources only.
+  - **What Rin should be able to explain:**
+    - what it's made of: the five experts (librarian, sage, architect, chronicler, navigator), how a question is routed to them (whole-word keyword matching, `app/services/matching.py`), and how retrieval and visibility work (only `public` rows, current embedding model only);
+    - its design decisions and their reasons, including the ones that removed things: the auditor (it read the live container's file tree), fiscal (it read real AI spend) and sage's health block (per-service detail beyond the public `/status` page);
+    - where each part lives in the public repo, with GitHub links, so a visitor can read the code behind the answer.
+  - **How it reaches Rin:** as entries in the portfolio's `GET /api/knowledge-export.json`, the one place that decides what a visitor can see. No new live access to any server, and nothing operational: no spend, no live health, no raw errors, no secrets.
+  - **Tone:** teaching, in Rin's voice (first person, no pronouns, per [rin.md](./features/rin.md)). Rin says why something is built the way it is, and points to where to look. It doesn't claim more self-knowledge than the text gives it.
+  - **What the design must settle:**
+    - **Where the text lives:** a committed markdown file in the repo (reviewed with the code it describes, so it can't drift silently) or a Strapi content type (editable without a deploy). A repo file can get a guard test that fails when an expert is added or removed without the text changing, the same way `test_brain_visibility.py` pins the registry.
+    - **Source type:** `buildKnowledgeEntries` (`apps/portfolio/src/lib/utils/knowledge-export.ts`) accepts `project`, `post`, `service`, `experience` and `about` today. Add a new one (for example `system`) and check what intel-engine's sync and retriever do with an unknown type.
+    - **How it relates to the lore:** [rin.md](./features/rin.md) is Rin's backstory, the "easter egg layer". The system description is the factual layer. Decide how Rin moves between them when a visitor asks "what are you?".
+    - **Tests:**
+      - the export includes the entries;
+      - they're `public`;
+      - a golden retrieval question ("how does Rin choose what to look up?") ranks them in the top results. This fits P3's offline retrieval checks.
+
 _To be filled in from the feature list._
 
 ## Maintenance
