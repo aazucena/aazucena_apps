@@ -18,9 +18,12 @@ describe('prettier config', () => {
       trailingComma: 'all',
       semi: true,
     });
-    // FINDING: prettier-plugin-tailwindcss is installed but not configured, so the repo
-    // config loads no plugins and does not sort Tailwind classes.
-    expect(config?.plugins ?? []).toEqual([]);
+    // The Tailwind plugin is loaded (as an absolute path) and points at the ui stylesheet.
+    expect(config?.plugins).toHaveLength(1);
+    expect(String(config?.plugins?.[0])).toContain('prettier-plugin-tailwindcss');
+    expect(String(config?.tailwindStylesheet)).toBe(
+      join(repoRoot, 'packages/ui/src/styles/globals.css'),
+    );
   });
 
   it('formatting the fixture gives the committed output', async () => {
@@ -29,5 +32,13 @@ describe('prettier config', () => {
     const expected = readFileSync(join(fixtureDir, 'expected.tsx'), 'utf8');
     expect(input).not.toBe(expected);
     expect(await format(input, { ...config, filepath: inputPath })).toBe(expected);
+  });
+
+  it('sorts Tailwind classes, Avra utilities included', async () => {
+    const config = await resolveConfig(inputPath, { config: join(repoRoot, '.prettierrc.mjs') });
+    const out = await format(readFileSync(inputPath, 'utf8'), { ...config, filepath: inputPath });
+    expect(out).toContain(
+      'className="flex items-center rounded-card border border-rule bg-panel p-4 text-sm"',
+    );
   });
 });
