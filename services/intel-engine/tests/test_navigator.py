@@ -34,8 +34,9 @@ def test_multi_word_pipeline_matches_on_either_word():
 
 
 def test_paths_name_the_current_stack():
-    assert "ollama" in navigator.service_map["ai_inference"]
-    assert "circleci" not in navigator.service_map["deployments"]
+    assert "ollama" not in navigator.service_map["ai_inference"]
+    assert "github-actions" not in navigator.service_map["deployments"]
+    assert "circleci" in navigator.service_map["deployments"]
 
 
 def test_matching_is_by_whole_word():

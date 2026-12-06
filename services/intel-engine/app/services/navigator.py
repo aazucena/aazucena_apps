@@ -23,8 +23,8 @@ class NavigatorExpert:
         self.service_map = {
             "telemetry": ["portfolio", "intel-bridge", "clickhouse", "analytics"],
             "cms_data": ["strapi", "postgres", "cloudinary", "portfolio"],
-            "ai_inference": ["analytics", "intel-engine", "ollama", "langsmith"],
-            "deployments": ["vercel", "railway", "github-actions"]
+            "ai_inference": ["analytics", "intel-engine", "langsmith"],
+            "deployments": ["vercel", "railway", "circleci"]
         }
 
     def is_relevant(self, query: str) -> bool:

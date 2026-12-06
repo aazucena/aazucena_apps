@@ -29,5 +29,5 @@ def test_output_lists_apps_and_deployment_line():
 
 def test_manifest_names_the_current_versions():
     apps = architect.SYSTEM_MANIFEST["apps"]
-    assert apps["portfolio"].startswith("Astro 5 + React 19")
-    assert apps["analytics"].startswith("Next.js 15 + Redux")
+    assert apps["portfolio"].startswith("Astro 7 + React 19")
+    assert apps["analytics"].startswith("Next.js 16 + Redux")

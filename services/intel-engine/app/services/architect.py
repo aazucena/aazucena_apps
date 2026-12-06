@@ -16,8 +16,8 @@ class Architect:
         self.SYSTEM_MANIFEST = {
             "monorepo_type": "pnpm + Turborepo",
             "apps": {
-                "portfolio": "Astro 5 + React 19 (Main Frontend)",
-                "analytics": "Next.js 15 + Redux (Engineering Intelligence Terminal)",
+                "portfolio": "Astro 7 + React 19 (Main Frontend)",
+                "analytics": "Next.js 16 + Redux (Engineering Intelligence Terminal)",
                 "cms": "Strapi v5 (Content Management & PostgreSQL)"
             },
             "intelligence_core": "FastAPI + LangChain + LangGraph + pgVector",
