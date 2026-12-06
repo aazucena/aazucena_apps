@@ -55,7 +55,7 @@ function QuestionSelect({
             }
             value={field.state.value || ''}
             onChange={(e) => field.handleChange(e.target.value)}
-            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
             <option value="">Select a question…</option>
             {PRESET_QUESTIONS.map((q) => (

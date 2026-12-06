@@ -94,7 +94,7 @@ export function EscalationForm({
                     type="button"
                     onClick={() => field.handleChange(value)}
                     className={cn(
-                      'rounded-md border px-3 py-1.5 text-xs font-medium transition-all text-left',
+                      'rounded-md border px-3 py-1.5 text-left text-xs font-medium transition-all',
                       field.state.value === value
                         ? `border-primary bg-primary/10 ${color}`
                         : 'border-border hover:border-primary/50',
@@ -119,7 +119,7 @@ export function EscalationForm({
                       type="button"
                       onClick={() => field.handleChange(value as 'medium' | 'high' | 'critical')}
                       className={cn(
-                        'rounded-md border px-3 py-1.5 text-xs font-medium transition-all text-left',
+                        'rounded-md border px-3 py-1.5 text-left text-xs font-medium transition-all',
                         field.state.value === value
                           ? `border-primary bg-primary/10 ${color}`
                           : 'border-border hover:border-primary/50',

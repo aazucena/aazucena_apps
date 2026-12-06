@@ -58,7 +58,7 @@ export function SurveyForm({
             {(field) => (
               <textarea
                 className={cn(
-                  'w-full rounded-xl border border-border bg-background p-3 text-sm resize-none min-h-[100px] focus:outline-none focus:ring-2 focus:ring-primary/30',
+                  'min-h-[100px] w-full resize-none rounded-xl border border-border bg-background p-3 text-sm focus:ring-2 focus:ring-primary/30 focus:outline-none',
                 )}
                 placeholder="Your answer…"
                 value={(field.state.value as string) ?? ''}

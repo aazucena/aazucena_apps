@@ -75,7 +75,7 @@ export function DataExportRequestForm({
         <p className="text-sm font-medium">Export Format</p>
         <form.Field name="format">
           {(field) => (
-            <div className="flex gap-2 flex-wrap">
+            <div className="flex flex-wrap gap-2">
               {FORMAT_OPTIONS.map(({ value, label }) => (
                 <button
                   key={value}

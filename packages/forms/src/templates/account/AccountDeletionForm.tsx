@@ -145,7 +145,7 @@ export function AccountDeletionForm({
                     aria-describedby={
                       field.state.meta.errors?.length > 0 ? `${field.name}-error` : undefined
                     }
-                    className="w-full resize-none rounded-md border border-border bg-background p-3 text-sm focus:outline-none focus:ring-2 focus:ring-destructive/30"
+                    className="w-full resize-none rounded-md border border-border bg-background p-3 text-sm focus:ring-2 focus:ring-destructive/30 focus:outline-none"
                     rows={3}
                     placeholder="Describe your reason…"
                     value={(field.state.value as string) || ''}

@@ -61,7 +61,7 @@ export function FormList<TData, TName extends string>({
         return (
           <div className={cn('space-y-4', className)}>
             <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground/70">
+              <h4 className="text-sm font-bold tracking-wider text-muted-foreground/70 uppercase">
                 {label} ({values.length})
               </h4>
               <Button
@@ -100,7 +100,7 @@ export function FormList<TData, TName extends string>({
 
               {values.length === 0 && (
                 <div className="flex h-24 flex-col items-center justify-center rounded-xl border border-dashed border-muted-foreground/20">
-                  <p className="text-xs italic text-muted-foreground">
+                  <p className="text-xs text-muted-foreground italic">
                     No items added to {label.toLowerCase()}
                   </p>
                 </div>

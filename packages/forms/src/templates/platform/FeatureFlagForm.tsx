@@ -137,7 +137,7 @@ export function FeatureFlagForm({
         <form.Subscribe selector={(state: any) => state.values.rolloutPercentage}>
           {(pct) => (
             <p className="text-sm font-medium">
-              Rollout Percentage — <span className="text-primary font-bold">{pct ?? 0}%</span>
+              Rollout Percentage — <span className="font-bold text-primary">{pct ?? 0}%</span>
             </p>
           )}
         </form.Subscribe>

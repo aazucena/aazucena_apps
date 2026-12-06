@@ -57,17 +57,17 @@ export function FormErrorSummary({
                 className,
               )}
             >
-              <div className="flex items-center gap-2 mb-3 text-destructive">
+              <div className="mb-3 flex items-center gap-2 text-destructive">
                 <Shield size={18} className="shrink-0" />
-                <h4 className="text-xs font-black uppercase tracking-tighter leading-none">
+                <h4 className="text-xs leading-none font-black tracking-tighter uppercase">
                   {title} ({errors.length})
                 </h4>
               </div>
 
-              <ul className="space-y-1.5 pl-6 list-disc">
+              <ul className="list-disc space-y-1.5 pl-6">
                 {errors.map((err: any) => (
-                  <li key={err.field} className="text-xs text-destructive/80 font-medium">
-                    <span className="font-mono uppercase text-muted-foreground mr-1">
+                  <li key={err.field} className="text-xs font-medium text-destructive/80">
+                    <span className="mr-1 font-mono text-muted-foreground uppercase">
                       {err.field.replace(/\[\d+\]/g, '')}:
                     </span>
                     {String(err.message)}

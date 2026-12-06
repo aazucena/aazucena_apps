@@ -80,7 +80,7 @@ export function IssueReportForm({
             <p className="text-sm font-medium">Issue Type</p>
             <form.Field name="issueType">
               {(field) => (
-                <div className="flex gap-2 flex-wrap">
+                <div className="flex flex-wrap gap-2">
                   {ISSUE_TYPE_OPTIONS.map(({ value, label }) => (
                     <button
                       key={value}

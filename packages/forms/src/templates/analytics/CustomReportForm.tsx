@@ -93,7 +93,7 @@ export function CustomReportForm({
                       field.handleChange(sel ? cur.filter((x) => x !== m) : [...cur, m]);
                     }}
                     className={cn(
-                      'rounded-full border px-3 py-1 text-xs font-mono font-medium transition-all',
+                      'rounded-full border px-3 py-1 font-mono text-xs font-medium transition-all',
                       sel
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-background hover:border-primary/50',

@@ -98,7 +98,7 @@ export function TutorialRequestForm({
                     type="button"
                     onClick={() => field.handleChange(s)}
                     className={cn(
-                      'rounded-md border px-3 py-1.5 text-xs font-medium capitalize transition-all text-left',
+                      'rounded-md border px-3 py-1.5 text-left text-xs font-medium capitalize transition-all',
                       field.state.value === s
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-background hover:border-primary/50',
@@ -122,7 +122,7 @@ export function TutorialRequestForm({
                     type="button"
                     onClick={() => field.handleChange(u)}
                     className={cn(
-                      'rounded-md border px-3 py-1.5 text-xs font-medium capitalize transition-all text-left',
+                      'rounded-md border px-3 py-1.5 text-left text-xs font-medium capitalize transition-all',
                       field.state.value === u
                         ? 'border-primary bg-primary text-primary-foreground'
                         : 'border-border bg-background hover:border-primary/50',

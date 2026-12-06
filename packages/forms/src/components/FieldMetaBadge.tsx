@@ -38,7 +38,7 @@ export function FieldMetaBadge({ name, className }: FieldMetaBadgeProps) {
             initial={{ opacity: 0, scale: 0.5 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.5 }}
-            className="h-1.5 w-1.5 rounded-full bg-cyan-500 animate-pulse shadow-[0_0_5px_rgba(6,182,212,0.5)]"
+            className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-500 shadow-[0_0_5px_rgba(6,182,212,0.5)]"
             title="Validating..."
           />
         ) : isModified ? (

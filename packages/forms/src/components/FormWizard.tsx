@@ -51,12 +51,12 @@ export function FormWizard({
   return (
     <div className={cn('space-y-8', className)}>
       {/* Progress Indicator */}
-      <div className="flex justify-between items-center mb-12">
+      <div className="mb-12 flex items-center justify-between">
         {steps.map((step, idx) => (
-          <div key={step.id} className="flex flex-col items-center flex-1 relative">
+          <div key={step.id} className="relative flex flex-1 flex-col items-center">
             <div
               className={cn(
-                'w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-500 z-10',
+                'z-10 flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all duration-500',
                 idx <= currentStepIndex
                   ? 'bg-primary text-primary-foreground'
                   : 'bg-muted text-muted-foreground',
@@ -64,14 +64,14 @@ export function FormWizard({
             >
               {idx + 1}
             </div>
-            <span className="text-[10px] uppercase tracking-widest mt-2 font-medium hidden md:block">
+            <span className="mt-2 hidden text-[10px] font-medium tracking-widest uppercase md:block">
               {step.title}
             </span>
             {/* Line connector */}
             {idx < steps.length - 1 && (
               <div
                 className={cn(
-                  'absolute top-4 left-1/2 w-full h-[2px] -z-0 transition-all duration-500',
+                  'absolute top-4 left-1/2 -z-0 h-[2px] w-full transition-all duration-500',
                   idx < currentStepIndex ? 'bg-primary' : 'bg-muted',
                 )}
               />
@@ -94,13 +94,13 @@ export function FormWizard({
 
             {/* Injected AI Challenge before last step if enabled */}
             {showChallenge && isLastStep && !isChallengeDone && activeChallenge && (
-              <div className="mt-8 p-6 rounded-2xl bg-accent/50 border border-primary/20 animate-pulse-subtle">
-                <h4 className="text-xs font-black uppercase tracking-widest text-primary mb-2">
+              <div className="animate-pulse-subtle mt-8 rounded-2xl border border-primary/20 bg-accent/50 p-6">
+                <h4 className="mb-2 text-xs font-black tracking-widest text-primary uppercase">
                   Security Verification: {activeChallenge.label}
                 </h4>
-                <p className="text-sm text-muted-foreground mb-4">{activeChallenge.hint}</p>
+                <p className="mb-4 text-sm text-muted-foreground">{activeChallenge.hint}</p>
                 <div className="flex items-center gap-2 text-[10px] font-bold text-warning dark:text-warning">
-                  <span className="w-2 h-2 rounded-full bg-warning animate-ping" />
+                  <span className="h-2 w-2 animate-ping rounded-full bg-warning" />
                   Interaction Required to Unlock Submission
                 </div>
               </div>
@@ -110,7 +110,7 @@ export function FormWizard({
       </div>
 
       {/* Navigation Actions */}
-      <div className="flex items-center justify-between pt-8 border-t border-border">
+      <div className="flex items-center justify-between border-t border-border pt-8">
         <Button
           variant="outline"
           onClick={handleBack}

@@ -29,7 +29,7 @@ export function FormGate({ canEdit, children }: FormGateProps) {
   // Our createControlledField factory will be updated to consume this.
   return (
     <FormGateContext.Provider value={!canEdit}>
-      <fieldset disabled={!canEdit} className="border-none p-0 m-0 contents">
+      <fieldset disabled={!canEdit} className="m-0 contents border-none p-0">
         {children}
       </fieldset>
     </FormGateContext.Provider>

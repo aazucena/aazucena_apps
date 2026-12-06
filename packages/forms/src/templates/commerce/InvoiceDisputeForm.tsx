@@ -83,7 +83,7 @@ export function InvoiceDisputeForm({
                   type="button"
                   onClick={() => field.handleChange(value)}
                   className={cn(
-                    'rounded-md border px-3 py-2 text-xs font-medium text-left transition-all',
+                    'rounded-md border px-3 py-2 text-left text-xs font-medium transition-all',
                     field.state.value === value
                       ? 'border-primary bg-primary/10 text-primary'
                       : 'border-border hover:border-primary/50',

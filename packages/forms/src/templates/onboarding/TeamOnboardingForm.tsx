@@ -78,7 +78,7 @@ export function TeamOnboardingForm({
                       type="button"
                       onClick={() => field.handleChange(value)}
                       className={cn(
-                        'w-full flex items-center gap-3 rounded-lg border px-4 py-3 text-left transition-all',
+                        'flex w-full items-center gap-3 rounded-lg border px-4 py-3 text-left transition-all',
                         field.state.value === value
                           ? 'border-primary bg-primary/10'
                           : 'border-border hover:border-primary/50',

@@ -70,8 +70,8 @@ export function TermsUpdateForm({
     >
       <FormErrorSummary />
 
-      <div className="rounded-lg border bg-muted/40 p-4 space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
+      <div className="space-y-2 rounded-lg border bg-muted/40 p-4">
+        <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
           What&apos;s Changed
         </p>
         <ul className="space-y-1.5">
@@ -112,7 +112,7 @@ export function TermsUpdateForm({
                         field.handleChange(next);
                       }}
                       className={cn(
-                        'w-full flex items-center gap-3 rounded-md border px-3 py-2 text-left text-xs transition-all',
+                        'flex w-full items-center gap-3 rounded-md border px-3 py-2 text-left text-xs transition-all',
                         isSelected
                           ? 'border-primary/50 bg-primary/5'
                           : 'border-border hover:border-primary/30',
@@ -120,12 +120,12 @@ export function TermsUpdateForm({
                     >
                       <div
                         className={cn(
-                          'h-4 w-4 rounded border-2 flex items-center justify-center transition-all',
+                          'flex h-4 w-4 items-center justify-center rounded border-2 transition-all',
                           isSelected ? 'border-primary bg-primary' : 'border-muted-foreground',
                         )}
                       >
                         {isSelected && (
-                          <span className="text-primary-foreground text-[10px]">✓</span>
+                          <span className="text-[10px] text-primary-foreground">✓</span>
                         )}
                       </div>
                       {label}

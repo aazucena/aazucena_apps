@@ -89,7 +89,7 @@ export function PrRequestForm({
         validators={{ onChange: prRequestSchema.shape.description }}
       />
       <div className="space-y-2 rounded-xl border border-border p-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+        <p className="text-xs font-bold tracking-widest text-muted-foreground uppercase">
           Checklist
         </p>
         <ControlledCheckbox name="hasTests" label="Tests included" />

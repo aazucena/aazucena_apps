@@ -79,7 +79,7 @@ export function DataDeletionRequestForm({
                   type="button"
                   onClick={() => field.handleChange(value)}
                   className={cn(
-                    'flex-1 flex flex-col items-start rounded-lg border px-4 py-3 text-left transition-all',
+                    'flex flex-1 flex-col items-start rounded-lg border px-4 py-3 text-left transition-all',
                     field.state.value === value
                       ? 'border-primary bg-primary/10'
                       : 'border-border hover:border-primary/50',

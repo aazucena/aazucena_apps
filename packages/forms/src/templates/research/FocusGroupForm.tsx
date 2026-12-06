@@ -89,7 +89,7 @@ export function FocusGroupForm({
                   type="button"
                   onClick={() => field.handleChange(slot)}
                   className={cn(
-                    'rounded-lg border px-3 py-2.5 text-sm font-medium transition-all text-left',
+                    'rounded-lg border px-3 py-2.5 text-left text-sm font-medium transition-all',
                     field.state.value === slot
                       ? 'border-primary bg-primary/10 text-primary'
                       : 'border-border bg-background hover:border-primary/40',

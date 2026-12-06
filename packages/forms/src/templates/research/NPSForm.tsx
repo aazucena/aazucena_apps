@@ -75,7 +75,7 @@ export function NPSForm({
       <div className="space-y-2">
         <p className="text-sm font-medium">
           How likely are you to recommend us?{' '}
-          <span className="text-muted-foreground font-normal">
+          <span className="font-normal text-muted-foreground">
             (0 = Not at all, 10 = Extremely likely)
           </span>
         </p>
@@ -101,7 +101,7 @@ export function NPSForm({
             </div>
           )}
         </form.Field>
-        <div className="flex justify-between text-[10px] text-muted-foreground px-0.5">
+        <div className="flex justify-between px-0.5 text-[10px] text-muted-foreground">
           <span>Detractor</span>
           <span>Passive</span>
           <span>Promoter</span>

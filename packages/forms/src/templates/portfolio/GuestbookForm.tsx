@@ -92,7 +92,7 @@ export function GuestbookForm({
                   className={cn(
                     'rounded-lg border px-3 py-2 text-lg transition-all',
                     field.state.value === emoji
-                      ? 'border-primary bg-primary/10 scale-110'
+                      ? 'scale-110 border-primary bg-primary/10'
                       : 'border-border hover:border-primary/50',
                   )}
                 >

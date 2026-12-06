@@ -91,7 +91,7 @@ export function OTPVerificationForm({
               autoComplete="one-time-code"
               placeholder="000000"
               maxLength={6}
-              className="w-full rounded-md border border-input bg-background px-4 py-3 text-center text-2xl font-mono tracking-[0.5em] ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full rounded-md border border-input bg-background px-4 py-3 text-center font-mono text-2xl tracking-[0.5em] ring-offset-background focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
             />
             {field.state.meta.errors?.length > 0 && (
               <p id={`${field.name}-error`} role="alert" className="text-xs text-destructive">
