@@ -48,7 +48,7 @@ Gaps:
 
 ## CI layout
 
-CircleCI (`.circleci/config.yml`). Today `quality_gate` runs on main only. It runs `test_packages` (icons, cms, api), Storybook tests, and the two Python suites. `test_portfolio` and `test_analytics` are placeholders. The design-system guard tests, utils, hooks, config, forms, websocket and analytics unit tests do not run in CI, so most guard tests only run locally.
+CircleCI (`.circleci/config.yml`). Today `test_unit` (`pnpm turbo test --filter='!@aazucena/storybook'`, then `pnpm turbo lint`) runs on every push to a non-main, non-Renovate branch through the `unit_tests` workflow, and on main inside `quality_gate`. It needs no builds, only `setup`. Main-only: Storybook tests (`test_storybook`, `visual_storybook`), the Python suites, and `clickhouse_migrations` (main-only until Task 12). `test_portfolio` and `test_analytics` are placeholders. Renovate branches run `icon_updates` only.
 
 Target:
 
