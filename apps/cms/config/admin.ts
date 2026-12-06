@@ -36,6 +36,10 @@ export default ({ env }: ConfigContext) => ({
     '**/logs/**', // Ignores any 'logs' folder at any level
     './temp/**', // Ignores a 'temp' folder in the project root
     '**/tests/**', // Ignores test folders
+    // Unit tests and their configs: editing them must not restart the dev server
+    '**/__tests__/**',
+    '**/tsconfig.test.json',
+    '**/vitest.config.mts',
     '**/services/**', // Ignores clickhouse folders
   ],
 });
