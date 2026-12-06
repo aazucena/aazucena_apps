@@ -4,6 +4,6 @@
     "noEmit": true,
     "incremental": false
   },
-  "include": ["src/**/__tests__/**/*.ts", "scripts/**/__tests__/**/*.ts"],
+  "include": ["types/**/*.d.ts", "src/**/__tests__/**/*.ts", "scripts/**/__tests__/**/*.ts"],
   "exclude": ["node_modules/", "build/", "dist/", ".cache/", ".tmp/", "src/plugins/**"]
 }
