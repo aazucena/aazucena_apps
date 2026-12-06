@@ -16,6 +16,13 @@
  */
 
 /**
+ * One known AI tool, model or bot identity.
+ * @typedef {object} AiTool
+ * @property {string} name Short tool name, used in the finding reason.
+ * @property {RegExp} pattern Matches the tool in an attribution line.
+ */
+
+/**
  * One attribution line found in a commit message.
  * @typedef {object} AiAttributionFinding
  * @property {number} line 1-based line number, counted from the subject line.
@@ -25,7 +32,7 @@
 
 /**
  * The one list of known AI tools, models and bot identities. Adding a tool is one entry.
- * @type {readonly { name: string; pattern: RegExp }[]}
+ * @type {readonly AiTool[]}
  */
 export const AI_TOOLS = [
   // Anthropic
