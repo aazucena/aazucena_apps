@@ -50,3 +50,8 @@ def test_inflected_questions_still_match():
     assert navigator.is_relevant("How does it work?")
     out = asyncio.run(navigator.discover_knowledge("how is it deployed?"))
     assert "PIPELINE: DEPLOYMENTS" in out
+
+
+@pytest.mark.parametrize("word", ["workflow", "workflows", "router", "routers", "pathway", "pathways"])
+def test_workflow_router_and_pathway_are_relevant(word):
+    assert navigator.is_relevant(f"Tell me about the {word}")

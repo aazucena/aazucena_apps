@@ -8,9 +8,10 @@ class NavigatorExpert:
     Maps out the 'paths' between services, apps, and packages.
     """
     KEYWORDS = [
-        "route", "routes", "routing", "routed",
+        "route", "routes", "routing", "routed", "router", "routers",
         "flow", "flows", "flowing",
-        "path", "paths",
+        "path", "paths", "pathway", "pathways",
+        "workflow", "workflows",
         "connect", "connects", "connected", "connecting", "connection", "connections",
         "architecture", "architectures", "structure", "structures",
         "how does", "pipeline", "pipelines",
