@@ -40,8 +40,9 @@
 
     // Do not include admin files in the server compilation
     "src/admin/",
-    // Do not include test files or the test runner config
+    // Do not include test files, their helpers or the test runner config
     "**/*.test.*",
+    "**/__tests__/**",
     "vitest.config.mts",
     // Do not include plugins in the server compilation
     "src/plugins/**",
