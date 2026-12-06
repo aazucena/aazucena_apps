@@ -28,8 +28,8 @@ export const SkipLink = React.forwardRef<HTMLAnchorElement, SkipLinkProps>(
       className={cn(
         'sr-only focus:not-sr-only',
         'focus:fixed focus:top-2 focus:left-2 focus:z-(--z-skip-link)',
-        'focus:rounded-control focus:bg-panel-raised focus:text-foreground focus:border-rule-strong focus:border focus:px-4 focus:py-2 focus:text-sm focus:font-medium',
-        'focus:outline-signal focus:outline-2 focus:outline-offset-2 focus:outline-solid',
+        'focus:rounded-control focus:border focus:border-rule-strong focus:bg-panel-raised focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-foreground',
+        'focus:outline-2 focus:outline-offset-2 focus:outline-signal focus:outline-solid',
         className,
       )}
       {...props}

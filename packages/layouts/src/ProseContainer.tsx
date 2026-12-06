@@ -15,7 +15,7 @@ export const ProseContainer = ({ children, className }: ProseContainerProps) => 
     <div
       className={cn(
         'mx-auto w-full max-w-4xl px-4 sm:px-6 lg:px-8',
-        'prose prose-zinc dark:prose-invert prose-lg',
+        'prose prose-lg prose-zinc dark:prose-invert',
         'prose-headings:font-heading prose-a:text-primary-500 hover:prose-a:text-primary-400',
         className,
       )}

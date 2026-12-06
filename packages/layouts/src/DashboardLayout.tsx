@@ -65,14 +65,14 @@ export const DashboardLayout = ({
     <div className={cn('flex h-screen w-full overflow-hidden', className)}>
       {skipLink && <SkipLink targetId={mainId} />}
       {sidebar}
-      <div className="flex flex-1 flex-col min-w-0 overflow-hidden">
+      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         {header}
         {/* tabIndex -1: the skip link can move focus here, and the region scrolls from the keyboard. */}
         <main
           id={mainId}
           tabIndex={-1}
           aria-label={mainLabel}
-          className="flex-1 overflow-y-auto scrollbar-thin scrollbar-thumb-border hover:scrollbar-thumb-muted-foreground/30 focus-visible:outline-none"
+          className="flex-1 scrollbar-thin scrollbar-thumb-border overflow-y-auto hover:scrollbar-thumb-muted-foreground/30 focus-visible:outline-none"
         >
           <div
             className={cn(

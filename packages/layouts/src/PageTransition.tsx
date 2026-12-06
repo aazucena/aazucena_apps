@@ -36,7 +36,7 @@ export const PageTransition = ({
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -10 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className={cn('min-h-screen flex flex-col focus:outline-none', className)}
+        className={cn('flex min-h-screen flex-col focus:outline-none', className)}
       >
         {children}
       </motion.div>
