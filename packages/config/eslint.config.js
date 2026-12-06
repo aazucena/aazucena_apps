@@ -21,7 +21,13 @@ export default [
     },
   },
   {
-    ignores: ['dist/', 'node_modules/', '.turbo/', 'src/__tests__/fixtures/eslint/**'],
+    ignores: [
+      'dist/',
+      'node_modules/',
+      '.turbo/',
+      'src/__tests__/fixtures/eslint/**',
+      'src/__tests__/fixtures/prettier/**',
+    ],
   },
   testFilesConfig,
 ];

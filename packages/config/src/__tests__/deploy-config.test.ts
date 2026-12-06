@@ -17,14 +17,14 @@ const readVercel = (app: string): VercelConfig =>
 const VERCEL_APPS = ['portfolio', 'analytics', 'storybook'];
 
 /** Header names a vercel.json declares, across all its `headers` rules. */
-export function declaredHeaders(config: VercelConfig): string[] {
+function declaredHeaders(config: VercelConfig): string[] {
   return [
     ...new Set((config.headers ?? []).flatMap((rule) => rule.headers.map((h) => h.key))),
   ].sort();
 }
 
 /** Base images of a Dockerfile's FROM lines that are not earlier build stages. */
-export function baseImages(dockerfile: string): { image: string; tag: string | null }[] {
+function baseImages(dockerfile: string): { image: string; tag: string | null }[] {
   const args = new Map<string, string>();
   const stages = new Set<string>();
   const out: { image: string; tag: string | null }[] = [];
@@ -35,14 +35,14 @@ export function baseImages(dockerfile: string): { image: string; tag: string | n
     if (!from) continue;
     // An ARG default that pins a version counts as pinned: substitute it.
     const ref = from[1]!.replace(/\$\{?(\w+)\}?/g, (_m, name: string) => args.get(name) ?? '');
-    if (!stages.has(ref)) {
+    if (!stages.has(ref.toLowerCase())) {
       if (ref.includes('@sha256:')) out.push({ image: ref, tag: 'sha256' });
       else {
         const last = ref.split('/').pop()!;
         out.push({ image: ref, tag: last.includes(':') ? last.split(':')[1]! : null });
       }
     }
-    if (from[2]) stages.add(from[2]);
+    if (from[2]) stages.add(from[2].toLowerCase());
   }
   return out;
 }
@@ -88,22 +88,21 @@ describe('deploy config', () => {
     expect(declaredHeaders(readVercel('storybook'))).toEqual([]);
   });
 
-  it('the cms Railway config points at a Dockerfile that exists', () => {
+  it('pins the cms Railway build', () => {
+    // FINDING: docs/CONTEXT.md says Railway installs apps/cms standalone from apps/cms/Dockerfile*,
+    // while railway.json uses NIXPACKS. The owner must check which one the Railway service really
+    // uses, since the dashboard can override this file.
     const railway = JSON.parse(read('apps/cms/railway.json')) as {
-      build?: { builder?: string; dockerfilePath?: string };
+      build?: { builder?: string; buildCommand?: string };
+      deploy?: { startCommand?: string };
     };
-    const { builder, dockerfilePath } = railway.build ?? {};
-    // Railway builds with NIXPACKS today; a DOCKERFILE builder must name a file that exists.
-    if (builder === 'DOCKERFILE') {
-      expect(dockerfilePath, 'dockerfilePath').toBeDefined();
-      expect(existsSync(join(repoRoot, 'apps/cms', dockerfilePath!))).toBe(true);
-    } else {
-      expect(builder).toBe('NIXPACKS');
-    }
-    expect(existsSync(join(repoRoot, 'apps/cms/Dockerfile'))).toBe(true);
+    expect(railway.build?.builder).toBe('NIXPACKS');
+    expect(railway.build?.buildCommand).toBe('pnpm install && pnpm build');
+    expect(railway.deploy?.startCommand).toBe('pnpm start');
   });
 
   it('every Dockerfile pins its base images', () => {
+    expect(existsSync(join(repoRoot, 'apps/cms/Dockerfile'))).toBe(true);
     for (const file of DOCKERFILES) {
       const images = baseImages(read(file));
       expect(images.length, `${file} has a FROM`).toBeGreaterThan(0);
@@ -131,10 +130,11 @@ describe('deploy config', () => {
 
   it('the Dockerfile parser skips build stages and resolves ARG tags', () => {
     const text =
-      'ARG V=22-alpine\nFROM --platform=linux/amd64 node:${V} AS a\nFROM a\nFROM x@sha256:ab';
+      'ARG V=22-alpine\nFROM --platform=linux/amd64 node:${V} AS a\nFROM a\nFROM x@sha256:ab\nFROM x AS Builder\nFROM builder';
     expect(baseImages(text)).toEqual([
       { image: 'node:22-alpine', tag: '22-alpine' },
       { image: 'x@sha256:ab', tag: 'sha256' },
+      { image: 'x', tag: null },
     ]);
   });
 });
