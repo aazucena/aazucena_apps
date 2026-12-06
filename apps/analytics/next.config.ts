@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 import { withSentryConfig } from '@sentry/nextjs/config';
 import { sentryNextConfigOptions } from '@aazucena/config/sentry/nextjs';
+import { securityHeaders } from './src/lib/security-headers';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { version } = require('./package.json') as { version: string };
 
@@ -38,6 +39,7 @@ const nextConfig: NextConfig = {
   async headers() {
     const allowedOrigin = process.env.CORS_ALLOWED_ORIGIN ?? 'https://aazucena.com';
     return [
+      { source: '/(.*)', headers: securityHeaders() },
       {
         source: '/api/:path*',
         headers: [

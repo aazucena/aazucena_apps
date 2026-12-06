@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { securityHeaders } from '../../../../apps/analytics/src/lib/security-headers';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const read = (file: string): string => readFileSync(join(repoRoot, file), 'utf8');
@@ -16,11 +17,21 @@ const readVercel = (app: string): VercelConfig =>
 
 const VERCEL_APPS = ['portfolio', 'analytics', 'storybook'];
 
-/** Header names a vercel.json declares, across all its `headers` rules. */
-function declaredHeaders(config: VercelConfig): string[] {
-  return [
-    ...new Set((config.headers ?? []).flatMap((rule) => rule.headers.map((h) => h.key))),
-  ].sort();
+/** Every header a vercel.json sends for all paths (`/(.*)`), by key. */
+function catchAllHeaders(config: VercelConfig): Record<string, string> {
+  return Object.fromEntries(
+    (config.headers ?? [])
+      .filter((rule) => rule.source === '/(.*)')
+      .flatMap((rule) => rule.headers.map((h) => [h.key, h.value] as const)),
+  );
+}
+
+/** The headers each app sends for all paths. Analytics comes from its own plain module. */
+function headersOf(app: string): Record<string, string> {
+  if (app === 'analytics') {
+    return Object.fromEntries(securityHeaders().map((h) => [h.key, h.value]));
+  }
+  return catchAllHeaders(readVercel(app));
 }
 
 /** Base images of a Dockerfile's FROM lines that are not earlier build stages. */
@@ -77,15 +88,16 @@ describe('deploy config', () => {
     });
   });
 
-  it('security headers declared in vercel.json', () => {
-    // FINDING: portfolio declares only Cache-Control, so it has no Content-Security-Policy,
-    // X-Frame-Options (or frame-ancestors), X-Content-Type-Options, Referrer-Policy or
-    // Strict-Transport-Security header.
-    // FINDING: analytics declares no headers, so it lacks all five security headers.
-    // FINDING: storybook declares no headers, so it lacks all five security headers.
-    expect(declaredHeaders(readVercel('portfolio'))).toEqual(['Cache-Control']);
-    expect(declaredHeaders(readVercel('analytics'))).toEqual([]);
-    expect(declaredHeaders(readVercel('storybook'))).toEqual([]);
+  it('every app sends the safe header set', () => {
+    for (const app of VERCEL_APPS) {
+      const sent = headersOf(app);
+      expect(sent['X-Content-Type-Options'], app).toBe('nosniff');
+      expect(sent['Referrer-Policy'], app).toBe('strict-origin-when-cross-origin');
+      // No `preload`: preloading a domain is hard to undo.
+      expect(sent['Strict-Transport-Security'], app).toBe('max-age=63072000; includeSubDomains');
+      // Storybook frames its own iframe.html, so it and the portfolio allow the same origin.
+      expect(sent['X-Frame-Options'], app).toBe(app === 'analytics' ? 'DENY' : 'SAMEORIGIN');
+    }
   });
 
   it('pins the cms Railway build', () => {
