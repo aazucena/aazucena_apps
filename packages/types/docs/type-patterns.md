@@ -300,17 +300,13 @@ type ApiResponse<T> = {
 // Usage with specific types
 const postsResponse: ApiResponse<Post[]> = {
   success: true,
-  data: [
-    /* posts */
-  ],
+  data: [/* posts */],
   meta: { timestamp: Date.now(), requestId: 'req_123' },
 };
 
 const projectResponse: ApiResponse<Project> = {
   success: true,
-  data: {
-    /* project */
-  },
+  data: {/* project */},
   meta: { timestamp: Date.now(), requestId: 'req_456' },
 };
 ```
@@ -543,9 +539,7 @@ type B = IsString<number>; // false
 type ReturnType<T> = T extends (...args: any[]) => infer R ? R : never;
 
 function getPost(): Post {
-  return {
-    /* post */
-  };
+  return {/* post */};
 }
 
 type PostType = ReturnType<typeof getPost>; // Post

@@ -7,16 +7,7 @@
  * Valid tag color names
  */
 export type TagColor =
-  | 'cyan'
-  | 'purple'
-  | 'green'
-  | 'orange'
-  | 'blue'
-  | 'pink'
-  | 'yellow'
-  | 'gray'
-  | 'teal'
-  | 'red';
+  'cyan' | 'purple' | 'green' | 'orange' | 'blue' | 'pink' | 'yellow' | 'gray' | 'teal' | 'red';
 
 /**
  * Maps tag color names to Tailwind CSS classes

@@ -175,26 +175,14 @@ function useTheme() {
 
 ```typescript
 function useComplexHook(props) {
-  const stableCallback1 = useCallback(
-    () => {},
-    [
-      /* deps */
-    ],
-  );
-  const stableCallback2 = useCallback(
-    () => {},
-    [
-      /* deps */
-    ],
-  );
+  const stableCallback1 = useCallback(() => {}, [/* deps */]);
+  const stableCallback2 = useCallback(() => {}, [/* deps */]);
 
   const computedValue = useMemo(
     () => {
       // Expensive computation
     },
-    [
-      /* deps */
-    ],
+    [/* deps */],
   );
 
   // Return memoized object

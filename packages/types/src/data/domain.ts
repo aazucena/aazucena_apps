@@ -7,13 +7,7 @@ export interface Domain_Skill {
   id: string;
   name: string;
   category:
-    | 'Frontend'
-    | 'Backend'
-    | 'Database'
-    | 'DevOps'
-    | 'Design'
-    | 'Tools'
-    | 'Music Production';
+    'Frontend' | 'Backend' | 'Database' | 'DevOps' | 'Design' | 'Tools' | 'Music Production';
   proficiency: 'learning' | 'competent' | 'proficient' | 'expert';
   icon?: string;
   description?: string;

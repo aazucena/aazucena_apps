@@ -60,7 +60,7 @@ export function Chart({ data, height = 400 }) {
   }, [data, width, height]);
 
   return (
-    <div ref={containerRef} className="w-full relative">
+    <div ref={containerRef} className="relative w-full">
       <svg ref={svgRef} width={width} height={height} className="w-full" />
     </div>
   );
@@ -525,7 +525,7 @@ const visibleData = useMemo(() => {
 ### Tailwind CSS Classes
 
 ```tsx
-<svg ref={svgRef} className="w-full text-foreground bg-accent/5 rounded-2xl transition-colors" />
+<svg ref={svgRef} className="w-full rounded-2xl bg-accent/5 text-foreground transition-colors" />
 ```
 
 **Key Classes:**
@@ -650,14 +650,14 @@ export function ExportControls({ svgRef, fileName }: ExportControlsProps) {
     <div className="flex gap-2">
       <button
         onClick={() => exportSVG(svgRef.current!, fileName)}
-        className="p-2 bg-accent hover:bg-accent/80 rounded"
+        className="rounded bg-accent p-2 hover:bg-accent/80"
         title="Export as SVG"
       >
         <FileImage size={16} />
       </button>
       <button
         onClick={() => exportPNG(svgRef.current!, fileName)}
-        className="p-2 bg-accent hover:bg-accent/80 rounded"
+        className="rounded bg-accent p-2 hover:bg-accent/80"
         title="Export as PNG"
       >
         <Download size={16} />
@@ -670,7 +670,7 @@ export function ExportControls({ svgRef, fileName }: ExportControlsProps) {
 **Usage:**
 
 ```tsx
-<div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+<div className="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100">
   <ExportControls svgRef={svgRef} fileName="my-chart" />
 </div>
 ```

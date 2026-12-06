@@ -901,15 +901,15 @@ export function Chart({ data, height = 400 }) {
   }, [data, width, height]);
 
   return (
-    <div ref={containerRef} className="w-full relative group">
-      <div className="absolute top-2 right-2 z-10 opacity-0 group-hover:opacity-100 transition-opacity">
+    <div ref={containerRef} className="group relative w-full">
+      <div className="absolute top-2 right-2 z-10 opacity-0 transition-opacity group-hover:opacity-100">
         <ExportControls svgRef={svgRef} fileName="chart" />
       </div>
       <svg
         ref={svgRef}
         width={width}
         height={height}
-        className="w-full text-foreground bg-accent/5 rounded-2xl transition-colors"
+        className="w-full rounded-2xl bg-accent/5 text-foreground transition-colors"
       />
     </div>
   );

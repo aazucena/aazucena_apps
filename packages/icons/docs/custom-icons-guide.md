@@ -693,7 +693,7 @@ packages/icons/src/custom/
 // Test component rendering at multiple sizes
 function IconTest() {
   return (
-    <div className="flex gap-4 items-end">
+    <div className="flex items-end gap-4">
       <MyCustomIcon size={16} />
       <MyCustomIcon size={24} />
       <MyCustomIcon size={32} />
@@ -740,7 +740,7 @@ function ColorTest() {
 function DarkModeTest() {
   return (
     <div className="dark">
-      <div className="bg-gray-900 text-white p-4">
+      <div className="bg-gray-900 p-4 text-white">
         <MyCustomIcon size={32} />
       </div>
     </div>

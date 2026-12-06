@@ -72,9 +72,7 @@ const analysis: SHADESAnalysis = {
 
 // API response typing
 const response: StrapiResponse<Project[]> = {
-  data: [
-    /* projects */
-  ],
+  data: [/* projects */],
   meta: { pagination: { page: 1, pageSize: 25, pageCount: 1, total: 10 } },
 };
 ```

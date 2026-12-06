@@ -221,9 +221,7 @@ import type { ApiSuccess, ApiError, PaginationMeta } from '@aazucena/types';
 // Successful response
 const success: ApiSuccess<Project[]> = {
   success: true,
-  data: [
-    /* projects */
-  ],
+  data: [/* projects */],
   meta: {
     timestamp: Date.now(),
     requestId: 'req_123',

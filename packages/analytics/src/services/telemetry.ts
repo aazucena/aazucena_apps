@@ -228,12 +228,7 @@ export function sendEasterEggTelemetry(params: {
   eggId: string;
   eggName: string;
   triggerType:
-    | 'konami'
-    | 'click_sequence'
-    | 'terminal_command'
-    | 'idle'
-    | 'cursor_pattern'
-    | 'rive';
+    'konami' | 'click_sequence' | 'terminal_command' | 'idle' | 'cursor_pattern' | 'rive';
   completionTimeMs?: number;
   attemptCount?: number;
   metadata?: Record<string, unknown>;
