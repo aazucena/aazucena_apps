@@ -252,6 +252,138 @@ Configs are read as data (JSON, or text with a regex). None of them is run or bu
 - [ ] **Step 3: Prove each test can fail.** Temporarily change one value in a fixture copy (or in-memory), watch the test fail, then revert. Record this in the report.
 - [ ] **Step 4: Commit:** `✅ test(config): guard the deploy, bundler and Prettier configs`.
 
+### Tasks 5b–5e: close the Task 5 findings (owner, 2026-12-05)
+
+The owner chose to fix the four gaps Task 5 found before Task 6. These tasks change product config, by the owner's decision, so the testing-only rule doesn't apply to them. Each one updates the Task 5 test that pinned the gap: the `// FINDING:` comment goes, and the test asserts the fixed state.
+
+### Task 5b: Security headers on the three Vercel apps
+
+**Owner decision:** enforce a safe set of headers now, and ship the Content-Security-Policy as report-only, so it logs violations and blocks nothing. The CSP is enforced later, once the reports are clean.
+
+**Files:**
+
+- `apps/portfolio/vercel.json` and `apps/storybook/vercel.json`: a `headers` entry for `/(.*)`.
+- `apps/analytics/src/lib/security-headers.ts`: exports `securityHeaders(): { key: string; value: string }[]`. `apps/analytics/next.config.ts` adds `{ source: '/(.*)', headers: securityHeaders() }`, and the existing `/api/:path*` CORS entry stays unchanged.
+- `packages/config/src/__tests__/deploy-config.test.ts`: update it.
+
+**Headers:**
+
+| Header                                | Value                                                                                                   |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| `X-Content-Type-Options`              | `nosniff`                                                                                               |
+| `Referrer-Policy`                     | `strict-origin-when-cross-origin`                                                                       |
+| `Strict-Transport-Security`           | `max-age=63072000; includeSubDomains` (no `preload`; preload is hard to undo)                           |
+| `X-Frame-Options`                     | `DENY` for analytics, `SAMEORIGIN` for portfolio and Storybook (Storybook frames its own `iframe.html`) |
+| `Content-Security-Policy-Report-Only` | per app, from an inventory (below), with `frame-ancestors` matching the row above                       |
+
+**The CSP inventory:**
+
+- List every external origin each app loads: scripts, styles, fonts, images, `connect-src` (Sentry ingest, Vercel Analytics and Speed Insights, the Strapi API, the AI and chat endpoints), `frame-src` (YouTube, Spotify, SoundCloud and any other embeds), and workers (Three.js, PixiJS).
+- Get the list from the source: `rg` for `https://`, plus the integrations in the Astro, Next and Storybook configs.
+- Record it in the report as a table, one row per origin with the file that needs it.
+- Start the policy from `default-src 'self'`. If inline scripts or styles are unavoidable (Astro islands, Next), allow `'unsafe-inline'` and say so in a comment. Report-only means a miss costs nothing but a console line.
+- **Reporting:** where the app can read the public Sentry DSN at build time (analytics, in `securityHeaders()`), add a `report-uri` built from it. Static `vercel.json` can't read env, so the portfolio and Storybook have no `report-uri`, and their check is the browser console.
+
+**Tests (deploy-config):**
+
+- `every app sends the safe header set`: all four safe headers, exact values, in all three apps. Read analytics through `securityHeaders()`.
+- `each app ships a report-only CSP with matching frame-ancestors`.
+- `no app enforces a CSP yet`: no plain `Content-Security-Policy` header. This pins the report-only stage on purpose, so enforcing it later is a deliberate test change.
+- Drop the header FINDINGs and the pinned header lists.
+
+**Verify:**
+
+- config tests pass;
+- `pnpm --filter analytics type-check`;
+- `node -e` the parsed `vercel.json` files (valid JSON).
+- No builds.
+
+**Owner step (batched runbook):**
+
+- After the merge, run `curl -sI https://aazucena.com https://avra.aazucena.com <analytics domain>` and check the headers.
+- Open each site with devtools for a few days, and collect CSP report-only lines (Sentry for analytics).
+- Then enforce the CSP. The backlog entry covers this.
+
+**Commits:**
+
+- `🔒 feat(security): send the safe header set from portfolio, analytics and Storybook`;
+- `🔒 feat(security): ship a report-only CSP for each app`;
+- the test updates go with the commit they cover.
+
+### Task 5c: Tailwind class sorting in every workspace
+
+**Owner decision:** turn on `prettier-plugin-tailwindcss` everywhere. Today only the portfolio's own `.prettierrc` loads it.
+
+**Files:**
+
+- `packages/config/src/prettier/base.mjs`: add `plugins: ['prettier-plugin-tailwindcss']`, kept last in the list. Add the plugin as a dependency of `@aazucena/config`, at the version the portfolio uses, `^0.8.1`.
+- **Each workspace with Tailwind classes** (ui, forms, layouts, visualizations, analytics app, storybook, and any other that `rg -l 'className=' --type tsx` finds): set `tailwindStylesheet` in its `.prettierrc.mjs` to the CSS entry that imports Tailwind v4. Check the option name and behaviour in the installed plugin's README.
+- `apps/portfolio/.prettierrc`: keep `prettier-plugin-astro`, and make sure the Tailwind plugin is last and has its stylesheet.
+- `packages/config/src/__tests__/prettier-config.test.ts` and its `expected.tsx`:
+  - the plugin is loaded;
+  - the fixture's classes come out sorted (check by eye);
+  - drop the FINDING.
+
+**Steps:**
+
+1. Make the config change and update the test. Commit: `🎨 chore(prettier): sort Tailwind classes in every workspace`.
+2. Reformat one workspace at a time with `pnpm exec prettier --write` on that workspace's source files. Run it per workspace, not `pnpm format` at the root (that has a known analytics failure). Commit each one: `🎨 style(<scope>): sort Tailwind classes`.
+   - Each reformat commit may only change class order. Check with `git diff --stat`, and spot-check that no other formatting changed. If Prettier also changes something else in a workspace, report it rather than mixing it in.
+
+**Verify:**
+
+- each reformatted workspace's `type-check` and test suite still pass, one workspace at a time (memory limit);
+- config tests pass.
+
+### Task 5d: The CMS Railway config matches what runs
+
+**Owner answer:** the Railway service builds from `Dockerfile`, not Nixpacks. `Dockerfile.prod` is the intended image, but it fails to build. Moving to it is a separate job.
+
+**Files:**
+
+- `apps/cms/railway.json`:
+  - set `build.builder` to `DOCKERFILE`;
+  - set `dockerfilePath` to `Dockerfile`. Check in Railway's config-as-code docs (through Ref) whether the path is relative to the service root directory, and use the form that resolves to `apps/cms/Dockerfile` when the root is `apps/cms`;
+  - remove `buildCommand`, which the Dockerfile builder ignores;
+  - keep the `deploy` block, healthcheck included.
+- `docs/CONTEXT.md`: the CMS lockfile paragraph names `Dockerfile` as what Railway builds, and `Dockerfile.prod` as the target once it builds.
+- `docs/next-release-backlog.md`: a new item, "Move the CMS Railway build to `Dockerfile.prod`". The owner reports it fails with many errors. The item says: reproduce with a local `docker build -f apps/cms/Dockerfile.prod apps/cms` (memory permitting), fix, then switch `dockerfilePath`.
+- `deploy-config.test.ts`: pin `DOCKERFILE` and `Dockerfile`, check that the path exists, and drop the FINDING.
+
+**Owner step (batched runbook, before the merge):**
+
+- Confirm the dashboard's builder and path match `railway.json`. Config-as-code overrides the dashboard on the next deploy, so a mismatch changes the live build at the merge.
+
+**Commit:** `🔧 chore(cms): make railway.json match the Dockerfile build Railway runs`.
+
+### Task 5e: Lint at commit time
+
+**Owner decision:** lint in both places: each workspace's own ESLint config on staged files, and `turbo lint` in CI. The CI half lands in Task 11.
+
+**Files:**
+
+- Replace the root lint-staged `eslint --fix` step with per-workspace linting. lint-staged 17 supports one config file per package directory and runs the closest config with that directory as cwd; check this in its README. So each workspace that has a `lint` script gets a small lint-staged config that runs `eslint --fix` with its own `eslint.config.*`, plus `prettier --write`.
+  - The root keeps a config for files outside any workspace (root config files: Prettier only).
+  - Delete the root `eslint.config.js` if nothing else uses it, or leave it with a comment saying it is intentionally empty and not used by the hook.
+- `packages/config/src/__tests__/lint-staged.test.ts`:
+  - `every workspace with a lint script has a lint-staged config that runs its eslint`;
+  - `the root lint-staged config does not run eslint with an empty config`.
+
+**Steps:**
+
+1. **Baseline first.** Run `pnpm turbo lint --concurrency=1` (memory) and record the error and warning counts per workspace.
+2. **Errors in test files or config files:** fix them.
+3. **Errors in source files:**
+   - fix them only where the fix is mechanical and behaviour-free (an unused import, a missing `alt`);
+   - list the rest (for example the react-compiler errors in ui) in the report and STOP, without fixing them. The owner decides before the gate is switched on, because a pre-commit lint on a file with existing errors blocks every commit that touches it.
+4. Add the per-workspace configs and the test.
+5. **Prove the hook:** stage a test file with an `any` and run `pnpm exec lint-staged`. It must fail. Then unstage it and discard the change; the file is new, so it never existed in git.
+
+**Commits:**
+
+- `🚨 fix(<scope>): ...` for each workspace's mechanical fixes;
+- `🔧 chore(lint-staged): lint staged files with each workspace's own ESLint config`.
+
 ### Task 6: ESLint config tests and the lint gaps P1 left
 
 **Files:**
@@ -465,6 +597,7 @@ They use the existing `conftest.py`, with no network and no database.
 - [ ] **Step 2:** Run them. Expected: FAIL.
 - [ ] **Step 3: Edit the config.**
   - Add the `test_unit` job on `node-large-executor`.
+  - `test_unit` also runs `pnpm turbo lint` after the tests (owner, 2026-12-05: lint in CI as well as at commit time; Task 5e makes the repo lint-clean first). Add a config-test case for it.
   - Add the `unit_tests` workflow.
   - Swap `test_packages` for `test_unit` in `quality_gate`, with `requires: [ setup ]`.
   - Update the spec's "Today" paragraph to say what now runs on every push and what is main-only. Include that `clickhouse_migrations` is main-only until Task 12.
