@@ -120,17 +120,21 @@ describe('deploy config', () => {
     }
   });
 
-  it('pins the cms Railway build', () => {
-    // FINDING: docs/CONTEXT.md says Railway installs apps/cms standalone from apps/cms/Dockerfile*,
-    // while railway.json uses NIXPACKS. The owner must check which one the Railway service really
-    // uses, since the dashboard can override this file.
+  it('pins the cms Railway build to the Dockerfile Railway runs', () => {
+    // Railway's service root directory is apps/cms, so dockerfilePath is relative to it.
     const railway = JSON.parse(read('apps/cms/railway.json')) as {
-      build?: { builder?: string; buildCommand?: string };
-      deploy?: { startCommand?: string };
+      build?: { builder?: string; buildCommand?: string; dockerfilePath?: string };
+      deploy?: { startCommand?: string; healthcheckPath?: string };
     };
-    expect(railway.build?.builder).toBe('NIXPACKS');
-    expect(railway.build?.buildCommand).toBe('pnpm install && pnpm build');
+    expect(railway.build?.builder).toBe('DOCKERFILE');
+    expect(railway.build?.dockerfilePath).toBe('Dockerfile');
+    expect(existsSync(join(repoRoot, 'apps/cms', railway.build?.dockerfilePath ?? ''))).toBe(true);
+    expect(
+      railway.build?.buildCommand,
+      'the Dockerfile builder has no buildCommand',
+    ).toBeUndefined();
     expect(railway.deploy?.startCommand).toBe('pnpm start');
+    expect(railway.deploy?.healthcheckPath).toBe('/_health');
   });
 
   it('every Dockerfile pins its base images', () => {
