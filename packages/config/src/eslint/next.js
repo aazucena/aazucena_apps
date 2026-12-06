@@ -25,6 +25,11 @@ export function createNextConfig({ project } = {}) {
         'jsx-a11y/no-noninteractive-element-interactions': 'off',
         'jsx-a11y/click-events-have-key-events': 'off',
         'jsx-a11y/heading-has-content': 'off',
+        // Plugin defaults plus 'region': a named region is the WAI pattern for a keyboard-scrollable area.
+        'jsx-a11y/no-noninteractive-tabindex': [
+          'error',
+          { tags: [], roles: ['tabpanel', 'region'], allowExpressionValues: true },
+        ],
       },
     },
     {

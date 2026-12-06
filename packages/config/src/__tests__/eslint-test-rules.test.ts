@@ -81,3 +81,22 @@ describe('test-file any ban survives preset overrides', () => {
     });
   }
 });
+
+// A scrollable area needs tabIndex so keyboard users can reach it (axe
+// scrollable-region-focusable); a named region is the WAI pattern for it.
+describe('keyboard-scrollable regions', () => {
+  const TABINDEX = 'jsx-a11y/no-noninteractive-tabindex';
+  const presets: Record<string, Linter.Config[]> = { react: reactConfig, next: createNextConfig() };
+
+  for (const [name, config] of Object.entries(presets)) {
+    it(`${name}: allows tabIndex on a labelled region and rejects it on a bare div`, async () => {
+      const eslint = linter(config);
+      // type-aware presets need a path inside the tsconfig, as in the any fixture tests
+      const file = 'src/__tests__/fixtures/eslint/region.tsx';
+      const region = 'export const A = () => <div role="region" aria-label="x" tabIndex={0} />\n';
+      const bare = 'export const A = () => <div tabIndex={0} />\n';
+      expect(await errorRuleIds(eslint, region, file)).not.toContain(TABINDEX);
+      expect(await errorRuleIds(eslint, bare, file)).toContain(TABINDEX);
+    });
+  }
+});
