@@ -123,26 +123,76 @@
   - `🐛 fix(config): resolve tsconfig extends in the structure guard`;
   - `📝 docs(config): tidy the test-file lint comment and the structure rules table`.
 
-### Task 3: commitlint rejects AI attribution
+### Task 3: commitlint rejects AI attribution from any assistant
+
+The rule covers every common AI assistant, not only Claude, and it checks attribution lines only. Messages that mention a model in the subject or body ("add the gpt pricing table") stay valid, because this repo builds AI features.
 
 **Files:**
 
-- Modify `commitlint.config.mjs`.
-- Create `packages/config/src/__tests__/commitlint.test.ts`.
+- Create `packages/config/src/commitlint/ai-attribution.js`: plain ESM, so the root `.mjs` config can import it with no TypeScript loader. Add a `"./commitlint/*": "./src/commitlint/*"` export to `packages/config/package.json`.
+- Modify `commitlint.config.mjs`: import from `./packages/config/src/commitlint/ai-attribution.js` (a relative path, so it works before install links resolve), and add a local plugin with the rule `no-ai-attribution` at level 2.
+- Create `packages/config/src/__tests__/ai-attribution.test.ts` (unit tests of the module) and `packages/config/src/__tests__/commitlint.test.ts` (end-to-end through the real commitlint).
 
-- [ ] **Step 1: Write the tests.** Each one pipes a message into the repo's own commitlint (`node_modules/.bin/commitlint --config <repo>/commitlint.config.mjs`, run with `execFileSync` and `input`) and checks the exit code.
-  - `accepts an emoji conventional commit`: `✨ feat(api): add a thing` exits 0.
-  - `rejects a Co-Authored-By trailer for an AI model`: a body line `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` exits non-zero, and the output names `no-ai-attribution`.
-  - `rejects a Claude-Session line`.
-  - `rejects a Generated with line`: `🤖 Generated with [Claude Code](https://claude.com/claude-code)`.
-  - `allows a human co-author`: `Co-Authored-By: Jane Doe <jane@example.com>` exits 0.
-- [ ] **Step 2:** Run it. Expected: the three reject cases FAIL.
-- [ ] **Step 3: Implement** a local plugin in `commitlint.config.mjs`, with the rule `no-ai-attribution` at level 2. It fails when the raw message has a line matching any of these, case-insensitive:
-  - `^co-authored-by:.*(claude|anthropic|gpt|openai|copilot|gemini|noreply@anthropic\.com)`;
-  - `^claude-session:`;
-  - `generated with`.
-- [ ] **Step 4: Verify.** The tests pass, and a real `git commit` of this task with a clean message goes through the hook.
-- [ ] **Step 5: Commit:** `🔒 chore(commitlint): reject AI attribution lines`.
+**Interfaces:**
+
+- **Produces:** `AI_TOOLS: readonly { name: string; pattern: RegExp }[]`, the one list of known AI tools, models and bot identities. Adding a tool is one entry. The entries, each case-insensitive and word-bounded where it is a plain word:
+  - Anthropic: `claude`, `anthropic`, `noreply@anthropic.com`;
+  - OpenAI: `openai`, `chatgpt`, `gpt-?\d`, `codex`, `noreply@openai.com`;
+  - GitHub: `copilot` (also `Copilot@users.noreply.github.com`);
+  - Google: `gemini`, `google-labs-jules`, `jules@google`;
+  - Cursor: `cursor ?agent`, `cursoragent@cursor.com`, `@cursor.com`;
+  - Aider: `aider`, `noreply@aider.chat`;
+  - Devin: `devin-ai-integration`, `devin ai`, `@cognition`;
+  - Windsurf/Codeium: `windsurf`, `codeium`;
+  - Amazon: `amazon q`, `codewhisperer`, `kiro\.dev`, `amazon kiro`;
+  - others: `tabnine`, `sourcegraph`, `sourcegraph cody`, `jetbrains junie`, `junie@jetbrains`, `jetbrains ai`, `grok`, `xai`, `mistral`, `deepseek`, `qwen`, `llama`, `replit agent`, `v0\.dev`, `bolt\.new`, `lovable`.
+  - **Human first names are never a pattern on their own.** Devin, Jules, Cody, Junie and Kiro are people's names too, so those tools match only by their bot handle, email domain or vendor-qualified name.
+- **Produces:** `findAiAttribution(message: string): { line: number; text: string; reason: string }[]`. It checks each line of the message body and footer (not the subject) against three rules:
+  1. **attribution trailer:** the line starts with `Co-Authored-By:`, `Assisted-By:`, `Generated-By:`, `Signed-off-by:` or `AI-<anything>:`, and its value matches an `AI_TOOLS` entry;
+  2. **session trailer:** the line matches `^[\w-]+-Session:` (any tool's session link);
+  3. **footer phrase:** the line contains `(generated|created|made|written|built) (with|by)`, and either contains 🤖 or the rest of the line matches an `AI_TOOLS` entry.
+
+**Known gap (documented in the module's JSDoc, not built):** commitlint sees only the message. A tool that changes the commit author name (Aider's "Name (aider)") is not caught here; that would need a separate author check.
+
+- [ ] **Step 1: Write the tests.**
+  - **`ai-attribution.test.ts`** (unit, `findAiAttribution`), with one rejection case per tool family, each a trailer line:
+    - `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`;
+    - `Co-authored-by: Copilot <175728472+Copilot@users.noreply.github.com>`;
+    - `Co-authored-by: Cursor Agent <cursoragent@cursor.com>`;
+    - `Co-authored-by: aider (gpt-4o) <noreply@aider.chat>`;
+    - `Co-authored-by: devin-ai-integration[bot] <158243242+devin-ai-integration[bot]@users.noreply.github.com>`;
+    - `Co-authored-by: google-labs-jules[bot] <x@users.noreply.github.com>`;
+    - `Co-authored-by: Gemini <gemini@google.com>`;
+    - `Co-authored-by: Codex <noreply@openai.com>`;
+    - `Assisted-by: Windsurf`;
+    - `Generated-by: Amazon Q Developer`;
+    - `AI-Assisted: DeepSeek`;
+    - `Claude-Session: https://claude.ai/code/session_x` and `Codex-Session: abc`;
+    - `🤖 Generated with [Claude Code](https://claude.com/claude-code)`, `Generated by Cursor` and `Made with Lovable`.
+
+    These must return `[]`:
+    - `Co-Authored-By: Jane Doe <jane@example.com>`;
+    - `📝 docs: the changelog is generated with git-cliff` (in the body too);
+    - a subject `✨ feat(api): add the gpt-5 pricing table` with a body line `Covers Claude and Gemini models.`;
+    - `Signed-off-by: Jane Doe <jane@example.com>`;
+    - human co-authors who share a tool's name: `Co-Authored-By: Devin Smith <devin@example.com>`, `Jules Martin <jules@example.com>`, `Cody Lee <cody@example.com>`, `Junie Park <junie@example.com>`.
+
+    And one table test: `every AI_TOOLS entry is caught in a Co-Authored-By trailer`. For each entry, build a trailer from a sample string that the entry matches, and expect one finding.
+
+  - **`commitlint.test.ts`** (end-to-end): pipe messages into `node_modules/.bin/commitlint --config <repo>/commitlint.config.mjs` with `execFileSync` and `input`, and check the exit code. Cases:
+    - `accepts an emoji conventional commit`: `✨ feat(api): add a thing` exits 0;
+    - `rejects an AI co-author and names the rule`: the Claude trailer exits non-zero, and the output names `no-ai-attribution`;
+    - `rejects a session line`;
+    - `rejects a robot footer`;
+    - `allows a human co-author`;
+    - `allows a model name in the subject`.
+- [ ] **Step 2:** Run them. Expected: FAIL (no module, no rule).
+- [ ] **Step 3: Implement** the module and the plugin. The rule's error message lists each offending line number and reason, never the whole message.
+- [ ] **Step 4: Verify.**
+  - Both test files pass. `pnpm --filter @aazucena/config type-check` and `lint` are clean.
+  - A real `git commit` of this task with a clean message goes through the hook.
+  - Check the repo's own history: `git log --format=%B -n 300 | node -e '…findAiAttribution…'` reports how many past commits would now be rejected. Report the count only. History is not rewritten.
+- [ ] **Step 5: Commit:** `🔒 chore(commitlint): reject AI attribution from any assistant`.
 
 ### Task 4: CHANGELOG line lands in its own commit
 
