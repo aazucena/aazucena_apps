@@ -171,4 +171,15 @@ describe('testimonial actions controller', () => {
     expect(publishCtx.send).not.toHaveBeenCalled();
     expect(unpublishCtx.send).not.toHaveBeenCalled();
   });
+
+  it('publish of an unapproved testimonial is still a 400', async () => {
+    const c = await controller();
+    vi.mocked(queries.publishTestimonial).mockRejectedValue(
+      new Error('Cannot publish testimonial #5. Status is "Pending" but must be "Approved"')
+    );
+    const ctx = makeCtx({ state: USER });
+    await c.publish(ctx);
+    expect(ctx.throw).toHaveBeenCalledWith(400, expect.stringContaining('must be "Approved"'));
+    expect(ctx.notFound).not.toHaveBeenCalled();
+  });
 });

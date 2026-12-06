@@ -171,7 +171,7 @@ export async function publishTestimonial(strapi: Core.Strapi, testimonialId: num
   });
 
   if (!testimonial) {
-    throw new Error(`Testimonial #${testimonialId} not found`);
+    return null;
   }
 
   if (testimonial.approvalStatus !== 'Approved') {

@@ -69,9 +69,9 @@ describe('testimonial queries', () => {
     });
   });
 
-  it('publishTestimonial refuses an unknown id and a non-Approved row', async () => {
+  it('publishTestimonial returns null for an unknown id and refuses a non-Approved row', async () => {
     const { strapi } = makeStrapi({ rows: [{ id: 1, approvalStatus: 'Pending' }] });
-    await expect(publishTestimonial(toCore(strapi), 9)).rejects.toThrow('Testimonial #9 not found');
+    await expect(publishTestimonial(toCore(strapi), 9)).resolves.toBeNull();
     await expect(publishTestimonial(toCore(strapi), 1)).rejects.toThrow(
       'Status is "Pending" but must be "Approved"'
     );
