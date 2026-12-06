@@ -48,7 +48,7 @@ Gaps:
 
 ## CI layout
 
-CircleCI (`.circleci/config.yml`). Today `test_unit` (`pnpm turbo test --filter='!@aazucena/storybook'`, then `pnpm turbo type-check` with the same filter, then `pnpm turbo lint`) runs on every push to a non-main, non-Renovate branch through the `unit_tests` workflow, and on main inside `quality_gate`. It needs no builds, only `setup`. The three service suites (`clickhouse_migrations`, `intel_bridge_tests`, `intel_engine_tests`) run in `unit_tests` too, and in `quality_gate`. They share one job definition, so the `skip_unless_changed` command, right after `checkout`, decides at run time: on `main` it does nothing; elsewhere it fetches `main` (full history, unshallowing if needed, so the `...` merge base exists) and runs `scripts/ci/service-changed.sh FETCH_HEAD <paths>`, halting the job on exit 1. The script fails open: an unresolvable ref or a git error runs the suite. The skip step always adds `.circleci/config.yml` and `scripts/ci/service-changed.sh`, so a change to the CI wiring always runs every suite. Main-only: Storybook tests (`test_storybook`, `visual_storybook`). `test_portfolio` and `test_analytics` are placeholders. Renovate branches run `icon_updates` only.
+CircleCI (`.circleci/config.yml`). Today `test_unit` (`pnpm turbo test --filter='!@aazucena/storybook'`, then `pnpm turbo type-check` with the same filter, then `pnpm turbo lint`) runs on every push to a non-main, non-Renovate branch through the `unit_tests` workflow, and on main inside `quality_gate`. It needs no builds, only `setup`. The three service suites (`clickhouse_migrations`, `intel_bridge_tests`, `intel_engine_tests`) run in `unit_tests` too, and in `quality_gate`. They share one job definition, so the `skip_unless_changed` command, right after `checkout`, decides at run time: on `main` it does nothing; elsewhere it fetches `main` (full history, unshallowing if needed, so the `...` merge base exists) and runs `scripts/ci/service-changed.sh FETCH_HEAD <paths>`, halting the job on exit 1. The script fails open: an unresolvable ref or a git error runs the suite. The skip step always adds `.circleci/config.yml` and `scripts/ci/service-changed.sh`, so a change to the CI wiring always runs every suite. Main-only: Storybook tests (`test_storybook`, `visual_storybook`). `test_portfolio` and `test_analytics` are placeholders. `service_health_smoke` (main only, in `quality_gate`, not in `unit_tests`) runs on a machine executor, one step per service: `scripts/ci/service-health-smoke.sh <websocket|intel-bridge|intel-engine>` builds the image with the Dockerfile and context Railway uses, boots it with placeholder secrets on a random localhost port, expects 200 JSON from `/health` within 60 s, and expects `docker stop -t 10` to finish within 10 s. Everything it creates is named `smoke-*` and removed on exit. It also prints one `smoke-baseline` line per service (image size, boot time, idle memory); nothing gates on those. Renovate branches run `icon_updates` only.
 
 Target:
 
@@ -58,6 +58,18 @@ Target:
 | Main only                           | Playwright E2E for portfolio and analytics (Chromium only), container health checks, Storybook interaction and Argos visual tests, the service suites unconditionally.                                     |
 
 Container health checks (`scripts/ci/service-health-smoke.sh`): build each service's Dockerfile as Railway does, run it with placeholder secrets, poll `GET /health` for 60 s, stop it and check it exits inside its shutdown budget.
+
+## Baseline (local, 2026-12-06)
+
+Measure-only numbers from `scripts/ci/service-health-smoke.sh`, on the local dev box (11.6 GB RAM, other containers running), not CI. Build times use a warm Docker layer cache, except where noted. Nothing gates on them.
+
+| Service      | Image (MB) | Boot to first 200 (s) | Idle memory | Build (s) | Stop (s), exit |
+| ------------ | ---------- | --------------------- | ----------- | --------- | -------------- |
+| websocket    | 165.1      | 0.7                   | 16.59 MiB   | 9         | 0, exit 0      |
+| intel-bridge | 215.8      | 0.7                   | 48.22 MiB   | 13        | 10, exit 137   |
+| intel-engine | 925.8      | 1.8                   | 138.9 MiB   | 45        | 10, exit 137   |
+
+The two Python services start uvicorn through `sh -c`, which does not forward SIGTERM, so a stop waits the full 10 s and ends in a kill (137). The check passes because only a stop over 10 s fails.
 
 ## Test file layout
 

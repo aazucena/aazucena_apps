@@ -315,6 +315,24 @@ jobs:
           name: Run the intel-engine tests
           command: cd services/intel-engine && pip install -r requirements.txt -r requirements-dev.txt && pytest -q
 
+  service_health_smoke:
+    # Builds each service image the way Railway does, boots it with placeholder
+    # secrets, and expects 200 JSON from /health and a stop inside 10 s. Needs
+    # Docker, so it runs on a machine executor. Main only: it has no skip step.
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - run:
+          name: Smoke websocket
+          command: bash scripts/ci/service-health-smoke.sh websocket
+      - run:
+          name: Smoke intel-bridge
+          command: bash scripts/ci/service-health-smoke.sh intel-bridge
+      - run:
+          name: Smoke intel-engine
+          command: bash scripts/ci/service-health-smoke.sh intel-engine
+
   verify_changesets:
     executor: node-large-executor
     steps:
@@ -415,6 +433,7 @@ workflows:
       - clickhouse_migrations
       - intel_bridge_tests
       - intel_engine_tests
+      - service_health_smoke
       - verify_changesets:
           requires: [ setup ]
           filters:

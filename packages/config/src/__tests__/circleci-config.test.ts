@@ -14,7 +14,7 @@ interface WorkflowJob {
 }
 interface Config {
   commands: Record<string, { steps: Step[] }>;
-  jobs: Record<string, { executor?: string; steps: unknown[] }>;
+  jobs: Record<string, { executor?: string; machine?: { image?: string }; steps: unknown[] }>;
   workflows: Record<
     string,
     {
@@ -152,6 +152,20 @@ describe('CircleCI config', () => {
       for (const job of Object.keys(SERVICE_JOBS)) {
         expect(jobEntry('quality_gate', job)).toBeDefined();
       }
+    });
+
+    it('service_health_smoke runs on main only, one machine step per service', () => {
+      expect(jobEntry('quality_gate', 'service_health_smoke')).toBeDefined();
+      expect(jobEntry('unit_tests', 'service_health_smoke')).toBeUndefined();
+      const job = config.jobs.service_health_smoke!;
+      expect(job.machine?.image).toBe('ubuntu-2404:current');
+      expect(job.steps[0]).toBe('checkout');
+      const commands = (job.steps.slice(1) as Step[]).map((step) => step.run?.command);
+      expect(commands).toEqual([
+        'bash scripts/ci/service-health-smoke.sh websocket',
+        'bash scripts/ci/service-health-smoke.sh intel-bridge',
+        'bash scripts/ci/service-health-smoke.sh intel-engine',
+      ]);
     });
   });
 });
