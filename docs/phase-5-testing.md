@@ -61,13 +61,13 @@ Container health checks (`scripts/ci/service-health-smoke.sh`): build each servi
 
 ## Baseline (local, 2026-12-06)
 
-Measure-only numbers from `scripts/ci/service-health-smoke.sh`, on the local dev box (11.6 GB RAM, other containers running), not CI. Build times use a warm Docker layer cache, except where noted. Nothing gates on them.
+Measure-only numbers from `scripts/ci/service-health-smoke.sh`, on the local dev box (11.6 GB RAM, other containers running), not CI. Build times use a warm Docker layer cache, except where noted. Nothing gates on them, except the stop: a service must exit on SIGTERM before the 10 s limit (exit 137 fails). Before the `exec uvicorn` fix, intel-bridge and intel-engine took 10 s and were killed (exit 137); stop times are after it.
 
 | Service      | Image (MB) | Boot to first 200 (s) | Idle memory | Build (s) | Stop (s), exit |
 | ------------ | ---------- | --------------------- | ----------- | --------- | -------------- |
-| websocket    | 165.1      | 0.7                   | 16.59 MiB   | 9         | 0, exit 0      |
-| intel-bridge | 215.8      | 0.7                   | 48.22 MiB   | 13        | 10, exit 137   |
-| intel-engine | 925.8      | 1.8                   | 138.9 MiB   | 45        | 10, exit 137   |
+| websocket    | 165.1      | 0.7                   | 16.59 MiB   | 9         | 0.2, exit 0    |
+| intel-bridge | 215.8      | 0.7                   | 48.22 MiB   | 13        | 0.5, exit 0    |
+| intel-engine | 925.8      | 1.8                   | 138.9 MiB   | 45        | 1.0, exit 0    |
 
 The two Python services start uvicorn through `sh -c`, which does not forward SIGTERM, so a stop waits the full 10 s and ends in a kill (137). The check passes because only a stop over 10 s fails.
 

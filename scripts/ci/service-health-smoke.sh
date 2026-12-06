@@ -91,16 +91,18 @@ echo "smoke: /health 200 $body"
 sleep 5
 idle_mem=$(docker stats --no-stream --format '{{.MemUsage}}' "$CONTAINER" | awk -F' / ' '{print $1}' | tr -d ' ')
 
-stop_start=$SECONDS
+stop_start=$(date +%s.%N)
 docker stop -t "$STOP_BUDGET" "$CONTAINER" >/dev/null 2>&1
-stop_s=$((SECONDS - stop_start))
+stop_s=$(awk -v s="$stop_start" -v e="$(date +%s.%N)" 'BEGIN{printf "%.1f", e-s}')
 exit_code=$(docker inspect -f '{{.State.ExitCode}}' "$CONTAINER")
-# FINDING: intel-bridge and intel-engine start uvicorn through `sh -c`, which does
-# not forward SIGTERM, so docker kills them at the 10 s limit (exit 137). The whole-
-# second timer reads exactly 10, so the check passes; only a stop over 10 s fails.
-[ "$exit_code" = "137" ] && echo "smoke: note: $SERVICE did not exit gracefully (137, killed after the stop timeout)"
-if [ "$stop_s" -gt "$STOP_BUDGET" ]; then
-  fail "stop took ${stop_s}s (limit ${STOP_BUDGET}s)"
+# A clean stop exits on SIGTERM well inside the budget. Exit 137 means docker had to
+# SIGKILL it at the limit, which is the failure this check exists to catch (e.g. a
+# shell in front of the server that doesn't pass SIGTERM on).
+if [ "$exit_code" = "137" ]; then
+  fail "$SERVICE was killed after ${stop_s}s (exit 137): it ignored SIGTERM"
+fi
+if awk -v t="$stop_s" -v b="$STOP_BUDGET" 'BEGIN{exit !(t >= b)}'; then
+  fail "stop took ${stop_s}s (limit under ${STOP_BUDGET}s)"
 fi
 
 echo "smoke: shutdown ${stop_s}s exit=$exit_code build_s=$build_s"
