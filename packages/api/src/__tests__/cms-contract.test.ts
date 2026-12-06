@@ -8,6 +8,7 @@ import {
   STRAPI_OWN_FIELDS,
   checkContract,
   readStrapiAttributes,
+  type StrapiAttribute,
   requiredFields,
 } from './helpers/strapi-schema';
 
@@ -125,6 +126,107 @@ const schemaExports = Object.entries(exported).filter(
 );
 const schemaNamed = (name: string): z.ZodObject => exported[name] as z.ZodObject;
 
+const problemsFor = (attribute: StrapiAttribute, field: z.ZodType): string[] =>
+  checkContract(z.object({ f: field }), { f: attribute }, STRAPI_OWN_FIELDS);
+
+enum Level {
+  Low = 1,
+  High = 2,
+}
+enum Mode {
+  Dark = 'dark',
+  Light = 'light',
+}
+const obj = z.object({ id: z.number(), url: z.string() });
+
+const textTypes = ['string', 'text', 'richtext', 'uid', 'email', 'enumeration'];
+const textIdioms: [string, z.ZodType][] = [
+  ['z.string()', z.string()],
+  ['z.string().min(1)', z.string().min(1)],
+  ['z.email()', z.email()],
+  ['z.string().email()', z.string().email()],
+  ['z.url()', z.url()],
+  ['z.enum([...])', z.enum(['a', 'b'])],
+  ['z.enum(StringEnum)', z.enum(Mode)],
+  ["z.literal('x')", z.literal('x')],
+  ['z.string().nullable()', z.string().nullable()],
+  ['z.string().nullish()', z.string().nullish()],
+  ['z.string().transform()', z.string().transform((v) => v.trim())],
+  ['z.coerce.string()', z.coerce.string()],
+];
+const numberIdioms: [string, z.ZodType][] = [
+  ['z.number()', z.number()],
+  ['z.number().int()', z.number().int()],
+  ['z.int()', z.int()],
+  ['z.coerce.number()', z.coerce.number()],
+  ['z.number().nullable()', z.number().nullable()],
+  ['z.union([number, string])', z.union([z.number(), z.string()])],
+  ['z.enum(NumericEnum)', z.enum(Level)],
+];
+const booleanIdioms: [string, z.ZodType][] = [
+  ['z.boolean()', z.boolean()],
+  ['z.coerce.boolean()', z.coerce.boolean()],
+  ['z.boolean().nullable()', z.boolean().nullable()],
+];
+const dateIdioms: [string, z.ZodType][] = [
+  ['z.string()', z.string()],
+  ['z.iso.datetime()', z.iso.datetime()],
+  ['z.string().datetime()', z.string().datetime()],
+  ['z.iso.date()', z.iso.date()],
+  ['z.coerce.date()', z.coerce.date()],
+  ['z.date()', z.date()],
+  ['z.union([string, date])', z.union([z.string(), z.date()])],
+];
+const blocksIdioms: [string, z.ZodType][] = [
+  ['z.array(z.unknown())', z.array(z.unknown())],
+  ['z.array(z.object())', z.array(obj)],
+];
+const structuredIdioms: [string, z.ZodType][] = [
+  ['z.object()', obj],
+  ['z.array(z.object())', z.array(obj)],
+  ['z.object().nullable()', obj.nullable()],
+  ['z.union([object, array])', z.union([obj, z.array(obj)])],
+  ['z.lazy(() => object)', z.lazy(() => obj)],
+];
+const jsonIdioms: [string, z.ZodType][] = [
+  ['z.record()', z.record(z.string(), z.unknown())],
+  ['z.unknown()', z.unknown()],
+  ['z.any()', z.any()],
+  ['z.array(z.string())', z.array(z.string())],
+  ['z.object().passthrough()', obj.passthrough()],
+  ['z.looseObject()', z.looseObject({ id: z.number() })],
+];
+
+const IDIOMS: [string, StrapiAttribute, z.ZodType][] = [
+  ...textTypes.flatMap((t) =>
+    textIdioms.map(([l, f]) => [l, { type: t }, f] as [string, StrapiAttribute, z.ZodType]),
+  ),
+  ...['integer', 'decimal'].flatMap((t) =>
+    numberIdioms.map(([l, f]) => [l, { type: t }, f] as [string, StrapiAttribute, z.ZodType]),
+  ),
+  ...booleanIdioms.map(
+    ([l, f]) => [l, { type: 'boolean' }, f] as [string, StrapiAttribute, z.ZodType],
+  ),
+  ...['date', 'datetime'].flatMap((t) =>
+    dateIdioms.map(([l, f]) => [l, { type: t }, f] as [string, StrapiAttribute, z.ZodType]),
+  ),
+  ...blocksIdioms.map(
+    ([l, f]) => [l, { type: 'blocks' }, f] as [string, StrapiAttribute, z.ZodType],
+  ),
+  ...['relation', 'media', 'component'].flatMap((t) =>
+    structuredIdioms.map(([l, f]) => [l, { type: t }, f] as [string, StrapiAttribute, z.ZodType]),
+  ),
+  ...jsonIdioms.map(([l, f]) => [l, { type: 'json' }, f] as [string, StrapiAttribute, z.ZodType]),
+  ...[z.string(), z.string().nullable()].map(
+    (f) =>
+      [
+        'icon: ' + (f.safeParse(null).success ? 'nullable string' : 'z.string()'),
+        { type: 'customField', customField: 'global::icon' },
+        f,
+      ] as [string, StrapiAttribute, z.ZodType],
+  ),
+];
+
 describe('CMS contract', () => {
   it('every content-type validator is mapped or explicitly excused', () => {
     const unlisted = schemaExports
@@ -167,5 +269,25 @@ describe('CMS contract', () => {
     expect(checkContract(schemaNamed('StrapiTestimonialSchema'), attrs, STRAPI_OWN_FIELDS)).toEqual(
       ['author: zod string vs strapi integer'],
     );
+  });
+
+  it('a boolean field against a Strapi integer fails the contract', () => {
+    expect(problemsFor({ type: 'integer' }, z.boolean())).toEqual([
+      'f: zod boolean vs strapi integer',
+    ]);
+  });
+
+  it('a number field against a Strapi richtext fails the contract', () => {
+    expect(problemsFor({ type: 'richtext' }, z.number())).toEqual([
+      'f: zod number vs strapi richtext',
+    ]);
+  });
+
+  it('a string field against a Strapi blocks field fails the contract', () => {
+    expect(problemsFor({ type: 'blocks' }, z.string())).toEqual(['f: zod string vs strapi blocks']);
+  });
+
+  it.each(IDIOMS)('realistic Zod idiom: %s against %s', (_label, attribute, field) => {
+    expect(problemsFor(attribute, field)).toEqual([]);
   });
 });

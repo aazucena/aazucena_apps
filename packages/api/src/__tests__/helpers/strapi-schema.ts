@@ -35,6 +35,25 @@ const defOf = (schema: z.ZodType): ZodDef =>
   (schema as unknown as { _zod: { def: ZodDef } })._zod.def;
 
 /**
+ * Kinds of an enum's values. A native numeric enum also holds reverse entries (`1: 'Low'`),
+ * which Zod does not accept as values, so they are skipped.
+ */
+function enumKinds(entries: Record<string, string | number>): Set<ZodKind> {
+  const kinds = new Set<ZodKind>();
+  for (const [key, value] of Object.entries(entries)) {
+    if (
+      typeof value === 'string' &&
+      entries[value] !== undefined &&
+      String(entries[value]) === key
+    ) {
+      continue;
+    }
+    kinds.add(typeof value === 'number' ? 'number' : 'string');
+  }
+  return kinds.size ? kinds : new Set<ZodKind>(['string']);
+}
+
+/**
  * Kinds a Zod 4 schema can produce, read from `_zod.def.type`.
  * Optional, nullable, default, readonly and catch wrap `innerType`; a pipe (transform, preprocess)
  * is read through its input side; lazy resolves its getter; a union collects its options.
@@ -58,8 +77,9 @@ export function zodKinds(schema: z.ZodType, seen = new Set<z.ZodType>()): Set<Zo
       return zodKinds((def.getter as () => z.ZodType)(), seen);
     case 'union':
       return new Set((def.options ?? []).flatMap((o) => [...zodKinds(o, seen)]));
-    case 'string':
     case 'enum':
+      return enumKinds(def.entries as Record<string, string | number>);
+    case 'string':
     case 'date':
     case 'template_literal':
       return new Set<ZodKind>(['string']);
