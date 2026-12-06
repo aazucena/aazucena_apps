@@ -93,9 +93,10 @@ Branch `phase-5/next-release` also carries the analytics UI redesign, new featur
 
 Avra redesign R5 (portfolio) is done (2026-11-27): reviewed, the owner-approved restores landed, and the accessibility leftovers are fixed. Before merging to main, check one Vercel preview ([backlog](./docs/next-release-backlog.md)). Avra distribution P1 (cleanup and ui 0.3.0) has 2 of 8 tasks done (declared dependencies, `tw-animate-css`).
 
-Status (2026-11-27):
+Status (2026-12-06):
 
-- 🟡 Vitest: set up in 8 workspaces, 31 test files (portfolio 65 tests, design-system 181, utils 41, hooks 4), mostly guard tests; the 70–80% coverage target for hooks and utilities is not measured yet, and `ui` has no unit tests
+- 🟡 Vitest: set up in 13 workspaces (config 250 tests, api 197, design-system 188, cms 142, portfolio 98, analytics 64, utils 47, icons 35, visualizations 6, hooks 4, forms 3, plus websocket) and pytest in intel-bridge (87) and intel-engine (188); mostly guard tests; the 70–80% coverage target for hooks and utilities is not measured yet, and `ui` has no unit tests
+- ✅ P2 (CI and existing suites) built 2026-12-06: `unit_tests` runs on pull requests only (tests, type-check, lint, commitlint, and the service suites, which skip when their paths are unchanged); main runs `quality_gate`, which adds the builds and the container health smoke. Merge steps: [backlog](./docs/next-release-backlog.md) item "P2 merge runbook (owner)"
 - 🟡 Storybook interaction tests: 60 story files, axe at `error`
 - ⏳ Playwright E2E: not started (`apps/portfolio/tests/example.spec.ts` is the template); 100% critical-flow target and the 10 smoke tests carried over from Phase 4 are open
 - Visual regression runs on Argos (Storybook, CI on main); Chromatic stays deferred
@@ -176,4 +177,4 @@ Features (as needed)        →  3-40 days each
 
 ---
 
-**Last Updated:** 2026-11-27 | **Next Milestone:** Phase 5 (Testing) on `phase-5/next-release`
+**Last Updated:** 2026-12-06 | **Next Milestone:** Phase 5 (Testing) on `phase-5/next-release`

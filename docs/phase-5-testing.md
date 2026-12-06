@@ -1,6 +1,6 @@
 # Phase 5: Testing and Quality
 
-**Status (2026-12-04):** current priority. Work is split into five plans, P1 to P5 (see the end of this doc). P1 is [`docs/superpowers/plans/2026-12-04-phase-5-p1-foundations.md`](./superpowers/plans/2026-12-04-phase-5-p1-foundations.md).
+**Status (2026-12-06):** current priority. Work is split into five plans, P1 to P5 (see the end of this doc). P1 and P2 (CI and the existing suites) are built; the owner's merge steps for P2 are in the backlog item "P2 merge runbook (owner)" in [next-release-backlog.md](./next-release-backlog.md). P3 is next. P1 is [`docs/superpowers/plans/2026-12-04-phase-5-p1-foundations.md`](./superpowers/plans/2026-12-04-phase-5-p1-foundations.md).
 
 This is the spec the plans argue from. It records decisions the owner made on 2026-12-04, so a plan cites a section instead of re-opening it.
 
@@ -11,34 +11,35 @@ Every existing suite runs in CI, and both apps get smoke E2E tests. Phase 5 is a
 Decisions:
 
 1. CI first, then E2E.
-2. Unit tests run on every push. E2E runs on main.
+2. Unit tests run on every pull request. E2E runs on main.
 3. Unit tests live in `__tests__/` folders (layout below).
 4. Each app keeps its own `e2e/` folder. The shared Playwright setup lives in `@aazucena/config/playwright`.
 5. Tests never touch the network.
 6. Coverage is measured, not gated.
 
-## What exists (as of 2026-12-04)
+## What exists (as of 2026-12-06)
 
-Twelve JS workspaces have a `test` script (the table lists them, Storybook included), plus two Python services.
+Thirteen JS workspaces have a `test` script (the table lists them, Storybook included), plus two Python services.
 
-| Workspace                | Tests                                    | What they cover                                                 |
-| ------------------------ | ---------------------------------------- | --------------------------------------------------------------- |
-| `apps/portfolio`         | 89                                       | guards (Avra tokens, fonts), utilities, API clients             |
-| `apps/analytics`         | 57                                       | token guards, services, routes                                  |
-| `apps/cms`               | 83                                       | the icon field (unit tests, no database)                        |
-| `packages/design-system` | 181                                      | token, a11y, contrast and chart-colour guards                   |
-| `packages/utils`         | 47                                       | utilities (coverage configured)                                 |
-| `packages/hooks`         | 4                                        | hooks (coverage configured)                                     |
-| `packages/icons`         | 33                                       | manifest and registry                                           |
-| `packages/api`           | 6                                        | validators                                                      |
-| `packages/config`        | 6                                        | shared configs                                                  |
-| `packages/forms`         | 3                                        | schemas                                                         |
-| `services/websocket`     | 9 files                                  | token auth, rooms, `/emit`                                      |
-| `packages/ui`            | none                                     | covered through Storybook, see below                            |
-| `services/intel-bridge`  | 7 pytest files                           | health, reporter guards                                         |
-| `services/intel-engine`  | 19 pytest files                          | retrieval, brain, embedders (DB tests use a pgvector container) |
-| `services/clickhouse`    | 8 shell tests                            | migrations in Docker (`tests/run.sh`)                           |
-| `apps/storybook`         | 54 story files tagged `interaction-test` | play functions, axe at `error`, Argos visual                    |
+| Workspace                 | Tests                                         | What they cover                                                       |
+| ------------------------- | --------------------------------------------- | --------------------------------------------------------------------- |
+| `apps/portfolio`          | 98                                            | guards (Avra tokens, fonts), utilities, API clients                   |
+| `apps/analytics`          | 64                                            | token guards, services, routes                                        |
+| `apps/cms`                | 142                                           | icon field, slug and testimonial middleware, lifecycles (no database) |
+| `packages/design-system`  | 188                                           | token, a11y, contrast and chart-colour guards                         |
+| `packages/utils`          | 47                                            | utilities (coverage configured)                                       |
+| `packages/hooks`          | 4                                             | hooks (coverage configured)                                           |
+| `packages/icons`          | 35                                            | manifest and registry                                                 |
+| `packages/api`            | 197                                           | validators, checked against the CMS schemas                           |
+| `packages/config`         | 250                                           | shared configs, CI, deploy, secret-scan and layout guards             |
+| `packages/visualizations` | 6                                             | heatmap sizing, neural node icon map                                  |
+| `packages/forms`          | 3                                             | schemas                                                               |
+| `services/websocket`      | 9 files                                       | token auth, rooms, `/emit`                                            |
+| `packages/ui`             | none                                          | covered through Storybook, see below                                  |
+| `services/intel-bridge`   | 87 pytest tests                               | health, reporter guards                                               |
+| `services/intel-engine`   | 188 pytest tests (33 skip without a database) | retrieval, brain, embedders (DB tests use a pgvector container)       |
+| `services/clickhouse`     | 8 shell tests                                 | migrations in Docker (`tests/run.sh`)                                 |
+| `apps/storybook`          | 54 story files tagged `interaction-test`      | play functions, axe at `error`, Argos visual                          |
 
 Gaps:
 
@@ -48,7 +49,7 @@ Gaps:
 
 ## CI layout
 
-CircleCI (`.circleci/config.yml`). Today `test_unit` (`pnpm turbo test --filter='!@aazucena/storybook'`, then `pnpm turbo type-check` with the same filter, then `pnpm turbo lint`) runs on every push to a non-main, non-Renovate branch through the `unit_tests` workflow, and on main inside `quality_gate`. It needs no builds, only `setup`. The three service suites (`clickhouse_migrations`, `intel_bridge_tests`, `intel_engine_tests`) run in `unit_tests` too, and in `quality_gate`. They share one job definition, so the `skip_unless_changed` command, right after `checkout`, decides at run time: on `main` it does nothing; elsewhere it fetches `main` (full history, unshallowing if needed, so the `...` merge base exists) and runs `scripts/ci/service-changed.sh FETCH_HEAD <paths>`, halting the job on exit 1. The script fails open: an unresolvable ref or a git error runs the suite. The skip step always adds `.circleci/config.yml` and `scripts/ci/service-changed.sh`, so a change to the CI wiring always runs every suite. Main-only: Storybook tests (`test_storybook`, `visual_storybook`). `test_portfolio` and `test_analytics` are placeholders. `service_health_smoke` (main only, in `quality_gate`, not in `unit_tests`) runs on a machine executor, one step per service: `scripts/ci/service-health-smoke.sh <websocket|intel-bridge|intel-engine>` builds the image with the Dockerfile and context Railway uses, boots it with placeholder secrets on a random localhost port, expects 200 JSON from `/health` within 60 s, and expects `docker stop -t 10` to finish within 10 s. Everything it creates is named `smoke-*` and removed on exit. It also prints one `smoke-baseline` line per service (image size, boot time, idle memory); nothing gates on those. Renovate branches run `icon_updates` only.
+CircleCI (`.circleci/config.yml`). `unit_tests` is the branch pipeline and runs on pull requests only: the owner turned on CircleCI's "Only build pull requests" project setting (a dashboard setting, not in the config), so a push to a branch with no pull request builds nothing. The workflow's `when` still excludes `main` and Renovate branches. It runs `setup`, then `verify_commits` (commitlint over the commits since the merge base with main) and `test_unit` (`pnpm turbo test --filter='!@aazucena/storybook'`, then `pnpm turbo type-check` with the same filter, then `pnpm turbo lint`), with no builds. On main, `quality_gate` runs the same checks (`verify_commits` does nothing there; the commits were checked on their pull request) plus the builds, Storybook tests and `service_health_smoke`. The three service suites (`clickhouse_migrations`, `intel_bridge_tests`, `intel_engine_tests`) run in `unit_tests` too, and in `quality_gate`. They share one job definition, so the `skip_unless_changed` command, right after `checkout`, decides at run time: on `main` it does nothing; elsewhere it fetches `main` (full history, unshallowing if needed, so the `...` merge base exists) and runs `scripts/ci/service-changed.sh FETCH_HEAD <paths>`, halting the job on exit 1. The script fails open: an unresolvable ref or a git error runs the suite. The skip step always adds `.circleci/config.yml` and `scripts/ci/service-changed.sh`, so a change to the CI wiring always runs every suite. Main-only: Storybook tests (`test_storybook`, `visual_storybook`). `test_portfolio` and `test_analytics` are placeholders. `service_health_smoke` (main only, in `quality_gate`, not in `unit_tests`) runs on a machine executor, one step per service: `scripts/ci/service-health-smoke.sh <websocket|intel-bridge|intel-engine>` builds the image with the Dockerfile and context Railway uses, boots it with placeholder secrets on a random localhost port, expects 200 JSON from `/health` within 60 s, and expects `docker stop -t 10` to finish within 10 s. Everything it creates is named `smoke-*` and removed on exit. It also prints one `smoke-baseline` line per service (image size, boot time, idle memory); nothing gates on those. Renovate branches run `icon_updates` only.
 
 Target:
 
@@ -68,8 +69,6 @@ Measure-only numbers from `scripts/ci/service-health-smoke.sh`, on the local dev
 | websocket    | 165.1      | 0.7                   | 16.59 MiB   | 9         | 0.2, exit 0    |
 | intel-bridge | 215.8      | 0.7                   | 48.22 MiB   | 13        | 0.5, exit 0    |
 | intel-engine | 925.8      | 1.8                   | 138.9 MiB   | 45        | 1.0, exit 0    |
-
-The two Python services start uvicorn through `sh -c`, which does not forward SIGTERM, so a stop waits the full 10 s and ends in a kill (137). The check passes because only a stop over 10 s fails.
 
 ## Test file layout
 
@@ -219,7 +218,7 @@ AI cost control for Rin's routes (per-visitor limits, bot filtering, a spend cei
 | Plan                      | Scope                                                                                                                                          |
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | P1 Foundations            | this spec, the `__tests__/` layout and its guard, TypeScript rules for tests. [Plan](./superpowers/plans/2026-12-04-phase-5-p1-foundations.md) |
-| P2 CI and existing suites | unit tests on every push, services, CMS, config tests                                                                                          |
+| P2 CI and existing suites | built 2026-12-06: unit tests on pull requests, services, CMS, config tests                                                                     |
 | P3 AI tests               | the three AI test kinds                                                                                                                        |
 | P4 Playwright             | fixtures, smoke, spec groups, shared Storybook constants, E2E in CI, Argos                                                                     |
 | P5 Coverage and docs      | coverage baseline, status refresh, backlog                                                                                                     |

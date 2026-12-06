@@ -180,6 +180,12 @@ pnpm dlx playwright test --headed
 
 **Storybook visual tests run on Argos.** `argosVitestPlugin` in `apps/storybook/vitest.config.ts` screenshots every story the Vitest run renders. It uploads only when `CI` is set, using `ARGOS_TOKEN` (a CircleCI project env var, never committed); local runs write `apps/storybook/screenshots/` (gitignored). CI runs on main only, so the latest main build is the baseline and changes are reviewed after merge.
 
+**CI runs on pull requests.** The owner turned on CircleCI's "Only build pull requests" setting (dashboard, not in the config), so `unit_tests` builds once per PR: `setup`, then `verify_commits` (commitlint from the merge base with main, which fetches main itself) and `test_unit` (tests, type-check, lint, no builds). The three service suites (`clickhouse_migrations`, `intel_bridge_tests`, `intel_engine_tests`) run there too and halt early when none of their listed paths changed since main (`skip_unless_changed`, fail open; a change to `.circleci/config.yml` or `scripts/ci/service-changed.sh` always runs them). Main runs `quality_gate`, which adds the builds, Storybook tests and `service_health_smoke`. `circleci-config.test.ts` pins this shape. Details: `docs/phase-5-testing.md`.
+
+**Python services must `exec` their server.** A `CMD ["sh", "-c", "uvicorn ..."]` leaves `sh` as PID 1, and `sh` does not forward SIGTERM, so a stop waits for Docker's 10 s limit and ends in a kill (exit 137). Dockerfile commands for intel-bridge and intel-engine use `exec uvicorn`. `scripts/ci/service-health-smoke.sh` stops each container and fails on exit 137 or a stop at or over its budget.
+
+**Security headers and the report-only CSP are pinned by `deploy-config.test.ts`.** Portfolio, analytics and Storybook send HSTS (2 years, `includeSubDomains`, no `preload`), `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options` and a `Content-Security-Policy-Report-Only` whose `frame-ancestors` matches the frame option; the test fails if any app sends an enforced `Content-Security-Policy`. The portfolio reports violations to `/api/csp-report`, which forwards a summary (no query strings) to Sentry; analytics reports to Sentry's CSP endpoint when `NEXT_PUBLIC_SENTRY_DSN` is set at build; Storybook does not report. Switching to an enforced CSP is a deliberate change to that test. Runbook: backlog item "P2 merge runbook (owner)".
+
 ```typescript
 // Vercel .npmrc — required for Babel dependency tracing
 shamefully-hoist=true
@@ -337,23 +343,23 @@ onSubmit: async ({ value }: { value: any }) => { ... }
 
 ## Tech Stack
 
-| Layer     | Tech                                                                   |
-| --------- | ---------------------------------------------------------------------- |
-| Portfolio | Astro 7, React 19.3, Tailwind 4, GSAP, Three.js, PixiJS, Framer Motion |
-| Analytics | Next.js 16, Redux Toolkit, TanStack Query v5, D3.js, Vercel AI SDK     |
-| CMS       | Strapi v5, PostgreSQL 16 + pgVector, Cloudinary, Redis                 |
-| Forms     | react-hook-form + Zod, TanStack Form                                   |
-| Testing   | Playwright (configured), Vitest (installed, not configured)            |
-| DX        | Storybook, Chromatic, Husky, lint-staged, Turborepo                    |
-| AI/ML     | LangChain, LangGraph, LangSmith, Claude 3.5 Sonnet, pgVector           |
-| Deploy    | Vercel (frontend), Railway (CMS), CircleCI (CI)                        |
+| Layer     | Tech                                                                      |
+| --------- | ------------------------------------------------------------------------- |
+| Portfolio | Astro 7, React 19.3, Tailwind 4, GSAP, Three.js, PixiJS, Framer Motion    |
+| Analytics | Next.js 16, Redux Toolkit, TanStack Query v5, D3.js, Vercel AI SDK        |
+| CMS       | Strapi v5, PostgreSQL 16 + pgVector, Cloudinary, Redis                    |
+| Forms     | react-hook-form + Zod, TanStack Form                                      |
+| Testing   | Vitest (13 workspaces), pytest (Python services), Playwright (configured) |
+| DX        | Storybook, Chromatic, Husky, lint-staged, Turborepo                       |
+| AI/ML     | LangChain, LangGraph, LangSmith, Claude 3.5 Sonnet, pgVector              |
+| Deploy    | Vercel (frontend), Railway (CMS), CircleCI (CI)                           |
 
 ---
 
 ## Git & Deployment
 
 **Current Branch:** `phase-5/next-release` (Phase 5 testing + analytics UI redesign + features + maintenance)
-**CI/CD:** CircleCI — currently prechecks only; Railway handles Docker builds
+**CI/CD:** CircleCI — pull requests run tests, type-check, lint and commitlint (`unit_tests`); main runs `quality_gate` (builds, Storybook tests, container health smoke); Railway handles Docker builds
 **Frontend:** Vercel (auto-deploy from GitHub). Previews are off for `phase-5/next-release` to save build cost, through `git.deploymentEnabled` in the `vercel.json` of portfolio, analytics and storybook; delete that rule from all three to get previews back. `main` still deploys. `renovate/*` branches get no previews either, so Renovate's automerge waits on CircleCI's `icons_guard`, not on a green Vercel status.
 **Backend:** Railway
 
@@ -417,7 +423,7 @@ No AI-attributed authoring anywhere in the repo. AI assistants (Claude, Gemini, 
 
 ## Current Status
 
-**Last Updated:** 2026-11-27
+**Last Updated:** 2026-12-06
 
 ### Completed ✅
 
@@ -429,7 +435,8 @@ No AI-attributed authoring anywhere in the repo. AI assistants (Claude, Gemini, 
 ### In Progress 🔥
 
 - **Phase 5:** Testing & Quality
-  - 🟡 Vitest: set up in 8 workspaces, 31 test files (portfolio 65 tests, design-system 181, utils 41, hooks 4), mostly guard tests; the 70–80% coverage target for hooks and utilities is not measured yet, and `ui` has no unit tests
+  - 🟡 Vitest: set up in 13 workspaces (config 250 tests, api 197, design-system 188, cms 142, portfolio 98, analytics 64, utils 47, icons 35, visualizations 6, hooks 4, forms 3, plus websocket) and pytest in intel-bridge (87) and intel-engine (188); mostly guard tests; the 70–80% coverage target for hooks and utilities is not measured yet, and `ui` has no unit tests
+  - ✅ P2 (CI and existing suites) built 2026-12-06: `unit_tests` runs on pull requests only (tests, type-check, lint, commitlint, and the service suites, which skip when their paths are unchanged); main runs `quality_gate`, which adds the builds and the container health smoke. Merge steps: [backlog](./next-release-backlog.md) item "P2 merge runbook (owner)"
   - 🟡 Storybook interaction tests: 60 story files, axe at `error`
   - ⏳ Playwright E2E: not started (`apps/portfolio/tests/example.spec.ts` is the template); 100% critical-flow target and the 10 smoke tests carried over from Phase 4 are open
 - **Avra distribution P1** (cleanup and ui 0.3.0): 2 of 8 tasks done (declared dependencies, `tw-animate-css`); the legacy-variant removal, registry prep and release notes are next
