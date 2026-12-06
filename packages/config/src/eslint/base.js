@@ -73,7 +73,12 @@ export const baseConfig = [
       '*.config.ts',
       '*.config.mjs',
       '*.d.ts',
-      'scripts/',
+      // `scripts/` stays ignored, but a test under it is linted like any other test.
+      // Not `scripts/`: a negation cannot reach into an ignored directory, so ignore
+      // its contents and un-ignore its subdirectories, then the tests.
+      'scripts/**/*',
+      '!scripts/**/',
+      '!scripts/**/__tests__/**',
     ],
   },
   testFilesConfig,
