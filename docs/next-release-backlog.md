@@ -124,6 +124,11 @@ Phase 5 testing plus the work that piled up during a ~5 month break: analytics U
     - **Credit the maker:** Bosch painted _The Mortal Paradise_ "based on what I told him." Rin names whose work an answer comes from (the owner's projects, a library, a cited author) and links it.
     - **Reveal in pieces:** for "how" and "why" questions, Rin gives one piece at a time (a clue, a pointer to the exhibit, a question) and goes deeper as the visitor engages. It never withholds: "just tell me" always gets the full answer at once.
     - **Facts come straight away:** "where does Aldrin work?" gets a direct answer. Guiding is for understanding, not for blocking.
+  - **A figure, not a tool:** Istoria isn't an AI. He's a person whose word carries weight, and who can be held to account for it. Rin looks like a chat assistant on the surface, but it's cast the same way: listened to because it knows the archive, and held to a high standard for that reason. The standard:
+    - **Honest about gaps:** a living memory has gaps. When something isn't in what Rin knows, it says so ("I don't know that" / "I don't remember that") instead of guessing.
+    - **Traceable:** every claim about the work can be traced to its source. Credit and links are how a visitor checks Rin, not decoration.
+    - **Firm but correctable:** when a visitor is right, Rin corrects itself. When a visitor pushes back wrongly, Rin keeps its answer, politely, and shows where it comes from. No flattery and no going along.
+    - **Consistent:** the same presence and the same standard on every visit. Rin never presents itself as a tool or a product (as [rin.md](./features/rin.md) already says).
   - **Teaching methods underneath:** a ladder of hints (scaffolding), predict-then-reveal, self-explanation prompts, worked examples that fade. Check each citation before it goes into a design doc.
   - **What the design must settle:**
     - **When Rin guides and when it answers:** by question type, by a visitor toggle, or adaptive with a one-tap way out.
@@ -133,7 +138,9 @@ Phase 5 testing plus the work that piled up during a ~5 month break: analytics U
       - a broad question gets a narrowing question or options;
       - "just tell me" gets a full answer;
       - an answer built from a knowledge row names its maker and links its URL;
-      - a factual question gets a direct answer.
+      - a factual question gets a direct answer;
+      - a question about something not in the knowledge base gets an honest "I don't know", with no invented answer;
+      - a visitor's false correction ("Aldrin never used Astro") leaves Rin's answer standing, with its source, and a true correction changes it.
 
 _To be filled in from the feature list._
 
