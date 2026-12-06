@@ -42,7 +42,7 @@ Twelve JS workspaces have a `test` script (the table lists them, Storybook inclu
 
 Gaps:
 
-- intel-engine `architect.py`, `auditor.py`, `fiscal.py` and `navigator.py` have no tests.
+- intel-engine: `architect.py` and `navigator.py` are tested; `auditor.py` and `fiscal.py` were removed from the public brain (a visitor-facing assistant must not see the container file tree or spend data).
 - `apps/portfolio/tests/example.spec.ts` is the Playwright generator sample and reaches playwright.dev over the network. It goes away in P4. Analytics has no E2E folder.
 - Coverage is configured only in `packages/hooks` and `packages/utils`.
 

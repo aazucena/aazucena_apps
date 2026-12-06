@@ -39,3 +39,13 @@ async def test_brain_telemetry_names_the_embedder_the_retriever_uses(monkeypatch
     assert events[0][0] == "alibaba/qwen3-embedding-0.6b"
     assert "alibaba/qwen3-embedding-0.6b" in steps[0]["observation"]
     assert "nomic" not in steps[0]["observation"]
+
+
+def test_brain_expert_registry_is_the_public_set():
+    from app.core import brain as brain_module
+
+    # Rin talks to public visitors, so every expert's output reaches a public
+    # context. The auditor (container file tree) and fiscal (spend) were removed
+    # for that reason; adding an expert back must change this list on purpose.
+    ids = [e["id"] for e in brain_module.brain.experts]
+    assert ids == ["librarian", "sage", "architect", "chronicler", "navigator"]

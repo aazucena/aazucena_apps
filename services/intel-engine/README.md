@@ -4,7 +4,7 @@ The primary intelligence orchestrator for the portfolio, using LangGraph and RAG
 
 ## 🚀 Role
 
-- **Agentic Brain:** Orchestrates 7 specialized expert nodes (Librarian, Architect, Fiscal, etc.) via LangGraph.
+- **Agentic Brain:** Orchestrates 5 public expert nodes (Librarian, Sage, Architect, Chronicler, Navigator) via LangGraph.
 - **Internal RAG:** Indexes the repo docs and the portfolio's public CMS content, and searches them with `pgVector`.
 - **Telemetry Generation:** Emits detailed AI trajectories and token spend data to ClickHouse via `intel-bridge`.
 - **System Sync:** Harmonizes prompts between Strapi CMS and LangSmith Hub.

@@ -19,8 +19,6 @@ from app.services.librarian import librarian
 from app.services.sage import sage
 from app.services.architect import architect
 from app.services.chronicler import chronicler
-from app.services.auditor import auditor
-from app.services.fiscal import fiscal
 from app.services.navigator import navigator
 from app.core.database import DATABASE_URL, AsyncSessionLocal, get_table, reflect_db, engine
 from sqlalchemy import select, insert, text, update, delete
@@ -64,8 +62,6 @@ class IntelBrain:
             {"id": "sage", "service": sage},
             {"id": "architect", "service": architect},
             {"id": "chronicler", "service": chronicler},
-            {"id": "auditor", "service": auditor},
-            {"id": "fiscal", "service": fiscal},
             {"id": "navigator", "service": navigator}
         ]
         
