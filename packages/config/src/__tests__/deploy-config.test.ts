@@ -100,6 +100,26 @@ describe('deploy config', () => {
     }
   });
 
+  it('each app ships a report-only CSP with matching frame-ancestors', () => {
+    for (const app of VERCEL_APPS) {
+      const sent = headersOf(app);
+      const csp = sent['Content-Security-Policy-Report-Only'];
+      expect(csp, `${app} CSP`).toBeDefined();
+      expect(csp, app).toMatch(/^default-src 'self'/);
+      const ancestors = /(?:^|; )frame-ancestors ([^;]+)/.exec(csp!)?.[1];
+      expect(ancestors, `${app} frame-ancestors`).toBe(
+        sent['X-Frame-Options'] === 'DENY' ? "'none'" : "'self'",
+      );
+    }
+  });
+
+  it('no app enforces a CSP yet', () => {
+    // Pins the report-only stage on purpose. Enforcing the CSP later is a deliberate change here.
+    for (const app of VERCEL_APPS) {
+      expect(Object.keys(headersOf(app)), app).not.toContain('Content-Security-Policy');
+    }
+  });
+
   it('pins the cms Railway build', () => {
     // FINDING: docs/CONTEXT.md says Railway installs apps/cms standalone from apps/cms/Dockerfile*,
     // while railway.json uses NIXPACKS. The owner must check which one the Railway service really
