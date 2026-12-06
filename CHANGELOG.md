@@ -10,18 +10,18 @@ All notable changes to this project are documented here, grouped by phase milest
 
 - _(commitlint)_ Name the AI tool entry type
 - _(commitlint)_ Name the attribution finding type
-- _(websocket)_ Move unit tests into src/**tests**
-- _(cms)_ Move unit tests into **tests**
-- _(portfolio)_ Move unit tests into **tests**
-- _(analytics)_ Move unit tests into **tests**
+- _(websocket)_ Move unit tests into src/\_\_tests\_\_
+- _(cms)_ Move unit tests into \_\_tests\_\_
+- _(portfolio)_ Move unit tests into \_\_tests\_\_
+- _(analytics)_ Move unit tests into \_\_tests\_\_
 - _(design-system)_ Keep the type-scale test beside its tokens
-- _(icons)_ Keep the pins guard in src/**tests**
-- _(design-system)_ Keep repo-wide guards in src/**tests**
-- _(icons)_ Move unit tests into **tests**
-- _(visualizations)_ Move unit tests into **tests**
-- _(forms)_ Move unit tests into **tests**
-- _(api)_ Move unit tests into **tests**
-- _(design-system)_ Move unit tests into **tests**
+- _(icons)_ Keep the pins guard in src/\_\_tests\_\_
+- _(design-system)_ Keep repo-wide guards in src/\_\_tests\_\_
+- _(icons)_ Move unit tests into \_\_tests\_\_
+- _(visualizations)_ Move unit tests into \_\_tests\_\_
+- _(forms)_ Move unit tests into \_\_tests\_\_
+- _(api)_ Move unit tests into \_\_tests\_\_
+- _(design-system)_ Move unit tests into \_\_tests\_\_
 - _(hooks)_ Name the timer hook file useTimer
 - _(api)_ Read web link icons as bare names
 - _(icons)_ Resolve navigation icons through the shared resolver
@@ -43,7 +43,7 @@ All notable changes to this project are documented here, grouped by phase milest
 - _(portfolio)_ Use the shared RinCharacter and Rin constants
 - _(ui)_ Move RinCharacter into @aazucena/ui
 - _(storybook)_ Keep the interaction-test story list in one module
-- _(ecosystem)_ Split IDEATION_PLAN into per-node specs
+- _(ecosystem)_ Split IDEATION\_PLAN into per-node specs
 - _(intel-engine)_ Replace disk-based GitHub fetch with in-memory indexing
 - _(intel-engine)_ Fetch docs from GitHub at startup instead of baking into image
 - _(intel-engine)_ Migrate retriever from Ollama to Voyage AI + add GET search endpoint
@@ -89,7 +89,7 @@ All notable changes to this project are documented here, grouped by phase milest
 - _(portfolio)_ The knowledge export leaves out default services and about during a cms outage
 - _(portfolio)_ Plain-text export keeps list lines and underscores inside words
 - _(intel-engine)_ Recompute docs visibility at boot so a rule change never fails open
-- _(intel-engine)_ Refuse a non-https PORTFOLIO_URL unless it is localhost
+- _(intel-engine)_ Refuse a non-https PORTFOLIO\_URL unless it is localhost
 - _(intel-engine)_ Docs whose file name has the word security stay internal
 - _(intel-engine)_ Cut titles to the 255-character strapi column and refuse longer sources
 - _(intel-engine)_ A docs failure at boot no longer skips the strapi sync
@@ -320,9 +320,9 @@ All notable changes to this project are documented here, grouped by phase milest
 - _(portfolio)_ Unwrap react-countup default export under Vite 8
 - _(deps)_ Restore Apollo Server 5 override for Strapi GraphQL
 - _(deps)_ Prune and refresh security overrides
-- _(analytics)_ Guard vacuous-truth OPERATIONAL on empty system_integrity data
+- _(analytics)_ Guard vacuous-truth OPERATIONAL on empty system\_integrity data
 - _(visualizations)_ Use fitExtent to prevent choropleth map cutoff
-- _(analytics)_ Source geo distribution from telemetry_events not log drain
+- _(analytics)_ Source geo distribution from telemetry\_events not log drain
 - _(analytics)_ Align log drain schema and ingestion with Vercel docs
 - _(analytics)_ Correct visitor counting and filter non-page requests in traffic stats
 - _(analytics)_ Align Ko-fi webhook schema and handler with API docs
@@ -336,8 +336,8 @@ All notable changes to this project are documented here, grouped by phase milest
 - _(types)_ Add FormSubmission and EasterEgg payload types to IngestionPayload
 - _(portfolio)_ Tighten About section spacing and text size on desktop
 - _(analytics)_ Allow /api/brain and /api/stats through auth middleware
-- _(api)_ Strip trailing slash from STRAPI_URL in setStrapiConfig
-- _(analytics)_ Strip trailing slash from STRAPI_URL + log request path
+- _(api)_ Strip trailing slash from STRAPI\_URL in setStrapiConfig
+- _(analytics)_ Strip trailing slash from STRAPI\_URL + log request path
 - _(analytics)_ Use ingestClickhouseClient in all webhook routes
 - _(analytics)_ Allow webhook routes through auth middleware
 - _(analytics)_ Return 200 no-op for unsigned vercel drain setup probe
@@ -367,7 +367,7 @@ All notable changes to this project are documented here, grouped by phase milest
 - _(indexer)_ Remove token prefix log from startup output
 - _(intel-engine)_ Surface GitHub API message when content key is missing
 - _(intel-engine)_ Use GitHub Contents API instead of raw.githubusercontent.com
-- _(intel-engine)_ Fix _glob_to_regex to match zero-segment ** case
+- _(intel-engine)_ Fix \_glob\_to\_regex to match zero-segment ** case
 - _(intel-engine)_ Write GitHub-fetched docs to /tmp to avoid read-only volume error
 - _(intel-engine)_ Use intel.config.json patterns for GitHub doc fetch
 - _(intel-engine)_ Remove root-file COPY that breaks Railway build
@@ -500,7 +500,7 @@ All notable changes to this project are documented here, grouped by phase milest
 - _(analytics)_ Add display name mapping for status page services
 - _(portfolio)_ Add changelog page auto-generated from git history
 - _(portfolio)_ Enable IntegrityBadge in footer
-- _(portfolio)_ Wire analytics telemetry to AZUCENA_LYTICS
+- _(portfolio)_ Wire analytics telemetry to AZUCENA\_LYTICS
 - _(analytics)_ Add toast notifications and notification center
 - _(analytics)_ Easter eggs & forms dashboards, Ollama removal, telemetry hardening
 - _(blog)_ Add paper sound effect on newspaper card interaction
@@ -517,10 +517,10 @@ All notable changes to this project are documented here, grouped by phase milest
 - _(config)_ Every test file runs in its workspace suite
 - _(visualizations)_ Run the heatmap test with Vitest
 - _(config)_ Reject strict configs that switch a strict flag off
-- _(config)_ Skip **tests** in structure rules and pin each root
+- _(config)_ Skip \_\_tests\_\_ in structure rules and pin each root
 - _(icons,api)_ Add type tests for the public types
 - _(config)_ Require type-checked, strict tests in every workspace
-- _(config)_ Enforce the **tests** layout
+- _(config)_ Enforce the \_\_tests\_\_ layout
 - _(config)_ Guard the folder and file naming conventions
 - _(config)_ Pin the layout guard's edge cases
 - _(config)_ Add the unit test layout guard
@@ -624,13 +624,13 @@ All notable changes to this project are documented here, grouped by phase milest
 ### 🚀 Features
 
 - Add CMS knowledge base and prompt management
-- Add AZUCENA_LYTICS infrastructure layer
-- Add AZUCENA_LYTICS visualization components
+- Add AZUCENA\_LYTICS infrastructure layer
+- Add AZUCENA\_LYTICS visualization components
 - Add analytics stats API routes
-- Add AZUCENA_LYTICS core dashboards and APIs
+- Add AZUCENA\_LYTICS core dashboards and APIs
 - Add telemetry, prompts API, and page updates
 - Add new Phase 2 component architecture
-- Introduce AZUCENA_LYTICS Engineering Intelligence Terminal
+- Introduce AZUCENA\_LYTICS Engineering Intelligence Terminal
 - Add analytics app scripts and update dependencies
 - Integrate ClickHouse into CMS environment
 - _(cms)_ Implement dynamic Footer CMS architecture
