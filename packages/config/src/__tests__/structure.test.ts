@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +7,12 @@ import { findShadcnFolders, findStructureViolations } from '../structure';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
 const roots: string[] = [];
+
+function listFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? listFiles(join(dir, entry.name)) : [entry.name],
+  );
+}
 
 /** Builds a temp repo. Keys are paths, values are file contents. */
 function makeTree(files: Record<string, string>): string {
@@ -138,6 +144,16 @@ describe('findStructureViolations', () => {
     ]);
   });
 
+  it('ignores files under __tests__ for component naming and depth', () => {
+    const root = makeTree({
+      'apps/portfolio/src/components/ui/journey/JourneyMap.tsx': '',
+      'apps/portfolio/src/components/ui/journey/__tests__/JourneyMap.test.tsx': '',
+      'apps/analytics/src/components/charts/__tests__/helpers/renderChart.tsx': '',
+      'apps/analytics/src/components/charts/__tests__/fixtures/sample-data.tsx': '',
+    });
+    expect(findStructureViolations(root)).toEqual([]);
+  });
+
   it('flags a hook file without the use prefix', () => {
     const root = makeTree({
       'packages/hooks/src/dom/useModal.ts': '',
@@ -196,6 +212,16 @@ describe('findStructureViolations', () => {
       'apps/analytics/src/components/ui',
       'packages/ui/src/components/ui',
     ]);
+  });
+
+  it('every hard-coded root exists and holds files', () => {
+    for (const dir of [
+      'apps/portfolio/src/components',
+      'apps/analytics/src/components',
+      'packages/hooks/src',
+    ]) {
+      expect(listFiles(join(repoRoot, dir)).length, dir).toBeGreaterThan(0);
+    }
   });
 
   it('the repo follows the structure rules', () => {

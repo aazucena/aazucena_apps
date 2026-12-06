@@ -67,6 +67,10 @@ const PORTFOLIO_COMPONENTS = 'apps/portfolio/src/components';
 const PORTFOLIO_UI = `${PORTFOLIO_COMPONENTS}/ui`;
 const MAX_PORTFOLIO_DEPTH = 2;
 
+/** True for a file under a `__tests__/` or `__mocks__/` folder (tests, helpers, fixtures). */
+const inTestSupport = (rel: string): boolean =>
+  rel.split('/').some((part) => part === '__tests__' || part === '__mocks__');
+
 const dirOf = (rel: string): string => rel.slice(0, Math.max(rel.lastIndexOf('/'), 0));
 const baseOf = (rel: string): string => rel.slice(rel.lastIndexOf('/') + 1);
 
@@ -189,6 +193,7 @@ export function findStructureViolations(root: string): Violation[] {
       isTsx &&
       APP_COMPONENT_ROOTS.some((dir) => file.startsWith(`${dir}/`)) &&
       !inShadcn(file) &&
+      !inTestSupport(file) &&
       !TEST_OR_STORY.test(name) &&
       name !== 'index.tsx'
     ) {
@@ -218,7 +223,7 @@ export function findStructureViolations(root: string): Violation[] {
   // portfolio-depth: report each too-deep folder once.
   const deep = new Set<string>();
   for (const file of files) {
-    if (!file.startsWith(`${PORTFOLIO_COMPONENTS}/`)) continue;
+    if (!file.startsWith(`${PORTFOLIO_COMPONENTS}/`) || inTestSupport(file)) continue;
     const segments = dirOf(file)
       .slice(PORTFOLIO_COMPONENTS.length + 1)
       .split('/');
