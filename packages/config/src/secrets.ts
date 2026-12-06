@@ -31,8 +31,6 @@ export const SECRET_PATTERNS: readonly { name: string; regex: RegExp }[] = [
  * these is skipped. Keep it short and exact.
  */
 export const PLACEHOLDER_ALLOWLIST: readonly string[] = [
-  'test-key', // fake key used by unit tests
-  'changeme', // documented placeholder in example configs
   'user:password@', // placeholder in connection-string docs
   'user:pass@', // placeholder in connection-string docs
   'username:password@', // placeholder in connection-string docs
