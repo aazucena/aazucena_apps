@@ -129,6 +129,7 @@ _To be filled in from the feature list._
   - Remove `@tanstack/zod-form-adapter` and the ignored `validatorAdapter: zodValidator()` option (TanStack Form v1 uses Standard Schema; the adapter peers on Zod 3).
   - [x] `@strapi/design-system` override pinned 2.2.0 while Strapi 5.61 declared 2.2.4. Dropped with the Strapi 5.65 upgrade (2026-12-04, commit `33ba17b2`).
   - `ajv` 6.12.6 is back via `@microsoft/tsdoc-config` (dev-only ReDoS with `$data`); re-add an `^6.14.0` floor or accept.
+- [ ] **Astro class sorting is inert (2026-12-05).** `prettier-plugin-tailwindcss` 0.8.1 sorts nothing in `.astro` files, with or without config. Cause: its `transformAstro` (`dist/index.mjs` line 870) walks `ast.children` for `element`, `custom-element` and `component` nodes, the AST of `prettier-plugin-astro` 0.14 (its devDependency). `prettier-plugin-astro` 1.1.2 returns an `AstroRoot` node with `frontmatter` and `template`, so the walk stops at the root (confirmed by logging: the only node visited is `AstroRoot`, no `children`). No Prettier option fixes it. Fix: a Tailwind plugin release that reads the 1.x AST, or pinning `prettier-plugin-astro` to 0.14 (a version decision for the owner). Until then `class=` in `.astro` files is sorted by hand; `.tsx` and `.ts` are sorted.
 - [ ] **git-cliff skips 120 commits** with grouping errors, so they're missing from `CHANGELOG.md`. Run `git cliff -vv` to find the unmatched commit types and add groups to `cliff.toml`.
 
 ## Carried over
