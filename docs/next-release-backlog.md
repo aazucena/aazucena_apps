@@ -116,6 +116,25 @@ Phase 5 testing plus the work that piled up during a ~5 month break: analytics U
       - they're `public`;
       - a golden retrieval question ("how does Rin choose what to look up?") ranks them in the top results. This fits P3's offline retrieval checks.
 
+- [ ] **Rin guides like an archive keeper (owner, 2026-12-06; design session after Phase 5, with the self-description entry above).** Rin draws on Istoria, the philosopher kept as a living memory in Genshin Impact's Temple of Space ([rin.md](./features/rin.md), Inspiration). Rin should guide the way he does: help the visitor draw knowledge out of the archive rather than hand it over.
+  - **Behaviour, taken from his dialogue:**
+    - **Narrow the question together:** "You have to be more specific — that'd also help me recall." When a question is broad, Rin asks one short question back before going deeper.
+    - **Offer paths:** "What we ate, what we thought, or what we made?" Rin offers two or three directions and lets the visitor pick.
+    - **Follow curiosity:** "Or perhaps there's a subject you have questions or are curious about." Rin starts from what the visitor wants to know.
+    - **Credit the maker:** Bosch painted _The Mortal Paradise_ "based on what I told him." Rin names whose work an answer comes from (the owner's projects, a library, a cited author) and links it.
+    - **Reveal in pieces:** for "how" and "why" questions, Rin gives one piece at a time (a clue, a pointer to the exhibit, a question) and goes deeper as the visitor engages. It never withholds: "just tell me" always gets the full answer at once.
+    - **Facts come straight away:** "where does Aldrin work?" gets a direct answer. Guiding is for understanding, not for blocking.
+  - **Teaching methods underneath:** a ladder of hints (scaffolding), predict-then-reveal, self-explanation prompts, worked examples that fade. Check each citation before it goes into a design doc.
+  - **What the design must settle:**
+    - **When Rin guides and when it answers:** by question type, by a visitor toggle, or adaptive with a one-tap way out.
+    - **Visible progress:** whether the parts of the archive a visitor has explored show as a record of the visit.
+    - **The persona rules:** today's "Be concise" and "If you know something, say it plainly" (`services/intel-engine/app/core/brain.py`) need rewording to fit.
+    - **Tests (rule-based, no model grading another model):**
+      - a broad question gets a narrowing question or options;
+      - "just tell me" gets a full answer;
+      - an answer built from a knowledge row names its maker and links its URL;
+      - a factual question gets a direct answer.
+
 _To be filled in from the feature list._
 
 ## Maintenance
