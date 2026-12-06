@@ -508,6 +508,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🧪 Tests
 
+- _(visualizations)_ Run the heatmap test with Vitest
 - _(config)_ Reject strict configs that switch a strict flag off
 - _(config)_ Skip **tests** in structure rules and pin each root
 - _(icons,api)_ Add type tests for the public types

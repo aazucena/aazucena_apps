@@ -52,6 +52,10 @@
     "format:check": {
       "cache": true
     },
+    "test": {
+      "dependsOn": [],
+      "outputs": []
+    },
     "type-check": {
       "dependsOn": ["^type-check"]
     },
