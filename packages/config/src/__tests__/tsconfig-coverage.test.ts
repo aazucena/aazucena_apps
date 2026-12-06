@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,6 +68,23 @@ describe('untypedTestFiles on a temp workspace', () => {
 describe('test files are type-checked', () => {
   it.each(WORKSPACES)('every test file in %s is in a type-checked program', (dir, configs) => {
     expect(untypedTestFiles(...paths(dir, configs))).toEqual([]);
+  });
+});
+
+describe('type-check scripts run every listed config', () => {
+  const entries = WORKSPACES.flatMap(([dir, configs]) =>
+    configs.map((config) => [dir, config] as const),
+  );
+  it.each(entries)('%s type-check runs %s', (dir, config) => {
+    const pkg = JSON.parse(readFileSync(join(repoRoot, dir, 'package.json'), 'utf8')) as {
+      scripts?: Record<string, string>;
+    };
+    const script = pkg.scripts?.['type-check'] ?? '';
+    if (config === 'tsconfig.json') {
+      expect(script).toMatch(/tsc --noEmit|astro check/);
+    } else {
+      expect(script).toContain(`tsc -p ${config}`);
+    }
   });
 });
 
