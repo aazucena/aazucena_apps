@@ -113,6 +113,12 @@ describe('deploy config', () => {
     }
   });
 
+  it('the portfolio CSP reports to its own same-origin endpoint', () => {
+    const csp = headersOf('portfolio')['Content-Security-Policy-Report-Only']!;
+    expect(csp).toMatch(/(?:^|; )report-uri \/api\/csp-report(?:;|$)/);
+    expect(existsSync(join(repoRoot, 'apps/portfolio/src/pages/api/csp-report.ts'))).toBe(true);
+  });
+
   it('no app enforces a CSP yet', () => {
     // Pins the report-only stage on purpose. Enforcing the CSP later is a deliberate change here.
     for (const app of VERCEL_APPS) {
