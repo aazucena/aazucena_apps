@@ -63,8 +63,8 @@ aazucena_apps/
 ├── compose.yml             # Root Docker Compose (orchestrates services/)
 │
 │  ── Code quality ──
-├── eslint.config.js        # Root ESLint flat config
 ├── .eslintrc.js            # Legacy ESLint (transitional)
+│   (each workspace has .lintstagedrc.json: pre-commit runs its own ESLint + Prettier)
 ├── .prettierrc.mjs         # Prettier config
 ├── commitlint.config.mjs   # Enforces conventional commit format
 ├── cliff.toml              # git-cliff: generates CHANGELOG.md at release time (pnpm changelog)
