@@ -81,14 +81,14 @@ A guard test in `packages/config` fails on any `*.test.ts(x)` outside a `__tests
 
 A guard test in `packages/config` (`src/structure.ts`, run by `src/__tests__/structure.test.ts`) fails on folder and file names that break these rules:
 
-| Rule                   | Check                                                                                                                                                                              |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `shadcn-kebab`         | A `.tsx` file directly in a folder that a `components.json` maps as `aliases.ui` is kebab-case, with an optional `.impl` suffix for a lazy-loaded split file (`map.impl.tsx`).     |
-| `ui-export-name`       | Each such file exports at least one name that starts with the file name (lowercased, dashes removed): `input-otp.tsx` exports `InputOTP`, `dashboard.tsx` exports `DashboardCard`. |
-| `app-component-pascal` | Component `.tsx` files under `apps/portfolio/src/components` and `apps/analytics/src/components` are PascalCase. Tests, stories, `index.tsx` and Next route files are exempt.      |
-| `portfolio-ui-flat`    | `apps/portfolio/src/components/ui` has no `X/X.tsx` folder.                                                                                                                        |
-| `portfolio-depth`      | No folder under `apps/portfolio/src/components` is more than two levels deep.                                                                                                      |
-| `hook-name`            | Files in `packages/hooks/src` (except `index.ts` and tests) are camelCase and start with `use`.                                                                                    |
+| Rule                   | Check                                                                                                                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `shadcn-kebab`         | A `.tsx` file directly in a folder that a `components.json` maps as `aliases.ui` is kebab-case, with an optional `.impl` suffix for a lazy-loaded split file (`map.impl.tsx`).                                         |
+| `ui-export-name`       | Each such file exports at least one name that starts with the file name (lowercased, dashes removed): `input-otp.tsx` exports `InputOTP`, `dashboard.tsx` exports `DashboardCard`. Files named `use-*` skip this rule. |
+| `app-component-pascal` | Component `.tsx` files under `apps/portfolio/src/components` and `apps/analytics/src/components` are PascalCase. Tests, stories, `index.tsx` and Next route files are exempt.                                          |
+| `portfolio-ui-flat`    | `apps/portfolio/src/components/ui` has no `X/X.tsx` folder.                                                                                                                                                            |
+| `portfolio-depth`      | No folder under `apps/portfolio/src/components` is more than two levels deep.                                                                                                                                          |
+| `hook-name`            | Files in `packages/hooks/src` (except `index.ts` and tests) are camelCase and start with `use`.                                                                                                                        |
 
 The shadcn folders come from each `components.json` (today `packages/ui/src/components/ui` and `apps/analytics/src/components/ui`), not from a hard-coded list. `apps/portfolio/components.json` also maps `aliases.ui` to `@/components/ui`, but that folder holds the portfolio's own PascalCase components, so the guard excludes it (`SHADCN_EXCLUDED_WORKSPACES`); the portfolio rules above cover it.
 
