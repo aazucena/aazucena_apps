@@ -40,7 +40,7 @@ export function TestimonialCard({
         ></div>
         <div className="relative z-20 flex h-full flex-col justify-between pt-8">
           {/* Quote Text */}
-          <span className="text-foreground flex-grow text-base leading-[1.6] font-normal">
+          <span className="flex-grow text-base leading-[1.6] font-normal text-foreground">
             {quote}
           </span>
 
@@ -48,16 +48,16 @@ export function TestimonialCard({
           <div className="mt-auto flex flex-row items-center justify-between gap-4">
             {/* Author Details */}
             <div className="flex flex-col gap-1 *:text-left">
-              <span className="text-foreground text-base leading-[1.6] font-semibold">
+              <span className="text-base leading-[1.6] font-semibold text-foreground">
                 {name}
               </span>
-              <span className="text-muted-foreground text-sm leading-[1.6] font-normal">
+              <span className="text-sm leading-[1.6] font-normal text-muted-foreground">
                 {title}
               </span>
             </div>
 
             {/* Avatar */}
-            <div className="bg-state border-rule-strong text-foreground flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border font-mono text-base">
+            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full border border-rule-strong bg-state font-mono text-base text-foreground">
               {avatar}
             </div>
           </div>

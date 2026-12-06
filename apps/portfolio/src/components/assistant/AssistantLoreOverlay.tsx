@@ -11,7 +11,7 @@ interface AssistantLoreOverlayProps {
 export function AssistantLoreOverlay({ onClose }: AssistantLoreOverlayProps) {
   return (
     <AssistantOverlay
-      icon={<RinMark className="text-signal h-10 w-10 shrink-0" />}
+      icon={<RinMark className="h-10 w-10 shrink-0 text-signal" />}
       title="Rin"
       subtitle="The keeper of this archive."
       onClose={onClose}
@@ -39,7 +39,7 @@ export function AssistantLoreOverlay({ onClose }: AssistantLoreOverlayProps) {
           Aldrin, not retrieved. Already there when the first work came in, and
           for everything since.
         </p>
-        <p className="text-muted-foreground text-xs leading-relaxed">
+        <p className="text-xs leading-relaxed text-muted-foreground">
           An assistant knows what they were told. Rin was there.
         </p>
       </AssistantOverlaySection>
@@ -52,8 +52,8 @@ export function AssistantLoreOverlay({ onClose }: AssistantLoreOverlayProps) {
         </p>
       </AssistantOverlaySection>
 
-      <div className="border-rule border-t pt-3">
-        <p className="text-muted-foreground text-xs italic">
+      <div className="border-t border-rule pt-3">
+        <p className="text-xs text-muted-foreground italic">
           "I'm the oldest thing here. I don't have a cleaner answer than that."
         </p>
       </div>

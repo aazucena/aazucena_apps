@@ -55,15 +55,15 @@ export function AssistantHeader({
           : "Open as side panel";
 
   return (
-    <div className="border-rule flex items-center justify-between border-b px-4 py-2">
+    <div className="flex items-center justify-between border-b border-rule px-4 py-2">
       <div className="flex items-center gap-2">
         <RinCharacter
           src={rinSrc}
           currentEmotion={currentEmotion}
           behavior={behavior}
-          className="text-signal h-7 w-7 shrink-0"
+          className="h-7 w-7 shrink-0 text-signal"
         />
-        <span className="text-foreground text-sm font-semibold">Rin</span>
+        <span className="text-sm font-semibold text-foreground">Rin</span>
       </div>
       <div className="flex items-center gap-1">
         <TooltipProvider delayDuration={400}>
@@ -73,7 +73,7 @@ export function AssistantHeader({
                 variant="ghost"
                 size="icon"
                 onClick={() => onAction("expand")}
-                className="text-muted-foreground hover:text-foreground size-8"
+                className="size-8 text-muted-foreground hover:text-foreground"
                 aria-label={expandLabel}
               >
                 <ExpandIcon size={18} />
@@ -94,7 +94,7 @@ export function AssistantHeader({
           variant="ghost"
           size="icon"
           onClick={onClose}
-          className="text-muted-foreground hover:text-foreground size-8"
+          className="size-8 text-muted-foreground hover:text-foreground"
           aria-label="Close chat"
         >
           <X size={16} />

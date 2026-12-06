@@ -60,15 +60,15 @@ export function ProjectCard({
       clickable
       padding="lg"
       className={cn(
-        "hover:border-signal w-[min(85vw,320px)] text-left md:w-[420px]",
+        "w-[min(85vw,320px)] text-left hover:border-signal md:w-[420px]",
         className,
       )}
       onClick={() => onClick(project.slug)}
     >
-      <h3 className="text-foreground mb-3 text-2xl font-semibold">
+      <h3 className="mb-3 text-2xl font-semibold text-foreground">
         {project.title}
       </h3>
-      <p className="text-muted-foreground mb-4 line-clamp-2">
+      <p className="mb-4 line-clamp-2 text-muted-foreground">
         {project.description}
       </p>
 
@@ -86,7 +86,7 @@ export function ProjectCard({
         )}
       </div>
 
-      <div className="text-signal mt-3 flex items-center gap-1 text-xs font-medium md:hidden">
+      <div className="mt-3 flex items-center gap-1 text-xs font-medium text-signal md:hidden">
         <span>View Project</span>
         <ArrowRight className="h-3 w-3" aria-hidden="true" />
       </div>

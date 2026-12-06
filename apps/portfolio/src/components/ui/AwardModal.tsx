@@ -41,7 +41,7 @@ export function AwardModal({
         <DialogBody className="overflow-y-auto p-8">
           {/* Header */}
           <div className="mb-6 flex items-start gap-4">
-            <div className="border-rule bg-state text-signal rounded-control flex h-16 w-16 flex-shrink-0 items-center justify-center border">
+            <div className="flex h-16 w-16 flex-shrink-0 items-center justify-center rounded-control border border-rule bg-state text-signal">
               <svg
                 className="h-10 w-10"
                 fill="none"
@@ -65,10 +65,10 @@ export function AwardModal({
                   {award.type === "certification" ? "Certification" : "Award"}
                 </Badge>
               </div>
-              <DialogTitle className="text-foreground mb-2 text-2xl font-semibold md:text-3xl">
+              <DialogTitle className="mb-2 text-2xl font-semibold text-foreground md:text-3xl">
                 {toTitleCase(award.title)}
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground mb-1 text-lg">
+              <DialogDescription className="mb-1 text-lg text-muted-foreground">
                 {toTitleCase(award.organization)}
               </DialogDescription>
               <p className="micro-label text-signal">{award.year}</p>

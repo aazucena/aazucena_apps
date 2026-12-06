@@ -44,11 +44,11 @@ export function CareerStats({ stats }: CareerStatsProps) {
     <Panel
       role="region"
       aria-label="Career at a glance"
-      className="border-rule border"
+      className="border border-rule"
     >
       <PanelHeader label="CAREER // AT A GLANCE">
         {stats.currentRole && (
-          <span className="micro-label text-signal truncate">
+          <span className="truncate micro-label text-signal">
             <span aria-hidden="true" className="motion-safe:animate-pulse">
               ●
             </span>{" "}
@@ -56,13 +56,13 @@ export function CareerStats({ stats }: CareerStatsProps) {
           </span>
         )}
       </PanelHeader>
-      <dl className="divide-rule grid grid-cols-1 divide-y sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <dl className="grid grid-cols-1 divide-y divide-rule sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         {statsData.map((stat) => (
           <div
             key={stat.label}
             className="group flex flex-col-reverse gap-2 p-6"
           >
-            <dt className="micro-label text-muted-foreground flex items-center gap-2">
+            <dt className="flex items-center gap-2 micro-label text-muted-foreground">
               <stat.icon
                 aria-hidden
                 size={18}
@@ -70,7 +70,7 @@ export function CareerStats({ stats }: CareerStatsProps) {
               />
               {stat.label}
             </dt>
-            <dd className="text-signal font-mono text-5xl font-light">
+            <dd className="font-mono text-5xl font-light text-signal">
               <CountUp
                 end={stat.value}
                 decimals={stat.decimals}

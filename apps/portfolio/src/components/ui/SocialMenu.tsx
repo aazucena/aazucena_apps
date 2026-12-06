@@ -31,7 +31,7 @@ const platformIcons: Record<
     description: "View my repositories",
     icon: (
       <svg
-        className="text-foreground h-6 w-6"
+        className="h-6 w-6 text-foreground"
         fill="currentColor"
         viewBox="0 0 24 24"
       >
@@ -43,7 +43,7 @@ const platformIcons: Record<
     description: "Connect professionally",
     icon: (
       <svg
-        className="text-foreground h-6 w-6"
+        className="h-6 w-6 text-foreground"
         fill="currentColor"
         viewBox="0 0 24 24"
       >
@@ -55,7 +55,7 @@ const platformIcons: Record<
     description: "Follow me on Twitter",
     icon: (
       <svg
-        className="text-foreground h-6 w-6"
+        className="h-6 w-6 text-foreground"
         fill="currentColor"
         viewBox="0 0 24 24"
       >
@@ -67,7 +67,7 @@ const platformIcons: Record<
     description: "Watch my videos",
     icon: (
       <svg
-        className="text-foreground h-6 w-6"
+        className="h-6 w-6 text-foreground"
         fill="currentColor"
         viewBox="0 0 24 24"
       >
@@ -79,7 +79,7 @@ const platformIcons: Record<
     description: "Follow on Instagram",
     icon: (
       <svg
-        className="text-foreground h-6 w-6"
+        className="h-6 w-6 text-foreground"
         fill="currentColor"
         viewBox="0 0 24 24"
       >
@@ -91,7 +91,7 @@ const platformIcons: Record<
     description: "Connect on Facebook",
     icon: (
       <svg
-        className="text-foreground h-6 w-6"
+        className="h-6 w-6 text-foreground"
         fill="currentColor"
         viewBox="0 0 24 24"
       >
@@ -103,7 +103,7 @@ const platformIcons: Record<
     description: "Follow on TikTok",
     icon: (
       <svg
-        className="text-foreground h-6 w-6"
+        className="h-6 w-6 text-foreground"
         fill="currentColor"
         viewBox="0 0 24 24"
       >
@@ -115,7 +115,7 @@ const platformIcons: Record<
     description: "Join my Discord",
     icon: (
       <svg
-        className="text-foreground h-6 w-6"
+        className="h-6 w-6 text-foreground"
         fill="currentColor"
         viewBox="0 0 24 24"
       >
@@ -127,7 +127,7 @@ const platformIcons: Record<
     description: "Watch my streams",
     icon: (
       <svg
-        className="text-foreground h-6 w-6"
+        className="h-6 w-6 text-foreground"
         fill="currentColor"
         viewBox="0 0 24 24"
       >
@@ -139,7 +139,7 @@ const platformIcons: Record<
     description: "Follow on Mastodon",
     icon: (
       <svg
-        className="text-foreground h-6 w-6"
+        className="h-6 w-6 text-foreground"
         fill="currentColor"
         viewBox="0 0 24 24"
       >
@@ -153,7 +153,7 @@ const platformIcons: Record<
     description: "Send me a message",
     icon: (
       <svg
-        className="text-foreground h-6 w-6"
+        className="h-6 w-6 text-foreground"
         fill="none"
         stroke="currentColor"
         viewBox="0 0 24 24"
@@ -241,22 +241,22 @@ export function SocialMenu({
                     ? "noopener noreferrer"
                     : undefined
                 }
-                className="group border-rule bg-panel hover:bg-state focus-visible:outline-signal rounded-card flex items-center gap-3 border p-3 transition-[background-color] duration-(--motion-base) focus-visible:outline-1 focus-visible:outline-offset-2"
+                className="group flex items-center gap-3 rounded-card border border-rule bg-panel p-3 transition-[background-color] duration-(--motion-base) hover:bg-state focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
               >
-                <div className="bg-state rounded-control flex h-10 w-10 items-center justify-center">
+                <div className="flex h-10 w-10 items-center justify-center rounded-control bg-state">
                   {platformConfig.icon}
                 </div>
                 <div className="flex-1">
-                  <div className="text-foreground group-hover:text-signal font-medium transition-colors">
+                  <div className="font-medium text-foreground transition-colors group-hover:text-signal">
                     {link.text || link.platform}
                   </div>
-                  <div className="text-muted-foreground text-xs">
+                  <div className="text-xs text-muted-foreground">
                     {link.description || platformConfig.description}
                   </div>
                 </div>
                 <svg
                   aria-hidden="true"
-                  className="text-muted-foreground group-hover:text-foreground h-5 w-5 transition-colors"
+                  className="h-5 w-5 text-muted-foreground transition-colors group-hover:text-foreground"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -272,7 +272,7 @@ export function SocialMenu({
             );
           })
         ) : (
-          <div className="text-muted-foreground py-4 text-center">
+          <div className="py-4 text-center text-muted-foreground">
             No social links available
           </div>
         )}

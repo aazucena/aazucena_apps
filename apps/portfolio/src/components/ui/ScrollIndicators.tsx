@@ -27,23 +27,23 @@ export function ScrollIndicators({
           key={section}
           onClick={() => onSectionClick(index)}
           aria-current={currentSection === index ? "step" : undefined}
-          className="group focus-visible:outline-signal relative flex min-h-6 min-w-6 items-center justify-center p-1.5 focus-visible:outline-1 focus-visible:outline-offset-2"
+          className="group relative flex min-h-6 min-w-6 items-center justify-center p-1.5 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
           aria-label={`Go to ${section} section`}
         >
           {/* Tick: the current section is a tall signal bar, the rest are dots */}
           <span
             aria-hidden="true"
-            className={`hover-grow block rounded-full transition-[height,background-color] duration-(--motion-base) [--grow:1.75] [--transition-also:height,background-color] ${
+            className={`block hover-grow rounded-full transition-[height,background-color] duration-(--motion-base) [--grow:1.75] [--transition-also:height,background-color] ${
               currentSection === index
-                ? "bg-signal h-4 w-0.5"
-                : "bg-muted-foreground group-hover:bg-foreground group-focus-visible:bg-foreground size-1.5"
+                ? "h-4 w-0.5 bg-signal"
+                : "size-1.5 bg-muted-foreground group-hover:bg-foreground group-focus-visible:bg-foreground"
             }`}
           />
 
           {/* Tooltip */}
           <span
             role="presentation"
-            className="rounded-control border-rule bg-panel text-foreground micro-label pointer-events-none absolute top-1/2 right-full mr-4 -translate-y-1/2 border px-3 py-1.5 whitespace-nowrap opacity-0 transition-opacity duration-(--motion-base) group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="pointer-events-none absolute top-1/2 right-full mr-4 -translate-y-1/2 rounded-control border border-rule bg-panel px-3 py-1.5 micro-label whitespace-nowrap text-foreground opacity-0 transition-opacity duration-(--motion-base) group-hover:opacity-100 group-focus-visible:opacity-100"
           >
             {section.charAt(0).toUpperCase() + section.slice(1)}
           </span>

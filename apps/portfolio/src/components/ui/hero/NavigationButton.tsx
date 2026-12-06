@@ -120,7 +120,7 @@ export function NavigationButton({
         {hasDropdownItems && (
           <Button
             onClick={handleToggleDropdown}
-            className="border-signal-foreground/30 h-control-lg flex-shrink-0 rounded-l-none border-l px-3"
+            className="h-control-lg flex-shrink-0 rounded-l-none border-l border-signal-foreground/30 px-3"
             aria-label="Show navigation options"
             aria-expanded={showDropdown}
             aria-haspopup="menu"
@@ -150,18 +150,18 @@ export function NavigationButton({
           const dropdownElement = (
             <div
               style={dropdownStyle}
-              className="dark bg-panel border-rule-strong rounded-card z-[500] max-h-[216px] overflow-y-auto border sm:min-w-[280px]"
+              className="dark z-[500] max-h-[216px] overflow-y-auto rounded-card border border-rule-strong bg-panel sm:min-w-[280px]"
             >
               {otherOptions.map((option) => {
                 return (
                   <button
                     key={option.index}
                     onClick={() => onNavigate(option.index)}
-                    className="border-rule text-foreground hover:bg-state focus-visible:outline-signal flex w-full items-center gap-2 border-b px-4 py-2 text-left transition-colors duration-(--motion-base) last:border-b-0 focus-visible:outline-1 focus-visible:-outline-offset-2 sm:gap-3 sm:px-6 sm:py-3"
+                    className="flex w-full items-center gap-2 border-b border-rule px-4 py-2 text-left text-foreground transition-colors duration-(--motion-base) last:border-b-0 hover:bg-state focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-signal sm:gap-3 sm:px-6 sm:py-3"
                   >
                     <IconRenderer
                       icon={option.icon}
-                      className="text-signal h-4 w-4 flex-shrink-0 sm:h-5 sm:w-5"
+                      className="h-4 w-4 flex-shrink-0 text-signal sm:h-5 sm:w-5"
                     />
                     <span className="text-sm font-medium sm:text-base">
                       {option.label}

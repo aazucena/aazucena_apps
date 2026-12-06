@@ -49,7 +49,7 @@ export function AssistantMessageList({ messages }: AssistantMessageListProps) {
                         // Content from Claude via controlled Vercel AI Gateway.
                         // renderMarkdown shows raw HTML as text.
                         <div
-                          className="[&_a]:text-signal [&_code]:bg-muted [&_em]:text-muted-foreground text-xs [&_a]:underline [&_code]:rounded [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[10px] [&_li]:mb-0.5 [&_li]:text-xs [&_ol]:mb-1.5 [&_ol]:list-decimal [&_ol]:pl-4 [&_ol]:text-xs [&_p]:mb-1.5 [&_p]:text-xs [&_p]:last:mb-0 [&_strong]:font-semibold [&_ul]:mb-1.5 [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:text-xs"
+                          className="text-xs [&_a]:text-signal [&_a]:underline [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[10px] [&_em]:text-muted-foreground [&_li]:mb-0.5 [&_li]:text-xs [&_ol]:mb-1.5 [&_ol]:list-decimal [&_ol]:pl-4 [&_ol]:text-xs [&_p]:mb-1.5 [&_p]:text-xs [&_p]:last:mb-0 [&_strong]:font-semibold [&_ul]:mb-1.5 [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:text-xs"
                           dangerouslySetInnerHTML={{
                             __html: renderMarkdown(part.text),
                           }}
@@ -67,7 +67,7 @@ export function AssistantMessageList({ messages }: AssistantMessageListProps) {
                   return (
                     <p
                       key={i}
-                      className="text-success mt-1 font-mono text-[10px]"
+                      className="mt-1 font-mono text-[10px] text-success"
                     >
                       OK Message sent to Aldrin.
                     </p>

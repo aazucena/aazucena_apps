@@ -81,7 +81,7 @@ export function Toolbar({ categories }: ToolbarProps) {
             <button
               type="button"
               aria-label="Clear search"
-              className="text-muted-foreground hover:text-foreground focus-visible:outline-signal absolute top-1/2 right-2 -translate-y-1/2 p-1 focus-visible:outline-2"
+              className="absolute top-1/2 right-2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-signal"
               onClick={() => skillSearchQueryStore.set("")}
             >
               <svg
@@ -123,14 +123,14 @@ export function Toolbar({ categories }: ToolbarProps) {
             <button
               type="button"
               onClick={() => resetCategories(categories)}
-              className="micro-label text-signal focus-visible:outline-signal hover:underline focus-visible:outline-2"
+              className="micro-label text-signal hover:underline focus-visible:outline-2 focus-visible:outline-signal"
             >
               All
             </button>
             <button
               type="button"
               onClick={() => visibleCategoriesStore.set(new Set())}
-              className="micro-label text-muted-foreground hover:text-foreground focus-visible:outline-signal focus-visible:outline-2"
+              className="micro-label text-muted-foreground hover:text-foreground focus-visible:outline-2 focus-visible:outline-signal"
             >
               Clear
             </button>
@@ -146,7 +146,7 @@ export function Toolbar({ categories }: ToolbarProps) {
                   type="button"
                   aria-pressed={on}
                   onClick={() => toggleCategory(cat)}
-                  className={`micro-label rounded-control focus-visible:outline-signal border px-2 py-1 focus-visible:outline-2 ${
+                  className={`rounded-control border px-2 py-1 micro-label focus-visible:outline-2 focus-visible:outline-signal ${
                     on
                       ? "border-signal bg-signal-faint text-signal"
                       : "border-rule text-muted-foreground hover:bg-state"

@@ -46,7 +46,7 @@ function IntegrityBadgeInner({
       rel="noopener noreferrer"
       aria-label={label}
       className={cn(
-        "press focus-visible:outline-signal rounded-badge inline-flex focus-visible:outline-1 focus-visible:outline-offset-2",
+        "inline-flex press rounded-badge focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal",
         className,
       )}
     >

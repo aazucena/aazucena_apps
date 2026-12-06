@@ -41,9 +41,9 @@ export function RelatedLinks({
                   href={link.url}
                   target={link.openInNewTab ? "_blank" : undefined}
                   rel={link.openInNewTab ? "noopener noreferrer" : undefined}
-                  className="group rounded-control hover:bg-background focus-visible:outline-signal flex items-start gap-3 p-2 transition-colors focus-visible:outline-1"
+                  className="group flex items-start gap-3 rounded-control p-2 transition-colors hover:bg-background focus-visible:outline-1 focus-visible:outline-signal"
                 >
-                  <span className="hover-grow text-signal mt-0.5">
+                  <span className="mt-0.5 hover-grow text-signal">
                     {typeof Icon === "string" ? (
                       <span dangerouslySetInnerHTML={{ __html: Icon }} />
                     ) : (
@@ -51,11 +51,11 @@ export function RelatedLinks({
                     )}
                   </span>
                   <div>
-                    <div className="text-foreground group-hover:text-signal group-focus-visible:text-signal text-sm font-medium group-hover:underline motion-safe:transition-[color]">
+                    <div className="text-sm font-medium text-foreground group-hover:text-signal group-hover:underline group-focus-visible:text-signal motion-safe:transition-[color]">
                       {link.text}
                     </div>
                     {link.description && (
-                      <div className="text-muted-foreground mt-0.5 line-clamp-2 text-xs">
+                      <div className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
                         {link.description}
                       </div>
                     )}

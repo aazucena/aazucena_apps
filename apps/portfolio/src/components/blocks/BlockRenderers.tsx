@@ -48,7 +48,7 @@ export const defaultBlockRenderers: Parameters<
 >[0]["blocks"] = {
   // Paragraphs
   paragraph: ({ children }) => (
-    <p className="text-foreground mb-4 leading-relaxed last:mb-0">{children}</p>
+    <p className="mb-4 leading-relaxed text-foreground last:mb-0">{children}</p>
   ),
 
   // Headings
@@ -69,7 +69,7 @@ export const defaultBlockRenderers: Parameters<
   },
 
   "list-item": ({ children }) => (
-    <li className="text-foreground leading-relaxed">{children}</li>
+    <li className="leading-relaxed text-foreground">{children}</li>
   ),
 
   // Links: underlined so they are distinguishable by more than colour
@@ -80,7 +80,7 @@ export const defaultBlockRenderers: Parameters<
     return (
       <a
         href={sanitizedUrl}
-        className="text-signal hover:text-foreground focus-visible:outline-signal underline underline-offset-2 transition-colors focus-visible:outline-1 focus-visible:outline-offset-2"
+        className="text-signal underline underline-offset-2 transition-colors hover:text-foreground focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
         target={isExternal ? "_blank" : undefined}
         rel={isExternal ? "noopener noreferrer" : undefined}
       >
@@ -91,7 +91,7 @@ export const defaultBlockRenderers: Parameters<
 
   // Quotes
   quote: ({ children }) => (
-    <blockquote className="border-signal bg-state text-muted-foreground rounded-r-control mb-4 border-l-2 px-4 py-2 italic">
+    <blockquote className="mb-4 rounded-r-control border-l-2 border-signal bg-state px-4 py-2 text-muted-foreground italic">
       {children}
     </blockquote>
   ),
@@ -103,9 +103,9 @@ export const defaultBlockRenderers: Parameters<
       tabIndex={0}
       role="region"
       aria-label="Code sample"
-      className="border-rule bg-state rounded-control focus-visible:outline-signal mb-4 overflow-x-auto border p-4 focus-visible:outline-1"
+      className="mb-4 overflow-x-auto rounded-control border border-rule bg-state p-4 focus-visible:outline-1 focus-visible:outline-signal"
     >
-      <code className="text-foreground font-mono text-sm">{children}</code>
+      <code className="font-mono text-sm text-foreground">{children}</code>
     </pre>
   ),
 
@@ -115,11 +115,11 @@ export const defaultBlockRenderers: Parameters<
       <img
         src={sanitizeUrl(image.url)}
         alt={image.alternativeText || ""}
-        className="border-rule rounded-card h-auto w-full border"
+        className="h-auto w-full rounded-card border border-rule"
         loading="lazy"
       />
       {image.caption && (
-        <figcaption className="micro-label text-muted-foreground mt-2 text-center">
+        <figcaption className="mt-2 text-center micro-label text-muted-foreground">
           {image.caption}
         </figcaption>
       )}
@@ -144,7 +144,7 @@ export const highlightBlockRenderers: Parameters<
 >[0]["blocks"] = {
   paragraph: ({ children }) => (
     <div className="mb-3 flex items-start gap-2">
-      <span className="text-signal mt-1 shrink-0" aria-hidden="true">
+      <span className="mt-1 shrink-0 text-signal" aria-hidden="true">
         ✓
       </span>
       <span className="text-foreground">{children}</span>
@@ -158,7 +158,7 @@ export const highlightBlockRenderers: Parameters<
 
   "list-item": ({ children }) => (
     <li className="flex items-start gap-2">
-      <span className="text-signal mt-1 shrink-0" aria-hidden="true">
+      <span className="mt-1 shrink-0 text-signal" aria-hidden="true">
         ✓
       </span>
       <span className="text-foreground">{children}</span>

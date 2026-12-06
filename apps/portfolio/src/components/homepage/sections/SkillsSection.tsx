@@ -74,7 +74,7 @@ export function SkillsSection({
         <div className="md:hidden">
           {/* Swipe hint — mirrors projects section pattern */}
           <div className="mb-3 text-center">
-            <p className="text-muted-foreground flex animate-pulse items-center justify-center gap-2 text-sm">
+            <p className="flex animate-pulse items-center justify-center gap-2 text-sm text-muted-foreground">
               <ArrowsHorizontal className="h-5 w-5" />
               Swipe to explore categories
             </p>
@@ -95,7 +95,7 @@ export function SkillsSection({
                 style={{ scrollSnapAlign: "center" }}
                 aria-pressed={mobileActiveTab === tab.name}
                 className={cn(
-                  "press rounded-control h-control focus-visible:outline-signal flex flex-shrink-0 items-center gap-2 border px-4 text-sm font-medium whitespace-nowrap transition-colors duration-(--motion-base) focus-visible:outline-1 focus-visible:outline-offset-2",
+                  "flex h-control flex-shrink-0 press items-center gap-2 rounded-control border px-4 text-sm font-medium whitespace-nowrap transition-colors duration-(--motion-base) focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal",
                   mobileActiveTab === tab.name
                     ? "border-signal bg-state text-foreground"
                     : "border-rule bg-panel text-muted-foreground",

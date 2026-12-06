@@ -39,8 +39,8 @@ export function HighlightsPanel({
 }: HighlightsPanelProps): JSX.Element {
   return (
     // Border and full height to match the Bio panel beside it
-    <Panel label={title.toUpperCase()} className="border-rule h-full border">
-      <div className="short:gap-2 short:text-sm grid grid-cols-1 gap-3 text-left text-base md:grid-cols-2">
+    <Panel label={title.toUpperCase()} className="h-full border border-rule">
+      <div className="grid grid-cols-1 gap-3 text-left text-base md:grid-cols-2 short:gap-2 short:text-sm">
         <BlocksRenderer
           content={highlights}
           blocks={darkHighlightBlockRenderers}

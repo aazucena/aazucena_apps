@@ -341,7 +341,7 @@ export function PhoneDialTabs({
               cx="250"
               cy="200"
               r="200"
-              className="stroke-rule-strong fill-none"
+              className="fill-none stroke-rule-strong"
               strokeWidth="2"
               strokeDasharray="6.28 6.28"
               strokeLinecap="butt"
@@ -430,7 +430,7 @@ export function PhoneDialTabs({
                   transform: "translate(-50%, -50%)",
                 }}
               >
-                <div className="border-rule bg-state h-3 w-3 rounded-full border" />
+                <div className="h-3 w-3 rounded-full border border-rule bg-state" />
               </div>
             );
           })}
@@ -448,11 +448,11 @@ export function PhoneDialTabs({
                 }}
                 onClick={() => handleTabClick(tab.id, index)}
                 className={cn(
-                  "rounded-card absolute flex flex-col items-center justify-center gap-2 p-4 transition-[transform,background-color,border-color] duration-(--motion-base)",
-                  "focus-visible:outline-signal pointer-events-auto border focus-visible:outline-1 focus-visible:outline-offset-2",
+                  "absolute flex flex-col items-center justify-center gap-2 rounded-card p-4 transition-[transform,background-color,border-color] duration-(--motion-base)",
+                  "pointer-events-auto border focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal",
                   isActive
-                    ? "border-signal bg-state scale-110"
-                    : "border-rule bg-panel hover:border-rule-strong hover:bg-state hover:scale-105",
+                    ? "scale-110 border-signal bg-state"
+                    : "border-rule bg-panel hover:scale-105 hover:border-rule-strong hover:bg-state",
                 )}
                 style={{
                   left: `calc(50% + ${x}px)`,
@@ -469,7 +469,7 @@ export function PhoneDialTabs({
                     className={cn(
                       "flex-shrink-0 transition-transform duration-200",
                       isActive
-                        ? "text-signal scale-110"
+                        ? "scale-110 text-signal"
                         : "text-muted-foreground",
                     )}
                   >
@@ -478,7 +478,7 @@ export function PhoneDialTabs({
                 )}
                 <span
                   className={cn(
-                    "micro-label text-center whitespace-nowrap",
+                    "text-center micro-label whitespace-nowrap",
                     isActive ? "text-foreground" : "text-muted-foreground",
                   )}
                 >
@@ -490,7 +490,7 @@ export function PhoneDialTabs({
         </div>
       </div>
 
-      <p className="micro-label text-muted-foreground -mt-4 mb-4 text-center">
+      <p className="-mt-4 mb-4 text-center micro-label text-muted-foreground">
         Drag or pick a domain
       </p>
 
@@ -499,7 +499,7 @@ export function PhoneDialTabs({
         <Panel
           role="region"
           aria-label={`STACK // ${activeTabLabel}`}
-          className="border-rule border"
+          className="border border-rule"
         >
           <PanelHeader label={`STACK // ${activeTabLabel}`}>
             {activeTabCount > 0 && (

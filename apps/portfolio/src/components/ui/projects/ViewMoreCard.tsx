@@ -42,11 +42,11 @@ export function ViewMoreCard({
   return (
     <a
       href={href}
-      className="bg-panel border-rule rounded-card hover:border-signal hover:bg-state focus-visible:outline-signal flex w-[min(85vw,320px)] cursor-pointer items-center justify-center border p-6 text-left no-underline transition-colors focus-visible:outline-1 md:w-[420px]"
+      className="flex w-[min(85vw,320px)] cursor-pointer items-center justify-center rounded-card border border-rule bg-panel p-6 text-left no-underline transition-colors hover:border-signal hover:bg-state focus-visible:outline-1 focus-visible:outline-signal md:w-[420px]"
       onClick={onClick}
     >
       <div className="text-center">
-        <h3 className="text-foreground mb-2 text-3xl font-semibold">{title}</h3>
+        <h3 className="mb-2 text-3xl font-semibold text-foreground">{title}</h3>
         <p className="text-muted-foreground">{subtitle}</p>
       </div>
     </a>

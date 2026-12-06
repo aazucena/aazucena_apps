@@ -49,10 +49,10 @@ export function HeatmapInfoPanel({ cell, years }: HeatmapInfoPanelProps) {
           >
             {/* Date + count header */}
             <div>
-              <div className="text-foreground text-lg font-semibold">
+              <div className="text-lg font-semibold text-foreground">
                 {d3.timeFormat("%B %Y")(new Date(richCell.date))}
               </div>
-              <div className="micro-label text-signal mt-1">
+              <div className="mt-1 micro-label text-signal">
                 ● {activeSkills} active skills
               </div>
             </div>
@@ -69,11 +69,11 @@ export function HeatmapInfoPanel({ cell, years }: HeatmapInfoPanelProps) {
                     .slice(0, 6)
                     .map(([category, count]) => (
                       <div key={category} className="space-y-1.5">
-                        <div className="text-foreground flex justify-between font-mono text-xs">
+                        <div className="flex justify-between font-mono text-xs text-foreground">
                           <span className="truncate pr-2">{category}</span>
                           <span>{count}</span>
                         </div>
-                        <div className="bg-state h-1.5 w-full overflow-hidden">
+                        <div className="h-1.5 w-full overflow-hidden bg-state">
                           <motion.div
                             initial={{ width: 0 }}
                             animate={{
@@ -100,22 +100,22 @@ export function HeatmapInfoPanel({ cell, years }: HeatmapInfoPanelProps) {
             transition={{ duration: 0.2 }}
             className="flex h-full flex-col"
           >
-            <div className="micro-label text-foreground mb-6">
+            <div className="mb-6 micro-label text-foreground">
               Quick Insights
             </div>
 
             <div className="flex-1 space-y-4">
-              <p className="text-muted-foreground text-xs leading-relaxed">
+              <p className="text-xs leading-relaxed text-muted-foreground">
                 This heatmap visualises technical activity over time. Each cell
                 represents a month.
               </p>
 
               <div className="space-y-3 pt-2">
-                <div className="text-muted-foreground flex items-center gap-3 text-xs">
-                  <div className="border-rule bg-state h-4 w-4 border" />
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                  <div className="h-4 w-4 border border-rule bg-state" />
                   <span>No skill activity</span>
                 </div>
-                <div className="text-muted-foreground flex items-center gap-3 text-xs">
+                <div className="flex items-center gap-3 text-xs text-muted-foreground">
                   <div className="flex gap-0.5" aria-hidden="true">
                     {chartTheme.seq.map((c) => (
                       <div
@@ -130,7 +130,7 @@ export function HeatmapInfoPanel({ cell, years }: HeatmapInfoPanelProps) {
               </div>
 
               <div className="pt-6">
-                <p className="text-muted-foreground text-xs">
+                <p className="text-xs text-muted-foreground">
                   Tip: hover over any filled square to see which technology
                   categories dominated that specific month.
                 </p>
@@ -138,11 +138,11 @@ export function HeatmapInfoPanel({ cell, years }: HeatmapInfoPanelProps) {
             </div>
 
             {years && years.length > 0 && (
-              <div className="border-rule mt-auto border-t pt-6">
-                <div className="micro-label text-muted-foreground mb-1">
+              <div className="mt-auto border-t border-rule pt-6">
+                <div className="mb-1 micro-label text-muted-foreground">
                   Timeline Range
                 </div>
-                <div className="text-foreground font-mono text-sm">
+                <div className="font-mono text-sm text-foreground">
                   {years[0]} — {years[years.length - 1]}
                 </div>
               </div>

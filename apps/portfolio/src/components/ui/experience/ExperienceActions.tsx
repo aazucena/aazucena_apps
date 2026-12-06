@@ -22,7 +22,7 @@ export function ExperienceActions({
     <div className="mt-6 flex items-center justify-center">
       <a
         href={`/${timelineUrl}`}
-        className="bg-signal text-signal-foreground h-control rounded-control hover:bg-signal/90 focus-visible:outline-signal flex items-center gap-2 px-4 text-sm font-medium transition-colors focus-visible:outline-1 focus-visible:outline-offset-2"
+        className="flex h-control items-center gap-2 rounded-control bg-signal px-4 text-sm font-medium text-signal-foreground transition-colors hover:bg-signal/90 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
       >
         View Full Timeline
         <ArrowRight className="h-4 w-4" aria-hidden="true" />

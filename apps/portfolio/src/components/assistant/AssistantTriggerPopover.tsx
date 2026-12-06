@@ -49,7 +49,7 @@ export function AssistantTriggerPopover({
           label="Chat"
           closeLabel="Close"
           tooltipSide="right"
-          className="border-signal bg-background text-signal focus-visible:ring-ring rounded-control h-control-lg relative right-auto bottom-auto left-auto w-auto !rotate-0 border px-4 outline-none hover:scale-100 hover:bg-[linear-gradient(var(--signal-faint),var(--signal-faint))] focus-visible:ring-2 focus-visible:ring-offset-2"
+          className="relative right-auto bottom-auto left-auto h-control-lg w-auto !rotate-0 rounded-control border border-signal bg-background px-4 text-signal outline-none hover:scale-100 hover:bg-[linear-gradient(var(--signal-faint),var(--signal-faint))] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           onClick={onTriggerClick}
         />
       </PopoverAnchor>
@@ -64,12 +64,12 @@ export function AssistantTriggerPopover({
       >
         <div className="relative px-3 pt-3 pb-3">
           {/* Speech bubble arrow at bottom-left, pointing down toward the trigger */}
-          <div className="bg-popover border-border absolute -bottom-[7px] left-12 h-3 w-3 rotate-45 border-r border-b" />
+          <div className="absolute -bottom-[7px] left-12 h-3 w-3 rotate-45 border-r border-b border-border bg-popover" />
           <div className="mb-1 flex items-start justify-between gap-2">
             <p className="text-xs font-semibold">Hi! I'm Rin.</p>
             <button
               onClick={() => onPopoverOpenChange(false)}
-              className="text-muted-foreground hover:text-foreground mt-0.5 shrink-0 rounded p-0.5 transition-colors"
+              className="mt-0.5 shrink-0 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
               aria-label="Dismiss"
             >
               <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
@@ -82,7 +82,7 @@ export function AssistantTriggerPopover({
               </svg>
             </button>
           </div>
-          <p className="text-muted-foreground text-[11px]">
+          <p className="text-[11px] text-muted-foreground">
             What brings you here today?
           </p>
         </div>

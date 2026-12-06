@@ -50,19 +50,19 @@ export function ChronologyTimeline({ data }: ChronologyTimelineProps) {
   const from = years.length ? Math.min(...years) : null;
 
   return (
-    <Panel role="region" aria-label="Chronology" className="border-rule border">
+    <Panel role="region" aria-label="Chronology" className="border border-rule">
       <PanelHeader label={from ? `CHRONOLOGY // ${from} – NOW` : "CHRONOLOGY"}>
         <span className="micro-label text-signal">
           ● {events.length} ENTRIES
         </span>
       </PanelHeader>
-      <div className="p-panel min-w-0">
+      <div className="min-w-0 p-panel">
         {/* eslint-disable jsx-a11y/no-noninteractive-tabindex -- scrollable pane must be keyboard-focusable */}
         <div
           tabIndex={0}
           role="region"
           aria-label="Chronology chart"
-          className="focus-visible:outline-signal relative overflow-x-auto focus-visible:outline-2"
+          className="relative overflow-x-auto focus-visible:outline-2 focus-visible:outline-signal"
         >
           {/* eslint-enable jsx-a11y/no-noninteractive-tabindex */}
           <InteractiveTimeline

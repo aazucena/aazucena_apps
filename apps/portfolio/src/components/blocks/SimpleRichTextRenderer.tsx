@@ -70,7 +70,7 @@ function renderText(node: TextNode): JSX.Element | string {
 
   if (node.code) {
     return (
-      <code className="bg-state text-signal rounded-control px-1 py-0.5 font-mono text-sm">
+      <code className="rounded-control bg-state px-1 py-0.5 font-mono text-sm text-signal">
         {text}
       </code>
     );
@@ -111,7 +111,7 @@ function renderInlineChildren(children: any[]): JSX.Element[] {
           <a
             key={idx}
             href={child.url}
-            className="text-signal hover:text-foreground focus-visible:outline-signal underline underline-offset-2 transition-colors focus-visible:outline-1 focus-visible:outline-offset-2"
+            className="text-signal underline underline-offset-2 transition-colors hover:text-foreground focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
             target={isExternal ? "_blank" : undefined}
             rel={isExternal ? "noopener noreferrer" : undefined}
           >
@@ -136,7 +136,7 @@ function renderBlock(block: BlockNode, index: number): JSX.Element | null {
       return (
         <p
           key={index}
-          className="text-foreground mb-4 leading-relaxed last:mb-0"
+          className="mb-4 leading-relaxed text-foreground last:mb-0"
         >
           {renderInlineChildren(block.children)}
         </p>
@@ -170,7 +170,7 @@ function renderBlock(block: BlockNode, index: number): JSX.Element | null {
       return (
         <Tag key={index} className={className}>
           {block.children.map((item, idx) => (
-            <li key={idx} className="text-foreground leading-relaxed">
+            <li key={idx} className="leading-relaxed text-foreground">
               {renderInlineChildren(item.children)}
             </li>
           ))}
@@ -182,7 +182,7 @@ function renderBlock(block: BlockNode, index: number): JSX.Element | null {
       return (
         <blockquote
           key={index}
-          className="border-signal bg-state text-muted-foreground rounded-r-control mb-4 border-l-2 py-2 pl-4 italic"
+          className="mb-4 rounded-r-control border-l-2 border-signal bg-state py-2 pl-4 text-muted-foreground italic"
         >
           {renderInlineChildren(block.children)}
         </blockquote>
@@ -198,9 +198,9 @@ function renderBlock(block: BlockNode, index: number): JSX.Element | null {
           aria-label={
             block.language ? `Code sample, ${block.language}` : "Code sample"
           }
-          className="border-rule bg-state rounded-control focus-visible:outline-signal mb-4 overflow-x-auto border p-4 focus-visible:outline-1"
+          className="mb-4 overflow-x-auto rounded-control border border-rule bg-state p-4 focus-visible:outline-1 focus-visible:outline-signal"
         >
-          <code className="text-foreground font-mono text-sm">
+          <code className="font-mono text-sm text-foreground">
             {block.children.map((c) => c.text).join("")}
           </code>
         </pre>

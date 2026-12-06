@@ -36,12 +36,12 @@ export function DetailsModal({
       <DialogContent size="lg" className="overflow-hidden p-0">
         {skillDetails && (
           <>
-            <div className="border-rule flex items-center gap-4 border-b p-6">
-              <div className="border-rule bg-state text-signal rounded-control flex h-14 w-14 shrink-0 items-center justify-center border font-mono text-2xl">
+            <div className="flex items-center gap-4 border-b border-rule p-6">
+              <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-control border border-rule bg-state font-mono text-2xl text-signal">
                 {skillDetails.name.charAt(0).toUpperCase()}
               </div>
               <div className="min-w-0">
-                <DialogTitle className="text-foreground mb-1 text-2xl font-semibold">
+                <DialogTitle className="mb-1 text-2xl font-semibold text-foreground">
                   {skillDetails.name}
                 </DialogTitle>
                 <DialogDescription asChild>
@@ -61,18 +61,18 @@ export function DetailsModal({
                 ].map(([label, value]) => (
                   <div
                     key={label}
-                    className="border-rule bg-state rounded-card border p-4"
+                    className="rounded-card border border-rule bg-state p-4"
                   >
-                    <dt className="micro-label text-muted-foreground mb-1">
+                    <dt className="mb-1 micro-label text-muted-foreground">
                       {label}
                     </dt>
-                    <dd className="text-foreground font-mono text-2xl">
+                    <dd className="font-mono text-2xl text-foreground">
                       {value}
                     </dd>
                   </div>
                 ))}
-                <div className="border-rule bg-state rounded-card border p-4">
-                  <dt className="micro-label text-muted-foreground mb-1">
+                <div className="rounded-card border border-rule bg-state p-4">
+                  <dt className="mb-1 micro-label text-muted-foreground">
                     Proficiency
                   </dt>
                   <dd className="mt-1">
@@ -93,14 +93,14 @@ export function DetailsModal({
 
               <div className="space-y-6">
                 <section>
-                  <h3 className="micro-label text-muted-foreground mb-3">
+                  <h3 className="mb-3 micro-label text-muted-foreground">
                     Experience timeline
                   </h3>
                   <ul className="flex flex-wrap gap-2">
                     {skillDetails.yearsUsed.map((year) => (
                       <li
                         key={year}
-                        className="border-rule bg-state text-signal rounded-control border px-3 py-1 font-mono text-sm"
+                        className="rounded-control border border-rule bg-state px-3 py-1 font-mono text-sm text-signal"
                       >
                         {year}
                       </li>
@@ -109,7 +109,7 @@ export function DetailsModal({
                 </section>
 
                 <section>
-                  <h3 className="micro-label text-muted-foreground mb-3">
+                  <h3 className="mb-3 micro-label text-muted-foreground">
                     Related skills
                   </h3>
                   <ul className="flex flex-wrap gap-2">

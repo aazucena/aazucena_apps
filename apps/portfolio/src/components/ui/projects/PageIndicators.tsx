@@ -43,7 +43,7 @@ export function PageIndicators({
         <button
           key={pageIndex}
           onClick={() => onPageClick(pageIndex)}
-          className="group focus-visible:outline-signal flex min-h-6 min-w-6 items-center justify-center focus-visible:outline-1 focus-visible:outline-offset-2"
+          className="group flex min-h-6 min-w-6 items-center justify-center focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
           aria-current={currentPage === pageIndex ? "true" : undefined}
           aria-label={`Go to page ${pageIndex + 1}`}
         >
@@ -51,8 +51,8 @@ export function PageIndicators({
             aria-hidden="true"
             className={`rounded-full transition-[width,background-color] duration-(--motion-base) ${
               currentPage === pageIndex
-                ? "bg-signal h-2 w-8"
-                : "bg-rule-strong group-hover:bg-muted-foreground h-2 w-2"
+                ? "h-2 w-8 bg-signal"
+                : "h-2 w-2 bg-rule-strong group-hover:bg-muted-foreground"
             }`}
           />
         </button>

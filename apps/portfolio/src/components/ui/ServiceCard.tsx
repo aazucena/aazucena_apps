@@ -20,16 +20,16 @@ export function ServiceCard({ service }: ServiceCardProps) {
   const categoryLabel = CATEGORY_LABELS[service.category] ?? service.category;
 
   return (
-    <Panel className="border-rule p-panel flex flex-col gap-5 border">
+    <Panel className="flex flex-col gap-5 border border-rule p-panel">
       {/* Header: icon + title + tags */}
       <div className="flex items-start gap-4">
         {!!service.icon && (
-          <div className="border-rule bg-state text-signal rounded-control flex h-12 w-12 flex-shrink-0 items-center justify-center border">
+          <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-control border border-rule bg-state text-signal">
             <IconRenderer icon={service.icon as string} size={22} aria-hidden />
           </div>
         )}
         <div className="flex flex-col gap-1.5">
-          <h3 className="text-foreground text-lg font-semibold">
+          <h3 className="text-lg font-semibold text-foreground">
             {service.title}
           </h3>
           <div className="flex flex-wrap items-center gap-2">
@@ -42,7 +42,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
       </div>
 
       {/* Description */}
-      <p className="text-muted-foreground text-sm leading-relaxed">
+      <p className="text-sm leading-relaxed text-muted-foreground">
         {service.shortDescription}
       </p>
 
@@ -52,10 +52,10 @@ export function ServiceCard({ service }: ServiceCardProps) {
           {service.features.map((feature, i) => (
             <li
               key={i}
-              className="text-muted-foreground flex items-center gap-2.5 text-sm"
+              className="flex items-center gap-2.5 text-sm text-muted-foreground"
             >
               <span
-                className="bg-signal h-1.5 w-1.5 flex-shrink-0"
+                className="h-1.5 w-1.5 flex-shrink-0 bg-signal"
                 aria-hidden="true"
               />
               {feature}

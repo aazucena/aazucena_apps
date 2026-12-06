@@ -75,7 +75,7 @@ export function TimelineEventTooltip({
     <div
       style={style}
       role="tooltip"
-      className="border-rule bg-panel-raised text-foreground rounded-control border p-3 font-mono"
+      className="rounded-control border border-rule bg-panel-raised p-3 font-mono text-foreground"
     >
       {/* Type + duration */}
       <div className="mb-2 flex items-start justify-between gap-2">
@@ -90,16 +90,16 @@ export function TimelineEventTooltip({
         </span>
       </div>
 
-      <h3 className="text-foreground mb-1 text-sm leading-tight font-semibold">
+      <h3 className="mb-1 text-sm leading-tight font-semibold text-foreground">
         {event.name}
       </h3>
 
       {subtitle && (
-        <p className="text-muted-foreground mb-3 text-xs">{subtitle}</p>
+        <p className="mb-3 text-xs text-muted-foreground">{subtitle}</p>
       )}
 
       {skills && skills.length > 0 && (
-        <div className="border-rule border-t pt-3">
+        <div className="border-t border-rule pt-3">
           <ul className="flex flex-wrap gap-1">
             {skills.slice(0, 5).map((s, idx) => (
               <li key={idx}>
@@ -120,29 +120,29 @@ export function TimelineEventTooltip({
       )}
 
       {isExperience && slug && (
-        <p className="micro-label text-signal mt-3">
+        <p className="mt-3 micro-label text-signal">
           Click node to view details →
         </p>
       )}
 
       {isEducation && (field || gpa || honors) && (
-        <div className="border-rule mt-2 space-y-1 border-t pt-2">
+        <div className="mt-2 space-y-1 border-t border-rule pt-2">
           {field && (
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs text-muted-foreground">
               <span className="text-foreground">Field:</span> {field}
             </p>
           )}
           {gpa && (
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs text-muted-foreground">
               <span className="text-foreground">GPA:</span> {gpa.toFixed(2)}
             </p>
           )}
           {honors && (
-            <p className="text-foreground flex items-center gap-1.5 text-xs">
+            <p className="flex items-center gap-1.5 text-xs text-foreground">
               <AwardBadge
                 aria-hidden
                 size={14}
-                className="text-signal shrink-0"
+                className="shrink-0 text-signal"
               />
               {honors}
             </p>

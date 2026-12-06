@@ -98,17 +98,17 @@ export function Navbar({
   const logo = (
     <a
       href="/"
-      className="group focus-visible:outline-signal flex items-center gap-3 focus-visible:outline-1 focus-visible:outline-offset-4"
+      className="group flex items-center gap-3 focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-signal"
       aria-label={siteName}
     >
       {logoUrl ? (
         <img
           src={logoUrl}
           alt={siteName}
-          className="hover-grow h-10 w-auto [--grow:1.05]"
+          className="h-10 w-auto hover-grow [--grow:1.05]"
         />
       ) : (
-        <span className="text-foreground hover-grow text-xl font-semibold tracking-tight [--grow:1.05]">
+        <span className="hover-grow text-xl font-semibold tracking-tight text-foreground [--grow:1.05]">
           {toTitleCase(siteName)}
           <span className="text-signal">.</span>
         </span>
@@ -120,7 +120,7 @@ export function Navbar({
     <nav
       aria-label="Main"
       data-testid="navbar"
-      className="bg-background border-rule fixed top-0 right-0 left-0 z-[100] border-b"
+      className="fixed top-0 right-0 left-0 z-[100] border-b border-rule bg-background"
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {logo}
@@ -136,10 +136,10 @@ export function Navbar({
                 key={item.id}
                 href={item.path || undefined}
                 aria-current={isActive ? "page" : undefined}
-                className={`micro-label focus-visible:outline-signal flex items-center gap-2 border-b-2 px-4 transition-[color,border-color] duration-(--motion-base) focus-visible:outline-1 focus-visible:-outline-offset-2 ${
+                className={`flex items-center gap-2 border-b-2 px-4 micro-label transition-[color,border-color] duration-(--motion-base) focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-signal ${
                   isActive
                     ? "border-signal text-foreground"
-                    : "text-muted-foreground hover:text-foreground border-transparent"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
                 {...externalProps(item.type)}
               >
@@ -169,7 +169,7 @@ export function Navbar({
                 key={button.id}
                 asChild
                 variant={ctaVariant[button.buttonStyle || "primary"]}
-                className="press hidden sm:inline-flex"
+                className="hidden press sm:inline-flex"
               >
                 <a
                   href={button.path || undefined}
@@ -231,7 +231,7 @@ export function Navbar({
                 setSwipeX(0);
               }}
             >
-              <div className="border-rule flex h-14 items-center justify-between border-b px-4">
+              <div className="flex h-14 items-center justify-between border-b border-rule px-4">
                 {logo}
                 <SheetTitle className="sr-only">
                   {toTitleCase(siteName)}
@@ -240,7 +240,7 @@ export function Navbar({
                   <Button
                     variant="outline"
                     size="icon"
-                    className="rounded-control border-signal text-signal h-9 w-9"
+                    className="h-9 w-9 rounded-control border-signal text-signal"
                     aria-label="Close menu"
                     data-testid="navbar-mobile-close"
                   >
@@ -257,9 +257,9 @@ export function Navbar({
                       key={item.id}
                       href={item.path || undefined}
                       aria-current={isActive ? "page" : undefined}
-                      className={`border-rule focus-visible:outline-signal flex items-center gap-3 border-b px-5 py-4 font-mono text-sm tracking-[0.12em] uppercase focus-visible:outline-1 focus-visible:-outline-offset-2 ${
+                      className={`flex items-center gap-3 border-b border-rule px-5 py-4 font-mono text-sm tracking-[0.12em] uppercase focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-signal ${
                         isActive
-                          ? "bg-state text-signal border-l-signal border-l-2"
+                          ? "border-l-2 border-l-signal bg-state text-signal"
                           : "text-foreground hover:bg-state"
                       }`}
                       {...externalProps(item.type)}
@@ -288,7 +288,7 @@ export function Navbar({
                       asChild
                       variant={ctaVariant[button.buttonStyle || "primary"]}
                       size="lg"
-                      className="press w-full"
+                      className="w-full press"
                     >
                       <a
                         href={button.path || undefined}

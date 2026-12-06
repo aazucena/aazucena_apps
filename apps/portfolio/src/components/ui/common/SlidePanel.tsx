@@ -216,7 +216,7 @@ export function SlidePanel({
           {/* Backdrop */}
           {backdrop && (
             <motion.div
-              className="bg-background/80 absolute inset-0"
+              className="absolute inset-0 bg-background/80"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}

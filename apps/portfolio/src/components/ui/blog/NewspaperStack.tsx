@@ -177,7 +177,7 @@ export function NewspaperStack({
             ref={(el) => {
               cardRefs.current[i] = el;
             }}
-            className="border-rule bg-panel-raised rounded-card absolute inset-0 border"
+            className="absolute inset-0 rounded-card border border-rule bg-panel-raised"
             style={{
               transform: `rotate(${REST[i]!.rotate}deg)`,
               zIndex: i === 1 ? 10 : 5,
@@ -193,7 +193,7 @@ export function NewspaperStack({
           ref={(el) => {
             cardRefs.current[0] = el;
           }}
-          className="border-rule bg-panel rounded-card relative z-20 overflow-hidden border"
+          className="relative z-20 overflow-hidden rounded-card border border-rule bg-panel"
           style={{ transform: `rotate(${REST[0]!.rotate}deg)` }}
         >
           {frontPost ? (
@@ -234,19 +234,19 @@ export function NewspaperStack({
                 });
               }}
               aria-label={`Show post ${i + 1}`}
-              className="group focus-visible:outline-signal flex min-h-6 min-w-6 items-center justify-center focus-visible:outline-1 focus-visible:outline-offset-2"
+              className="group flex min-h-6 min-w-6 items-center justify-center focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
             >
               <span
                 aria-hidden="true"
                 className={`h-1.5 rounded-full transition-[width,background-color] duration-(--motion-base) ${
                   i === frontIndex
-                    ? "bg-signal w-6"
-                    : "bg-rule-strong group-hover:bg-muted-foreground w-1.5"
+                    ? "w-6 bg-signal"
+                    : "w-1.5 bg-rule-strong group-hover:bg-muted-foreground"
                 }`}
               />
             </button>
           ))}
-          <span className="micro-label text-muted-foreground ml-1">
+          <span className="ml-1 micro-label text-muted-foreground">
             Tap to browse
           </span>
         </div>
@@ -273,7 +273,7 @@ function PostContent({
           <span className="micro-label text-signal">Featured</span>
         )}
       </div>
-      <div className="bg-rule mb-4 h-px" />
+      <div className="mb-4 h-px bg-rule" />
 
       {/* Tags */}
       {displayConfig.showTags && post.tags.length > 0 && (
@@ -287,13 +287,13 @@ function PostContent({
       )}
 
       {/* Title */}
-      <h3 className="text-foreground mb-3 text-xl leading-tight font-semibold tracking-tight sm:text-2xl md:text-3xl">
+      <h3 className="mb-3 text-xl leading-tight font-semibold tracking-tight text-foreground sm:text-2xl md:text-3xl">
         {post.title}
       </h3>
 
       {/* Byline */}
       {(displayConfig.showDate || displayConfig.showReadTime) && (
-        <div className="micro-label text-muted-foreground mb-3 flex items-center gap-3">
+        <div className="mb-3 flex items-center gap-3 micro-label text-muted-foreground">
           {displayConfig.showDate && (
             <time dateTime={getPostDateTime(post)}>
               {formatPostDate(post as { publishedAt: string })}
@@ -308,10 +308,10 @@ function PostContent({
         </div>
       )}
 
-      <div className="bg-rule mb-4 h-px" />
+      <div className="mb-4 h-px bg-rule" />
 
       {/* Excerpt */}
-      <p className="text-muted-foreground text-sm leading-relaxed">
+      <p className="text-sm leading-relaxed text-muted-foreground">
         {getPostExcerpt(post.description)}
       </p>
 
@@ -321,11 +321,11 @@ function PostContent({
         target={post.isExternal ? "_blank" : "_self"}
         rel={post.isExternal ? "noopener noreferrer" : undefined}
         onClick={(e) => e.stopPropagation()}
-        className="micro-label text-signal hover:text-foreground focus-visible:text-foreground group mt-4 inline-flex items-center gap-1.5 transition-colors"
+        className="group mt-4 inline-flex items-center gap-1.5 micro-label text-signal transition-colors hover:text-foreground focus-visible:text-foreground"
       >
         Read Article
         <svg
-          className="hover-nudge h-3 w-3 [--nudge-x:4px]"
+          className="h-3 w-3 hover-nudge [--nudge-x:4px]"
           fill="none"
           viewBox="0 0 24 24"
           stroke="currentColor"
@@ -346,14 +346,14 @@ function PostContent({
 function DecorativeLines(): JSX.Element {
   return (
     <div className="flex h-full flex-col gap-3 p-8 pt-10 opacity-20">
-      <div className="bg-muted-foreground h-px w-full" />
-      <div className="bg-muted-foreground h-2 w-3/4 rounded-full" />
-      <div className="bg-rule-strong h-2 w-full rounded-full" />
-      <div className="bg-rule-strong h-2 w-5/6 rounded-full" />
-      <div className="bg-muted-foreground mt-2 h-px w-full" />
-      <div className="bg-rule-strong h-2 w-2/3 rounded-full" />
-      <div className="bg-rule-strong h-2 w-full rounded-full" />
-      <div className="bg-rule-strong h-2 w-4/5 rounded-full" />
+      <div className="h-px w-full bg-muted-foreground" />
+      <div className="h-2 w-3/4 rounded-full bg-muted-foreground" />
+      <div className="h-2 w-full rounded-full bg-rule-strong" />
+      <div className="h-2 w-5/6 rounded-full bg-rule-strong" />
+      <div className="mt-2 h-px w-full bg-muted-foreground" />
+      <div className="h-2 w-2/3 rounded-full bg-rule-strong" />
+      <div className="h-2 w-full rounded-full bg-rule-strong" />
+      <div className="h-2 w-4/5 rounded-full bg-rule-strong" />
     </div>
   );
 }
@@ -366,8 +366,8 @@ function EmptyContent(): JSX.Element {
           Journal · Aldrin Azucena
         </span>
       </div>
-      <div className="bg-rule mb-6 h-px" />
-      <p className="text-muted-foreground text-sm">
+      <div className="mb-6 h-px bg-rule" />
+      <p className="text-sm text-muted-foreground">
         No posts yet. Check back soon.
       </p>
     </div>

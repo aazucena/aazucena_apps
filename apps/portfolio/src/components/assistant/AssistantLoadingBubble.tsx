@@ -32,7 +32,7 @@ export function AssistantLoadingBubble({
                 style={{ animationDelay: "300ms" }}
               />
             </span>
-            <span className="text-signal font-mono text-[10px] tracking-widest uppercase">
+            <span className="font-mono text-[10px] tracking-widest text-signal uppercase">
               {LOADING_STATUSES[statusIdx]}
             </span>
           </span>

@@ -30,7 +30,7 @@ export function AssistantDropdown({
     <DropdownMenu open={open} onOpenChange={onOpenChange}>
       <DropdownMenuTrigger asChild>
         <button
-          className="text-muted-foreground hover:bg-state hover:text-foreground rounded-control flex size-8 items-center justify-center transition-colors"
+          className="flex size-8 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-state hover:text-foreground"
           aria-label="More options"
         >
           <Dots size={24} />
@@ -80,7 +80,7 @@ export function AssistantDropdown({
             onOpenChange(false);
             onAction("clear");
           }}
-          className="text-destructive focus:text-destructive cursor-pointer gap-2 text-xs"
+          className="cursor-pointer gap-2 text-xs text-destructive focus:text-destructive"
         >
           <Trash size={13} className="shrink-0" />
           Clear conversation

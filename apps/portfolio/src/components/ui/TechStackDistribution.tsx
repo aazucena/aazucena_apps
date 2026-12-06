@@ -96,7 +96,7 @@ export function TechStackDistribution({
   return (
     <div className="space-y-4">
       {/* Distribution chart */}
-      <Panel label="Focus // Distribution" className="border-rule border">
+      <Panel label="Focus // Distribution" className="border border-rule">
         <TooltipProvider delayDuration={150}>
           <div className="space-y-2.5">
             {distribution.map((item, i) => {
@@ -106,16 +106,16 @@ export function TechStackDistribution({
                   {/* Count beside the category; the bar gets the full width, so every
                     track is the same length and the bars compare */}
                   <div className="flex items-start justify-between gap-3">
-                    <span className="text-foreground flex min-w-0 items-start gap-2 text-sm font-medium">
+                    <span className="flex min-w-0 items-start gap-2 text-sm font-medium text-foreground">
                       <Icon
                         size={14}
-                        className="text-muted-foreground mt-[3px] shrink-0"
+                        className="mt-[3px] shrink-0 text-muted-foreground"
                       />
                       <span className="min-w-0">
                         {breakAfterSlashes(item.category)}
                       </span>
                     </span>
-                    <span className="micro-label text-muted-foreground shrink-0 pt-0.5 whitespace-nowrap">
+                    <span className="shrink-0 pt-0.5 micro-label whitespace-nowrap text-muted-foreground">
                       {item.count} / {totalSkills}
                     </span>
                   </div>
@@ -132,11 +132,11 @@ export function TechStackDistribution({
                         aria-valuemax={100}
                         aria-valuetext={`${item.percentage}%`}
                         tabIndex={0}
-                        className="focus-visible:outline-signal cursor-default py-1.5 focus-visible:outline-1 focus-visible:outline-offset-2"
+                        className="cursor-default py-1.5 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
                       >
-                        <div className="bg-state h-1.5 w-full overflow-hidden">
+                        <div className="h-1.5 w-full overflow-hidden bg-state">
                           <div
-                            className={`bar-grow h-full ${SERIES_BG[i % SERIES_BG.length]}`}
+                            className={`h-full bar-grow ${SERIES_BG[i % SERIES_BG.length]}`}
                             style={{ width: `${item.percentage}%` }}
                           />
                         </div>
@@ -144,7 +144,7 @@ export function TechStackDistribution({
                     </TooltipTrigger>
                     <TooltipContent
                       side="top"
-                      className={`text-panel font-mono ${SERIES_BG[i % SERIES_BG.length]}`}
+                      className={`font-mono text-panel ${SERIES_BG[i % SERIES_BG.length]}`}
                     >
                       {item.percentage}% of skills
                     </TooltipContent>
@@ -157,14 +157,14 @@ export function TechStackDistribution({
       </Panel>
 
       {/* Tech stack grid */}
-      <Panel label="Area // Expertise" className="border-rule border">
+      <Panel label="Area // Expertise" className="border border-rule">
         <div className="space-y-5">
           {Object.entries(skillsByCategory).map(([category, items]) => {
             const Icon = CATEGORY_ICONS[category] || Terminal;
             return (
               <div key={category}>
-                <div className="text-foreground mb-2 flex items-center gap-2 text-sm font-medium">
-                  <Icon className="text-muted-foreground h-4 w-4" />
+                <div className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
+                  <Icon className="h-4 w-4 text-muted-foreground" />
                   {category}
                 </div>
                 <div className="flex flex-wrap gap-2">

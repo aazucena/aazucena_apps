@@ -14,7 +14,7 @@ export function AssistantTransparencyOverlay({
 }: AssistantTransparencyOverlayProps) {
   return (
     <AssistantOverlay
-      icon={<ShieldCheck size={40} className="text-signal shrink-0" />}
+      icon={<ShieldCheck size={40} className="shrink-0 text-signal" />}
       title="Transparency"
       subtitle="How this chat works."
       onClose={onClose}
@@ -56,8 +56,8 @@ export function AssistantTransparencyOverlay({
         </p>
       </AssistantOverlaySection>
 
-      <div className="border-rule border-t pt-3">
-        <p className="text-muted-foreground text-xs italic">
+      <div className="border-t border-rule pt-3">
+        <p className="text-xs text-muted-foreground italic">
           Rin exists to help you understand Aldrin's work. Nothing more.
         </p>
       </div>

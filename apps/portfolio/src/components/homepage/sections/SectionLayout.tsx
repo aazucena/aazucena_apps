@@ -67,7 +67,7 @@ export function SectionLayout({
         <Heading
           ref={headerRef}
           className={cn(
-            "text-foreground mb-4 text-3xl leading-tight font-bold [text-shadow:0_0_14px_var(--background),0_0_3px_var(--background)] sm:text-4xl md:mb-8 md:text-6xl",
+            "mb-4 text-3xl leading-tight font-bold text-foreground [text-shadow:0_0_14px_var(--background),0_0_3px_var(--background)] sm:text-4xl md:mb-8 md:text-6xl",
             headingClassName,
           )}
         >
@@ -75,7 +75,7 @@ export function SectionLayout({
           {subtitle && (
             <span
               className={cn(
-                "text-foreground mt-2 block text-lg sm:text-xl md:mt-4 md:text-4xl",
+                "mt-2 block text-lg text-foreground sm:text-xl md:mt-4 md:text-4xl",
                 subtitleClassName,
               )}
             >

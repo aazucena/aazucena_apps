@@ -126,7 +126,7 @@ export function HeroSection({
           <a
             key={href}
             href={href}
-            className="micro-label text-muted-foreground hover:text-foreground focus-visible:outline-signal px-1 py-2 transition-colors duration-(--motion-base) focus-visible:outline-1 focus-visible:outline-offset-2"
+            className="px-1 py-2 micro-label text-muted-foreground transition-colors duration-(--motion-base) hover:text-foreground focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
           >
             {label}
           </a>

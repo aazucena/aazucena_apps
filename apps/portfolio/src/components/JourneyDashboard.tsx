@@ -217,7 +217,7 @@ export function JourneyDashboard({
       <div className="mx-auto max-w-[1120px] px-6">
         {!hideHeader && (
           <div className="mb-8">
-            <h2 className="text-foreground mb-2 text-3xl font-bold tracking-tight">
+            <h2 className="mb-2 text-3xl font-bold tracking-tight text-foreground">
               Technical Expertise Deep-Dive
             </h2>
             <p className="text-muted-foreground">
@@ -239,7 +239,7 @@ export function JourneyDashboard({
           </div>
         )}
 
-        <Panel className="border-rule border">
+        <Panel className="border border-rule">
           <PanelHeader
             label={`TECHNICAL DNA // ${(activeMeta?.label ?? "").toUpperCase()}`}
           >
@@ -256,34 +256,34 @@ export function JourneyDashboard({
           >
             <TabsList
               aria-label="Technical visualizations"
-              className="border-rule h-auto w-full justify-start gap-0 overflow-x-auto rounded-none border-b bg-transparent p-0"
+              className="h-auto w-full justify-start gap-0 overflow-x-auto rounded-none border-b border-rule bg-transparent p-0"
             >
               {tabs.map((tab) => (
                 <TabsTrigger
                   key={tab.id}
                   value={tab.id}
-                  className="micro-label text-muted-foreground data-[state=active]:text-foreground data-[state=active]:border-signal rounded-none border-b-2 border-transparent px-4 py-3 text-[10px] data-[state=active]:bg-transparent"
+                  className="rounded-none border-b-2 border-transparent px-4 py-3 micro-label text-[10px] text-muted-foreground data-[state=active]:border-signal data-[state=active]:bg-transparent data-[state=active]:text-foreground"
                 >
                   {tab.label}
                 </TabsTrigger>
               ))}
             </TabsList>
 
-            <div className="p-panel grid gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+            <div className="grid gap-6 p-panel lg:grid-cols-[300px_minmax(0,1fr)]">
               <aside
                 aria-label="Search and filters"
                 className="flex flex-col gap-6"
               >
                 <Toolbar categories={categories} />
                 {activeTab === "evolution" && totalSkills !== null && (
-                  <div className="border-rule border-t pt-4">
-                    <div className="micro-label text-muted-foreground mb-2">
+                  <div className="border-t border-rule pt-4">
+                    <div className="mb-2 micro-label text-muted-foreground">
                       Total skills
                     </div>
-                    <div className="text-signal font-mono text-4xl font-light">
+                    <div className="font-mono text-4xl font-light text-signal">
                       {totalSkills}
                     </div>
-                    <p className="text-muted-foreground mt-2 text-xs">
+                    <p className="mt-2 text-xs text-muted-foreground">
                       Skills counted in {latestYear?.name}. Shown as a value,
                       not a spoke, so the category axes keep their shape.
                     </p>
@@ -292,7 +292,7 @@ export function JourneyDashboard({
               </aside>
 
               <div className="min-w-0">
-                <p className="text-muted-foreground mb-4 text-sm">
+                <p className="mb-4 text-sm text-muted-foreground">
                   {activeMeta?.description}
                 </p>
                 <TabsContent value="evolution" className="mt-0">

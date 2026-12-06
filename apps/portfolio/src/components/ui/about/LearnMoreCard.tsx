@@ -76,7 +76,7 @@ export function LearnMoreCard({
       <a
         href={href}
         className={cn(
-          "press group bg-panel border-rule rounded-card hover:border-rule-strong focus-visible:outline-signal block h-full border p-3 text-left transition-colors duration-(--motion-base) focus-visible:outline-1 focus-visible:outline-offset-2 md:p-4",
+          "group block h-full press rounded-card border border-rule bg-panel p-3 text-left transition-colors duration-(--motion-base) hover:border-rule-strong focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal md:p-4",
           className,
         )}
       >
@@ -87,23 +87,23 @@ export function LearnMoreCard({
           <div className="flex items-center gap-3">
             <div
               className={cn(
-                "text-signal bg-state rounded-control flex h-6 w-6 flex-shrink-0 items-center justify-center md:h-8 md:w-8",
+                "flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-control bg-state text-signal md:h-8 md:w-8",
                 iconClassName,
               )}
               style={{ color: cmsTone(variant) ?? undefined }}
             >
               <IconRenderer icon={icon} className="h-3.5 w-3.5 md:h-5 md:w-5" />
             </div>
-            <h4 className="text-foreground text-sm font-semibold md:text-base">
+            <h4 className="text-sm font-semibold text-foreground md:text-base">
               {title}
             </h4>
           </div>
-          <ArrowRight className="text-signal hover-nudge h-3 w-3 flex-shrink-0 [--nudge-x:4px] md:hidden" />
+          <ArrowRight className="h-3 w-3 flex-shrink-0 hover-nudge text-signal [--nudge-x:4px] md:hidden" />
         </div>
 
         {/* Description: desktop only */}
         {children && (
-          <p className="text-muted-foreground mb-2 hidden text-sm md:block">
+          <p className="mb-2 hidden text-sm text-muted-foreground md:block">
             {children}
           </p>
         )}
@@ -111,7 +111,7 @@ export function LearnMoreCard({
         {/* Button row: desktop only */}
         <div
           className={cn(
-            "text-signal hidden items-center gap-2 text-xs font-medium md:flex",
+            "hidden items-center gap-2 text-xs font-medium text-signal md:flex",
             buttonClassName,
           )}
         >
@@ -119,10 +119,10 @@ export function LearnMoreCard({
           {buttonIcon ? (
             <IconRenderer
               icon={buttonIcon}
-              className="hover-nudge h-3 w-3 [--nudge-x:4px]"
+              className="h-3 w-3 hover-nudge [--nudge-x:4px]"
             />
           ) : (
-            <ArrowRight className="hover-nudge h-3 w-3 [--nudge-x:4px]" />
+            <ArrowRight className="h-3 w-3 hover-nudge [--nudge-x:4px]" />
           )}
         </div>
       </a>

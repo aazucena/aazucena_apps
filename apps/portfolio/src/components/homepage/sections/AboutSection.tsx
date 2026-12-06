@@ -37,7 +37,7 @@ export function AboutSection({
       // pb-2: room for the cards' 2% hover growth; flush against the bottom, it made the pane scroll by 1px
       // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- scrollable pane must be keyboard-focusable
       tabIndex={0}
-      className="focus-visible:outline-signal overlaid:pt-24 overlaid:pb-40 max-h-[100dvh] w-full overflow-y-auto pb-2 focus-visible:outline-1 focus-visible:-outline-offset-2"
+      className="max-h-[100dvh] w-full overflow-y-auto pb-2 focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-signal overlaid:pt-24 overlaid:pb-40"
     >
       <SectionLayout
         title={title}
@@ -46,7 +46,7 @@ export function AboutSection({
         headingClassName="short:mb-3 short:text-4xl"
         subtitleClassName="short:mt-1 short:text-2xl"
       >
-        <div className="short:md:gap-3 flex flex-col gap-3 text-center text-sm md:grid md:grid-cols-2 md:items-start md:gap-4 md:text-xl">
+        <div className="flex flex-col gap-3 text-center text-sm md:grid md:grid-cols-2 md:items-start md:gap-4 md:text-xl short:md:gap-3">
           {/* Stats — order-2 mobile, order-3 desktop | 2-col mobile, dynamic desktop */}
           <ResponsiveGrid
             cols={{
@@ -93,8 +93,8 @@ export function AboutSection({
           </ResponsiveGrid>
 
           {/* Description — order-1 on both | first paragraph on mobile, full on desktop */}
-          <div className="border-rule bg-panel rounded-card short:md:[&_p]:text-sm order-1 border text-left [&_p]:text-sm md:[&_p]:text-base">
-            <div className="border-rule h-panel-header px-panel micro-label text-muted-foreground flex items-center border-b">
+          <div className="order-1 rounded-card border border-rule bg-panel text-left [&_p]:text-sm md:[&_p]:text-base short:md:[&_p]:text-sm">
+            <div className="flex h-panel-header items-center border-b border-rule px-panel micro-label text-muted-foreground">
               Bio
             </div>
             <div className="p-panel">

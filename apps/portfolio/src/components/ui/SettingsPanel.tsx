@@ -41,10 +41,10 @@ export function SettingsPanel({
         {/* Animations Toggle */}
         <div className="flex items-center justify-between">
           <div>
-            <div className="text-foreground text-sm font-medium">
+            <div className="text-sm font-medium text-foreground">
               Heavy Animations
             </div>
-            <div className="text-muted-foreground text-xs">
+            <div className="text-xs text-muted-foreground">
               Enable 3D effects and particles
             </div>
           </div>
@@ -59,7 +59,7 @@ export function SettingsPanel({
 
         {/* Performance Tier */}
         <div>
-          <div className="text-foreground mb-2 text-sm font-medium">
+          <div className="mb-2 text-sm font-medium text-foreground">
             Performance Tier
           </div>
           <div className="flex gap-2">
@@ -79,7 +79,7 @@ export function SettingsPanel({
               </Button>
             ))}
           </div>
-          <div className="text-muted-foreground mt-2 text-xs">
+          <div className="mt-2 text-xs text-muted-foreground">
             {capabilities.performanceTier === "low" &&
               "Optimized for lower-end devices"}
             {capabilities.performanceTier === "medium" &&
@@ -90,11 +90,11 @@ export function SettingsPanel({
         </div>
 
         {/* Device Info */}
-        <div className="border-rule border-t pt-4">
-          <div className="text-foreground mb-2 text-sm font-medium">
+        <div className="border-t border-rule pt-4">
+          <div className="mb-2 text-sm font-medium text-foreground">
             Device Info
           </div>
-          <div className="text-muted-foreground space-y-1 text-xs">
+          <div className="space-y-1 text-xs text-muted-foreground">
             <div className="flex justify-between">
               <span>Device Type:</span>
               <span className="text-foreground">

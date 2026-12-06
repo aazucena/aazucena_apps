@@ -65,10 +65,10 @@ export function InfoPanel({
       tabIndex={0}
       role="region"
       aria-label="Atmospheric layers"
-      className="focus-visible:outline-signal max-h-[calc(100vh-14rem)] overflow-y-auto focus-visible:outline-1 focus-visible:-outline-offset-2 sm:max-h-[85vh]"
+      className="max-h-[calc(100vh-14rem)] overflow-y-auto focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-signal sm:max-h-[85vh]"
     >
-      <div className="border-rule flex items-center justify-between gap-3 border-b px-4 py-2">
-        <h3 className="text-foreground text-sm font-semibold">
+      <div className="flex items-center justify-between gap-3 border-b border-rule px-4 py-2">
+        <h3 className="text-sm font-semibold text-foreground">
           Journey Through Earth's Atmosphere
         </h3>
         <Button
@@ -85,26 +85,26 @@ export function InfoPanel({
       <div className="space-y-4 p-4">
         <div className="space-y-2">
           <div className="micro-label text-muted-foreground">Current Layer</div>
-          <div className="border-signal bg-signal-faint rounded-control border p-3">
+          <div className="rounded-control border border-signal bg-signal-faint p-3">
             <div className="flex items-baseline justify-between gap-3">
-              <div className="text-foreground text-sm font-semibold">
+              <div className="text-sm font-semibold text-foreground">
                 {info.title}
               </div>
-              <div className="text-signal font-mono text-[11px] tracking-wider uppercase">
+              <div className="font-mono text-[11px] tracking-wider text-signal uppercase">
                 {info.altitude.replace(" - ", " \u2013 ")}
               </div>
             </div>
-            <p className="text-muted-foreground mt-1 text-xs leading-relaxed">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {info.description}
             </p>
           </div>
         </div>
 
         <div>
-          <div className="micro-label text-muted-foreground mb-2">
+          <div className="mb-2 micro-label text-muted-foreground">
             All Atmospheric Layers
           </div>
-          <ul className="divide-rule divide-y">
+          <ul className="divide-y divide-rule">
             {Object.entries(phaseInfo).map(([phase, data]) => (
               <li
                 key={phase}
@@ -126,7 +126,7 @@ export function InfoPanel({
                 >
                   {data.title}
                 </span>
-                <span className="text-muted-foreground ml-auto font-mono text-[11px]">
+                <span className="ml-auto font-mono text-[11px] text-muted-foreground">
                   {compactRange(data.altitude)}
                 </span>
               </li>
@@ -134,8 +134,8 @@ export function InfoPanel({
           </ul>
         </div>
 
-        <div className="border-rule bg-state rounded-control border p-3">
-          <div className="text-muted-foreground text-center text-xs">
+        <div className="rounded-control border border-rule bg-state p-3">
+          <div className="text-center text-xs text-muted-foreground">
             <span className="sm:hidden">
               Swipe up/down to journey through Earth's atmosphere from space to
               the surface!

@@ -234,7 +234,7 @@ export function Popover({
               {showArrow && <div className={arrowClasses} />}
 
               {/* Content wrapper with overflow handling */}
-              <div className="rounded-card border-rule-strong bg-panel relative overflow-hidden border drop-shadow-lg">
+              <div className="relative overflow-hidden rounded-card border border-rule-strong bg-panel drop-shadow-lg">
                 {children}
               </div>
             </motion.div>

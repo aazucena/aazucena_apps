@@ -32,7 +32,7 @@ export function InteractiveCard({
     <MotionConfig reducedMotion="user">
       <Panel
         className={cn(
-          "group linked-card border-rule p-panel border transition-[border-color]",
+          "group linked-card border border-rule p-panel transition-[border-color]",
           isExpanded ? "border-rule-strong" : "hover:border-rule-strong",
         )}
       >
@@ -43,11 +43,11 @@ export function InteractiveCard({
             aria-expanded={isExpanded}
             // the body only exists while it is open
             aria-controls={isExpanded ? bodyId : undefined}
-            className="focus-visible:outline-signal rounded-control flex w-full items-start gap-4 text-left focus-visible:outline-1 focus-visible:outline-offset-2"
+            className="flex w-full items-start gap-4 rounded-control text-left focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
           >
             <span
               className={cn(
-                "hover-grow border-rule bg-state text-signal rounded-control flex h-12 w-12 flex-shrink-0 items-center justify-center border",
+                "flex h-12 w-12 flex-shrink-0 hover-grow items-center justify-center rounded-control border border-rule bg-state text-signal",
                 color,
               )}
               style={tone ? { color: tone } : undefined}
@@ -57,7 +57,7 @@ export function InteractiveCard({
             </span>
             <span className="block flex-grow pt-1">
               <span className="flex items-center justify-between">
-                <span className="text-foreground text-lg font-semibold">
+                <span className="text-lg font-semibold text-foreground">
                   {title}
                 </span>
                 <ChevronDown
@@ -67,7 +67,7 @@ export function InteractiveCard({
                 />
               </span>
               {subtitle && (
-                <span className="micro-label text-signal mt-1 block">
+                <span className="mt-1 block micro-label text-signal">
                   {subtitle}
                 </span>
               )}
@@ -85,7 +85,7 @@ export function InteractiveCard({
               transition={{ duration: 0.3 }}
               className="overflow-hidden"
             >
-              <div className="border-rule text-muted-foreground mt-4 border-t pt-4 text-sm leading-relaxed">
+              <div className="mt-4 border-t border-rule pt-4 text-sm leading-relaxed text-muted-foreground">
                 {description}
               </div>
             </motion.div>

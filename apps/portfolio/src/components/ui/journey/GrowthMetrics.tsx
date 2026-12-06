@@ -48,13 +48,13 @@ export function GrowthMetrics({ metrics }: GrowthMetricsProps) {
         <Panel
           key={card.label}
           label={card.label}
-          className="group border-rule border"
+          className="group border border-rule"
         >
-          <div className="text-foreground flex items-center gap-2 text-xl font-semibold">
+          <div className="flex items-center gap-2 text-xl font-semibold text-foreground">
             <card.icon
               aria-hidden
               size={20}
-              className="hover-grow text-signal shrink-0"
+              className="shrink-0 hover-grow text-signal"
             />
             <span className="truncate">
               {typeof card.value === "number" ? (
@@ -69,7 +69,7 @@ export function GrowthMetrics({ metrics }: GrowthMetricsProps) {
               )}
             </span>
           </div>
-          <p className="text-muted-foreground text-xs">{card.description}</p>
+          <p className="text-xs text-muted-foreground">{card.description}</p>
         </Panel>
       ))}
     </div>

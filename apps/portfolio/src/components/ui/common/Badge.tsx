@@ -110,7 +110,7 @@ export function Badge({
       size={sizeMap[size]}
       className={cn(
         "justify-center",
-        isInteractive && "hover:bg-state cursor-pointer",
+        isInteractive && "cursor-pointer hover:bg-state",
         className,
       )}
       onClick={onClick}

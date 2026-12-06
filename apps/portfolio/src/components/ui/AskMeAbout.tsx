@@ -16,7 +16,7 @@ export function AskMeAbout({ topics }: AskMeAboutProps): JSX.Element | null {
 
   return (
     <Panel label="ASK ME ABOUT" className="print:break-inside-avoid">
-      <p className="text-muted-foreground mb-2 text-sm leading-relaxed">
+      <p className="mb-2 text-sm leading-relaxed text-muted-foreground">
         Want to dive deeper? I'd love to chat about these specific challenges I
         tackled in this role:
       </p>
@@ -24,7 +24,7 @@ export function AskMeAbout({ topics }: AskMeAboutProps): JSX.Element | null {
         {topics.map((topic, index) => (
           <li
             key={index}
-            className="text-foreground flex items-start gap-2 text-sm font-medium"
+            className="flex items-start gap-2 text-sm font-medium text-foreground"
           >
             <span className="text-signal" aria-hidden="true">
               ●

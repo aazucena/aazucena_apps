@@ -238,7 +238,7 @@ export default function AssistantChat() {
               {hasError && !isLoading && (
                 <div
                   role="alert"
-                  className="border-alert text-foreground flex flex-wrap items-center gap-3 border-l-2 px-3 py-2 text-sm"
+                  className="flex flex-wrap items-center gap-3 border-l-2 border-alert px-3 py-2 text-sm text-foreground"
                 >
                   <span>
                     <span aria-hidden="true" className="text-alert">

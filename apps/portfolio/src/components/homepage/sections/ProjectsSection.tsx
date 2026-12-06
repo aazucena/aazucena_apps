@@ -71,15 +71,15 @@ export function ProjectsSection({
               <a
                 key={index}
                 href={`/projects/${p.slug}`}
-                className="press rounded-card border-rule bg-panel hover:bg-state focus-visible:outline-signal flex items-center gap-3 border p-3 transition-colors duration-(--motion-base) focus-visible:outline-1 focus-visible:outline-offset-2"
+                className="flex press items-center gap-3 rounded-card border border-rule bg-panel p-3 transition-colors duration-(--motion-base) hover:bg-state focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
               >
                 <div
-                  className="micro-label rounded-control text-background flex h-9 w-9 flex-shrink-0 items-center justify-center"
+                  className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-control micro-label text-background"
                   style={{ backgroundColor: seriesTone(p.title) }}
                 >
                   {getCompanyInitials(p.title)}
                 </div>
-                <h4 className="text-foreground line-clamp-2 text-sm leading-tight font-bold">
+                <h4 className="line-clamp-2 text-sm leading-tight font-bold text-foreground">
                   {p.title}
                 </h4>
               </a>
@@ -100,7 +100,7 @@ export function ProjectsSection({
       {/* ── Desktop: horizontal drag carousel ── */}
       <div className="hidden md:block">
         <div className="mb-4 text-center">
-          <p className="text-muted-foreground flex animate-pulse items-center justify-center gap-2 text-sm">
+          <p className="flex animate-pulse items-center justify-center gap-2 text-sm text-muted-foreground">
             <ArrowsHorizontal className="h-5 w-5" />
             {showcase?.dragHintText ?? "Drag to explore more projects"}
           </p>

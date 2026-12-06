@@ -40,7 +40,7 @@ export function HexagonCard({
       onClick={onClick}
       aria-label={`${award.title}, ${award.organization}, ${award.year}`}
       aria-describedby={tipId}
-      className="group focus-visible:outline-signal relative flex h-52 w-48 cursor-pointer items-center justify-center focus-visible:outline-1 focus-visible:outline-offset-2"
+      className="group relative flex h-52 w-48 cursor-pointer items-center justify-center focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
     >
       {/* Hexagon SVG */}
       <svg
@@ -52,7 +52,7 @@ export function HexagonCard({
           points="50,5 93,27.5 93,72.5 50,95 7,72.5 7,27.5"
           strokeWidth="2"
           strokeDasharray={dashed ? "8,4" : undefined}
-          className={`fill-panel group-hover:fill-state group-focus-visible:fill-state transition-[fill] duration-(--motion-base) group-hover:stroke-[3] group-focus-visible:stroke-[3] motion-safe:transition-[fill,stroke-width] ${hue.stroke}`}
+          className={`fill-panel transition-[fill] duration-(--motion-base) group-hover:fill-state group-hover:stroke-[3] group-focus-visible:fill-state group-focus-visible:stroke-[3] motion-safe:transition-[fill,stroke-width] ${hue.stroke}`}
         />
       </svg>
 
@@ -60,7 +60,7 @@ export function HexagonCard({
           and the tooltip text describes it through aria-describedby. */}
       <span className="relative z-10 flex flex-col items-center p-6 text-center">
         <span
-          className={`hover-grow border-rule bg-state rounded-control mb-3 flex h-16 w-16 items-center justify-center border ${hue.text}`}
+          className={`mb-3 flex h-16 w-16 hover-grow items-center justify-center rounded-control border border-rule bg-state ${hue.text}`}
         >
           <svg
             className="h-8 w-8"
@@ -77,24 +77,24 @@ export function HexagonCard({
             />
           </svg>
         </span>
-        <span className="text-foreground mb-1 block text-sm font-semibold">
+        <span className="mb-1 block text-sm font-semibold text-foreground">
           {award.shortTitle}
         </span>
-        <span className={`micro-label block ${hue.text}`}>{award.year}</span>
+        <span className={`block micro-label ${hue.text}`}>{award.year}</span>
       </span>
 
       {/* Tooltip on hover or keyboard focus */}
       <span
         id={tipId}
-        className={`border-rule-strong bg-panel rounded-card pointer-events-none absolute top-full left-1/2 z-20 mt-4 block w-64 -translate-x-1/2 border p-4 text-left opacity-0 transition-opacity duration-(--motion-base) group-hover:opacity-100 group-focus-visible:opacity-100`}
+        className={`pointer-events-none absolute top-full left-1/2 z-20 mt-4 block w-64 -translate-x-1/2 rounded-card border border-rule-strong bg-panel p-4 text-left opacity-0 transition-opacity duration-(--motion-base) group-hover:opacity-100 group-focus-visible:opacity-100`}
       >
-        <span className="text-foreground mb-2 block text-base font-semibold">
+        <span className="mb-2 block text-base font-semibold text-foreground">
           {award.title}
         </span>
-        <span className={`micro-label mb-2 block ${hue.text}`}>
+        <span className={`mb-2 block micro-label ${hue.text}`}>
           {award.organization} • {award.year}
         </span>
-        <span className="text-muted-foreground block text-xs">
+        <span className="block text-xs text-muted-foreground">
           {award.description as React.ReactNode}
         </span>
       </span>

@@ -47,21 +47,21 @@ function DestinationCard({
     <a
       href={href}
       className={cn(
-        "press group rounded-card bg-panel focus-visible:outline-signal flex items-center justify-between border p-3.5 transition-colors duration-(--motion-base) focus-visible:outline-1 focus-visible:outline-offset-2 sm:p-5",
+        "group flex press items-center justify-between rounded-card border bg-panel p-3.5 transition-colors duration-(--motion-base) focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal sm:p-5",
         highlight ? "border-signal" : "border-rule hover:border-rule-strong",
       )}
     >
       <div className="text-left">
-        <p className="text-foreground text-sm font-bold sm:text-base">
+        <p className="text-sm font-bold text-foreground sm:text-base">
           {label}
         </p>
-        <p className="text-muted-foreground mt-0.5 text-xs sm:text-sm">
+        <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
           {description}
         </p>
       </div>
       <ArrowRight
         size={16}
-        className="text-muted-foreground group-hover:text-foreground group-focus-visible:text-foreground hover-nudge flex-shrink-0 [--nudge-x:4px] [--transition-also:color] sm:size-[18px]"
+        className="flex-shrink-0 hover-nudge text-muted-foreground [--nudge-x:4px] [--transition-also:color] group-hover:text-foreground group-focus-visible:text-foreground sm:size-[18px]"
       />
     </a>
   );

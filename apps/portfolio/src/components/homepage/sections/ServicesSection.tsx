@@ -63,14 +63,14 @@ function ServicePanel({ service }: { service: Service }): JSX.Element {
       <div className="flex items-start gap-3">
         {!!service.icon && (
           <div
-            className="text-background rounded-control flex h-10 w-10 flex-shrink-0 items-center justify-center sm:h-12 sm:w-12"
+            className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-control text-background sm:h-12 sm:w-12"
             style={{ backgroundColor: tone }}
           >
             <IconRenderer icon={service.icon as string} size={20} aria-hidden />
           </div>
         )}
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="text-foreground text-base font-bold sm:text-lg md:text-xl">
+          <h3 className="text-base font-bold text-foreground sm:text-lg md:text-xl">
             {service.title}
           </h3>
           <Badge variant="outline" className="w-fit">
@@ -81,7 +81,7 @@ function ServicePanel({ service }: { service: Service }): JSX.Element {
 
       {/* Price hint (optional) */}
       {service.price && (
-        <p className="text-muted-foreground text-xs font-medium">
+        <p className="text-xs font-medium text-muted-foreground">
           {service.price}
         </p>
       )}
@@ -104,14 +104,14 @@ function ServicePanel({ service }: { service: Service }): JSX.Element {
           {longDesc && (
             <button
               onClick={() => setDescExpanded((prev) => !prev)}
-              className="text-muted-foreground hover:text-foreground focus-visible:outline-signal mt-0.5 self-start text-xs font-medium transition-colors focus-visible:outline-1 focus-visible:outline-offset-2 md:hidden"
+              className="mt-0.5 self-start text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal md:hidden"
             >
               {descExpanded ? "Show less" : "Show more"}
             </button>
           )}
         </div>
       ) : (
-        <p className="text-muted-foreground text-[11px] leading-relaxed sm:text-xs md:text-sm">
+        <p className="text-[11px] leading-relaxed text-muted-foreground sm:text-xs md:text-sm">
           {service.shortDescription}
         </p>
       )}
@@ -123,7 +123,7 @@ function ServicePanel({ service }: { service: Service }): JSX.Element {
             {visibleFeatures.map((feature, i) => (
               <li
                 key={i}
-                className="text-muted-foreground flex items-center gap-2 text-xs sm:text-sm"
+                className="flex items-center gap-2 text-xs text-muted-foreground sm:text-sm"
               >
                 <span
                   aria-hidden
@@ -137,7 +137,7 @@ function ServicePanel({ service }: { service: Service }): JSX.Element {
           {hasMore && (
             <button
               onClick={toggleFeatures}
-              className="border-rule text-signal hover:bg-state rounded-control focus-visible:outline-signal mt-1 flex w-full items-center justify-center gap-1.5 border py-2 text-xs font-medium transition-colors focus-visible:outline-1 focus-visible:outline-offset-2 md:hidden"
+              className="mt-1 flex w-full items-center justify-center gap-1.5 rounded-control border border-rule py-2 text-xs font-medium text-signal transition-colors hover:bg-state focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal md:hidden"
             >
               {featuresExpanded
                 ? "Show less"
@@ -206,7 +206,7 @@ export function ServicesSection({
       >
         {/* Scroll hint — mobile only */}
         <div className="mb-2 text-center md:hidden">
-          <p className="text-muted-foreground flex animate-pulse items-center justify-center gap-2 text-sm">
+          <p className="flex animate-pulse items-center justify-center gap-2 text-sm text-muted-foreground">
             <ArrowsHorizontal className="h-4 w-4" />
             Swipe to explore services
           </p>
@@ -229,7 +229,7 @@ export function ServicesSection({
                 onClick={() => setActiveId(service.id)}
                 aria-pressed={isActive}
                 className={cn(
-                  "rounded-control focus-visible:outline-signal h-control flex flex-shrink-0 items-center gap-2 border px-3 text-sm font-medium transition-colors duration-(--motion-base) focus-visible:outline-1 focus-visible:outline-offset-2",
+                  "flex h-control flex-shrink-0 items-center gap-2 rounded-control border px-3 text-sm font-medium transition-colors duration-(--motion-base) focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal",
                   isVertical
                     ? "justify-start md:w-full"
                     : "justify-center px-5",
@@ -256,7 +256,7 @@ export function ServicesSection({
           <Panel
             label={`SERVICE // ${activeService.title}`}
             className={cn(
-              "border-rule min-w-0 overflow-hidden border",
+              "min-w-0 overflow-hidden border border-rule",
               isVertical && "md:flex-1",
             )}
           >

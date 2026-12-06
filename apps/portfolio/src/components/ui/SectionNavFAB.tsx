@@ -46,7 +46,7 @@ export function SectionNavFAB({
 
       {/* Section list — opens upward above FAB */}
       {open && (
-        <div className="rounded-card border-rule-strong bg-panel overflow-hidden border">
+        <div className="overflow-hidden rounded-card border border-rule-strong bg-panel">
           {sectionNames.map((name, index) => (
             <button
               key={name}
@@ -55,19 +55,19 @@ export function SectionNavFAB({
                 setOpen(false);
               }}
               data-testid={`section-nav-item-${index}`}
-              className={`focus-visible:outline-signal flex w-full items-center gap-3 px-5 py-3.5 text-left text-sm transition-colors focus-visible:outline-1 focus-visible:-outline-offset-2 ${
+              className={`flex w-full items-center gap-3 px-5 py-3.5 text-left text-sm transition-colors focus-visible:outline-1 focus-visible:-outline-offset-2 focus-visible:outline-signal ${
                 currentSection === index
                   ? "bg-state text-foreground"
                   : "text-muted-foreground hover:bg-state hover:text-foreground"
               }`}
               aria-current={currentSection === index ? "step" : undefined}
             >
-              <span className="text-muted-foreground w-5 font-mono text-xs">
+              <span className="w-5 font-mono text-xs text-muted-foreground">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <span
                 className={
-                  currentSection === index ? "text-signal font-medium" : ""
+                  currentSection === index ? "font-medium text-signal" : ""
                 }
               >
                 {name.charAt(0).toUpperCase() + name.slice(1)}
@@ -85,7 +85,7 @@ export function SectionNavFAB({
         }
         aria-expanded={open}
         data-testid="section-nav-fab-trigger"
-        className="press rounded-control border-rule-strong bg-panel text-foreground hover:bg-state focus-visible:outline-signal flex size-12 items-center justify-center border transition-[background-color] duration-(--motion-base) focus-visible:outline-1 focus-visible:outline-offset-2"
+        className="flex size-12 press items-center justify-center rounded-control border border-rule-strong bg-panel text-foreground transition-[background-color] duration-(--motion-base) hover:bg-state focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal"
       >
         {open ? (
           <X size={14} aria-hidden="true" />

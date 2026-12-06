@@ -158,7 +158,7 @@ export function NavigationToolbar({
   const hint = (text: string) => (
     <div
       className={cn(
-        "rounded-card border-rule bg-panel text-muted-foreground pointer-events-none absolute top-full right-0 mt-2 flex items-center gap-2 border px-3 py-1.5 text-xs whitespace-nowrap transition-[opacity,transform] duration-500",
+        "pointer-events-none absolute top-full right-0 mt-2 flex items-center gap-2 rounded-card border border-rule bg-panel px-3 py-1.5 text-xs whitespace-nowrap text-muted-foreground transition-[opacity,transform] duration-500",
         isSoundMuted && showSoundHint
           ? "translate-y-0 opacity-100"
           : "translate-y-1 opacity-0",
@@ -176,7 +176,7 @@ export function NavigationToolbar({
       <div className="fixed top-6 right-4 z-50 md:hidden">
         <div
           ref={mobileBar}
-          className="rounded-card border-rule-strong bg-panel relative flex flex-row items-center gap-2 border p-2"
+          className="relative flex flex-row items-center gap-2 rounded-card border border-rule-strong bg-panel p-2"
         >
           {/* Buttons expand to the LEFT of the toggle */}
           <div
@@ -243,7 +243,7 @@ export function NavigationToolbar({
       <div className="fixed top-8 right-8 z-50 hidden md:block">
         <div
           ref={desktopBar}
-          className="rounded-card border-rule-strong bg-panel flex flex-row gap-2 border p-2"
+          className="flex flex-row gap-2 rounded-card border border-rule-strong bg-panel p-2"
         >
           {buttons}
         </div>

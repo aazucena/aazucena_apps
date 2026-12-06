@@ -53,7 +53,7 @@ export function BlogCard({ post, displayConfig }: BlogCardProps): JSX.Element {
       hover
       clickable
       padding="lg"
-      className="group hover:border-signal text-left"
+      className="group text-left hover:border-signal"
     >
       {/* Tags Row - Conditionally shown based on CMS config */}
       {displayConfig.showTags && post.tags.length > 0 && (
@@ -74,12 +74,12 @@ export function BlogCard({ post, displayConfig }: BlogCardProps): JSX.Element {
 
       {/* Title with External Link Icon */}
       <div className="mb-2 flex items-start justify-between gap-2">
-        <h3 className="text-foreground group-hover:text-signal group-focus-visible:text-signal text-lg font-semibold tracking-tight transition-colors">
+        <h3 className="text-lg font-semibold tracking-tight text-foreground transition-colors group-hover:text-signal group-focus-visible:text-signal">
           {post.title}
         </h3>
         {post.isExternal && (
           <ExternalLink
-            className="text-muted-foreground group-hover:text-signal group-focus-visible:text-signal mt-1 size-4 shrink-0 transition-colors"
+            className="mt-1 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-signal group-focus-visible:text-signal"
             aria-hidden="true"
           />
         )}
@@ -107,7 +107,7 @@ export function BlogCard({ post, displayConfig }: BlogCardProps): JSX.Element {
       )}
 
       {/* Description */}
-      <p className="text-muted-foreground text-sm leading-relaxed">
+      <p className="text-sm leading-relaxed text-muted-foreground">
         {getPostExcerpt(post.description)}
       </p>
     </GlassCard>

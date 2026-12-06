@@ -52,9 +52,9 @@ export function EducationItem({ edu }: EducationItemProps) {
   );
 
   return (
-    <div className="border-rule relative border-l pb-8 pl-8 last:pb-0">
+    <div className="relative border-l border-rule pb-8 pl-8 last:pb-0">
       {/* Timeline Node */}
-      <div className="border-signal bg-background absolute top-0 -left-[6px] z-10 size-[11px] rounded-full border-2"></div>
+      <div className="absolute top-0 -left-[6px] z-10 size-[11px] rounded-full border-2 border-signal bg-background"></div>
 
       {/* A real button inside the heading toggles the details; its ::after stretches over
           the header so the whole header still clicks. The details sit outside the button,
@@ -63,7 +63,7 @@ export function EducationItem({ edu }: EducationItemProps) {
       <div className="group relative mb-2 flex items-start gap-4">
         {/* Institution Logo */}
         <div
-          className={`rounded-control border-rule flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden border font-mono ${edu.institutionLogoUrl ? "bg-(--logo-plate)" : "bg-state text-signal text-xs"}`}
+          className={`flex h-12 w-12 flex-shrink-0 items-center justify-center overflow-hidden rounded-control border border-rule font-mono ${edu.institutionLogoUrl ? "bg-(--logo-plate)" : "bg-state text-xs text-signal"}`}
         >
           {edu.institutionLogoUrl ? (
             <img
@@ -80,7 +80,7 @@ export function EducationItem({ edu }: EducationItemProps) {
           <div className="space-y-1">
             <h3
               id={edu.slug}
-              className="text-foreground group-hover:text-signal text-xl font-semibold transition-colors"
+              className="text-xl font-semibold text-foreground transition-colors group-hover:text-signal"
             >
               <button
                 type="button"
@@ -94,21 +94,21 @@ export function EducationItem({ edu }: EducationItemProps) {
                 <ChevronDown
                   size={18}
                   aria-hidden="true"
-                  className={`text-muted-foreground shrink-0 transition-transform duration-(--motion-base) ${isExpanded ? "rotate-180" : ""}`}
+                  className={`shrink-0 text-muted-foreground transition-transform duration-(--motion-base) ${isExpanded ? "rotate-180" : ""}`}
                 />
               </button>
             </h3>
-            <p className="text-signal text-sm">{edu.institution}</p>
+            <p className="text-sm text-signal">{edu.institution}</p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <div className="rounded-badge border-rule bg-state micro-label text-muted-foreground flex items-center gap-1.5 border px-2 py-0.5">
+              <div className="flex items-center gap-1.5 rounded-badge border border-rule bg-state px-2 py-0.5 micro-label text-muted-foreground">
                 <Calendar size={12} />
                 {formatEduDate(edu.startDate)} —{" "}
                 {edu.graduationDate
                   ? formatEduDate(edu.graduationDate)
                   : "Present"}
               </div>
-              <div className="rounded-badge border-signal/60 bg-signal-faint micro-label text-signal flex items-center gap-1.5 border px-2 py-0.5">
+              <div className="flex items-center gap-1.5 rounded-badge border border-signal/60 bg-signal-faint px-2 py-0.5 micro-label text-signal">
                 <Clock size={12} />
                 {duration}
               </div>
@@ -130,13 +130,13 @@ export function EducationItem({ edu }: EducationItemProps) {
               transition={{ duration: 0.3, ease: "easeInOut" }}
               className="overflow-hidden"
             >
-              <div className="border-rule mt-4 border-t py-4">
+              <div className="mt-4 border-t border-rule py-4">
                 {edu.description ? (
-                  <div className="prose prose-sm dark:prose-invert text-muted-foreground max-w-none leading-relaxed">
+                  <div className="prose prose-sm max-w-none leading-relaxed text-muted-foreground dark:prose-invert">
                     <MarkdownRenderer content={edu.description} />
                   </div>
                 ) : (
-                  <p className="text-muted-foreground text-sm italic">
+                  <p className="text-sm text-muted-foreground italic">
                     No additional details provided.
                   </p>
                 )}

@@ -22,15 +22,15 @@ interface Props {
 
 function ItemList({ items }: { items: ParsedItem[] }) {
   return (
-    <ul className="divide-rule divide-y">
+    <ul className="divide-y divide-rule">
       {items.map((item, j) => (
         <li
           key={j}
-          className="text-foreground flex items-start gap-3 py-2 text-sm leading-relaxed first:pt-0 last:pb-0"
+          className="flex items-start gap-3 py-2 text-sm leading-relaxed text-foreground first:pt-0 last:pb-0"
         >
           <span className="flex-1">
             {item.scope && (
-              <span className="bg-state border-rule text-muted-foreground rounded-control mr-2 inline-block border px-1.5 py-0.5 font-mono text-[10px] uppercase">
+              <span className="mr-2 inline-block rounded-control border border-rule bg-state px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase">
                 {item.scope}
               </span>
             )}
@@ -66,7 +66,7 @@ export function ChangelogSections({ sections }: Props) {
             icon={ChevronDown}
             iconAnimation="rotate"
           >
-            <span className="text-foreground text-sm font-semibold">
+            <span className="text-sm font-semibold text-foreground">
               {section.group}
             </span>
           </AccordionTrigger>

@@ -32,7 +32,7 @@ function ServicePanel({ service }: { service: Service }): JSX.Element {
       {/* Header: icon + title + badge */}
       <div className="flex items-start gap-3">
         {!!service.icon && (
-          <div className="border-rule bg-state text-signal rounded-control flex h-10 w-10 flex-shrink-0 items-center justify-center border sm:h-12 sm:w-12">
+          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-control border border-rule bg-state text-signal sm:h-12 sm:w-12">
             <IconRenderer icon={service.icon as string} size={20} aria-hidden />
           </div>
         )}
@@ -44,13 +44,13 @@ function ServicePanel({ service }: { service: Service }): JSX.Element {
             )}
           </div>
           {service.shortDescription && (
-            <h3 className="text-foreground text-lg font-semibold tracking-tight sm:text-xl">
+            <h3 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">
               {service.shortDescription}
             </h3>
           )}
           {/* Description sits tight under the short description */}
           {service.description ? (
-            <div className="prose prose-sm text-muted-foreground max-w-none [&_p]:text-[11px] [&_p]:leading-relaxed sm:[&_p]:text-xs md:[&_p]:text-sm">
+            <div className="prose prose-sm max-w-none text-muted-foreground [&_p]:text-[11px] [&_p]:leading-relaxed sm:[&_p]:text-xs md:[&_p]:text-sm">
               <MarkdownRenderer content={service.description} />
             </div>
           ) : null}
@@ -63,10 +63,10 @@ function ServicePanel({ service }: { service: Service }): JSX.Element {
           {service.features.map((feature, i) => (
             <li
               key={i}
-              className="text-muted-foreground flex items-center gap-2 text-xs sm:text-sm"
+              className="flex items-center gap-2 text-xs text-muted-foreground sm:text-sm"
             >
               <span
-                className="bg-signal h-1.5 w-1.5 flex-shrink-0"
+                className="h-1.5 w-1.5 flex-shrink-0 bg-signal"
                 aria-hidden="true"
               />
               {feature}
@@ -131,7 +131,7 @@ export function ServiceTabs({ services }: ServiceTabsProps): JSX.Element {
           <TabsTrigger
             key={service.id}
             value={String(service.id)}
-            className="micro-label border-rule text-muted-foreground data-[state=active]:border-signal data-[state=active]:bg-state data-[state=active]:text-foreground h-control border px-3"
+            className="h-control border border-rule px-3 micro-label text-muted-foreground data-[state=active]:border-signal data-[state=active]:bg-state data-[state=active]:text-foreground"
           >
             {service.title}
           </TabsTrigger>
@@ -144,7 +144,7 @@ export function ServiceTabs({ services }: ServiceTabsProps): JSX.Element {
           value={String(service.id)}
           className="mt-0"
         >
-          <Panel className="border-rule border p-4 sm:p-6">
+          <Panel className="border border-rule p-4 sm:p-6">
             <ServicePanel service={service} />
           </Panel>
         </TabsContent>

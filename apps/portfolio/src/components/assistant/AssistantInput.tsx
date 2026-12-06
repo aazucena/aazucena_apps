@@ -36,7 +36,7 @@ export function AssistantInput({
 }: AssistantInputProps) {
   return (
     <ChatInputContainer className="px-3 pt-2 pb-3">
-      <ChatInputWrapper className="border-rule bg-state rounded-control border">
+      <ChatInputWrapper className="rounded-control border border-rule bg-state">
         <ChatInputArea
           value={value}
           onChange={(e) => onChange(e.target.value)}
@@ -74,10 +74,10 @@ export function AssistantInput({
           onClick={onSend}
           disabled={isLoading || !value.trim() || isOverWordLimit}
           data-testid="assistant-send"
-          className="rounded-control h-8 w-8"
+          className="h-8 w-8 rounded-control"
         />
       </ChatInputWrapper>
-      <p className="text-muted-foreground mt-1.5 text-right font-mono text-[10px] tracking-widest uppercase">
+      <p className="mt-1.5 text-right font-mono text-[10px] tracking-widest text-muted-foreground uppercase">
         <kbd className="font-sans">Shift</kbd> +{" "}
         <kbd className="font-sans">Enter</kbd> for new line
       </p>
