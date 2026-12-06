@@ -15,7 +15,7 @@ interface Ctx {
   request: { method: string };
   status: number;
   params: { model?: string };
-  response: { body?: { data?: { id?: unknown; documentId?: unknown } } };
+  response: { body?: { data?: { id?: unknown; documentId?: unknown; locale?: unknown } } };
 }
 
 function makeCtx(overrides: Partial<Ctx> = {}): Ctx {
@@ -127,5 +127,28 @@ describe('slug-generator middleware', () => {
     const ctx = makeCtx({ params: { uid: UID } } as unknown as Partial<Ctx>);
     const { calls } = await run([row], ctx);
     expect(calls).toEqual([]);
+  });
+
+  it('looks up and updates the entry in the locale it was saved in', async () => {
+    const row = { id: 1, documentId: 'doc-1', title: 'Titre', slug: null as string | null };
+    const ctx = makeCtx({
+      response: { body: { data: { id: 1, documentId: 'doc-1', locale: 'fr' } } },
+    });
+    const { calls } = await run([row], ctx);
+    expect(calls).toEqual([
+      { method: 'documents.findOne', uid: UID, args: { documentId: 'doc-1', locale: 'fr' } },
+      {
+        method: 'documents.update',
+        uid: UID,
+        args: { documentId: 'doc-1', locale: 'fr', data: { slug: 'titre' } },
+      },
+    ]);
+  });
+
+  it('sends no locale when the response has none', async () => {
+    const row = { id: 1, documentId: 'doc-1', title: 'Title', slug: null };
+    const { calls } = await run([row], makeCtx());
+    expect(calls[0]!.args).toEqual({ documentId: 'doc-1' });
+    expect(calls[1]!.args).toEqual({ documentId: 'doc-1', data: { slug: 'title' } });
   });
 });

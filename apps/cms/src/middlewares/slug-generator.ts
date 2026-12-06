@@ -85,11 +85,14 @@ export default (_config: any, { strapi }: { strapi: Core.Strapi }) => {
     // Strapi 5 responses carry a numeric `id` and a string `documentId`; documents.* takes the latter.
     const documentId = ctx.response.body?.data?.documentId;
     if (!documentId) return;
+    // Localized types: the entry is one document per locale, so read and write the saved locale.
+    const locale = ctx.response.body?.data?.locale;
+    const localeParam = locale ? { locale } : {};
 
     // Generate slug asynchronously (don't block response)
     setImmediate(async () => {
       try {
-        const entity = await strapi.documents(uid).findOne({ documentId });
+        const entity = await strapi.documents(uid).findOne({ documentId, ...localeParam });
 
         // Only generate if slug is empty and source field has a value
         if (!entity[slugConfig.to] && entity[slugConfig.from]) {
@@ -104,6 +107,7 @@ export default (_config: any, { strapi }: { strapi: Core.Strapi }) => {
           // and validation run and the draft and published rows are not touched by row id.
           await strapi.documents(uid).update({
             documentId,
+            ...localeParam,
             data: { [slugConfig.to]: slug } as Record<string, never>,
           });
 
