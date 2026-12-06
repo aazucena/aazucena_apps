@@ -38,3 +38,13 @@ def test_ai_inference_path_is_stale():
     # github-actions while the repo uses CircleCI. The brain describes both.
     assert "ollama" in navigator.service_map["ai_inference"]
     assert "github-actions" in navigator.service_map["deployments"]
+
+
+def test_matching_is_by_substring_not_by_word():
+    # FINDING: keywords and pipeline words match as substrings, so unrelated
+    # questions pull pipeline text (including the stale ollama path) into the
+    # brain's context. "said" contains "ai"; "pathology" contains "path".
+    # Word-boundary matching would fix both.
+    out = asyncio.run(navigator.discover_knowledge("he said hello"))
+    assert "PIPELINE: AI_INFERENCE" in out
+    assert navigator.is_relevant("pathology")
