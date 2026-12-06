@@ -48,7 +48,7 @@ export default {
     // Note: 'strapi' global instance is available in Strapi v5 lifecycles
     const current = await strapi.db.query('api::testimonial.testimonial').findOne({
       where: { id: where.id },
-      select: ['approvalStatus', 'publishedAt'],
+      select: ['approvalStatus', 'publishedAt', 'rejectionReason'],
     });
 
     if (!current) {

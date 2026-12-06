@@ -80,19 +80,31 @@ describe('testimonial lifecycles', () => {
     expect(data.publishedAt).toBeNull();
   });
 
-  it('rejecting looks the existing reason up on a column it never selects', async () => {
-    // FINDING: beforeUpdate selects only approvalStatus and publishedAt, so
-    // current.rejectionReason is always undefined in production and re-rejecting a row
-    // that already has a reason still demands a new one. The fake returns the full row,
-    // so this test shows the intent of the check, not the production result.
-    const { calls } = install([
+  it('re-rejecting keeps the saved reason without a new one', async () => {
+    // The fake returns whole rows; project them through `select` like the database does,
+    // so the reason is only visible if beforeUpdate asks for it.
+    const made = install([
       { id: 1, approvalStatus: 'Rejected', rejectionReason: 'spam', publishedAt: null },
     ]);
-    await lifecycles.beforeUpdate(update({ approvalStatus: 'Rejected' }));
-    expect(calls[0]).toMatchObject({
-      method: 'findOne',
-      args: { select: ['approvalStatus', 'publishedAt'] },
+    const real = made.strapi.db.query;
+    (made.strapi.db as { query: unknown }).query = (uid: string) => ({
+      ...real(uid),
+      findOne: async (params: { where: Row; select?: string[] }) => {
+        const row = (await real(uid).findOne(params)) as Row | null;
+        if (!row || !params.select) return row;
+        return Object.fromEntries(params.select.map((key) => [key, row[key]]));
+      },
     });
+    await expect(
+      lifecycles.beforeUpdate(update({ approvalStatus: 'Rejected' }))
+    ).resolves.toBeUndefined();
+  });
+
+  it('re-rejecting with an empty saved reason and none sent still throws', async () => {
+    install([{ id: 1, approvalStatus: 'Rejected', rejectionReason: '', publishedAt: null }]);
+    await expect(lifecycles.beforeUpdate(update({ approvalStatus: 'Rejected' }))).rejects.toThrow(
+      'Rejection reason is required'
+    );
   });
 
   it('approving records approvedBy from event.state.user, else "system", and approvedAt', async () => {
