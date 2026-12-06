@@ -12,16 +12,24 @@ export const IGNORED_DIRS = new Set([
   '.next',
   '.astro',
   'storybook-static',
+  '.turbo',
+  '.vercel',
+  '.strapi',
+  '.tmp',
 ]);
 
 const TEST_FILE = /\.(test\.tsx?|test-d\.ts)$/;
 
 /**
  * Paths outside the unit test layout: Playwright specs in `apps/<app>/e2e/`,
- * and the shell tests in `services/clickhouse/tests/`. Stories and Python files
+ * the shell tests in `services/clickhouse/tests/`, and the ClickHouse data volume. Stories and Python files
  * never match `TEST_FILE`, so they need no entry here.
  */
-const IGNORED_PATHS = [/^apps\/[^/]+\/e2e(\/|$)/, /^services\/clickhouse\/tests(\/|$)/];
+const IGNORED_PATHS = [
+  /^apps\/[^/]+\/e2e(\/|$)/,
+  /^services\/clickhouse\/tests(\/|$)/,
+  /^services\/clickhouse\/data(\/|$)/,
+];
 
 /** True when a repo-relative POSIX path is outside the unit test layout. */
 export function isIgnoredPath(relPath: string, isDir: boolean): boolean {

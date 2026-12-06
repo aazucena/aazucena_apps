@@ -63,6 +63,18 @@ describe('findMisplacedTests', () => {
     expect(findMisplacedTests(root)).toEqual([]);
   });
 
+  it('the walk skips build and tool caches', () => {
+    const root = makeTree([
+      'apps/cms/.turbo/__tests__/a.test.ts',
+      'apps/portfolio/.vercel/__tests__/a.test.ts',
+      'apps/cms/.strapi/__tests__/a.test.ts',
+      'apps/cms/.tmp/__tests__/a.test.ts',
+      'services/clickhouse/data/__tests__/a.test.ts',
+      'apps/portfolio/src/data/__tests__/kept.test.ts',
+    ]);
+    expect(listTestFiles(root)).toEqual(['apps/portfolio/src/data/__tests__/kept.test.ts']);
+  });
+
   it('flags a folder whose name only ends in __tests__', () => {
     const root = makeTree(['packages/x/src/my__tests__/a.test.ts']);
     expect(findMisplacedTests(root)).toEqual(['packages/x/src/my__tests__/a.test.ts']);

@@ -20,8 +20,13 @@ const normalize = (path: string): string => resolve(path).replace(/\\/g, '/');
 /**
  * Test files under `workspaceDir` that no given tsconfig puts in its program.
  * `workspaceDir` must sit inside the repo; configs are paths to tsconfig files.
+ * `testFiles` (repo-relative, as `listTestFiles` returns) saves a walk when the caller has the list.
  */
-export function untypedTestFiles(workspaceDir: string, configs: string[]): string[] {
+export function untypedTestFiles(
+  workspaceDir: string,
+  configs: string[],
+  testFiles?: string[],
+): string[] {
   const covered = new Set<string>();
   for (const config of configs) {
     for (const file of parseConfig(config).fileNames) covered.add(normalize(file));
@@ -29,7 +34,7 @@ export function untypedTestFiles(workspaceDir: string, configs: string[]): strin
   const root = resolve(workspaceDir);
   const repoRoot = findRepoRoot(root);
   const prefix = normalize(root) + '/';
-  return listTestFiles(repoRoot)
+  return (testFiles ?? listTestFiles(repoRoot))
     .map((rel) => normalize(resolve(repoRoot, rel)))
     .filter((abs) => abs.startsWith(prefix) && !covered.has(abs))
     .map((abs) => abs.slice(normalize(repoRoot).length + 1));
