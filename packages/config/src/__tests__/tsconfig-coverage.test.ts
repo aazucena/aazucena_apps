@@ -2,7 +2,9 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { workspacesWithTests } from '../test-suites';
+import { listTestFiles } from '../test-layout';
 import { isStrict, untypedTestFiles } from '../tsconfig-coverage';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -24,10 +26,44 @@ const WORKSPACES: ReadonlyArray<readonly [string, string[]]> = [
   ['services/websocket', ['tsconfig.json', 'tsconfig.test.json']],
 ];
 
-const paths = (dir: string, configs: string[]): [string, string[]] => [
+const testFiles = listTestFiles(repoRoot);
+
+const paths = (dir: string, configs: string[]): [string, string[], string[]] => [
   join(repoRoot, dir),
   configs.map((config) => join(repoRoot, dir, config)),
+  testFiles,
 ];
+
+describe('the coverage table', () => {
+  it('every workspace that owns a test file is in the coverage table', () => {
+    const listed = new Set(WORKSPACES.map(([dir]) => dir));
+    expect(workspacesWithTests(repoRoot).filter((dir) => !listed.has(dir))).toEqual([]);
+  });
+});
+
+describe('untypedTestFiles on a temp workspace', () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('flags a test file outside every config', () => {
+    const root = mkdtempSync(join(tmpdir(), 'untyped-'));
+    dirs.push(root);
+    writeFileSync(join(root, 'pnpm-workspace.yaml'), '');
+    mkdirSync(join(root, 'packages/x/src'), { recursive: true });
+    mkdirSync(join(root, 'packages/x/test'), { recursive: true });
+    writeFileSync(join(root, 'packages/x/src/a.ts'), 'export {}');
+    writeFileSync(join(root, 'packages/x/test/x.test.ts'), 'export {}');
+    writeFileSync(
+      join(root, 'packages/x/tsconfig.json'),
+      JSON.stringify({ include: ['src'], compilerOptions: { strict: true } }),
+    );
+    expect(
+      untypedTestFiles(join(root, 'packages/x'), [join(root, 'packages/x/tsconfig.json')]),
+    ).toEqual(['packages/x/test/x.test.ts']);
+  });
+});
 
 describe('test files are type-checked', () => {
   it.each(WORKSPACES)('every test file in %s is in a type-checked program', (dir, configs) => {
@@ -45,8 +81,14 @@ describe('tsconfigs are strict', () => {
 });
 
 describe('isStrict on a temp config', () => {
+  const dirs: string[] = [];
+  afterEach(() => {
+    for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+  });
+
   const write = (options: Record<string, unknown>): string => {
     const dir = mkdtempSync(join(tmpdir(), 'strict-'));
+    dirs.push(dir);
     mkdirSync(dir, { recursive: true });
     const file = join(dir, 'tsconfig.json');
     writeFileSync(file, JSON.stringify({ compilerOptions: options }));
@@ -68,11 +110,6 @@ describe('isStrict on a temp config', () => {
     'alwaysStrict',
     'useUnknownInCatchVariables',
   ])('rejects strict true with %s off', (flag) => {
-    const file = write({ strict: true, [flag]: false });
-    try {
-      expect(isStrict(file)).toBe(false);
-    } finally {
-      rmSync(dirname(file), { recursive: true, force: true });
-    }
+    expect(isStrict(write({ strict: true, [flag]: false }))).toBe(false);
   });
 });

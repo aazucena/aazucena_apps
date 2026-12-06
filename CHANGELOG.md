@@ -51,6 +51,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### ⚡ Performance
 
+- _(config)_ Walk the repo once and skip tool caches in test guards
 - _(clickhouse)_ Skip index on telemetry session ids
 - _(analytics)_ Write telemetry with async inserts and retire the buffer table
 - _(retriever)_ Blend recency into vector similarity ranking
