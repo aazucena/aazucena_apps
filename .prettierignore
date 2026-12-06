@@ -11,3 +11,6 @@ packages/config/src/__tests__/fixtures/prettier/
 
 # Secret-scan fixtures: planted fake values must stay as written
 packages/config/src/__tests__/fixtures/secrets/
+
+# Generated Strapi OpenAPI document: the documentation plugin is its only writer
+apps/cms/src/extensions/documentation/documentation/*/full_documentation.json

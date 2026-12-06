@@ -48,3 +48,6 @@ src/admin/.tmp/
 # Generated icon list: written by packages/icons `pnpm manifest`
 src/icon-field/icon-manifest.json
 src/icon-field/brand-manifest.json
+
+# Generated OpenAPI document: written by the documentation plugin on each dev start, served as-is in production
+src/extensions/documentation/documentation/*/full_documentation.json
