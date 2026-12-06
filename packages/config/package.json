@@ -24,6 +24,7 @@
     "./tsconfig/*": "./src/tsconfig/*",
     "./playwright/base": "./src/playwright/base.ts",
     "./playwright/factory": "./src/playwright/factory.ts",
+    "./commitlint/*": "./src/commitlint/*",
     "./postcss/*": "./src/postcss/*",
     "./sentry/client": "./src/sentry/client.ts",
     "./sentry/server": "./src/sentry/server.ts",

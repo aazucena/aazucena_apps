@@ -4,6 +4,8 @@
  * 2. Extra types used by the /commit skill: wip, ui, assets, db, experiment
  */
 
+import { findAiAttribution } from './packages/config/src/commitlint/ai-attribution.js';
+
 export default {
   extends: ['@commitlint/config-conventional'],
 
@@ -29,7 +31,21 @@ export default {
     },
   },
 
+  plugins: [
+    {
+      rules: {
+        'no-ai-attribution': (parsed) => {
+          const found = findAiAttribution(parsed.raw ?? '');
+          if (found.length === 0) return [true];
+          const detail = found.map((f) => `line ${f.line}: ${f.reason}`).join('; ');
+          return [false, `message has AI attribution (${detail})`];
+        },
+      },
+    },
+  ],
+
   rules: {
+    'no-ai-attribution': [2, 'always'],
     'type-enum': [
       2,
       'always',
