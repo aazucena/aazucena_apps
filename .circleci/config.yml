@@ -55,7 +55,7 @@ commands:
             fi
             # The three-dot diff needs the merge base, so make the history complete.
             if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
-              git fetch --unshallow "$MAIN_URL" || true
+              git fetch --unshallow "$MAIN_URL" main || true
             fi
             status=0
             bash scripts/ci/service-changed.sh FETCH_HEAD .circleci/config.yml scripts/ci/service-changed.sh << parameters.paths >> || status=$?

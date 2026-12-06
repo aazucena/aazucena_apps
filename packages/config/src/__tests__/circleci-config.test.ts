@@ -123,6 +123,10 @@ describe('CircleCI config', () => {
       expect(skipCommand).toContain('.circleci/config.yml scripts/ci/service-changed.sh');
       expect(skipCommand).toContain('circleci-agent step halt');
       expect(skipCommand).toContain('[ "$status" -eq 1 ]');
+      // every fetch names main, so FETCH_HEAD stays main whatever the default branch is
+      const fetches = skipCommand.match(/git fetch [^\n|;]*/g) ?? [];
+      expect(fetches.length).toBeGreaterThan(0);
+      for (const fetch of fetches) expect(fetch.trim()).toMatch(/ main$/);
     });
 
     it.each(Object.entries(SERVICE_JOBS))(
@@ -144,7 +148,7 @@ describe('CircleCI config', () => {
       }
     });
 
-    it('quality_gate runs them too; the one definition skips only off main', () => {
+    it('quality_gate runs the three service jobs too', () => {
       for (const job of Object.keys(SERVICE_JOBS)) {
         expect(jobEntry('quality_gate', job)).toBeDefined();
       }
