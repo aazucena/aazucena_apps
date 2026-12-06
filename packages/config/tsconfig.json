@@ -1,7 +1,8 @@
 {
   "extends": "./src/tsconfig/base.json",
   "compilerOptions": {
-    "outDir": "dist"
+    "outDir": "dist",
+    "jsx": "react-jsx"
   },
   "include": ["src"],
   "exclude": ["src/__tests__/fixtures/prettier"]
