@@ -58,6 +58,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🐛 Bug Fixes
 
+- _(commitlint)_ Keep ordinary prose and human co-authors out of the AI attribution rule
 - _(config)_ Resolve tsconfig extends in the structure guard
 - _(config)_ Type the shared test-file lint block
 - _(config)_ Make shadcn folder discovery fail loudly

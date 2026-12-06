@@ -16,6 +16,14 @@
  */
 
 /**
+ * One attribution line found in a commit message.
+ * @typedef {object} AiAttributionFinding
+ * @property {number} line 1-based line number, counted from the subject line.
+ * @property {string} text The trimmed line that matched.
+ * @property {string} reason Why the line counts as AI attribution.
+ */
+
+/**
  * The one list of known AI tools, models and bot identities. Adding a tool is one entry.
  * @type {readonly { name: string; pattern: RegExp }[]}
  */
@@ -97,10 +105,10 @@ const startsWithTool = (text) =>
  * Line numbers are 1-based and count from the subject line. Lines starting
  * with `#` are git editor comments and are skipped.
  * @param {string} message
- * @returns {{ line: number; text: string; reason: string }[]}
+ * @returns {AiAttributionFinding[]}
  */
 export function findAiAttribution(message) {
-  /** @type {{ line: number; text: string; reason: string }[]} */
+  /** @type {AiAttributionFinding[]} */
   const findings = [];
   const lines = message.split(/\r?\n/);
   for (let i = 1; i < lines.length; i += 1) {
