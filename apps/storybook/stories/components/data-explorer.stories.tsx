@@ -82,7 +82,12 @@ export const Basic: Story = {
     initialExpanded: true,
   },
   render: (args) => (
-    <div tabIndex={0} className="h-[400px] w-[600px] overflow-auto rounded-card border bg-card p-8">
+    <div
+      role="region"
+      aria-label="Data explorer, default variant"
+      tabIndex={0}
+      className="h-[400px] w-[600px] overflow-auto rounded-card border bg-card p-8"
+    >
       <DataExplorer {...args} />
     </div>
   ),
@@ -98,6 +103,8 @@ export const Cyber: Story = {
   },
   render: (args) => (
     <div
+      role="region"
+      aria-label="Data explorer, cyber variant"
       tabIndex={0}
       className="h-[400px] w-[600px] overflow-auto rounded-card border border-signal/20 bg-background p-8"
     >
@@ -122,6 +129,8 @@ export const AuditFailure: Story = {
   },
   render: (args) => (
     <div
+      role="region"
+      aria-label="Data explorer, audit failure"
       tabIndex={0}
       className="h-[450px] w-[600px] overflow-auto rounded-card border border-alert/20 bg-card p-8"
     >
