@@ -5,3 +5,6 @@ services/*/openapi.json
 # Generated icon list: written by packages/icons `pnpm manifest`, one icon per line
 apps/cms/src/icon-field/icon-manifest.json
 apps/cms/src/icon-field/brand-manifest.json
+
+# Prettier test fixtures: input.tsx must stay unformatted
+packages/config/src/__tests__/fixtures/prettier/
