@@ -48,14 +48,14 @@ Gaps:
 
 ## CI layout
 
-CircleCI (`.circleci/config.yml`). Today `test_unit` (`pnpm turbo test --filter='!@aazucena/storybook'`, then `pnpm turbo lint`) runs on every push to a non-main, non-Renovate branch through the `unit_tests` workflow, and on main inside `quality_gate`. It needs no builds, only `setup`. Main-only: Storybook tests (`test_storybook`, `visual_storybook`), the Python suites, and `clickhouse_migrations` (main-only until Task 12). `test_portfolio` and `test_analytics` are placeholders. Renovate branches run `icon_updates` only.
+CircleCI (`.circleci/config.yml`). Today `test_unit` (`pnpm turbo test --filter='!@aazucena/storybook'`, then `pnpm turbo type-check` with the same filter, then `pnpm turbo lint`) runs on every push to a non-main, non-Renovate branch through the `unit_tests` workflow, and on main inside `quality_gate`. It needs no builds, only `setup`. Main-only: Storybook tests (`test_storybook`, `visual_storybook`), the Python suites, and `clickhouse_migrations` (main-only until Task 12). `test_portfolio` and `test_analytics` are placeholders. Renovate branches run `icon_updates` only.
 
 Target:
 
-| When                                | Jobs                                                                                                                                                                                    |
-| ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Every push (non-main, non-Renovate) | `test_unit`: `pnpm turbo test --filter='!@aazucena/storybook'`. Python and ClickHouse service suites run when their service folder changed since `main`; otherwise the job halts early. |
-| Main only                           | Playwright E2E for portfolio and analytics (Chromium only), container health checks, Storybook interaction and Argos visual tests, the service suites unconditionally.                  |
+| When                                | Jobs                                                                                                                                                                                                       |
+| ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Every push (non-main, non-Renovate) | `test_unit`: unit tests, type-check and lint for every workspace except Storybook. Python and ClickHouse service suites run when their service folder changed since `main`; otherwise the job halts early. |
+| Main only                           | Playwright E2E for portfolio and analytics (Chromium only), container health checks, Storybook interaction and Argos visual tests, the service suites unconditionally.                                     |
 
 Container health checks (`scripts/ci/service-health-smoke.sh`): build each service's Dockerfile as Railway does, run it with placeholder secrets, poll `GET /health` for 60 s, stop it and check it exits inside its shutdown budget.
 

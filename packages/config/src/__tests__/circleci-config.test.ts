@@ -40,13 +40,15 @@ const commands = (job: string): string[] =>
   (config.jobs[job]?.steps as Step[]).filter((step) => step.run).map((step) => step.run!.command);
 
 describe('CircleCI config', () => {
-  it('test_unit runs every suite except Storybook, then lint', () => {
+  it('test_unit runs every suite except Storybook, then type-check, then lint', () => {
     const job = config.jobs.test_unit;
     expect(job?.executor).toBe('node-large-executor');
     const run = commands('test_unit').join('\n');
     expect(run).toContain("pnpm turbo test --filter='!@aazucena/storybook'");
     expect(run).toContain('pnpm turbo lint');
-    expect(run.indexOf('pnpm turbo test')).toBeLessThan(run.indexOf('pnpm turbo lint'));
+    expect(run).toContain("pnpm turbo type-check --filter='!@aazucena/storybook'");
+    expect(run.indexOf('pnpm turbo test')).toBeLessThan(run.indexOf('pnpm turbo type-check'));
+    expect(run.indexOf('pnpm turbo type-check')).toBeLessThan(run.indexOf('pnpm turbo lint'));
   });
 
   it('unit_tests runs on every non-main, non-Renovate push', () => {

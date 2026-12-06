@@ -134,13 +134,16 @@ jobs:
           command: pnpm turbo build --filter="./packages/*"
 
   test_unit:
-    # Needs no builds: the test and lint tasks depend on no build output
+    # Needs no builds: the test, type-check and lint tasks depend on no build output
     executor: node-large-executor
     steps:
       - attach_project
       - run:
           name: Unit tests for every workspace except Storybook
           command: pnpm turbo test --filter='!@aazucena/storybook'
+      - run:
+          name: Type-check every workspace except Storybook
+          command: pnpm turbo type-check --filter='!@aazucena/storybook'
       - run:
           name: Lint every workspace
           command: pnpm turbo lint
