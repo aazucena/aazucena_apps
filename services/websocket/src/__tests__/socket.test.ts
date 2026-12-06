@@ -2,7 +2,7 @@ import { io as connect, type Socket } from 'socket.io-client';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Config } from '../config';
 import { createRealtimeServer } from '../server';
-import { ALL_ROOMS, config, mint, SECRET } from './helpers';
+import { config, mint } from './helpers';
 
 let server: ReturnType<typeof createRealtimeServer> | undefined;
 let clients: Socket[] = [];
