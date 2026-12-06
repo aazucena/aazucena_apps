@@ -4,7 +4,7 @@ import type { Core } from '@strapi/strapi';
 type Row = Record<string, unknown>;
 
 export interface QueryCall {
-  method: 'findOne' | 'findMany' | 'count' | 'update' | 'documents.findOne';
+  method: 'findOne' | 'findMany' | 'count' | 'update' | 'documents.findOne' | 'documents.update';
   uid: string;
   args: unknown;
 }
@@ -35,7 +35,7 @@ function matches(row: Row, where: Row | undefined): boolean {
 
 /**
  * In-memory stand-in for the parts of Strapi the CMS code calls: db.query(uid)
- * findOne/findMany/count/update, documents(uid).findOne, log and contentTypes.
+ * findOne/findMany/count/update, documents(uid).findOne/update, log and contentTypes.
  * Rows are shared by every uid; the uid is only recorded in `calls`.
  */
 export function makeStrapi(overrides: MakeStrapiOptions = {}): {
@@ -71,6 +71,13 @@ export function makeStrapi(overrides: MakeStrapiOptions = {}): {
     findOne: async (params: { documentId: unknown }) => {
       calls.push({ method: 'documents.findOne', uid, args: params });
       return rows.find((row) => row.documentId === params.documentId) ?? null;
+    },
+    update: async (params: { documentId: unknown; data: Row }) => {
+      calls.push({ method: 'documents.update', uid, args: params });
+      const row = rows.find((candidate) => candidate.documentId === params.documentId);
+      if (!row) return null;
+      Object.assign(row, params.data);
+      return row;
     },
   });
 

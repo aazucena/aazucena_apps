@@ -72,7 +72,9 @@ export default (_config: any, { strapi }: { strapi: Core.Strapi }) => {
       return;
     }
 
-    const { uid } = ctx.params;
+    // The content-manager admin routes (/content-manager/collection-types/:model[/:id])
+    // name the content type `model`; there is no `uid` route param anywhere in Strapi 5.
+    const uid = ctx.params?.model;
     if (!uid) return;
 
     // Auto-discover slug configurations from content type schemas
@@ -80,13 +82,14 @@ export default (_config: any, { strapi }: { strapi: Core.Strapi }) => {
     const slugConfig = slugConfigs[uid];
     if (!slugConfig) return;
 
-    const entityId = ctx.response.body?.data?.id;
-    if (!entityId) return;
+    // Strapi 5 responses carry a numeric `id` and a string `documentId`; documents.* takes the latter.
+    const documentId = ctx.response.body?.data?.documentId;
+    if (!documentId) return;
 
     // Generate slug asynchronously (don't block response)
     setImmediate(async () => {
       try {
-        const entity = await strapi.documents(uid).findOne({ documentId: entityId });
+        const entity = await strapi.documents(uid).findOne({ documentId });
 
         // Only generate if slug is empty and source field has a value
         if (!entity[slugConfig.to] && entity[slugConfig.from]) {
@@ -97,15 +100,17 @@ export default (_config: any, { strapi }: { strapi: Core.Strapi }) => {
             locale: 'en',
           });
 
-          await strapi.db.query(uid).update({
-            where: { id: entityId },
-            data: { [slugConfig.to]: slug },
+          // Writes the draft (the default status) through the Document Service, so lifecycles
+          // and validation run and the draft and published rows are not touched by row id.
+          await strapi.documents(uid).update({
+            documentId,
+            data: { [slugConfig.to]: slug } as Record<string, never>,
           });
 
-          strapi.log.info(`✅ Generated slug "${slug}" for ${uid}:${entityId}`);
+          strapi.log.info(`✅ Generated slug "${slug}" for ${uid}:${documentId}`);
         }
       } catch (error) {
-        strapi.log.error(`❌ Slug generation failed for ${uid}:${entityId}`, error);
+        strapi.log.error(`❌ Slug generation failed for ${uid}:${documentId}`, error);
         // Don't throw - slug generation failure shouldn't block content creation
       }
     });

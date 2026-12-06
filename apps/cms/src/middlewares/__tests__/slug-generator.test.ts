@@ -14,16 +14,16 @@ const contentTypes = {
 interface Ctx {
   request: { method: string };
   status: number;
-  params: { uid?: string };
-  response: { body?: { data?: { id?: unknown } } };
+  params: { model?: string };
+  response: { body?: { data?: { id?: unknown; documentId?: unknown } } };
 }
 
 function makeCtx(overrides: Partial<Ctx> = {}): Ctx {
   return {
     request: { method: 'POST' },
     status: 200,
-    params: { uid: UID },
-    response: { body: { data: { id: 'doc-1' } } },
+    params: { model: UID },
+    response: { body: { data: { id: 1, documentId: 'doc-1' } } },
     ...overrides,
   };
 }
@@ -50,32 +50,31 @@ describe('slug-generator middleware', () => {
   it('slugifies the target field on a successful POST', async () => {
     const row = { id: 1, documentId: 'doc-1', title: 'Héllo, World!', slug: null };
     const { strapi, calls } = await run([row], makeCtx());
-    // the fake update is keyed on `id`, which the middleware passes as data.id
-    expect(calls.map((c) => c.method)).toEqual(['documents.findOne', 'update']);
+    expect(calls.map((c) => c.method)).toEqual(['documents.findOne', 'documents.update']);
     expect(strapi.log.info).toHaveBeenCalledWith(expect.stringContaining('"hello-world"'));
   });
 
   it('writes the slug to the row', async () => {
-    const row = { id: 'doc-1', documentId: 'doc-1', title: 'Héllo, World!', slug: '' };
+    const row = { id: 1, documentId: 'doc-1', title: 'Héllo, World!', slug: '' };
     await run([row], makeCtx());
     expect(row.slug).toBe('hello-world');
   });
 
   it('also runs on PUT', async () => {
-    const row = { id: 'doc-1', documentId: 'doc-1', title: 'A Title', slug: null as string | null };
+    const row = { id: 1, documentId: 'doc-1', title: 'A Title', slug: null as string | null };
     await run([row], makeCtx({ request: { method: 'PUT' } }));
     expect(row.slug).toBe('a-title');
   });
 
   it('leaves an existing slug alone', async () => {
-    const row = { id: 'doc-1', documentId: 'doc-1', title: 'New Title', slug: 'kept' };
+    const row = { id: 1, documentId: 'doc-1', title: 'New Title', slug: 'kept' };
     const { calls } = await run([row], makeCtx());
     expect(row.slug).toBe('kept');
     expect(calls.map((c) => c.method)).toEqual(['documents.findOne']);
   });
 
   it('leaves the slug empty when the source field is empty', async () => {
-    const row = { id: 'doc-1', documentId: 'doc-1', title: '', slug: null };
+    const row = { id: 1, documentId: 'doc-1', title: '', slug: null };
     const { calls } = await run([row], makeCtx());
     expect(calls.map((c) => c.method)).toEqual(['documents.findOne']);
   });
@@ -83,13 +82,13 @@ describe('slug-generator middleware', () => {
   it.each([
     ['a GET', { request: { method: 'GET' } }],
     ['an error status', { status: 400 }],
-    ['an unknown uid', { params: { uid: 'api::other.other' } }],
-    ['a content type without a uid field', { params: { uid: 'api::plain.plain' } }],
-    ['a non-api content type', { params: { uid: 'plugin::users-permissions.user' } }],
-    ['a missing uid param', { params: {} }],
-    ['a response without data.id', { response: { body: { data: {} } } }],
+    ['an unknown uid', { params: { model: 'api::other.other' } }],
+    ['a content type without a uid field', { params: { model: 'api::plain.plain' } }],
+    ['a non-api content type', { params: { model: 'plugin::users-permissions.user' } }],
+    ['a missing model param', { params: {} }],
+    ['a response without data.documentId', { response: { body: { data: { id: 1 } } } }],
   ])('skips %s', async (_name, overrides) => {
-    const row = { id: 'doc-1', documentId: 'doc-1', title: 'Title', slug: null };
+    const row = { id: 1, documentId: 'doc-1', title: 'Title', slug: null };
     const { calls } = await run([row], makeCtx(overrides as Partial<Ctx>));
     expect(calls).toEqual([]);
     expect(row.slug).toBeNull();
@@ -104,26 +103,29 @@ describe('slug-generator middleware', () => {
     );
   });
 
-  it("looks the entity up by documentId using the response's data.id", async () => {
-    // FINDING: a Strapi 5 response carries both a numeric `id` and a string `documentId`
+  it('looks the entity up by documentId, not the numeric id, and writes the slug to the draft', async () => {
+    // A Strapi 5 content-manager response carries a numeric `id` and a string `documentId`
     // (https://github.com/strapi/documentation/blob/main/docusaurus/docs/snippets/id-in-responses.md).
-    // The middleware reads data.id, so with a numeric id the documentId lookup finds nothing
-    // and the slug is never written. Today's call is pinned here.
-    const row = { id: 7, documentId: 'abc123', title: 'Title', slug: null };
-    const ctx = makeCtx({ response: { body: { data: { id: 7 } } } });
+    // The admin routes name the content type `:model`, so the uid is ctx.params.model.
+    const row = { id: 7, documentId: 'abc123', title: 'Title', slug: null as string | null };
+    const ctx = makeCtx({ response: { body: { data: { id: 7, documentId: 'abc123' } } } });
     const { calls, strapi } = await run([row], ctx);
-    expect(calls).toEqual([{ method: 'documents.findOne', uid: UID, args: { documentId: 7 } }]);
-    expect(row.slug).toBeNull();
-    expect(strapi.log.error).toHaveBeenCalled();
+    expect(calls).toEqual([
+      { method: 'documents.findOne', uid: UID, args: { documentId: 'abc123' } },
+      {
+        method: 'documents.update',
+        uid: UID,
+        args: { documentId: 'abc123', data: { slug: 'title' } },
+      },
+    ]);
+    expect(row.slug).toBe('title');
+    expect(strapi.log.error).not.toHaveBeenCalled();
   });
 
-  it('updates by id with the same value it used for the documentId lookup', async () => {
-    const row = { id: 'doc-1', documentId: 'doc-1', title: 'Title', slug: null };
-    const { calls } = await run([row], makeCtx());
-    expect(calls[0]).toMatchObject({ args: { documentId: 'doc-1' } });
-    expect(calls[1]).toMatchObject({
-      method: 'update',
-      args: { where: { id: 'doc-1' }, data: { slug: 'title' } },
-    });
+  it('does not read a `uid` route param, which no Strapi route sets', async () => {
+    const row = { id: 1, documentId: 'doc-1', title: 'Title', slug: null };
+    const ctx = makeCtx({ params: { uid: UID } } as unknown as Partial<Ctx>);
+    const { calls } = await run([row], ctx);
+    expect(calls).toEqual([]);
   });
 });
