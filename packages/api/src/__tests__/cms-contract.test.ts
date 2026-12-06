@@ -7,9 +7,11 @@ import { renamedFieldAttributes } from './fixtures/contract/renamed-field';
 import {
   STRAPI_OWN_FIELDS,
   checkContract,
+  compatibleKinds,
   readStrapiAttributes,
   type StrapiAttribute,
   requiredFields,
+  zodKinds,
 } from './helpers/strapi-schema';
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -139,6 +141,13 @@ enum Mode {
 }
 const obj = z.object({ id: z.number(), url: z.string() });
 
+/**
+ * Keeps the idiom's own kind (a pipe reads through its input side) but rejects undefined,
+ * so the row reaches the type check instead of being skipped as not required.
+ */
+const asRequired = (field: z.ZodType): z.ZodType =>
+  field.pipe(z.any().refine((value) => value !== undefined));
+
 const textTypes = ['string', 'text', 'richtext', 'uid', 'email', 'enumeration'];
 const textIdioms: [string, z.ZodType][] = [
   ['z.string()', z.string()],
@@ -150,9 +159,8 @@ const textIdioms: [string, z.ZodType][] = [
   ['z.enum(StringEnum)', z.enum(Mode)],
   ["z.literal('x')", z.literal('x')],
   ['z.string().nullable()', z.string().nullable()],
-  ['z.string().nullish()', z.string().nullish()],
+  ['z.string().nullish()', asRequired(z.string().nullish())],
   ['z.string().transform()', z.string().transform((v) => v.trim())],
-  ['z.coerce.string()', z.coerce.string()],
 ];
 const numberIdioms: [string, z.ZodType][] = [
   ['z.number()', z.number()],
@@ -165,7 +173,6 @@ const numberIdioms: [string, z.ZodType][] = [
 ];
 const booleanIdioms: [string, z.ZodType][] = [
   ['z.boolean()', z.boolean()],
-  ['z.coerce.boolean()', z.coerce.boolean()],
   ['z.boolean().nullable()', z.boolean().nullable()],
 ];
 const dateIdioms: [string, z.ZodType][] = [
@@ -190,11 +197,25 @@ const structuredIdioms: [string, z.ZodType][] = [
 ];
 const jsonIdioms: [string, z.ZodType][] = [
   ['z.record()', z.record(z.string(), z.unknown())],
-  ['z.unknown()', z.unknown()],
-  ['z.any()', z.any()],
+  ['z.unknown()', asRequired(z.unknown())],
+  ['z.any()', asRequired(z.any())],
   ['z.array(z.string())', z.array(z.string())],
   ['z.object().passthrough()', obj.passthrough()],
   ['z.looseObject()', z.looseObject({ id: z.number() })],
+];
+
+/** Idioms that accept undefined by design, so the contract skips them. Checked for kind instead. */
+const OPTIONAL_BY_DESIGN: [string, string, z.ZodType, string][] = [
+  ...textTypes.map(
+    (t) =>
+      [
+        'z.coerce.string()',
+        t,
+        z.coerce.string(),
+        'coerces undefined to the string "undefined"',
+      ] as [string, string, z.ZodType, string],
+  ),
+  ['z.coerce.boolean()', 'boolean', z.coerce.boolean(), 'coerces undefined to false'],
 ];
 
 const IDIOMS: [string, StrapiAttribute, z.ZodType][] = [
@@ -288,6 +309,37 @@ describe('CMS contract', () => {
   });
 
   it.each(IDIOMS)('realistic Zod idiom: %s against %s', (_label, attribute, field) => {
+    expect(requiredFields(z.object({ f: field }))).toEqual(['f']);
     expect(problemsFor(attribute, field)).toEqual([]);
+  });
+
+  it.each(OPTIONAL_BY_DESIGN)(
+    'optional by design: %s (%s) is skipped, and its kind fits',
+    (_label, strapiType, field, _reason) => {
+      expect(requiredFields(z.object({ f: field }))).toEqual([]);
+      const allowed = compatibleKinds({ type: strapiType });
+      expect([...zodKinds(field)].every((kind) => allowed.includes(kind))).toBe(true);
+    },
+  );
+
+  it('no required validator field resolves to any', () => {
+    const LOOSE_ON_PURPOSE = new Set<string>();
+    let checked = 0;
+    const loose: string[] = [];
+    for (const [name, value] of Object.entries(exported)) {
+      if (!name.endsWith('Schema') || !(value instanceof z.ZodObject)) continue;
+      const shape = value.shape as Record<string, z.ZodType>;
+      for (const field of requiredFields(value as z.ZodObject)) {
+        checked += 1;
+        if (
+          zodKinds(shape[field] as z.ZodType).has('any') &&
+          !LOOSE_ON_PURPOSE.has(`${name}.${field}`)
+        ) {
+          loose.push(`${name}.${field}`);
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(300);
+    expect(loose).toEqual([]);
   });
 });
