@@ -148,4 +148,27 @@ describe('testimonial actions controller', () => {
     expect(ctx.send).not.toHaveBeenCalled();
     expect(ctx.throw).not.toHaveBeenCalled();
   });
+
+  it('publish and unpublish need a logged-in user', async () => {
+    const c = await controller();
+    vi.mocked(queries.publishTestimonial).mockResolvedValue({ id: 5 });
+    vi.mocked(queries.unpublishTestimonial).mockResolvedValue({ id: 5 });
+
+    const publishCtx = makeCtx();
+    await c.publish(publishCtx);
+    expect(publishCtx.unauthorized).toHaveBeenCalledWith(
+      'You must be authenticated to publish testimonials'
+    );
+
+    const unpublishCtx = makeCtx();
+    await c.unpublish(unpublishCtx);
+    expect(unpublishCtx.unauthorized).toHaveBeenCalledWith(
+      'You must be authenticated to unpublish testimonials'
+    );
+
+    expect(queries.publishTestimonial).not.toHaveBeenCalled();
+    expect(queries.unpublishTestimonial).not.toHaveBeenCalled();
+    expect(publishCtx.send).not.toHaveBeenCalled();
+    expect(unpublishCtx.send).not.toHaveBeenCalled();
+  });
 });

@@ -122,6 +122,11 @@ export default factories.createCoreController('api::testimonial.testimonial', ({
    */
   async publish(ctx) {
     const { id } = ctx.params;
+    const user = ctx.state.user;
+
+    if (!user) {
+      return ctx.unauthorized('You must be authenticated to publish testimonials');
+    }
 
     try {
       const updated = await publishTestimonial(strapi, id);
@@ -146,6 +151,11 @@ export default factories.createCoreController('api::testimonial.testimonial', ({
    */
   async unpublish(ctx) {
     const { id } = ctx.params;
+    const user = ctx.state.user;
+
+    if (!user) {
+      return ctx.unauthorized('You must be authenticated to unpublish testimonials');
+    }
 
     try {
       const updated = await unpublishTestimonial(strapi, id);
