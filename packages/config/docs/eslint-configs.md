@@ -253,7 +253,7 @@ function handleClick(event: MouseEvent) {
 
 #### @typescript-eslint/no-explicit-any
 
-**Level:** warn (off in library config)
+**Level:** warn (off in library config). In test files it is always an error (see Pattern 3).
 
 ```typescript
 // ⚠️ WARN - Avoid any
@@ -427,20 +427,24 @@ export default [
 
 ---
 
-### Pattern 3: File-Specific Rules
+### Pattern 3: Test-File Rules
+
+`testFilesConfig` (exported from `@aazucena/config/eslint/base.js`) holds the rules for test files: `no-explicit-any` is an error, and `@ts-expect-error` needs a description (`@ts-ignore` is banned). It matches `**/__tests__/**/*.{ts,tsx}` and `**/e2e/**/*.ts`. Every preset spreads it last, so the `no-explicit-any` overrides above (library, visualization mode) don't reach test files.
+
+A config that adds its own blocks after a preset must spread `testFilesConfig` last again. Otherwise a later block that relaxes a rule wins over it. Don't turn `no-explicit-any` off for tests; type the fake instead (see the TypeScript rules in `docs/phase-5-testing.md`).
 
 ```javascript
 // eslint.config.js
 import astroConfig from '@aazucena/config/eslint/astro.js';
+import { testFilesConfig } from '@aazucena/config/eslint/base.js';
 
 export default [
   ...astroConfig,
   {
-    files: ['**/*.test.ts', '**/*.spec.ts'],
-    rules: {
-      '@typescript-eslint/no-explicit-any': 'off', // Allow any in tests
-    },
+    files: ['src/generated/**'],
+    rules: { '@typescript-eslint/no-explicit-any': 'off' },
   },
+  testFilesConfig, // last
 ];
 ```
 
