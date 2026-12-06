@@ -31,6 +31,38 @@ commands:
       - attach_workspace:
           at: .
 
+  skip_unless_changed:
+    # One job definition serves quality_gate (main) and unit_tests (every other
+    # branch), so the decision is made at run time. On main this does nothing.
+    # Elsewhere the job halts when no listed path changed since main. Put it right
+    # after checkout, before any install or boot. Changes to the CI wiring itself
+    # always count, so the caller never lists them.
+    parameters:
+      paths:
+        type: string
+    steps:
+      - run:
+          name: Skip when the service is unchanged
+          command: |
+            if [ "$CIRCLE_BRANCH" = "main" ]; then
+              echo "On main: running the suite unconditionally"
+              exit 0
+            fi
+            MAIN_URL=https://github.com/aazucena/aazucena_apps.git
+            if ! git fetch "$MAIN_URL" main; then
+              echo "Could not fetch main: running the suite (fail open)"
+              exit 0
+            fi
+            # The three-dot diff needs the merge base, so make the history complete.
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --unshallow "$MAIN_URL" || true
+            fi
+            status=0
+            bash scripts/ci/service-changed.sh FETCH_HEAD .circleci/config.yml scripts/ci/service-changed.sh << parameters.paths >> || status=$?
+            if [ "$status" -eq 1 ]; then
+              circleci-agent step halt
+            fi
+
 jobs:
   setup:
     executor: node-executor
@@ -243,6 +275,8 @@ jobs:
       image: ubuntu-2404:current
     steps:
       - checkout
+      - skip_unless_changed:
+          paths: "services/clickhouse"
       - run:
           name: Boot ClickHouse and run its migration tests
           command: bash services/clickhouse/tests/run.sh
@@ -254,6 +288,8 @@ jobs:
       - image: cimg/python:3.11
     steps:
       - checkout
+      - skip_unless_changed:
+          paths: "services/intel-bridge apps/analytics/src/lib/service-ids.ts apps/analytics/src/app/api/health/route.ts apps/cms/config/cron.ts services/intel-engine services/clickhouse/migrations"
       - run:
           name: Run the intel-bridge tests
           command: cd services/intel-bridge && pip install -r requirements.txt -r requirements-dev.txt && pytest -q
@@ -273,6 +309,8 @@ jobs:
           POSTGRES_HOST_AUTH_METHOD: trust
     steps:
       - checkout
+      - skip_unless_changed:
+          paths: "services/intel-engine docs/features/avra-distribution.md docs/features/github-integration.md docs/features/inquiry-firewall.md docs/features/persona-selection.md docs/features/plausible-removal.md docs/features/release-control.md docs/features/retrieval-and-models.md docs/features/rin-os-auth.md docs/features/screenshot-pipeline.md services/clickhouse/README.md services/intel-bridge/README.md services/websocket/README.md"
       - run:
           name: Run the intel-engine tests
           command: cd services/intel-engine && pip install -r requirements.txt -r requirements-dev.txt && pytest -q
@@ -396,6 +434,9 @@ workflows:
       - setup
       - test_unit:
           requires: [ setup ]
+      - clickhouse_migrations
+      - intel_bridge_tests
+      - intel_engine_tests
 
   icon_updates:
     # Renovate branches only; the guard blocks an update that removes icon names

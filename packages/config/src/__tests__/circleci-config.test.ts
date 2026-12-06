@@ -13,6 +13,7 @@ interface WorkflowJob {
   requires?: string[];
 }
 interface Config {
+  commands: Record<string, { steps: Step[] }>;
   jobs: Record<string, { executor?: string; steps: unknown[] }>;
   workflows: Record<
     string,
@@ -38,6 +39,17 @@ const jobEntry = (workflow: string, job: string): WorkflowJob | undefined => {
 
 const commands = (job: string): string[] =>
   (config.jobs[job]?.steps as Step[]).filter((step) => step.run).map((step) => step.run!.command);
+
+const SERVICE_JOBS = {
+  clickhouse_migrations: ['services/clickhouse'],
+  intel_bridge_tests: [
+    'services/intel-bridge',
+    'apps/analytics/src/lib/service-ids.ts',
+    'apps/analytics/src/app/api/health/route.ts',
+    'apps/cms/config/cron.ts',
+  ],
+  intel_engine_tests: ['services/intel-engine'],
+} as const;
 
 describe('CircleCI config', () => {
   it('test_unit runs every suite except Storybook, then type-check, then lint', () => {
@@ -94,6 +106,48 @@ describe('CircleCI config', () => {
         },
       },
       jobs: ['setup', { icons_guard: { requires: ['setup'] } }],
+    });
+  });
+
+  describe('service suites', () => {
+    const skipCommand = config.commands.skip_unless_changed?.steps[0]?.run?.command ?? '';
+
+    it('the skip step does nothing on main and halts only on exit 1 elsewhere', () => {
+      expect(skipCommand).toContain('if [ "$CIRCLE_BRANCH" = "main" ]; then');
+      // main exits before the fetch, so nothing runs there
+      expect(skipCommand.indexOf('"$CIRCLE_BRANCH" = "main"')).toBeLessThan(
+        skipCommand.indexOf('git fetch'),
+      );
+      expect(skipCommand).toMatch(/"\$CIRCLE_BRANCH" = "main"\s*\]; then[^]*?exit 0[^]*?fi/);
+      expect(skipCommand).toContain('scripts/ci/service-changed.sh FETCH_HEAD');
+      expect(skipCommand).toContain('.circleci/config.yml scripts/ci/service-changed.sh');
+      expect(skipCommand).toContain('circleci-agent step halt');
+      expect(skipCommand).toContain('[ "$status" -eq 1 ]');
+    });
+
+    it.each(Object.entries(SERVICE_JOBS))(
+      '%s skips right after checkout and lists its own paths',
+      (job, paths) => {
+        const steps = config.jobs[job]!.steps as Array<string | Record<string, { paths?: string }>>;
+        expect(steps[0]).toBe('checkout');
+        const skip = steps[1] as Record<string, { paths?: string }>;
+        const listed = skip.skip_unless_changed?.paths?.split(' ') ?? [];
+        expect(listed.length).toBeGreaterThan(0);
+        for (const path of paths) expect(listed).toContain(path);
+      },
+    );
+
+    it('unit_tests runs the three service jobs without requires', () => {
+      for (const job of Object.keys(SERVICE_JOBS)) {
+        expect(jobEntry('unit_tests', job)).toBeDefined();
+        expect(jobEntry('unit_tests', job)?.requires).toBeUndefined();
+      }
+    });
+
+    it('quality_gate runs them too; the one definition skips only off main', () => {
+      for (const job of Object.keys(SERVICE_JOBS)) {
+        expect(jobEntry('quality_gate', job)).toBeDefined();
+      }
     });
   });
 });
