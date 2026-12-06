@@ -165,8 +165,8 @@ const FormDescription = React.forwardRef<
       ref={ref}
       id={formDescriptionId}
       className={cn(
-        'text-muted-foreground text-[0.8rem]',
-        variant === 'cyber' && 'text-muted-foreground font-mono text-[9px] uppercase',
+        'text-[0.8rem] text-muted-foreground',
+        variant === 'cyber' && 'font-mono text-[9px] text-muted-foreground uppercase',
         className,
       )}
       {...props}
@@ -194,8 +194,8 @@ const FormMessage = React.forwardRef<
             exit={{ opacity: 0, y: -4 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
             className={cn(
-              'text-destructive text-[0.8rem] font-medium',
-              variant === 'cyber' && 'text-alert font-mono text-[9px] uppercase',
+              'text-[0.8rem] font-medium text-destructive',
+              variant === 'cyber' && 'font-mono text-[9px] text-alert uppercase',
               className,
             )}
             {...(props as any)}

@@ -46,7 +46,7 @@ const ChatBranch = React.forwardRef<HTMLDivElement, ChatBranchProps>(
     return (
       <div ref={ref} className={cn(chatBranchVariants({ variant }), className)} {...props}>
         {options.length === 0 && (
-          <p className="text-muted-foreground text-center">{emptyMessage}</p>
+          <p className="text-center text-muted-foreground">{emptyMessage}</p>
         )}
         {options.length > 0 && (
           <>
@@ -60,7 +60,7 @@ const ChatBranch = React.forwardRef<HTMLDivElement, ChatBranchProps>(
                   key={option.id}
                   className={cn(
                     'flex items-start gap-2 text-sm',
-                    selectedOptionId === option.id && 'text-primary font-medium',
+                    selectedOptionId === option.id && 'font-medium text-primary',
                   )}
                 >
                   <ChevronRight

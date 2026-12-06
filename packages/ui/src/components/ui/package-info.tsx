@@ -66,7 +66,7 @@ const PackageInfo = React.forwardRef<HTMLDivElement, PackageInfoProps>(
     return (
       <div ref={ref} className={cn(packageInfoVariants({ variant, size }), className)} {...props}>
         <div className="flex items-center gap-3">
-          <Package className="text-primary h-6 w-6" />
+          <Package className="h-6 w-6 text-primary" />
           <div className="flex flex-col">
             <span className="font-bold">{metadata.name}</span>
             <span className="text-muted-foreground">v{metadata.version}</span>
@@ -80,19 +80,19 @@ const PackageInfo = React.forwardRef<HTMLDivElement, PackageInfoProps>(
         <ul className="space-y-1">
           {showAuthor && metadata.author && (
             <li className="flex items-center gap-2">
-              <User className="text-muted-foreground h-4 w-4" />
+              <User className="h-4 w-4 text-muted-foreground" />
               <span>Author: {metadata.author}</span>
             </li>
           )}
           {showLicense && metadata.license && (
             <li className="flex items-center gap-2">
-              <License className="text-muted-foreground h-4 w-4" />
+              <License className="h-4 w-4 text-muted-foreground" />
               <span>License: {metadata.license}</span>
             </li>
           )}
           {showRepository && metadata.repository?.url && (
             <li className="flex items-center gap-2">
-              <GitFork className="text-muted-foreground h-4 w-4" />
+              <GitFork className="h-4 w-4 text-muted-foreground" />
               <a
                 href={metadata.repository.url}
                 target="_blank"
@@ -105,7 +105,7 @@ const PackageInfo = React.forwardRef<HTMLDivElement, PackageInfoProps>(
           )}
           {showHomepage && metadata.homepage && (
             <li className="flex items-center gap-2">
-              <Info className="text-muted-foreground h-4 w-4" />
+              <Info className="h-4 w-4 text-muted-foreground" />
               <a
                 href={metadata.homepage}
                 target="_blank"
@@ -123,7 +123,7 @@ const PackageInfo = React.forwardRef<HTMLDivElement, PackageInfoProps>(
             <h4 className="flex items-center gap-2 font-semibold">
               <Code className="h-4 w-4" /> Dependencies
             </h4>
-            <ul className="text-muted-foreground grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {Object.entries(metadata.dependencies).map(([dep, ver]) => (
                 <li key={dep} className="flex items-center justify-between">
                   <span>{dep}</span>
@@ -139,7 +139,7 @@ const PackageInfo = React.forwardRef<HTMLDivElement, PackageInfoProps>(
             <h4 className="flex items-center gap-2 font-semibold">
               <Code className="h-4 w-4" /> Dev Dependencies
             </h4>
-            <ul className="text-muted-foreground grid grid-cols-2 gap-x-4 gap-y-1 text-xs">
+            <ul className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-muted-foreground">
               {Object.entries(metadata.devDependencies).map(([dep, ver]) => (
                 <li key={dep} className="flex items-center justify-between">
                   <span>{dep}</span>

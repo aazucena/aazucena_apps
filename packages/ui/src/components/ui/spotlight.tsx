@@ -113,7 +113,7 @@ const SpotlightDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-muted-foreground text-base leading-relaxed font-medium', className)}
+    className={cn('text-base leading-relaxed font-medium text-muted-foreground', className)}
     {...props}
   />
 ));

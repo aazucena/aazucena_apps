@@ -115,7 +115,7 @@ export const Sidebar = React.forwardRef<
             data-sidebar="sidebar"
             className={cn(
               sidebarVariants({ variant }),
-              'group-data-[variant=floating]:rounded-control flex h-full w-full flex-col group-data-[variant=floating]:border',
+              'flex h-full w-full flex-col group-data-[variant=floating]:rounded-control group-data-[variant=floating]:border',
             )}
           >
             {children}
@@ -135,7 +135,7 @@ export const SidebarInput = React.forwardRef<
     ref={ref}
     data-sidebar="input"
     className={cn(
-      'bg-background focus-visible:ring-sidebar-ring h-8 w-full shadow-none focus-visible:ring-2',
+      'h-8 w-full bg-background shadow-none focus-visible:ring-2 focus-visible:ring-sidebar-ring',
       className,
     )}
     {...props}

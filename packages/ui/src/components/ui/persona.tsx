@@ -39,7 +39,7 @@ const Persona = React.forwardRef<HTMLDivElement, PersonaProps>(
           </Avatar>
           <div className="flex flex-col">
             <h4 className="font-semibold">{name}</h4>
-            {description && <p className="text-muted-foreground text-sm">{description}</p>}
+            {description && <p className="text-sm text-muted-foreground">{description}</p>}
           </div>
         </div>
       </div>

@@ -117,7 +117,7 @@ const MusicPlayer = React.forwardRef<HTMLDivElement, MusicPlayerProps>(
         <div className="flex items-center gap-3">
           {/* Artwork */}
           {artwork && (
-            <div className="bg-muted rounded-control h-12 w-12 shrink-0 overflow-hidden">
+            <div className="h-12 w-12 shrink-0 overflow-hidden rounded-control bg-muted">
               <img src={artwork} alt="" className="h-full w-full object-cover" />
             </div>
           )}
@@ -129,7 +129,7 @@ const MusicPlayer = React.forwardRef<HTMLDivElement, MusicPlayerProps>(
                   <p
                     className={cn(
                       'truncate text-sm font-semibold',
-                      v === 'cyber' && 'text-signal font-mono',
+                      v === 'cyber' && 'font-mono text-signal',
                     )}
                   >
                     {title}
@@ -176,7 +176,7 @@ const MusicPlayer = React.forwardRef<HTMLDivElement, MusicPlayerProps>(
                 <span
                   className={cn(
                     'w-8 text-right text-[10px] tabular-nums',
-                    v === 'cyber' ? 'text-muted-foreground font-mono' : 'text-muted-foreground',
+                    v === 'cyber' ? 'font-mono text-muted-foreground' : 'text-muted-foreground',
                   )}
                 >
                   {formatTime(current)}
@@ -198,7 +198,7 @@ const MusicPlayer = React.forwardRef<HTMLDivElement, MusicPlayerProps>(
                 <span
                   className={cn(
                     'w-8 text-[10px] tabular-nums',
-                    v === 'cyber' ? 'text-muted-foreground font-mono' : 'text-muted-foreground',
+                    v === 'cyber' ? 'font-mono text-muted-foreground' : 'text-muted-foreground',
                   )}
                 >
                   {formatTime(duration)}

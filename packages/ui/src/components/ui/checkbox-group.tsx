@@ -83,7 +83,7 @@ const CheckboxGroup = React.forwardRef<HTMLDivElement, CheckboxGroupProps>(
             className={cn(
               'text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70',
               variant === 'glass' && 'text-foreground/80',
-              variant === 'cyber' && 'text-muted-foreground font-mono',
+              variant === 'cyber' && 'font-mono text-muted-foreground',
             )}
           >
             {label}
@@ -116,7 +116,7 @@ const CheckboxGroup = React.forwardRef<HTMLDivElement, CheckboxGroupProps>(
                   'text-sm font-normal',
                   (disabled || option.disabled) && 'cursor-not-allowed opacity-70',
                   variant === 'glass' && 'text-foreground/90',
-                  variant === 'cyber' && 'text-signal font-mono',
+                  variant === 'cyber' && 'font-mono text-signal',
                 )}
               >
                 {option.label}

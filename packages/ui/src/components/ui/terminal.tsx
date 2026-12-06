@@ -42,14 +42,14 @@ const TerminalHeader = React.forwardRef<
     <div className="flex items-center gap-3">
       {showButtons && (
         <div className="flex gap-1.5">
-          <div className="bg-alert/50 h-2.5 w-2.5 rounded-full" />
-          <div className="bg-warning/50 h-2.5 w-2.5 rounded-full" />
-          <div className="bg-success/50 h-2.5 w-2.5 rounded-full" />
+          <div className="h-2.5 w-2.5 rounded-full bg-alert/50" />
+          <div className="h-2.5 w-2.5 rounded-full bg-warning/50" />
+          <div className="h-2.5 w-2.5 rounded-full bg-success/50" />
         </div>
       )}
       <div className="flex items-center gap-2">
         <TerminalIcon size={14} className="opacity-40" />
-        <span className="text-muted-foreground text-[10px] font-black tracking-[0.2em] uppercase">
+        <span className="text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase">
           {children || 'System_Terminal'}
         </span>
       </div>
@@ -78,7 +78,7 @@ const TerminalLine = React.forwardRef<
 >(({ className, number, children, ...props }, ref) => (
   <div ref={ref} className={cn('group flex gap-4', className)} {...props}>
     {number !== undefined && (
-      <span className="text-muted-foreground w-4 shrink-0 text-right select-none">{number}</span>
+      <span className="w-4 shrink-0 text-right text-muted-foreground select-none">{number}</span>
     )}
     <div className="flex-1 whitespace-pre-wrap">{children}</div>
   </div>

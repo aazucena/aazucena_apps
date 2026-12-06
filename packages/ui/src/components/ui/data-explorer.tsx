@@ -81,9 +81,9 @@ const RecursiveRenderer = ({
         className={cn(
           'rounded px-1.5 py-0.5 text-[10px] font-bold',
           keyName === 'is_valid' && data === false
-            ? 'text-alert-foreground bg-alert'
+            ? 'bg-alert text-alert-foreground'
             : keyName === 'is_valid' && data === true
-              ? 'text-success-foreground bg-success'
+              ? 'bg-success text-success-foreground'
               : 'text-warning',
         )}
       >
@@ -113,31 +113,31 @@ const RecursiveRenderer = ({
       return (
         <div
           className={cn(
-            'rounded-r-card my-2 border-l-2 py-3 pl-4 transition-colors',
+            'my-2 rounded-r-card border-l-2 py-3 pl-4 transition-colors',
             isInvalid
               ? 'border-destructive/50 bg-destructive/10'
               : isKnowledgeSource
                 ? 'border-success/30 bg-success/5'
                 : variant === 'cyber'
                   ? 'border-signal/30 bg-signal/5'
-                  : 'glass bg-signal-faint border-primary/30',
+                  : 'border-primary/30 glass bg-signal-faint',
             'w-full',
           )}
         >
           {isInvalid && (
-            <div className="text-alert mb-2 flex items-center gap-2 text-[9px] font-black tracking-tighter uppercase">
+            <div className="mb-2 flex items-center gap-2 text-[9px] font-black tracking-tighter text-alert uppercase">
               <Activity size={12} /> Audit_Discrepancy_Detected
             </div>
           )}
           {isKnowledgeSource && (
-            <div className="text-success mb-2 flex items-center gap-2 text-[9px] font-black tracking-tighter uppercase">
+            <div className="mb-2 flex items-center gap-2 text-[9px] font-black tracking-tighter text-success uppercase">
               <Database size={12} /> Knowledge_Source_Signal
             </div>
           )}
           <MarkdownRenderer
             content={data}
             className={cn(
-              'prose-sm prose-zinc dark:prose-invert prose-p:mb-3 last:prose-p:mb-0 text-[13px] leading-relaxed',
+              'prose-sm text-[13px] leading-relaxed prose-zinc dark:prose-invert prose-p:mb-3 last:prose-p:mb-0',
               isInvalid
                 ? 'text-destructive dark:text-alert'
                 : isKnowledgeSource
@@ -152,7 +152,7 @@ const RecursiveRenderer = ({
       <span
         className={cn(
           'leading-relaxed break-words',
-          isInvalid ? 'text-alert font-bold' : 'text-foreground/80',
+          isInvalid ? 'font-bold text-alert' : 'text-foreground/80',
         )}
       >
         "{data}"
@@ -167,7 +167,7 @@ const RecursiveRenderer = ({
       <div className="mt-1 flex flex-col gap-1">
         {data.map((item, i) => (
           <div key={i} className="flex gap-2">
-            <span className="text-muted-foreground shrink-0 text-[10px]">[{i}]</span>
+            <span className="shrink-0 text-[10px] text-muted-foreground">[{i}]</span>
             <RecursiveRenderer
               data={item}
               variant={variant}
@@ -192,11 +192,11 @@ const RecursiveRenderer = ({
         className={cn(
           'flex flex-col gap-1.5',
           level > 0 && 'ml-1 border-l border-current/10 py-1 pl-4',
-          hasFailedAudit && 'rounded-card border-alert/20 bg-alert/5 my-2 border p-4',
+          hasFailedAudit && 'my-2 rounded-card border border-alert/20 bg-alert/5 p-4',
         )}
       >
         {hasFailedAudit && (
-          <div className="text-alert mb-2 flex items-center gap-2 text-[10px] font-black tracking-widest uppercase">
+          <div className="mb-2 flex items-center gap-2 text-[10px] font-black tracking-widest text-alert uppercase">
             <Activity size={14} /> Critical_Audit_Failure
           </div>
         )}

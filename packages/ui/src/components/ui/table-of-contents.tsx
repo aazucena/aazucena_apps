@@ -205,7 +205,7 @@ const TableOfContents = React.forwardRef<HTMLElement, TableOfContentsProps>(
 
     return (
       <nav ref={ref} className={cn(tocVariants({ variant, position }), className)} {...props}>
-        <div className="text-muted-foreground mb-4 ml-2 flex items-center gap-2 text-[10px] font-black tracking-[0.2em] uppercase">
+        <div className="mb-4 ml-2 flex items-center gap-2 text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase">
           <List size={14} />
           Contents
         </div>

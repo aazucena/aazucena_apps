@@ -183,17 +183,17 @@ const ComingSoon = React.forwardRef<HTMLDivElement, ComingSoonProps>(
         {/* L-Bracket Corners (Cyber Variant or FullScreen) */}
         {(v === 'cyber' || fullScreen) && (
           <>
-            <div className="border-signal/40 absolute top-0 left-0 size-8 border-t-2 border-l-2" />
-            <div className="border-signal/40 absolute top-0 right-0 size-8 border-t-2 border-r-2" />
-            <div className="border-signal/40 absolute bottom-0 left-0 size-8 border-b-2 border-l-2" />
-            <div className="border-signal/40 absolute right-0 bottom-0 size-8 border-r-2 border-b-2" />
+            <div className="absolute top-0 left-0 size-8 border-t-2 border-l-2 border-signal/40" />
+            <div className="absolute top-0 right-0 size-8 border-t-2 border-r-2 border-signal/40" />
+            <div className="absolute bottom-0 left-0 size-8 border-b-2 border-l-2 border-signal/40" />
+            <div className="absolute right-0 bottom-0 size-8 border-r-2 border-b-2 border-signal/40" />
           </>
         )}
 
         {/* Top Telemetry */}
         <div
           className={cn(
-            'text-muted-foreground absolute inset-x-8 top-6 flex items-center justify-between text-[10px] font-bold tracking-widest uppercase',
+            'absolute inset-x-8 top-6 flex items-center justify-between text-[10px] font-bold tracking-widest text-muted-foreground uppercase',
             fullScreen && 'inset-x-12 top-10',
           )}
         >
@@ -208,7 +208,7 @@ const ComingSoon = React.forwardRef<HTMLDivElement, ComingSoonProps>(
                 aria-label="Close"
                 variant="ghost"
                 size="icon"
-                className="hover:bg-state size-8 rounded-full"
+                className="size-8 rounded-full hover:bg-state"
                 onClick={onClose}
               >
                 <X className="size-4" />
@@ -222,7 +222,7 @@ const ComingSoon = React.forwardRef<HTMLDivElement, ComingSoonProps>(
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
-            className="bg-primary/5 border-primary/10 mb-4 inline-flex rounded-full border p-4"
+            className="mb-4 inline-flex rounded-full border border-primary/10 bg-primary/5 p-4"
           >
             <Lock className={cn('size-8', v === 'cyber' && 'text-signal')} />
           </motion.div>
@@ -236,21 +236,21 @@ const ComingSoon = React.forwardRef<HTMLDivElement, ComingSoonProps>(
             <GlitchText text={title} isHovered={isHovered || fullScreen} />
           </h3>
 
-          <p className="text-muted-foreground mx-auto max-w-xl px-6 text-base leading-relaxed">
+          <p className="mx-auto max-w-xl px-6 text-base leading-relaxed text-muted-foreground">
             {description}
           </p>
 
           <div className="flex items-center justify-center gap-6 pt-8">
             <motion.div
               animate={{ width: isHovered || fullScreen ? 60 : 32 }}
-              className={cn('bg-border h-px', v === 'cyber' && 'bg-signal/50')}
+              className={cn('h-px bg-border', v === 'cyber' && 'bg-signal/50')}
             />
-            <span className="text-muted-foreground text-xs font-black tracking-[0.4em] uppercase">
+            <span className="text-xs font-black tracking-[0.4em] text-muted-foreground uppercase">
               {expectedDate}
             </span>
             <motion.div
               animate={{ width: isHovered || fullScreen ? 60 : 32 }}
-              className={cn('bg-border h-px', v === 'cyber' && 'bg-signal/50')}
+              className={cn('h-px bg-border', v === 'cyber' && 'bg-signal/50')}
             />
           </div>
         </div>
@@ -258,7 +258,7 @@ const ComingSoon = React.forwardRef<HTMLDivElement, ComingSoonProps>(
         {/* Bottom Telemetry */}
         <div
           className={cn(
-            'text-muted-foreground absolute inset-x-8 bottom-6 flex items-center justify-between text-[10px] font-bold tracking-widest uppercase',
+            'absolute inset-x-8 bottom-6 flex items-center justify-between text-[10px] font-bold tracking-widest text-muted-foreground uppercase',
             fullScreen && 'inset-x-12 bottom-10',
           )}
         >

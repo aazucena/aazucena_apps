@@ -170,7 +170,7 @@ const AutoComplete = React.forwardRef<HTMLDivElement, AutoCompleteProps>(
           onFocus={() => setOpen(true)}
           onBlur={handleBlur}
           className={cn(
-            'rounded-control focus-visible:outline-signal flex w-full border transition-opacity focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+            'flex w-full rounded-control border transition-opacity focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
             triggerClasses[v],
             sizeClasses[s],
             disabled && 'pointer-events-none opacity-50',
@@ -180,11 +180,11 @@ const AutoComplete = React.forwardRef<HTMLDivElement, AutoCompleteProps>(
         {open && (
           <div
             className={cn(
-              'rounded-control absolute z-(--z-dropdown) mt-1 w-full border',
+              'absolute z-(--z-dropdown) mt-1 w-full rounded-control border',
               v === 'cyber'
                 ? 'border-signal/30 bg-panel'
                 : v === 'glass'
-                  ? 'glass border-rule'
+                  ? 'border-rule glass'
                   : 'border-border bg-popover',
             )}
           >
@@ -195,9 +195,9 @@ const AutoComplete = React.forwardRef<HTMLDivElement, AutoCompleteProps>(
               className="max-h-48 overflow-auto p-1"
             >
               {loading ? (
-                <p className="text-muted-foreground px-2 py-3 text-center text-xs">Loading...</p>
+                <p className="px-2 py-3 text-center text-xs text-muted-foreground">Loading...</p>
               ) : filtered.length === 0 ? (
-                <p className="text-muted-foreground px-2 py-3 text-center text-xs">
+                <p className="px-2 py-3 text-center text-xs text-muted-foreground">
                   {emptyMessage}
                 </p>
               ) : (
@@ -225,7 +225,7 @@ const AutoComplete = React.forwardRef<HTMLDivElement, AutoCompleteProps>(
                         value !== option.value &&
                         (v === 'cyber' ? 'bg-signal/10' : 'bg-state'),
                       index === active &&
-                        'outline-signal outline-1 -outline-offset-1 outline-solid',
+                        'outline-1 -outline-offset-1 outline-signal outline-solid',
                     )}
                   >
                     <svg

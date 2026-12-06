@@ -22,11 +22,11 @@ const Table = React.forwardRef<
 >(({ className, variant, ...props }, ref) => (
   <div
     className={cn(
-      'rounded-control relative w-full overflow-auto',
+      'relative w-full overflow-auto rounded-control',
       variant === 'glass' &&
-        'glass dark:bg-background/5 dark:border-border/10 dark:bg-panel-raised',
+        'glass dark:border-border/10 dark:bg-background/5 dark:bg-panel-raised',
       variant === 'cyber' &&
-        'border-border/10 glass bg-signal-faint dark:bg-background/80 dark:border-signal/30 dark:bg-panel border',
+        'border border-border/10 glass bg-signal-faint dark:border-signal/30 dark:bg-background/80 dark:bg-panel',
     )}
   >
     <table ref={ref} className={cn(tableVariants({ variant }), className)} {...props} />
@@ -70,7 +70,7 @@ const TableFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <tfoot
     ref={ref}
-    className={cn('bg-muted/50 border-t font-medium [&>tr]:last:border-b-0', className)}
+    className={cn('border-t bg-muted/50 font-medium [&>tr]:last:border-b-0', className)}
     {...props}
   />
 ));
@@ -104,7 +104,7 @@ const TableHead = React.forwardRef<
   <th
     ref={ref}
     className={cn(
-      'text-muted-foreground h-10 px-2 text-left align-middle font-medium [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
+      'h-10 px-2 text-left align-middle font-medium text-muted-foreground [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]',
       className,
     )}
     {...props}
@@ -131,7 +131,7 @@ const TableCaption = React.forwardRef<
   HTMLTableCaptionElement,
   React.HTMLAttributes<HTMLTableCaptionElement>
 >(({ className, ...props }, ref) => (
-  <caption ref={ref} className={cn('text-muted-foreground mt-4 text-sm', className)} {...props} />
+  <caption ref={ref} className={cn('mt-4 text-sm text-muted-foreground', className)} {...props} />
 ));
 TableCaption.displayName = 'TableCaption';
 

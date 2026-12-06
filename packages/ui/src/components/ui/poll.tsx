@@ -82,7 +82,7 @@ const Poll = React.forwardRef<HTMLDivElement, PollProps>(
                 <label
                   htmlFor={`option-${option.id}`}
                   className={cn(
-                    'rounded-control flex cursor-pointer items-center justify-between border p-3 text-sm transition-colors',
+                    'flex cursor-pointer items-center justify-between rounded-control border p-3 text-sm transition-colors',
                     selectedOption === option.id
                       ? 'border-primary bg-primary/10'
                       : 'border-input hover:bg-muted/50',
@@ -103,7 +103,7 @@ const Poll = React.forwardRef<HTMLDivElement, PollProps>(
               ) : (
                 <div
                   className={cn(
-                    'rounded-control flex flex-col gap-1 border p-3 text-sm',
+                    'flex flex-col gap-1 rounded-control border p-3 text-sm',
                     selectedOption === option.id ||
                       (initialHasVoted && selectedOption === option.id)
                       ? 'border-primary bg-primary/10'
@@ -134,7 +134,7 @@ const Poll = React.forwardRef<HTMLDivElement, PollProps>(
           </Button>
         )}
         {hasVoted && (
-          <p className="text-muted-foreground text-center text-sm">
+          <p className="text-center text-sm text-muted-foreground">
             You have already voted. Total votes: {totalVotes}
           </p>
         )}

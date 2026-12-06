@@ -132,7 +132,7 @@ const ArrowLinkSubtitle = React.forwardRef<
   HTMLParagraphElement,
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, ...props }, ref) => (
-  <p ref={ref} className={cn('text-muted-foreground text-sm font-medium', className)} {...props} />
+  <p ref={ref} className={cn('text-sm font-medium text-muted-foreground', className)} {...props} />
 ));
 ArrowLinkSubtitle.displayName = 'ArrowLinkSubtitle';
 

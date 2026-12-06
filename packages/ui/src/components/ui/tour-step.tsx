@@ -110,7 +110,7 @@ export const TourStep = React.forwardRef<HTMLDivElement, TourStepProps>(
         tabIndex={-1}
         onKeyDown={handleKeyDown}
         className={cn(
-          'rounded-control focus-visible:outline-signal fixed z-(--z-max) w-64 p-4 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+          'fixed z-(--z-max) w-64 rounded-control p-4 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
           variantClasses[variant],
         )}
         style={{ top: pos.top, left: pos.left, transform: 'translateX(-50%)' }}
@@ -121,12 +121,12 @@ export const TourStep = React.forwardRef<HTMLDivElement, TourStepProps>(
         >
           {step.title}
         </h4>
-        <p id={descId} className="text-muted-foreground mb-3 text-xs">
+        <p id={descId} className="mb-3 text-xs text-muted-foreground">
           {step.description}
         </p>
         <div className="flex items-center justify-between">
           <span
-            className="text-muted-foreground text-[10px]"
+            className="text-[10px] text-muted-foreground"
             aria-label={`Step ${current + 1} of ${total}`}
           >
             {current + 1} / {total}
@@ -136,7 +136,7 @@ export const TourStep = React.forwardRef<HTMLDivElement, TourStepProps>(
               <button
                 type="button"
                 onClick={onSkip}
-                className="text-muted-foreground hover:text-foreground rounded px-2 py-1 text-xs transition-colors"
+                className="rounded px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
                 Skip
               </button>
@@ -145,7 +145,7 @@ export const TourStep = React.forwardRef<HTMLDivElement, TourStepProps>(
               <button
                 type="button"
                 onClick={onPrev}
-                className="text-muted-foreground hover:text-foreground rounded px-2 py-1 text-xs transition-colors"
+                className="rounded px-2 py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
               >
                 Back
               </button>

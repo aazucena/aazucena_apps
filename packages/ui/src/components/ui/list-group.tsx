@@ -84,7 +84,7 @@ const ListGroupItem = React.forwardRef<HTMLElement, ListGroupItemProps>(
             aria-current={active ? 'true' : undefined}
             className={cn(
               listGroupItemVariants({ variant, active }),
-              'focus-visible:outline-signal w-full cursor-pointer border-b-0 text-left focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid',
+              'w-full cursor-pointer border-b-0 text-left focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-signal focus-visible:outline-solid',
               className,
             )}
             {...(props as React.ButtonHTMLAttributes<HTMLButtonElement>)}

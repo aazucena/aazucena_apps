@@ -50,15 +50,15 @@ const PanelHeader = React.forwardRef<HTMLDivElement, PanelHeaderProps>(
         ref={ref}
         data-slot="panel-header"
         className={cn(
-          'h-panel-header border-rule px-panel flex items-center justify-between gap-3 border-b',
+          'flex h-panel-header items-center justify-between gap-3 border-b border-rule px-panel',
           className,
         )}
         {...props}
       >
-        <span className="micro-label text-muted-foreground truncate">{label}</span>
+        <span className="truncate micro-label text-muted-foreground">{label}</span>
         {children ??
           (s && (
-            <span className={cn('micro-label flex items-center gap-1.5', s.tone)}>
+            <span className={cn('flex items-center gap-1.5 micro-label', s.tone)}>
               <span aria-hidden className={cn('size-1.5 rounded-full', s.dot)} />
               {s.text}
             </span>
@@ -74,7 +74,7 @@ const PanelBody = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivE
     <div
       ref={ref}
       data-slot="panel-body"
-      className={cn('p-panel flex flex-col gap-2', className)}
+      className={cn('flex flex-col gap-2 p-panel', className)}
       {...props}
     />
   ),

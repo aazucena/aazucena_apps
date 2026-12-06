@@ -150,7 +150,7 @@ const Cascader = React.forwardRef<HTMLDivElement, CascaderProps>(
           aria-expanded={open}
           onClick={() => setOpen(!open)}
           className={cn(
-            'rounded-control focus-visible:outline-signal flex w-full items-center justify-between border transition-opacity focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+            'flex w-full items-center justify-between rounded-control border transition-opacity focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
             triggerClasses[v],
             sizeClasses[s],
             disabled && 'pointer-events-none opacity-50',
@@ -175,11 +175,11 @@ const Cascader = React.forwardRef<HTMLDivElement, CascaderProps>(
         {open && (
           <div
             className={cn(
-              'rounded-control absolute z-(--z-dropdown) mt-1 flex border',
+              'absolute z-(--z-dropdown) mt-1 flex rounded-control border',
               v === 'cyber'
                 ? 'border-signal/30 bg-panel'
                 : v === 'glass'
-                  ? 'glass border-rule'
+                  ? 'border-rule glass'
                   : 'border-border bg-popover',
             )}
           >

@@ -113,7 +113,7 @@ const DateRangePicker = React.forwardRef<HTMLDivElement, DateRangePickerProps>(
           disabled={disabled}
           onClick={() => setOpen(!open)}
           className={cn(
-            'rounded-control focus-visible:outline-signal flex w-full items-center gap-2 border transition-opacity focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+            'flex w-full items-center gap-2 rounded-control border transition-opacity focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
             triggerStyles[v],
             sizeStyles[s],
             disabled && 'pointer-events-none opacity-50',
@@ -126,7 +126,7 @@ const DateRangePicker = React.forwardRef<HTMLDivElement, DateRangePickerProps>(
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
-            className="text-muted-foreground shrink-0"
+            className="shrink-0 text-muted-foreground"
           >
             <rect width="18" height="18" x="3" y="4" rx="2" />
             <path d="M16 2v4" />
@@ -141,7 +141,7 @@ const DateRangePicker = React.forwardRef<HTMLDivElement, DateRangePickerProps>(
         {open && (
           <div
             className={cn(
-              'rounded-control absolute z-(--z-dropdown) mt-1 border p-0',
+              'absolute z-(--z-dropdown) mt-1 rounded-control border p-0',
               dropdownStyles[v],
               align === 'end' && 'right-0',
               align === 'center' && 'left-1/2 -translate-x-1/2',

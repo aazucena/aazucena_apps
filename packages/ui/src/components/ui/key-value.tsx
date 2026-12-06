@@ -98,7 +98,7 @@ const KeyValue = React.forwardRef<HTMLDivElement, KeyValueProps>(
                 className={cn(
                   'flex-1 font-mono text-xs',
                   variant === 'cyber' &&
-                    'border-signal/30 bg-signal/5 text-signal focus-visible:ring-signal/50 rounded-none',
+                    'rounded-none border-signal/30 bg-signal/5 text-signal focus-visible:ring-signal/50',
                   variant === 'glass' &&
                     'border-rule bg-state text-foreground placeholder:text-muted-foreground focus-visible:ring-rule',
                 )}
@@ -113,7 +113,7 @@ const KeyValue = React.forwardRef<HTMLDivElement, KeyValueProps>(
                     'w-full font-mono text-xs',
                     copyable && 'pr-8',
                     variant === 'cyber' &&
-                      'border-signal/30 bg-signal/5 text-signal focus-visible:ring-signal/50 rounded-none',
+                      'rounded-none border-signal/30 bg-signal/5 text-signal focus-visible:ring-signal/50',
                     variant === 'glass' &&
                       'border-rule bg-state text-foreground/90 placeholder:text-muted-foreground focus-visible:ring-rule',
                   )}
@@ -124,7 +124,7 @@ const KeyValue = React.forwardRef<HTMLDivElement, KeyValueProps>(
                     type="button"
                     onClick={() => handleCopy(entry.id, entry.value)}
                     className={cn(
-                      'text-muted-foreground hover:text-foreground absolute top-1/2 right-1 inline-flex min-h-6 min-w-6 -translate-y-1/2 items-center justify-center transition-colors',
+                      'absolute top-1/2 right-1 inline-flex min-h-6 min-w-6 -translate-y-1/2 items-center justify-center text-muted-foreground transition-colors hover:text-foreground',
                       variant === 'cyber' && 'text-muted-foreground hover:text-signal',
                       variant === 'glass' && 'text-muted-foreground hover:text-foreground',
                     )}
@@ -142,9 +142,9 @@ const KeyValue = React.forwardRef<HTMLDivElement, KeyValueProps>(
                   size="icon"
                   onClick={() => handleRemove(entry.id)}
                   className={cn(
-                    'text-muted-foreground hover:text-destructive hover:bg-destructive/10 h-9 w-9 shrink-0',
+                    'h-9 w-9 shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive',
                     variant === 'cyber' &&
-                      'text-muted-foreground hover:bg-alert/10 hover:text-alert rounded-none',
+                      'rounded-none text-muted-foreground hover:bg-alert/10 hover:text-alert',
                     variant === 'glass' &&
                       'text-muted-foreground hover:bg-alert/10 hover:text-alert',
                   )}
@@ -165,7 +165,7 @@ const KeyValue = React.forwardRef<HTMLDivElement, KeyValueProps>(
             className={cn(
               'w-full border-dashed text-xs',
               variant === 'cyber' &&
-                'border-signal/30 text-signal hover:border-signal/50 hover:bg-signal/10 rounded-none',
+                'rounded-none border-signal/30 text-signal hover:border-signal/50 hover:bg-signal/10',
               variant === 'glass' &&
                 'border-rule text-foreground/70 hover:bg-state hover:text-foreground',
             )}

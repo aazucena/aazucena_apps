@@ -36,7 +36,7 @@ export const Map = React.forwardRef<
 >((props, ref) => (
   <React.Suspense
     fallback={
-      <div className={`${mapVariants({ variant: props.variant })} bg-muted animate-pulse`} />
+      <div className={`${mapVariants({ variant: props.variant })} animate-pulse bg-muted`} />
     }
   >
     <LazyMap ref={ref as never} {...props} />

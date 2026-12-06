@@ -33,7 +33,7 @@ const PlaybackCounter = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'text-primary shrink-0 font-mono text-[10px] font-black tracking-[0.2em] uppercase',
+      'shrink-0 font-mono text-[10px] font-black tracking-[0.2em] text-primary uppercase',
       className,
     )}
     {...props}

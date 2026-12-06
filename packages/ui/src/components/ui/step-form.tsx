@@ -71,7 +71,7 @@ const StepForm = React.forwardRef<HTMLDivElement, StepFormProps>(
                   className={cn(
                     'flex h-8 w-8 items-center justify-center rounded-full border-2 text-xs font-semibold transition',
                     i < current && 'border-success bg-success text-success-foreground',
-                    i === current && 'border-primary bg-primary text-primary-foreground scale-110',
+                    i === current && 'scale-110 border-primary bg-primary text-primary-foreground',
                     i > current && 'border-border bg-background text-muted-foreground',
                   )}
                 >
@@ -93,7 +93,7 @@ const StepForm = React.forwardRef<HTMLDivElement, StepFormProps>(
                     i + 1
                   )}
                 </div>
-                <span className="text-muted-foreground hidden text-[10px] font-medium md:block">
+                <span className="hidden text-[10px] font-medium text-muted-foreground md:block">
                   {s.label}
                 </span>
               </div>
@@ -124,7 +124,7 @@ const StepForm = React.forwardRef<HTMLDivElement, StepFormProps>(
               type="button"
               onClick={onSubmit}
               disabled={!canNext}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-control px-4 py-2 text-sm font-medium disabled:opacity-50"
+              className="rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {submitLabel}
             </button>
@@ -133,7 +133,7 @@ const StepForm = React.forwardRef<HTMLDivElement, StepFormProps>(
               type="button"
               onClick={() => setCurrent((c) => c + 1)}
               disabled={!canNext}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-control px-4 py-2 text-sm font-medium disabled:opacity-50"
+              className="rounded-control bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary/90 disabled:opacity-50"
             >
               {nextLabel}
             </button>

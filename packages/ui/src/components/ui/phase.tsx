@@ -82,7 +82,7 @@ const PhaseTitle = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HTM
     <h2
       ref={ref}
       className={cn(
-        'text-foreground mb-6 text-4xl font-black tracking-tighter md:text-6xl',
+        'mb-6 text-4xl font-black tracking-tighter text-foreground md:text-6xl',
         className,
       )}
       {...props}
@@ -97,7 +97,7 @@ const PhaseDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-muted-foreground max-w-3xl text-xl leading-relaxed font-medium', className)}
+    className={cn('max-w-3xl text-xl leading-relaxed font-medium text-muted-foreground', className)}
     {...props}
   />
 ));

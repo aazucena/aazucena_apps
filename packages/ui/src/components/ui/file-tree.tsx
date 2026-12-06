@@ -67,7 +67,7 @@ const FileTree = React.forwardRef<HTMLDivElement, FileTreeProps>(
             type="button"
             aria-expanded={isFolder ? isExpanded : undefined}
             className={cn(
-              'rounded-control focus-visible:outline-signal flex w-full cursor-pointer items-center gap-2 px-2 py-1 text-left focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid',
+              'flex w-full cursor-pointer items-center gap-2 rounded-control px-2 py-1 text-left focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-signal focus-visible:outline-solid',
               variant === 'cyber' && 'hover:bg-signal/10',
               variant === 'glass' && 'hover:bg-state',
               'hover:bg-muted/50',
@@ -107,7 +107,7 @@ const FileTree = React.forwardRef<HTMLDivElement, FileTreeProps>(
             )}
             <span
               className={cn(
-                variant === 'cyber' && 'text-signal font-mono',
+                variant === 'cyber' && 'font-mono text-signal',
                 variant === 'glass' && 'text-foreground',
               )}
             >
@@ -115,7 +115,7 @@ const FileTree = React.forwardRef<HTMLDivElement, FileTreeProps>(
             </span>
           </button>
           {isFolder && isExpanded && node.children && (
-            <ul className="border-rule-strong/20 ml-4 border-l">{node.children.map(renderNode)}</ul>
+            <ul className="ml-4 border-l border-rule-strong/20">{node.children.map(renderNode)}</ul>
           )}
         </li>
       );

@@ -47,7 +47,7 @@ const ChatAgent = React.forwardRef<HTMLDivElement, ChatAgentProps>(
 
     return (
       <div ref={ref} className={cn(chatAgentVariants({ variant }), className)} {...props}>
-        <Avatar className="border-primary/20 h-9 w-9 border-2">
+        <Avatar className="h-9 w-9 border-2 border-primary/20">
           <AvatarImage src={avatarSrc} alt={`${name} avatar`} />
           <AvatarFallback className={cn('text-sm font-semibold', statusColorMap[status])}>
             {name.charAt(0).toUpperCase()}
@@ -55,9 +55,9 @@ const ChatAgent = React.forwardRef<HTMLDivElement, ChatAgentProps>(
         </Avatar>
         <div className="flex flex-grow flex-col">
           <span className="font-semibold">{name}</span>
-          {role && <span className="text-muted-foreground text-xs">{role}</span>}
+          {role && <span className="text-xs text-muted-foreground">{role}</span>}
         </div>
-        <div className="text-muted-foreground flex items-center gap-1 text-xs">
+        <div className="flex items-center gap-1 text-xs text-muted-foreground">
           {StatusIcon && <StatusIcon className={cn('h-4 w-4', statusColorMap[status])} />}
           <span className={statusColorMap[status]}>
             {status.charAt(0).toUpperCase() + status.slice(1)}

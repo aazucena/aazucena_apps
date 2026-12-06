@@ -73,7 +73,7 @@ function OrgNodeComponent({
             if (hasChildren) setCollapsed(!collapsed);
           }}
           className={cn(
-            'rounded-control flex items-center gap-2 border px-3 py-2 transition-colors',
+            'flex items-center gap-2 rounded-control border px-3 py-2 transition-colors',
             nodeCardStyles[variant],
           )}
         >
@@ -83,7 +83,7 @@ function OrgNodeComponent({
               alt={node.label}
               className={cn(
                 'size-8 rounded-full object-cover',
-                variant === 'cyber' && 'border-signal/50 border',
+                variant === 'cyber' && 'border border-signal/50',
               )}
             />
           ) : (

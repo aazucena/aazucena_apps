@@ -163,12 +163,12 @@ const MetaDataIcon = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'rounded-control flex h-8 w-8 items-center justify-center border',
+      'flex h-8 w-8 items-center justify-center rounded-control border',
       variant === 'cyber'
         ? 'border-border glass bg-signal-faint text-primary dark:border-signal/20 dark:bg-signal/5 dark:text-signal'
         : variant === 'muted'
-          ? 'text-muted-foreground h-auto w-auto shrink-0 border-none bg-transparent'
-          : 'bg-muted/50 border-border text-muted-foreground',
+          ? 'h-auto w-auto shrink-0 border-none bg-transparent text-muted-foreground'
+          : 'border-border bg-muted/50 text-muted-foreground',
       className,
     )}
     {...props}

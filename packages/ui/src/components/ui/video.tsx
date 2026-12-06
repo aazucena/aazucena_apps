@@ -42,7 +42,7 @@ const Video = React.forwardRef<HTMLVideoElement, VideoProps>(
 
     return (
       <div className={cn(videoVariants({ variant }), className)} style={{ aspectRatio, ...style }}>
-        {!loaded && <div className="bg-muted absolute inset-0 animate-pulse" />}
+        {!loaded && <div className="absolute inset-0 animate-pulse bg-muted" />}
         {thumbnail && !playing && (
           <img src={thumbnail} alt="" className="absolute inset-0 h-full w-full object-cover" />
         )}
@@ -62,7 +62,7 @@ const Video = React.forwardRef<HTMLVideoElement, VideoProps>(
             aria-label="Play video"
             onClick={handlePlay}
             className={cn(
-              'bg-scrim group-hover:bg-scrim absolute inset-0 flex items-center justify-center transition-opacity',
+              'absolute inset-0 flex items-center justify-center bg-scrim transition-opacity group-hover:bg-scrim',
               variant === 'cyber' && 'bg-panel',
             )}
           >

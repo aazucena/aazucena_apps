@@ -215,7 +215,7 @@ const ReactWheelPicker = React.forwardRef<HTMLDivElement, ReactWheelPickerProps>
         aria-valuetext={options[valueIndex]}
         className={cn(
           wheelPickerVariants({ variant, size }),
-          'focus-visible:outline-signal focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+          'focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
           className,
         )}
         {...props}
@@ -278,7 +278,7 @@ const ReactWheelPicker = React.forwardRef<HTMLDivElement, ReactWheelPickerProps>
                 }}
                 className={cn(
                   'font-bold transition-colors',
-                  variant === 'cyber' ? 'text-signal font-mono' : 'text-foreground',
+                  variant === 'cyber' ? 'font-mono text-signal' : 'text-foreground',
                   isSelected && 'z-20',
                 )}
               >
@@ -289,7 +289,7 @@ const ReactWheelPicker = React.forwardRef<HTMLDivElement, ReactWheelPickerProps>
         </motion.div>
 
         {/* Vertical Fade Overlays */}
-        <div className="from-background to-background pointer-events-none absolute inset-0 z-30 bg-linear-to-b via-transparent opacity-90" />
+        <div className="pointer-events-none absolute inset-0 z-30 bg-linear-to-b from-background via-transparent to-background opacity-90" />
       </div>
     );
   },
@@ -306,7 +306,7 @@ export const ReactWheelPickerGroup = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'bg-muted/5 border-border/40 rounded-card flex items-center gap-1 border p-2',
+      'flex items-center gap-1 rounded-card border border-border/40 bg-muted/5 p-2',
       className,
     )}
     {...props}

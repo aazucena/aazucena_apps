@@ -41,7 +41,7 @@ const RevealTrigger = React.forwardRef<
   <button
     ref={ref}
     className={cn(
-      'focus-visible:outline-signal flex w-full items-center justify-between py-4 text-left font-medium underline-offset-4 transition-colors hover:underline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+      'flex w-full items-center justify-between py-4 text-left font-medium underline-offset-4 transition-colors hover:underline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
       className,
     )}
     {...props}
@@ -65,7 +65,7 @@ const RevealContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTML
             >
               <div
                 ref={ref}
-                className={cn('text-muted-foreground pt-0 pb-4 text-sm leading-relaxed', className)}
+                className={cn('pt-0 pb-4 text-sm leading-relaxed text-muted-foreground', className)}
                 {...props}
               >
                 {children}

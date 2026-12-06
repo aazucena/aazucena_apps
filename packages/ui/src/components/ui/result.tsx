@@ -130,7 +130,7 @@ const ResultDescription = React.forwardRef<
   <p
     ref={ref}
     data-slot="result-description"
-    className={cn('text-muted-foreground max-w-md text-sm', className)}
+    className={cn('max-w-md text-sm text-muted-foreground', className)}
     {...props}
   />
 ));
@@ -160,7 +160,7 @@ const ResultExtra = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDi
     <div
       ref={ref}
       data-slot="result-extra"
-      className={cn('text-muted-foreground w-full border-t pt-4 text-xs', className)}
+      className={cn('w-full border-t pt-4 text-xs text-muted-foreground', className)}
       {...props}
     />
   ),

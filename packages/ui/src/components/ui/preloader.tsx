@@ -19,7 +19,7 @@ export const PreloaderSubtitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-muted-foreground max-w-[280px] text-sm', className)}
+    className={cn('max-w-[280px] text-sm text-muted-foreground', className)}
     {...props}
   />
 ));

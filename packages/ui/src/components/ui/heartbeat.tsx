@@ -12,7 +12,7 @@ export const HeartbeatItem = React.forwardRef<HTMLDivElement, React.HTMLAttribut
     <div
       ref={ref}
       className={cn(
-        'rounded-card border-rule bg-panel hover:border-rule dark:bg-panel/30 flex flex-col gap-4 border p-6 transition-colors',
+        'flex flex-col gap-4 rounded-card border border-rule bg-panel p-6 transition-colors hover:border-rule dark:bg-panel/30',
         className,
       )}
       {...props}
@@ -35,7 +35,7 @@ export const HeartbeatFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn('border-rule flex items-center justify-between border-t pt-4', className)}
+    className={cn('flex items-center justify-between border-t border-rule pt-4', className)}
     {...props}
   />
 ));
@@ -60,7 +60,7 @@ export const HeartbeatDetailLabel = React.forwardRef<
   <span
     ref={ref}
     className={cn(
-      'text-muted-foreground text-[8px] font-bold tracking-widest uppercase',
+      'text-[8px] font-bold tracking-widest text-muted-foreground uppercase',
       className,
     )}
     {...props}
@@ -74,7 +74,7 @@ export const HeartbeatDetailValue = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <span
     ref={ref}
-    className={cn('text-muted-foreground font-mono text-[10px] font-bold uppercase', className)}
+    className={cn('font-mono text-[10px] font-bold text-muted-foreground uppercase', className)}
     {...props}
   />
 ));

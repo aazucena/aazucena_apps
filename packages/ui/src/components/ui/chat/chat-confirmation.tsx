@@ -69,10 +69,10 @@ const ChatConfirmation = React.forwardRef<HTMLDivElement, ChatConfirmationProps>
     const content = (
       <div ref={ref} className={cn(chatConfirmationVariants({ variant }), className)} {...props}>
         <div className="mb-4 flex items-center gap-3">
-          <DangerCircle className="text-warning h-6 w-6" />
+          <DangerCircle className="h-6 w-6 text-warning" />
           <h4 className="text-lg font-semibold">{title}</h4>
         </div>
-        <p className="text-muted-foreground mb-6 text-sm">{message}</p>
+        <p className="mb-6 text-sm text-muted-foreground">{message}</p>
         <div className="flex justify-end gap-2">
           <Button variant="outline" onClick={handleCancel}>
             {cancelLabel}
@@ -88,7 +88,7 @@ const ChatConfirmation = React.forwardRef<HTMLDivElement, ChatConfirmationProps>
           <DialogContent>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <DangerCircle className="text-warning h-6 w-6" /> {title}
+                <DangerCircle className="h-6 w-6 text-warning" /> {title}
               </DialogTitle>
               <DialogDescription>{message}</DialogDescription>
             </DialogHeader>

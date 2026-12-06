@@ -200,7 +200,7 @@ const Lightbox = React.forwardRef<HTMLDivElement, LightboxProps>(
           <img
             src={current.src}
             alt={current.alt ?? ''}
-            className="rounded-control max-h-[85vh] max-w-[90vw] object-contain"
+            className="max-h-[85vh] max-w-[90vw] rounded-control object-contain"
           />
 
           {/* Caption */}

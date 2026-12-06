@@ -148,7 +148,7 @@ const TokenInput = React.forwardRef<HTMLDivElement, TokenInputProps>(
             <span
               className={cn(
                 'truncate font-mono tabular-nums select-all',
-                isVisible ? 'text-foreground' : 'text-muted-foreground tracking-widest',
+                isVisible ? 'text-foreground' : 'tracking-widest text-muted-foreground',
                 variant === 'cyber' && 'text-signal',
               )}
             >

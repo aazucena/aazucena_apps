@@ -52,8 +52,8 @@ const ChatModelSelector = React.forwardRef<HTMLDivElement, ChatModelSelectorProp
             aria-label="Model"
             className={cn(
               'flex items-center gap-2 [&>span]:line-clamp-1',
-              variant === 'cyber' && 'border-signal/30 bg-signal/5 text-signal font-mono',
-              variant === 'glass' && 'glass border-input/20',
+              variant === 'cyber' && 'border-signal/30 bg-signal/5 font-mono text-signal',
+              variant === 'glass' && 'border-input/20 glass',
             )}
           >
             <Robot className="h-4 w-4 shrink-0" />
@@ -62,8 +62,8 @@ const ChatModelSelector = React.forwardRef<HTMLDivElement, ChatModelSelectorProp
           </SelectTrigger>
           <SelectContent
             className={cn(
-              variant === 'cyber' && 'border-signal/30 bg-background text-signal font-mono',
-              variant === 'glass' && 'glass border-input/20',
+              variant === 'cyber' && 'border-signal/30 bg-background font-mono text-signal',
+              variant === 'glass' && 'border-input/20 glass',
             )}
           >
             {models.map((model) => (

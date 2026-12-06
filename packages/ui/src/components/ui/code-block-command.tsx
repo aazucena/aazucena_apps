@@ -183,7 +183,7 @@ const CodeBlockCommand = React.forwardRef<HTMLDivElement, CodeBlockCommandProps>
           <Tabs defaultValue="command" className="w-full">
             <div
               className={cn(
-                'bg-muted/20 flex items-center justify-between border-b px-1',
+                'flex items-center justify-between border-b bg-muted/20 px-1',
                 v === 'cyber' && 'border-signal/20 bg-background',
                 v === 'glass' && 'border-rule bg-state',
               )}
@@ -192,7 +192,7 @@ const CodeBlockCommand = React.forwardRef<HTMLDivElement, CodeBlockCommandProps>
                 <TabsTrigger
                   value="command"
                   className={cn(
-                    'data-[state=active]:border-primary h-full rounded-none px-4 text-[10px] font-bold tracking-widest uppercase data-[state=active]:border-b-2 data-[state=active]:bg-transparent data-[state=active]:shadow-none',
+                    'h-full rounded-none px-4 text-[10px] font-bold tracking-widest uppercase data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none',
                     v === 'cyber' &&
                       'text-muted-foreground data-[state=active]:border-signal data-[state=active]:text-signal',
                     v === 'glass' &&
@@ -205,7 +205,7 @@ const CodeBlockCommand = React.forwardRef<HTMLDivElement, CodeBlockCommandProps>
                 <TabsTrigger
                   value="output"
                   className={cn(
-                    'data-[state=active]:border-primary h-full rounded-none px-4 text-[10px] font-bold tracking-widest uppercase data-[state=active]:border-b-2 data-[state=active]:bg-transparent data-[state=active]:shadow-none',
+                    'h-full rounded-none px-4 text-[10px] font-bold tracking-widest uppercase data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none',
                     v === 'cyber' &&
                       'text-muted-foreground data-[state=active]:border-signal data-[state=active]:text-signal',
                     v === 'glass' &&
@@ -216,7 +216,7 @@ const CodeBlockCommand = React.forwardRef<HTMLDivElement, CodeBlockCommandProps>
                   Output
                 </TabsTrigger>
               </TabsList>
-              <div className="text-muted-foreground flex items-center gap-2 px-3 font-mono text-[9px] tracking-tighter uppercase">
+              <div className="flex items-center gap-2 px-3 font-mono text-[9px] tracking-tighter text-muted-foreground uppercase">
                 <Terminal className="size-3" />
                 {fileName && <span>{fileName}</span>}
               </div>

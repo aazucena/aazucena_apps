@@ -22,7 +22,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 bg-scrim fixed inset-0 z-(--z-overlay)',
+      'fixed inset-0 z-(--z-overlay) bg-scrim data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0',
       className,
     )}
     {...props}
@@ -67,7 +67,7 @@ const DialogContent = React.forwardRef<
       {...props}
     >
       {children}
-      <DialogPrimitive.Close className="rounded-control text-muted-foreground hover:bg-state hover:text-foreground focus-visible:outline-signal absolute top-3 right-3 z-10 p-2 transition-colors outline-none focus-visible:outline-1 focus-visible:outline-solid disabled:pointer-events-none">
+      <DialogPrimitive.Close className="absolute top-3 right-3 z-10 rounded-control p-2 text-muted-foreground transition-colors outline-none hover:bg-state hover:text-foreground focus-visible:outline-1 focus-visible:outline-signal focus-visible:outline-solid disabled:pointer-events-none">
         <Cross2Icon className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
@@ -90,7 +90,7 @@ const DialogHero = React.forwardRef<
     className={cn(
       'relative flex h-32 items-end overflow-hidden p-6',
       variant === 'cyber'
-        ? 'border-border/10 bg-background/40 dark:border-signal/20 dark:bg-panel-raised/40 border-b'
+        ? 'border-b border-border/10 bg-background/40 dark:border-signal/20 dark:bg-panel-raised/40'
         : '',
       className,
     )}
@@ -109,10 +109,10 @@ const DialogIcon = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'rounded-card flex h-16 w-16 items-center justify-center border-4 text-3xl transition-transform duration-(--motion-base) hover:scale-110',
+      'flex h-16 w-16 items-center justify-center rounded-card border-4 text-3xl transition-transform duration-(--motion-base) hover:scale-110',
       variant === 'cyber'
-        ? 'bg-background border-signal/20 text-signal'
-        : 'text-primary border-border/20 bg-panel dark:bg-panel-raised',
+        ? 'border-signal/20 bg-background text-signal'
+        : 'border-border/20 bg-panel text-primary dark:bg-panel-raised',
       className,
     )}
     {...props}
@@ -130,7 +130,7 @@ DialogBody.displayName = 'DialogBody';
 const DialogFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      'border-border flex flex-col-reverse border-t p-6 sm:flex-row sm:justify-end sm:space-x-2',
+      'flex flex-col-reverse border-t border-border p-6 sm:flex-row sm:justify-end sm:space-x-2',
       className,
     )}
     {...props}
@@ -156,7 +156,7 @@ const DialogDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Description
     ref={ref}
-    className={cn('text-muted-foreground text-sm', className)}
+    className={cn('text-sm text-muted-foreground', className)}
     {...props}
   />
 ));

@@ -58,10 +58,10 @@ const ImageComponent = React.forwardRef<HTMLImageElement, ImageProps>(
         style={{ aspectRatio, ...style }}
       >
         {/* Skeleton */}
-        {status === 'loading' && <div className="bg-muted absolute inset-0 animate-pulse" />}
+        {status === 'loading' && <div className="absolute inset-0 animate-pulse bg-muted" />}
         {/* Error fallback */}
         {status === 'error' && (
-          <div className="text-muted-foreground absolute inset-0 flex items-center justify-center">
+          <div className="absolute inset-0 flex items-center justify-center text-muted-foreground">
             {fallback ?? (
               <svg
                 width="24"

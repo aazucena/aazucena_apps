@@ -118,7 +118,7 @@ const FooterTechStack = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
   ({ className, ...props }, ref) => (
     <div
       ref={ref}
-      className={cn('text-muted-foreground flex items-center gap-6', className)}
+      className={cn('flex items-center gap-6 text-muted-foreground', className)}
       {...props}
     />
   ),

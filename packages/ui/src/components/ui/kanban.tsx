@@ -119,7 +119,7 @@ const KanbanCard = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
     <div
       ref={ref}
       className={cn(
-        'bg-card border-border hover:border-primary/20 rounded-card border p-5 transition-colors duration-(--motion-base)',
+        'rounded-card border border-border bg-card p-5 transition-colors duration-(--motion-base) hover:border-primary/20',
         className,
       )}
       {...props}

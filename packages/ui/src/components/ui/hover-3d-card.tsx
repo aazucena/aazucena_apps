@@ -77,7 +77,7 @@ const Hover3DCard = React.forwardRef<HTMLDivElement, Hover3DCardProps>(
         {children}
         {glare && transform && (
           <div
-            className="rounded-card pointer-events-none absolute inset-0"
+            className="pointer-events-none absolute inset-0 rounded-card"
             style={{
               background: `radial-gradient(circle at ${glarePos.x}% ${glarePos.y}%, rgba(255,255,255,0.15) 0%, transparent 60%)`,
             }}

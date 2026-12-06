@@ -134,7 +134,7 @@ const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
-    className={cn('micro-label text-muted-foreground px-2 py-1.5', className)}
+    className={cn('px-2 py-1.5 micro-label text-muted-foreground', className)}
     {...props}
   />
 ));
@@ -147,7 +147,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      'focus:bg-state focus:text-foreground rounded-control relative flex w-full cursor-default items-center py-1.5 pr-8 pl-2 font-mono text-[13px] outline-none select-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
+      'relative flex w-full cursor-default items-center rounded-control py-1.5 pr-8 pl-2 font-mono text-[13px] outline-none select-none focus:bg-state focus:text-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50',
       className,
     )}
     {...props}
@@ -168,7 +168,7 @@ const SelectSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Separator
     ref={ref}
-    className={cn('bg-rule -mx-1 my-1 h-px', className)}
+    className={cn('-mx-1 my-1 h-px bg-rule', className)}
     {...props}
   />
 ));

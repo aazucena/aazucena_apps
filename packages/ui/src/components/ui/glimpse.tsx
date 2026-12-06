@@ -74,7 +74,7 @@ const Glimpse = React.forwardRef<HTMLDivElement, GlimpseProps>(
       if (isLoading) {
         return (
           <div className="flex flex-col gap-2 p-3">
-            <Skeleton className="rounded-control h-32 w-full" />
+            <Skeleton className="h-32 w-full rounded-control" />
             <Skeleton className="h-4 w-3/4" />
             <Skeleton className="h-3 w-1/2" />
           </div>
@@ -82,9 +82,9 @@ const Glimpse = React.forwardRef<HTMLDivElement, GlimpseProps>(
       }
 
       return (
-        <div className="bg-background text-foreground flex flex-col">
+        <div className="flex flex-col bg-background text-foreground">
           {data?.image && (
-            <div className="border-border/10 relative h-32 w-full overflow-hidden border-b">
+            <div className="relative h-32 w-full overflow-hidden border-b border-border/10">
               <Image
                 src={data.image}
                 alt={data.title || 'Preview'}
@@ -94,7 +94,7 @@ const Glimpse = React.forwardRef<HTMLDivElement, GlimpseProps>(
           )}
 
           <div className="flex flex-col gap-2 p-4">
-            <div className="text-muted-foreground flex items-center gap-2">
+            <div className="flex items-center gap-2 text-muted-foreground">
               {data?.favicon ? (
                 <img src={data.favicon} className="size-3 rounded-sm" alt="" />
               ) : (
@@ -121,7 +121,7 @@ const Glimpse = React.forwardRef<HTMLDivElement, GlimpseProps>(
               )}
             </div>
 
-            <div className="border-border/10 text-muted-foreground mt-1 flex items-center gap-1.5 border-t pt-3 font-mono text-[10px] italic">
+            <div className="mt-1 flex items-center gap-1.5 border-t border-border/10 pt-3 font-mono text-[10px] text-muted-foreground italic">
               <LinkIcon className="size-2.5" />
               <span className="truncate">{url}</span>
             </div>

@@ -14,8 +14,8 @@ export const SidebarInset = React.forwardRef<HTMLDivElement, React.ComponentProp
     <main
       ref={ref}
       className={cn(
-        'bg-background relative flex w-full flex-1 flex-col',
-        'md:peer-data-[variant=inset]:rounded-card md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2',
+        'relative flex w-full flex-1 flex-col bg-background',
+        'md:peer-data-[variant=inset]:m-2 md:peer-data-[variant=inset]:ml-0 md:peer-data-[variant=inset]:rounded-card md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-2',
         className,
       )}
       {...props}
@@ -69,7 +69,7 @@ export const SidebarSeparator = React.forwardRef<
   <Separator
     ref={ref}
     data-sidebar="separator"
-    className={cn('bg-sidebar-border mx-2 w-auto', className)}
+    className={cn('mx-2 w-auto bg-sidebar-border', className)}
     {...props}
   />
 ));

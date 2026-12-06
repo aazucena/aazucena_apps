@@ -37,7 +37,7 @@ export const ReadyState = memo(function ReadyState({
 }: ReadyStateProps) {
   return (
     <div
-      className="animate-in fade-in-0 zoom-in-95 space-y-6 text-center duration-500"
+      className="animate-in space-y-6 text-center duration-500 fade-in-0 zoom-in-95"
       role="status"
       aria-live="polite"
     >
@@ -51,7 +51,7 @@ export const ReadyState = memo(function ReadyState({
             style={{ color: themeStyles.config.colors.successForeground }}
           />
         </div>
-        <Sparkle className="text-warning absolute -top-2 -right-2 h-6 w-6 animate-pulse" />
+        <Sparkle className="absolute -top-2 -right-2 h-6 w-6 animate-pulse text-warning" />
       </div>
 
       <div className="space-y-2">
@@ -76,14 +76,14 @@ export const ReadyState = memo(function ReadyState({
               <Clock className="mr-1 h-3 w-3" />
               Load Time
             </Badge>
-            <p className="text-foreground text-lg font-bold">{loadTime}s</p>
+            <p className="text-lg font-bold text-foreground">{loadTime}s</p>
           </div>
           <div className="space-y-1">
             <Badge variant="outline" className="text-xs">
               <Check stroke="2.5" className="mr-1 h-3 w-3" />
               Steps Complete
             </Badge>
-            <p className="text-foreground text-lg font-bold">
+            <p className="text-lg font-bold text-foreground">
               {completedSteps}/{totalSteps}
             </p>
           </div>

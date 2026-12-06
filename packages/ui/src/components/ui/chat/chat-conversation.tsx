@@ -58,7 +58,7 @@ const ChatConversation = React.forwardRef<HTMLDivElement, ChatConversationProps>
     return (
       <div ref={ref} className={cn(chatConversationVariants({ variant }), className)} {...props}>
         {title && (
-          <div className="border-input flex items-center justify-between border-b p-4">
+          <div className="flex items-center justify-between border-b border-input p-4">
             <h3 className="text-lg font-semibold">{title}</h3>
           </div>
         )}
@@ -72,7 +72,7 @@ const ChatConversation = React.forwardRef<HTMLDivElement, ChatConversationProps>
         <div className="flex-shrink-0">
           {/* ChatInput will be enhanced later */}
           <ChatInput onSendMessage={onSendMessage} placeholder={placeholder} />
-          {footer && <div className="border-input border-t p-4">{footer}</div>}
+          {footer && <div className="border-t border-input p-4">{footer}</div>}
         </div>
       </div>
     );

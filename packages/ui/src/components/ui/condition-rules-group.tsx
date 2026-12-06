@@ -82,8 +82,8 @@ const ConditionRulesGroup = React.forwardRef<HTMLDivElement, ConditionRulesGroup
             (variant === 'cyber'
               ? 'border-signal/30 bg-signal/5'
               : group.logic === 'or'
-                ? `bg-secondary/10 border-secondary/50`
-                : 'bg-primary/10 border-primary/50'),
+                ? `border-secondary/50 bg-secondary/10`
+                : 'border-primary/50 bg-primary/10'),
           depth > 1 &&
             (variant === 'cyber'
               ? 'bg-signal/10'
@@ -93,7 +93,7 @@ const ConditionRulesGroup = React.forwardRef<HTMLDivElement, ConditionRulesGroup
         )}
       >
         <div className="mb-3 flex items-center justify-between gap-3">
-          <div className="bg-muted/50 hover:border-muted-foreground/30 rounded-control flex items-center gap-1 border p-1 transition-colors">
+          <div className="flex items-center gap-1 rounded-control border bg-muted/50 p-1 transition-colors hover:border-muted-foreground/30">
             <button
               type="button"
               onClick={() => onChange({ ...group, logic: 'and' })}
@@ -123,7 +123,7 @@ const ConditionRulesGroup = React.forwardRef<HTMLDivElement, ConditionRulesGroup
             <button
               type="button"
               onClick={onRemove}
-              className="text-destructive border-destructive/20 bg-background hover:border-destructive/40 hover:bg-destructive/10 rounded-control flex h-8 w-8 items-center justify-center border transition-colors"
+              className="flex h-8 w-8 items-center justify-center rounded-control border border-destructive/20 bg-background text-destructive transition-colors hover:border-destructive/40 hover:bg-destructive/10"
               aria-label="Remove group"
               title="Delete Group"
             >
@@ -134,7 +134,7 @@ const ConditionRulesGroup = React.forwardRef<HTMLDivElement, ConditionRulesGroup
 
         <div className="space-y-2">
           {group.conditions.length === 0 && (
-            <div className="text-muted-foreground py-4 text-center text-xs italic">
+            <div className="py-4 text-center text-xs text-muted-foreground italic">
               Empty group - add a rule or remove it
             </div>
           )}
@@ -173,7 +173,7 @@ const ConditionRulesGroup = React.forwardRef<HTMLDivElement, ConditionRulesGroup
           <button
             type="button"
             onClick={addRule}
-            className="bg-background hover:bg-accent hover:text-accent-foreground border-input rounded-control flex h-8 items-center gap-1.5 border px-3 py-1 text-xs font-medium transition-colors"
+            className="flex h-8 items-center gap-1.5 rounded-control border border-input bg-background px-3 py-1 text-xs font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
           >
             <span className="text-lg leading-none">+</span> Rule
           </button>
@@ -181,7 +181,7 @@ const ConditionRulesGroup = React.forwardRef<HTMLDivElement, ConditionRulesGroup
             <button
               type="button"
               onClick={addGroup}
-              className="bg-background hover:bg-accent hover:text-accent-foreground border-input rounded-control flex h-8 items-center gap-1.5 border px-3 py-1 text-xs font-medium transition-colors"
+              className="flex h-8 items-center gap-1.5 rounded-control border border-input bg-background px-3 py-1 text-xs font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
             >
               <span className="text-lg leading-none">+</span> Group
             </button>

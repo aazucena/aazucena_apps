@@ -96,7 +96,7 @@ const Timepicker = React.forwardRef<HTMLDivElement, TimepickerProps>(
           ))}
         </select>
 
-        <span className="text-muted-foreground font-semibold">:</span>
+        <span className="font-semibold text-muted-foreground">:</span>
 
         <select
           value={value?.minute ?? 0}

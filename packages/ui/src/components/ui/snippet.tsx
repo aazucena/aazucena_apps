@@ -52,7 +52,7 @@ const Snippet = React.forwardRef<HTMLDivElement, SnippetProps>(
             type="button"
             aria-label={copied ? 'Copied' : 'Copy to clipboard'}
             onClick={handleCopy}
-            className="text-muted-foreground hover:text-foreground shrink-0 rounded p-0.5 transition-colors"
+            className="shrink-0 rounded p-0.5 text-muted-foreground transition-colors hover:text-foreground"
           >
             {copied ? (
               <svg

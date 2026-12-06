@@ -141,8 +141,8 @@ const HoldToConfirm = React.forwardRef<HTMLDivElement, HoldToConfirmProps>(
         ref={ref}
         className={cn(
           holdToConfirmVariants({ variant, size }),
-          'focus-visible:outline-signal focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
-          isHolding && 'ring-primary/10 scale-[0.98] ring-2',
+          'focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
+          isHolding && 'scale-[0.98] ring-2 ring-primary/10',
           isComplete && successColor,
           disabled && 'cursor-not-allowed opacity-50',
           className,

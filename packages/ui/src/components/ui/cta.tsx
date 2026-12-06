@@ -23,7 +23,7 @@ const CTA = React.forwardRef<
 >(({ className, variant, children, ...props }, ref) => (
   <section ref={ref} className={cn(ctaVariants({ variant }), className)} {...props}>
     {variant === 'default' && (
-      <div className="bg-panel dark:bg-background absolute inset-0 opacity-10" aria-hidden="true" />
+      <div className="absolute inset-0 bg-panel opacity-10 dark:bg-background" aria-hidden="true" />
     )}
     {variant === 'cyber' && (
       <div

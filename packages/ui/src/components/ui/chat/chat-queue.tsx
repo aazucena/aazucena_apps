@@ -41,7 +41,7 @@ const ChatQueue = React.forwardRef<HTMLDivElement, ChatQueueProps>(
   ({ className, variant, queue, emptyMessage = 'Queue is empty.', ...props }, ref) => {
     return (
       <div ref={ref} className={cn(chatQueueVariants({ variant }), className)} {...props}>
-        {queue.length === 0 && <p className="text-muted-foreground text-center">{emptyMessage}</p>}
+        {queue.length === 0 && <p className="text-center text-muted-foreground">{emptyMessage}</p>}
         <MotionConfig reducedMotion="user">
           <AnimatePresence initial={false}>
             {queue.map((item) => (
@@ -52,7 +52,7 @@ const ChatQueue = React.forwardRef<HTMLDivElement, ChatQueueProps>(
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, x: -100 }}
                 transition={{ duration: 0.2 }}
-                className="bg-muted/50 rounded-control flex items-center justify-between p-3 text-sm"
+                className="flex items-center justify-between rounded-control bg-muted/50 p-3 text-sm"
               >
                 <span className="truncate">{item.content}</span>
                 <Badge

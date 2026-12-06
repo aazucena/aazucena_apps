@@ -141,9 +141,9 @@ function SortableListInner<T>(
           key={keyExtractor(item)}
           className={cn(
             'transition duration-(--motion-base)',
-            '[&_[data-sortable-handle]:focus-visible]:outline-signal [&_[data-sortable-handle]:focus-visible]:outline-1 [&_[data-sortable-handle]:focus-visible]:outline-offset-2 [&_[data-sortable-handle]:focus-visible]:outline-solid',
+            '[&_[data-sortable-handle]:focus-visible]:outline-1 [&_[data-sortable-handle]:focus-visible]:outline-offset-2 [&_[data-sortable-handle]:focus-visible]:outline-signal [&_[data-sortable-handle]:focus-visible]:outline-solid',
             dragIdx === index && 'opacity-50',
-            overIdx === index && dragIdx !== index && 'border-primary border-t-2',
+            overIdx === index && dragIdx !== index && 'border-t-2 border-primary',
           )}
           onDragOver={handleDragOver(index)}
           onDrop={handleDrop(index)}

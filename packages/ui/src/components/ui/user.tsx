@@ -78,7 +78,7 @@ const User = React.forwardRef<HTMLDivElement, UserProps>(
           {description && (
             <span
               className={cn(
-                'text-muted-foreground leading-tight',
+                'leading-tight text-muted-foreground',
                 s === 'sm' ? 'text-[10px]' : s === 'lg' ? 'text-sm' : 'text-xs',
                 v === 'cyber' && 'text-muted-foreground',
               )}

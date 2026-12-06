@@ -110,7 +110,7 @@ const SchemaDisplay = React.forwardRef<HTMLDivElement, SchemaDisplayProps>(
             className={cn(
               'flex items-center gap-2 py-1 text-left',
               isObject &&
-                'rounded-control focus-visible:outline-signal cursor-pointer focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+                'cursor-pointer rounded-control focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
               level > 0 && variant === 'cyber' && 'text-signal',
               level > 0 && variant === 'glass' && 'text-foreground/90',
               size === 'sm' && 'text-xs',
@@ -128,39 +128,39 @@ const SchemaDisplay = React.forwardRef<HTMLDivElement, SchemaDisplayProps>(
                 )}
               />
             )}
-            <TypeIcon aria-hidden="true" className="text-muted-foreground h-4 w-4 shrink-0" />
+            <TypeIcon aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
             <span className={cn('font-medium', node.required && 'font-bold')}>
               {node.name}
-              {node.required && <span className="text-alert ml-1">*</span>}
+              {node.required && <span className="ml-1 text-alert">*</span>}
             </span>
-            <span className="text-muted-foreground ml-1 text-xs">({node.type})</span>
+            <span className="ml-1 text-xs text-muted-foreground">({node.type})</span>
             {node.enum && (
-              <span className="text-muted-foreground ml-2 text-xs">
+              <span className="ml-2 text-xs text-muted-foreground">
                 [enum: {node.enum.join(', ')}]
               </span>
             )}
             {node.minimum !== undefined && (
-              <span className="text-muted-foreground ml-2 text-xs">min: {node.minimum}</span>
+              <span className="ml-2 text-xs text-muted-foreground">min: {node.minimum}</span>
             )}
             {node.maximum !== undefined && (
-              <span className="text-muted-foreground ml-2 text-xs">max: {node.maximum}</span>
+              <span className="ml-2 text-xs text-muted-foreground">max: {node.maximum}</span>
             )}
             {node.pattern && (
-              <span className="text-muted-foreground ml-2 text-xs">pattern: {node.pattern}</span>
+              <span className="ml-2 text-xs text-muted-foreground">pattern: {node.pattern}</span>
             )}
             {node.description && (
-              <span className="text-muted-foreground ml-2 text-xs">{node.description}</span>
+              <span className="ml-2 text-xs text-muted-foreground">{node.description}</span>
             )}
           </Row>
 
           {isObject && isNodeExpanded && node.properties && (
-            <div className="border-rule-strong/20 ml-4 border-l pl-4">
+            <div className="ml-4 border-l border-rule-strong/20 pl-4">
               {node.properties.map((prop) => renderSchemaRecursive(prop, level + 1))}
             </div>
           )}
           {isArray && isNodeExpanded && node.items && (
-            <div className="border-rule-strong/20 ml-4 border-l pl-4">
-              <span className="text-muted-foreground text-xs">Items:</span>
+            <div className="ml-4 border-l border-rule-strong/20 pl-4">
+              <span className="text-xs text-muted-foreground">Items:</span>
               {renderSchemaRecursive(node.items, level + 1)}
             </div>
           )}

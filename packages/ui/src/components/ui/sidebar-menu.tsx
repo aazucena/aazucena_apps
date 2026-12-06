@@ -34,7 +34,7 @@ export const SidebarMenuBadge = React.forwardRef<HTMLDivElement, React.Component
       ref={ref}
       data-sidebar="menu-badge"
       className={cn(
-        'text-sidebar-foreground rounded-control pointer-events-none absolute right-1 flex h-5 min-w-5 items-center justify-center px-1 text-xs font-medium tabular-nums select-none',
+        'pointer-events-none absolute right-1 flex h-5 min-w-5 items-center justify-center rounded-control px-1 text-xs font-medium text-sidebar-foreground tabular-nums select-none',
         'peer-hover/menu-button:text-sidebar-accent-foreground peer-data-[active=true]/menu-button:text-sidebar-accent-foreground',
         'peer-data-[size=sm]/menu-button:top-1',
         'peer-data-[size=default]/menu-button:top-1.5',
@@ -65,11 +65,11 @@ export const SidebarMenuSkeleton = React.forwardRef<
     <div
       ref={ref}
       data-sidebar="menu-skeleton"
-      className={cn('rounded-control flex h-8 items-center gap-2 px-2', className)}
+      className={cn('flex h-8 items-center gap-2 rounded-control px-2', className)}
       {...props}
     >
       {showIcon && (
-        <Skeleton className="rounded-control size-4" data-sidebar="menu-skeleton-icon" />
+        <Skeleton className="size-4 rounded-control" data-sidebar="menu-skeleton-icon" />
       )}
       <Skeleton
         className="h-4 max-w-[--skeleton-width] flex-1"
@@ -91,7 +91,7 @@ export const SidebarMenuSub = React.forwardRef<HTMLUListElement, React.Component
       ref={ref}
       data-sidebar="menu-sub"
       className={cn(
-        'border-sidebar-border mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l px-2.5 py-0.5',
+        'mx-3.5 flex min-w-0 translate-x-px flex-col gap-1 border-l border-sidebar-border px-2.5 py-0.5',
         'group-data-[collapsible=icon]:hidden',
         className,
       )}

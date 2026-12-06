@@ -127,7 +127,7 @@ const Countdown = React.forwardRef<HTMLDivElement, CountdownProps>(
           <span
             className={cn(
               'text-sm font-medium',
-              v === 'cyber' ? 'text-muted-foreground font-mono' : 'text-muted-foreground',
+              v === 'cyber' ? 'font-mono text-muted-foreground' : 'text-muted-foreground',
             )}
           >
             {label}

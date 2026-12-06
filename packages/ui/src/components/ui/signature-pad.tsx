@@ -129,7 +129,7 @@ const SignaturePad = React.forwardRef<HTMLDivElement, SignaturePadProps>(
           height={height}
           role="img"
           aria-label={typed ? `${label}: ${typed}` : label}
-          className="border-border/50 cursor-crosshair rounded border border-dashed"
+          className="cursor-crosshair rounded border border-dashed border-border/50"
           onMouseDown={startDraw}
           onMouseMove={draw}
           onMouseUp={endDraw}
@@ -140,7 +140,7 @@ const SignaturePad = React.forwardRef<HTMLDivElement, SignaturePadProps>(
         />
         {allowTyped && (
           <div className="flex flex-col gap-1">
-            <label htmlFor={typedId} className="text-muted-foreground text-xs">
+            <label htmlFor={typedId} className="text-xs text-muted-foreground">
               {typedLabel}
             </label>
             <input
@@ -149,7 +149,7 @@ const SignaturePad = React.forwardRef<HTMLDivElement, SignaturePadProps>(
               value={typed}
               autoComplete="name"
               onChange={(e) => drawTyped(e.target.value)}
-              className="border-input bg-background rounded-control h-control focus-visible:outline-signal border px-3 text-sm focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid"
+              className="h-control rounded-control border border-input bg-background px-3 text-sm focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid"
             />
           </div>
         )}
@@ -157,14 +157,14 @@ const SignaturePad = React.forwardRef<HTMLDivElement, SignaturePadProps>(
           <button
             type="button"
             onClick={clear}
-            className="bg-secondary text-secondary-foreground hover:bg-secondary/80 rounded-control px-3 py-1.5 text-sm font-medium"
+            className="rounded-control bg-secondary px-3 py-1.5 text-sm font-medium text-secondary-foreground hover:bg-secondary/80"
           >
             {clearLabel}
           </button>
           <button
             type="button"
             onClick={save}
-            className="bg-primary text-primary-foreground hover:bg-primary/90 rounded-control px-3 py-1.5 text-sm font-medium"
+            className="rounded-control bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
           >
             {saveLabel}
           </button>

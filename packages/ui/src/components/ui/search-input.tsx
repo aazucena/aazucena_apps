@@ -53,7 +53,7 @@ const SearchIcon = () => (
 const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
   ({ className, variant, size, loading, onClear, value, ...props }, ref) => (
     <div className={cn(searchInputVariants({ variant, size }), className)}>
-      <span className="text-muted-foreground shrink-0">
+      <span className="shrink-0 text-muted-foreground">
         {loading ? (
           <svg
             width="14"
@@ -74,7 +74,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
         ref={ref}
         type="search"
         value={value}
-        className="placeholder:text-muted-foreground flex-1 bg-transparent outline-none"
+        className="flex-1 bg-transparent outline-none placeholder:text-muted-foreground"
         {...props}
       />
       {value && onClear && (
@@ -82,7 +82,7 @@ const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           type="button"
           aria-label="Clear search"
           onClick={onClear}
-          className="text-muted-foreground hover:text-foreground shrink-0 rounded-sm p-0.5 transition-colors"
+          className="shrink-0 rounded-sm p-0.5 text-muted-foreground transition-colors hover:text-foreground"
         >
           <svg
             width="12"

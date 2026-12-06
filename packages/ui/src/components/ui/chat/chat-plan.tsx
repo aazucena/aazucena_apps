@@ -47,25 +47,25 @@ const ChatPlan = React.forwardRef<HTMLDivElement, ChatPlanProps>(
   ({ className, variant, plan, emptyMessage = 'No plan defined.', ...props }, ref) => {
     return (
       <div ref={ref} className={cn(chatPlanVariants({ variant }), className)} {...props}>
-        {plan.length === 0 && <p className="text-muted-foreground text-center">{emptyMessage}</p>}
-        <ol className="border-rule relative border-l">
+        {plan.length === 0 && <p className="text-center text-muted-foreground">{emptyMessage}</p>}
+        <ol className="relative border-l border-rule">
           {plan.map((step, index) => {
             const Icon = statusIconMap[step.status] as React.ComponentType<{ className?: string }>;
             return (
               <li key={step.id} className="mb-6 ml-6">
                 <span
                   className={cn(
-                    'bg-background ring-background absolute -left-3 flex h-6 w-6 items-center justify-center rounded-full ring-8',
+                    'absolute -left-3 flex h-6 w-6 items-center justify-center rounded-full bg-background ring-8 ring-background',
                     statusColorMap[step.status],
                   )}
                 >
                   <Icon className="h-4 w-4" />
                 </span>
-                <h3 className="text-foreground flex items-center text-lg font-semibold">
+                <h3 className="flex items-center text-lg font-semibold text-foreground">
                   {step.description}
                 </h3>
                 {step.details && (
-                  <p className="text-muted-foreground text-sm font-normal">{step.details}</p>
+                  <p className="text-sm font-normal text-muted-foreground">{step.details}</p>
                 )}
               </li>
             );

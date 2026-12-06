@@ -111,7 +111,7 @@ const Gauge = React.forwardRef<HTMLDivElement, GaugeProps>(
               size === 'sm' && 'text-lg',
               size === 'lg' && 'text-3xl',
               size === 'xl' && 'text-4xl',
-              variant === 'cyber' && 'text-signal font-mono',
+              variant === 'cyber' && 'font-mono text-signal',
               variant === 'glass' && 'text-foreground',
             )}
           >
@@ -121,11 +121,11 @@ const Gauge = React.forwardRef<HTMLDivElement, GaugeProps>(
           {label && (
             <span
               className={cn(
-                'text-muted-foreground text-sm',
+                'text-sm text-muted-foreground',
                 size === 'sm' && 'text-xs',
                 size === 'lg' && 'text-base',
                 size === 'xl' && 'text-lg',
-                variant === 'cyber' && 'text-muted-foreground font-mono',
+                variant === 'cyber' && 'font-mono text-muted-foreground',
                 variant === 'glass' && 'text-foreground/70',
               )}
             >

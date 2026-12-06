@@ -153,7 +153,7 @@ const HistoryDescription = React.forwardRef<
           <div
             ref={ref}
             className={cn(
-              'border-border/50 mt-6 border-t pt-6 text-base leading-relaxed font-medium opacity-70',
+              'mt-6 border-t border-border/50 pt-6 text-base leading-relaxed font-medium opacity-70',
               className,
             )}
             {...props}

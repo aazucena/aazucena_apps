@@ -81,7 +81,7 @@ export const StatusMonitorTitle = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'text-muted-foreground mb-1 text-[10px] font-black tracking-[0.3em] uppercase',
+      'mb-1 text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase',
       className,
     )}
     {...props}

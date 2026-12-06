@@ -90,7 +90,7 @@ const AppLoaderTitle = React.forwardRef<
   <h2
     ref={ref}
     className={cn(
-      'animate-in fade-in slide-in-from-bottom-4 text-muted-foreground text-[10px] font-black tracking-[0.5em] uppercase duration-1000',
+      'animate-in text-[10px] font-black tracking-[0.5em] text-muted-foreground uppercase duration-1000 fade-in slide-in-from-bottom-4',
       className,
     )}
     {...props}
@@ -105,7 +105,7 @@ const AppLoaderStatus = React.forwardRef<
   <p
     ref={ref}
     className={cn(
-      'text-muted-foreground font-mono text-[9px] tracking-widest uppercase',
+      'font-mono text-[9px] tracking-widest text-muted-foreground uppercase',
       className,
     )}
     {...props}
@@ -143,7 +143,7 @@ const AppLoaderProgress = React.forwardRef<
       />
     </div>
     {showPercentage && (
-      <span className="text-muted-foreground font-mono text-[10px] tracking-tighter">
+      <span className="font-mono text-[10px] tracking-tighter text-muted-foreground">
         {Math.round(value || 0)}%
       </span>
     )}

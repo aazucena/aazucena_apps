@@ -70,7 +70,7 @@ const PurchaseCard = React.forwardRef<HTMLDivElement, PurchaseCardProps>(
         )}
         <CardHeader className="flex-grow">
           <div className="flex items-center justify-between">
-            <CardTitle className={cn(variant === 'cyber' && 'text-signal font-mono italic')}>
+            <CardTitle className={cn(variant === 'cyber' && 'font-mono text-signal italic')}>
               {title}
             </CardTitle>
             {badgeText && (
@@ -80,7 +80,7 @@ const PurchaseCard = React.forwardRef<HTMLDivElement, PurchaseCardProps>(
           <CardDescription
             className={cn(
               variant === 'glass' && 'text-foreground/70',
-              variant === 'cyber' && 'text-muted-foreground font-mono',
+              variant === 'cyber' && 'font-mono text-muted-foreground',
             )}
           >
             {description}
@@ -89,13 +89,13 @@ const PurchaseCard = React.forwardRef<HTMLDivElement, PurchaseCardProps>(
         <CardContent className="space-y-4">
           <div className="text-3xl font-bold">
             {price}
-            {variant === 'cyber' && <span className="text-signal font-mono">$</span>}
+            {variant === 'cyber' && <span className="font-mono text-signal">$</span>}
           </div>
           {features && (
             <ul
               className={cn(
                 'list-inside list-disc space-y-1 text-sm',
-                variant === 'cyber' && 'text-muted-foreground list-[">"] font-mono',
+                variant === 'cyber' && 'list-[">"] font-mono text-muted-foreground',
               )}
             >
               {features.map((feature, index) => (

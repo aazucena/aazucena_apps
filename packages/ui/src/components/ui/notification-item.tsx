@@ -45,17 +45,17 @@ const NotificationItem = React.forwardRef<HTMLDivElement, NotificationItemProps>
         tabIndex={0}
         {...props}
       >
-        {!notification.read && <span className="bg-primary mt-1.5 h-2 w-2 shrink-0 rounded-full" />}
+        {!notification.read && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" />}
         {notification.icon && <span className="mt-0.5 shrink-0">{notification.icon}</span>}
         <div className="min-w-0 flex-1">
           <p className={cn('text-sm font-medium', !notification.read && 'font-semibold')}>
             {notification.title}
           </p>
           {notification.description && (
-            <p className="text-muted-foreground line-clamp-2 text-xs">{notification.description}</p>
+            <p className="line-clamp-2 text-xs text-muted-foreground">{notification.description}</p>
           )}
           {notification.time && (
-            <p className="text-muted-foreground mt-0.5 text-[10px]">{notification.time}</p>
+            <p className="mt-0.5 text-[10px] text-muted-foreground">{notification.time}</p>
           )}
         </div>
         {onDismiss && (
@@ -65,7 +65,7 @@ const NotificationItem = React.forwardRef<HTMLDivElement, NotificationItemProps>
               e.stopPropagation();
               onDismiss(notification.id);
             }}
-            className="text-muted-foreground hover:text-foreground shrink-0 rounded p-0.5"
+            className="shrink-0 rounded p-0.5 text-muted-foreground hover:text-foreground"
             aria-label="Dismiss"
           >
             <svg

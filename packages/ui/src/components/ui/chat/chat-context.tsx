@@ -53,7 +53,7 @@ const ChatContext = React.forwardRef<HTMLDivElement, ChatContextProps>(
       <div ref={ref} className={cn(chatContextVariants({ variant }), className)} {...props}>
         {title && <h3 className="text-lg font-semibold">{title}</h3>}
         {contextItems.length === 0 && (
-          <p className="text-muted-foreground text-center text-sm">{emptyMessage}</p>
+          <p className="text-center text-sm text-muted-foreground">{emptyMessage}</p>
         )}
         <ul className="flex flex-col gap-2">
           {contextItems.map((item) => {
@@ -63,12 +63,12 @@ const ChatContext = React.forwardRef<HTMLDivElement, ChatContextProps>(
             return (
               <li
                 key={item.id}
-                className="bg-muted/50 rounded-control flex items-center gap-3 p-2 text-sm"
+                className="flex items-center gap-3 rounded-control bg-muted/50 p-2 text-sm"
               >
-                {ItemIcon && <ItemIcon className="text-muted-foreground h-5 w-5 shrink-0" />}
+                {ItemIcon && <ItemIcon className="h-5 w-5 shrink-0 text-muted-foreground" />}
                 <div className="flex flex-grow flex-col">
                   <span className="truncate font-medium">{item.label}</span>
-                  <span className="text-muted-foreground truncate">{item.value}</span>
+                  <span className="truncate text-muted-foreground">{item.value}</span>
                 </div>
               </li>
             );

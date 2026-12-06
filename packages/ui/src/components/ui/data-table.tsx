@@ -118,7 +118,7 @@ function DataTableInner<T extends Record<string, unknown>>(
         <div className="relative">
           <Search
             size={14}
-            className="text-muted-foreground absolute top-1/2 left-3 -translate-y-1/2"
+            className="absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground"
           />
           <Input
             variant={variant}
@@ -151,7 +151,7 @@ function DataTableInner<T extends Record<string, unknown>>(
                   <button
                     type="button"
                     onClick={() => handleSort(col.key)}
-                    className="rounded-control focus-visible:outline-signal -mx-1 inline-flex cursor-pointer items-center gap-1 px-1 py-0.5 font-[inherit] select-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid"
+                    className="-mx-1 inline-flex cursor-pointer items-center gap-1 rounded-control px-1 py-0.5 font-[inherit] select-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid"
                   >
                     {col.header}
                     {sortKey === col.key && sortDir === 'asc' && (
@@ -195,7 +195,7 @@ function DataTableInner<T extends Record<string, unknown>>(
                 }
                 className={cn(
                   onRowClick &&
-                    'focus-visible:outline-signal cursor-pointer focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid',
+                    'cursor-pointer focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-signal focus-visible:outline-solid',
                 )}
               >
                 {columns.map((col) => (

@@ -135,7 +135,7 @@ const LinkMenuLabel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTML
     <div
       ref={ref}
       className={cn(
-        'group-hover:text-primary truncate text-sm font-bold opacity-90 transition-colors',
+        'truncate text-sm font-bold opacity-90 transition-colors group-hover:text-primary',
         className,
       )}
       {...props}
@@ -150,7 +150,7 @@ const LinkMenuDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-muted-foreground line-clamp-2 text-xs leading-relaxed', className)}
+    className={cn('line-clamp-2 text-xs leading-relaxed text-muted-foreground', className)}
     {...props}
   />
 ));

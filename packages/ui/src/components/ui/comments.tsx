@@ -82,7 +82,7 @@ function CommentNode({
             <span
               className={cn(
                 'font-semibold',
-                variant === 'cyber' ? 'text-signal font-mono' : 'text-foreground',
+                variant === 'cyber' ? 'font-mono text-signal' : 'text-foreground',
               )}
             >
               {comment.author}

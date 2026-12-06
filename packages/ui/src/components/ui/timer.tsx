@@ -82,14 +82,14 @@ const Timer = React.forwardRef<HTMLDivElement, TimerProps>(
             aria-live="off"
             className={cn(
               'font-mono text-5xl tracking-tighter tabular-nums transition duration-(--motion-base)',
-              isRunning && 'text-primary scale-110',
+              isRunning && 'scale-110 text-primary',
               time === 0 && 'text-alert',
             )}
           >
             {formatTime(time)}
           </div>
           {variant === 'cyber' && (
-            <div className="text-muted-foreground text-[10px] tracking-[0.2em] uppercase">
+            <div className="text-[10px] tracking-[0.2em] text-muted-foreground uppercase">
               {isRunning ? 'Status: Active' : 'Status: Standby'}
             </div>
           )}
@@ -125,7 +125,7 @@ const Timer = React.forwardRef<HTMLDivElement, TimerProps>(
               </Button>
             </div>
 
-            <div className="bg-border mx-1 h-6 w-px opacity-50" />
+            <div className="mx-1 h-6 w-px bg-border opacity-50" />
 
             <div className="flex items-center gap-1.5">
               <Button
@@ -174,7 +174,7 @@ const Timer = React.forwardRef<HTMLDivElement, TimerProps>(
               onClick={reset}
               variant="ghost"
               size="icon"
-              className="text-muted-foreground hover:text-foreground size-10 rounded-full"
+              className="size-10 rounded-full text-muted-foreground hover:text-foreground"
             >
               <Refresh className="size-5" />
               <span className="sr-only">Reset</span>

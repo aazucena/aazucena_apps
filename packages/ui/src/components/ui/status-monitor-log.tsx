@@ -15,7 +15,7 @@ export const StatusMonitorLog = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'rounded-card overflow-hidden border transition duration-(--motion-base)',
+      'overflow-hidden rounded-card border transition duration-(--motion-base)',
       isExpanded ? 'scale-[1.01]' : 'hover:border-current/20',
       className,
     )}
@@ -31,7 +31,7 @@ export const StatusMonitorLogHeader = React.forwardRef<
   <button
     ref={ref}
     className={cn(
-      'focus-visible:outline-signal flex w-full cursor-pointer items-start gap-4 border-none bg-transparent p-6 text-left focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+      'flex w-full cursor-pointer items-start gap-4 border-none bg-transparent p-6 text-left focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
       className,
     )}
     {...props}

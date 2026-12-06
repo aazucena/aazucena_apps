@@ -34,8 +34,8 @@ const BeaconHeader = React.forwardRef<
     className={cn('mb-8 flex items-center justify-center gap-3', className)}
     {...props}
   >
-    {icon || <Compass size={16} className="text-primary animate-[spin_10s_linear_infinite]" />}
-    <h3 className="text-muted-foreground text-[10px] font-black tracking-[0.4em] uppercase">
+    {icon || <Compass size={16} className="animate-[spin_10s_linear_infinite] text-primary" />}
+    <h3 className="text-[10px] font-black tracking-[0.4em] text-muted-foreground uppercase">
       {children || 'Navigation_Beacon'}
     </h3>
   </div>

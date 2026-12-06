@@ -62,7 +62,7 @@ const ChatAttachments = React.forwardRef<HTMLDivElement, ChatAttachmentsProps>(
       <div ref={ref} className={cn(chatAttachmentsVariants({ variant }), className)} {...props}>
         {title && <h3 className="text-lg font-semibold">{title}</h3>}
         {attachments.length === 0 && (
-          <p className="text-muted-foreground text-center text-sm">{emptyMessage}</p>
+          <p className="text-center text-sm text-muted-foreground">{emptyMessage}</p>
         )}
         <ul className="flex flex-col gap-2">
           {attachments.map((attachment) => {
@@ -77,13 +77,13 @@ const ChatAttachments = React.forwardRef<HTMLDivElement, ChatAttachmentsProps>(
             return (
               <li
                 key={attachment.id}
-                className="bg-muted/50 rounded-control flex items-center gap-3 p-2 text-sm"
+                className="flex items-center gap-3 rounded-control bg-muted/50 p-2 text-sm"
               >
                 {attachment.preview ? (
                   <img
                     src={attachment.preview}
                     alt="Preview"
-                    className="rounded-control h-8 w-8 object-cover"
+                    className="h-8 w-8 rounded-control object-cover"
                   />
                 ) : (
                   <Icon className="h-5 w-5 shrink-0" />
@@ -111,7 +111,7 @@ const ChatAttachments = React.forwardRef<HTMLDivElement, ChatAttachmentsProps>(
                       href={attachment.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-muted-foreground hover:text-foreground inline-flex min-h-6 min-w-6 items-center justify-center"
+                      className="inline-flex min-h-6 min-w-6 items-center justify-center text-muted-foreground hover:text-foreground"
                     >
                       <Download className="h-4 w-4" />
                     </a>
@@ -121,7 +121,7 @@ const ChatAttachments = React.forwardRef<HTMLDivElement, ChatAttachmentsProps>(
                       aria-label={`Remove ${attachment.name}`}
                       type="button"
                       onClick={() => onRemoveAttachment(attachment.id)}
-                      className="text-muted-foreground hover:text-alert inline-flex min-h-6 min-w-6 items-center justify-center"
+                      className="inline-flex min-h-6 min-w-6 items-center justify-center text-muted-foreground hover:text-alert"
                     >
                       <XCircle className="h-4 w-4" />
                     </button>

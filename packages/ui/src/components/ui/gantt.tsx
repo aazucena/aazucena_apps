@@ -100,18 +100,18 @@ const Gantt = React.forwardRef<HTMLDivElement, GanttProps>(
         tabIndex={0}
         className={cn(
           ganttVariants({ variant }),
-          'focus-visible:outline-signal focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid',
+          'focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-signal focus-visible:outline-solid',
           className,
         )}
         {...props}
       >
         <div style={{ width: totalWidth, minWidth: '100%' }}>
           {/* Header */}
-          <div className="border-border/50 flex border-b">
+          <div className="flex border-b border-border/50">
             {dates.map((d, i) => (
               <div
                 key={i}
-                className="border-border/20 text-muted-foreground shrink-0 border-r px-1 py-1.5 text-center text-[10px]"
+                className="shrink-0 border-r border-border/20 px-1 py-1.5 text-center text-[10px] text-muted-foreground"
                 style={{ width: dayWidth }}
               >
                 <div>{d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</div>
@@ -124,13 +124,13 @@ const Gantt = React.forwardRef<HTMLDivElement, GanttProps>(
             {/* Today marker */}
             {todayOffset >= 0 && todayOffset <= totalDays && (
               <div
-                className="bg-destructive/50 absolute top-0 bottom-0 z-10 w-px"
+                className="absolute top-0 bottom-0 z-10 w-px bg-destructive/50"
                 style={{ left: todayOffset * dayWidth }}
               />
             )}
 
             {rows.map((row, ri) => (
-              <div key={ri} className="border-border/10 relative border-b" style={{ height: 40 }}>
+              <div key={ri} className="relative border-b border-border/10" style={{ height: 40 }}>
                 {row.map((task) => (
                   <GanttBar
                     key={task.id}

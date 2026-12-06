@@ -48,7 +48,7 @@ const ChatWebPreview = React.forwardRef<HTMLAnchorElement, ChatWebPreviewProps>(
       url,
       previewData,
       placeholder = (
-        <div className="text-muted-foreground flex h-24 items-center justify-center">
+        <div className="flex h-24 items-center justify-center text-muted-foreground">
           Loading preview...
         </div>
       ),
@@ -75,15 +75,15 @@ const ChatWebPreview = React.forwardRef<HTMLAnchorElement, ChatWebPreviewProps>(
               <img
                 src={data.image}
                 alt={data.title}
-                className="rounded-t-control h-32 w-full object-cover"
+                className="h-32 w-full rounded-t-control object-cover"
               />
             )}
             <div className="p-3">
               <h4 className="text-base font-semibold">{data.title}</h4>
               {data.description && (
-                <p className="text-muted-foreground line-clamp-2 text-sm">{data.description}</p>
+                <p className="line-clamp-2 text-sm text-muted-foreground">{data.description}</p>
               )}
-              <div className="text-muted-foreground mt-2 flex items-center gap-2 text-xs">
+              <div className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
                 {data.favicon && (
                   <img src={data.favicon} alt="Favicon" className="h-4 w-4 shrink-0" />
                 )}

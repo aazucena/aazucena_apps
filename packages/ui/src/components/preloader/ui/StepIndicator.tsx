@@ -78,7 +78,7 @@ export const StepIndicator = memo(function StepIndicator({
 
   return (
     <div
-      className="rounded-control flex items-center gap-3 border p-3 transition-colors duration-(--motion-base)"
+      className="flex items-center gap-3 rounded-control border p-3 transition-colors duration-(--motion-base)"
       style={getContainerStyle()}
       role="listitem"
       aria-current={isActive ? 'step' : undefined}

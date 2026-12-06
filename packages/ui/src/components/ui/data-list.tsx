@@ -58,7 +58,7 @@ export const DataListSubtitle = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'text-muted-foreground text-[10px] font-black tracking-widest uppercase',
+      'text-[10px] font-black tracking-widest text-muted-foreground uppercase',
       className,
     )}
     {...props}
@@ -72,7 +72,7 @@ export const DataListProgress = React.forwardRef<
 >(({ className, label, value, ...props }, ref) => (
   <div className={cn('flex flex-col items-end gap-1.5', className)}>
     {label && (
-      <span className="text-muted-foreground font-mono text-[10px] font-bold">{label}</span>
+      <span className="font-mono text-[10px] font-bold text-muted-foreground">{label}</span>
     )}
     <div className="h-1.5 w-24 overflow-hidden rounded-full bg-current/10">
       <Progress

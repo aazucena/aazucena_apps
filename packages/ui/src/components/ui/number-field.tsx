@@ -112,7 +112,7 @@ const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(
                 variant === 'glass' &&
                   'border-rule bg-state text-foreground placeholder:text-muted-foreground',
                 variant === 'cyber' &&
-                  'border-signal/20 bg-signal/5 text-signal placeholder:text-muted-foreground font-mono text-xs',
+                  'border-signal/20 bg-signal/5 font-mono text-xs text-signal placeholder:text-muted-foreground',
                 size === 'sm' && 'h-8 text-xs',
                 size === 'lg' && 'h-12 text-base',
                 size === 'default' && 'h-10 text-sm',
@@ -123,12 +123,12 @@ const NumberField = React.forwardRef<HTMLDivElement, NumberFieldProps>(
             {unit && (
               <span
                 className={cn(
-                  'text-muted-foreground pointer-events-none absolute top-1/2 right-3 -translate-y-1/2',
+                  'pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted-foreground',
                   size === 'sm' && 'text-[10px]',
                   size === 'lg' && 'text-sm',
                   size === 'default' && 'text-xs',
                   variant === 'glass' && 'text-muted-foreground',
-                  variant === 'cyber' && 'text-muted-foreground font-mono',
+                  variant === 'cyber' && 'font-mono text-muted-foreground',
                 )}
               >
                 {unit}

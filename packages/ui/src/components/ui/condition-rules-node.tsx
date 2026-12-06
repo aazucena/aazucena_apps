@@ -57,7 +57,7 @@ const ConditionRulesNode = React.forwardRef<HTMLDivElement, ConditionRulesNodePr
       <div
         ref={ref}
         className={cn(
-          'group hover:bg-state rounded-control flex items-center gap-2 px-2 py-1.5 transition-colors duration-(--motion-base)',
+          'group flex items-center gap-2 rounded-control px-2 py-1.5 transition-colors duration-(--motion-base) hover:bg-state',
           variant === 'cyber' && 'hover:bg-signal/5',
         )}
       >
@@ -98,7 +98,7 @@ const ConditionRulesNode = React.forwardRef<HTMLDivElement, ConditionRulesNodePr
           <button
             type="button"
             onClick={onRemove}
-            className="text-destructive border-destructive/20 bg-background hover:border-destructive/40 hover:bg-destructive/10 rounded-control flex h-8 w-8 shrink-0 items-center justify-center border transition-colors"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-destructive/20 bg-background text-destructive transition-colors hover:border-destructive/40 hover:bg-destructive/10"
             aria-label="Remove rule"
           >
             <X size="16" />

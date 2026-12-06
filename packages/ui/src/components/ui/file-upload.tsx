@@ -110,7 +110,7 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
         />
 
         {error && (
-          <p role="alert" className="text-destructive text-sm font-medium">
+          <p role="alert" className="text-sm font-medium text-destructive">
             {error}
           </p>
         )}
@@ -129,8 +129,8 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
               <li
                 key={`${file.name}-${file.size}-${i}`}
                 className={cn(
-                  'rounded-control flex items-center gap-3 border p-2 text-sm',
-                  variant === 'glass' && 'glass border-border/10',
+                  'flex items-center gap-3 rounded-control border p-2 text-sm',
+                  variant === 'glass' && 'border-border/10 glass',
                   variant === 'cyber' && 'border-signal/20 bg-panel text-signal',
                   variant === 'default' && 'border-border bg-muted/30',
                 )}
@@ -142,18 +142,18 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
                     className="h-10 w-10 rounded object-cover"
                   />
                 ) : (
-                  <div className="bg-muted flex h-10 w-10 items-center justify-center rounded">
+                  <div className="flex h-10 w-10 items-center justify-center rounded bg-muted">
                     <FileText size={18} className="opacity-50" />
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-medium">{file.name}</p>
-                  <p className="text-muted-foreground text-xs">{formatFileSize(file.size)}</p>
+                  <p className="text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => removeFile(i)}
-                  className="text-muted-foreground hover:text-foreground shrink-0 rounded p-1 transition-colors"
+                  className="shrink-0 rounded p-1 text-muted-foreground transition-colors hover:text-foreground"
                   aria-label={`Remove ${file.name}`}
                 >
                   <X size={14} />

@@ -53,7 +53,7 @@ const GanttBar = React.forwardRef<HTMLDivElement, GanttBarProps>(
         className={cn(
           ganttBarVariants({ variant }),
           onClick &&
-            'focus-visible:outline-signal cursor-pointer focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+            'cursor-pointer focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
           className,
         )}
         style={{
@@ -82,7 +82,7 @@ const GanttBar = React.forwardRef<HTMLDivElement, GanttBarProps>(
       >
         {task.progress != null && (
           <div
-            className="rounded-control bg-panel-raised absolute inset-y-0 left-0"
+            className="absolute inset-y-0 left-0 rounded-control bg-panel-raised"
             style={{ width: `${task.progress}%` }}
           />
         )}

@@ -101,7 +101,7 @@ const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
           <span
             key={`${tag}-${i}`}
             className={cn(
-              'rounded-control inline-flex items-center gap-1 px-2 py-0.5',
+              'inline-flex items-center gap-1 rounded-control px-2 py-0.5',
               tagStyles[v],
             )}
           >
@@ -140,8 +140,8 @@ const TagsInput = React.forwardRef<HTMLDivElement, TagsInputProps>(
           aria-label={ariaLabel ?? placeholder}
           disabled={disabled}
           className={cn(
-            'placeholder:text-muted-foreground min-w-[80px] flex-1 bg-transparent outline-none',
-            v === 'cyber' && 'text-signal placeholder:text-muted-foreground font-mono',
+            'min-w-[80px] flex-1 bg-transparent outline-none placeholder:text-muted-foreground',
+            v === 'cyber' && 'font-mono text-signal placeholder:text-muted-foreground',
           )}
         />
       </div>

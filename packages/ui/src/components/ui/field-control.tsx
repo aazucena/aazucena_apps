@@ -23,7 +23,7 @@ export const FieldMeta = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<
     <span
       ref={ref}
       className={cn(
-        'text-muted-foreground font-mono text-[8px] tracking-widest uppercase',
+        'font-mono text-[8px] tracking-widest text-muted-foreground uppercase',
         className,
       )}
       {...props}

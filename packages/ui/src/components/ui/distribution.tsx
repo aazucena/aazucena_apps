@@ -32,7 +32,7 @@ const DistributionHeader = React.forwardRef<
   <h3
     ref={ref}
     className={cn(
-      'text-muted-foreground mb-4 text-[10px] font-black tracking-widest uppercase',
+      'mb-4 text-[10px] font-black tracking-widest text-muted-foreground uppercase',
       className,
     )}
     {...props}
@@ -75,7 +75,7 @@ const DistributionBar = React.forwardRef<
         {icon && (
           <span
             className={cn(
-              'text-foreground flex h-4 w-4 items-center justify-center rounded text-[10px]',
+              'flex h-4 w-4 items-center justify-center rounded text-[10px] text-foreground',
               color,
             )}
           >

@@ -96,13 +96,13 @@ const ChatTestResults = React.forwardRef<HTMLDivElement, ChatTestResultsProps>(
           <Badge variant="outline" className="justify-between">
             Total: <span className="font-bold">{summary.total}</span>
           </Badge>
-          <Badge variant="outline" className="border-success/20 text-success justify-between">
+          <Badge variant="outline" className="justify-between border-success/20 text-success">
             Passed: <span className="font-bold">{summary.passed}</span>
           </Badge>
-          <Badge variant="outline" className="border-alert/20 text-alert justify-between">
+          <Badge variant="outline" className="justify-between border-alert/20 text-alert">
             Failed: <span className="font-bold">{summary.failed}</span>
           </Badge>
-          <Badge variant="outline" className="border-warning/20 text-warning justify-between">
+          <Badge variant="outline" className="justify-between border-warning/20 text-warning">
             Skipped: <span className="font-bold">{summary.skipped}</span>
           </Badge>
           <Badge variant="outline" className="col-span-2 justify-between">
@@ -132,7 +132,7 @@ const ChatTestResults = React.forwardRef<HTMLDivElement, ChatTestResultsProps>(
                     )}
                     {testCase.errorMessage && (
                       <>
-                        <DangerCircle className="text-alert h-4 w-4" />
+                        <DangerCircle className="h-4 w-4 text-alert" />
                         {testCase.errorMessage}
                       </>
                     )}

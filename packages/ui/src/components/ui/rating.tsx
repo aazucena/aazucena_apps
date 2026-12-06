@@ -87,7 +87,7 @@ const Rating = React.forwardRef<HTMLDivElement, RatingProps>(
               className={cn(
                 'transition-transform',
                 !readOnly &&
-                  'focus-visible:outline-signal inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center hover:scale-110 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+                  'inline-flex min-h-6 min-w-6 cursor-pointer items-center justify-center hover:scale-110 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
               )}
               onMouseEnter={() => !readOnly && setHoverValue(starValue)}
               onMouseLeave={() => !readOnly && setHoverValue(null)}

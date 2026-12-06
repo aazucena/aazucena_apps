@@ -61,7 +61,7 @@ const DeviceMockup = React.forwardRef<HTMLDivElement, DeviceMockupProps>(
         ref={ref}
         className={cn(
           deviceMockupVariants({ variant, device, size }),
-          'bg-panel rounded-card overflow-hidden border',
+          'overflow-hidden rounded-card border bg-panel',
           className,
         )}
         {...props}
@@ -77,14 +77,14 @@ const DeviceMockup = React.forwardRef<HTMLDivElement, DeviceMockupProps>(
             )}
           >
             <div className="flex gap-1.5">
-              <span className="bg-alert size-2.5 rounded-full" />
-              <span className="bg-warning size-2.5 rounded-full" />
-              <span className="bg-success size-2.5 rounded-full" />
+              <span className="size-2.5 rounded-full bg-alert" />
+              <span className="size-2.5 rounded-full bg-warning" />
+              <span className="size-2.5 rounded-full bg-success" />
             </div>
             {url && (
               <div
                 className={cn(
-                  'rounded-control flex-1 px-3 py-0.5 text-center font-mono text-[10px]',
+                  'flex-1 rounded-control px-3 py-0.5 text-center font-mono text-[10px]',
                   variant === 'cyber'
                     ? 'bg-signal-faint text-signal'
                     : 'bg-panel text-muted-foreground',
@@ -112,15 +112,15 @@ const DeviceMockup = React.forwardRef<HTMLDivElement, DeviceMockupProps>(
             className={cn(
               'mx-auto mt-2 mb-1.5',
               isPhone && 'h-1 w-24 rounded-full',
-              isLaptop && 'rounded-b-card h-1/4 w-full border-t', // Keyboard area
-              variant === 'cyber' ? 'border-signal-line bg-signal-subtle' : 'bg-state border-rule',
+              isLaptop && 'h-1/4 w-full rounded-b-card border-t', // Keyboard area
+              variant === 'cyber' ? 'border-signal-line bg-signal-subtle' : 'border-rule bg-state',
             )}
           >
             {isLaptop && (
-              <div className={cn('rounded-b-card h-full w-full p-4', 'bg-panel-raised')}>
+              <div className={cn('h-full w-full rounded-b-card p-4', 'bg-panel-raised')}>
                 {/* Placeholder for keyboard/trackpad */}
-                <div className="bg-state rounded-control h-2/3 w-full" />
-                <div className="bg-foreground/5 mx-auto mt-2 h-1/6 w-1/3 rounded-full" />
+                <div className="h-2/3 w-full rounded-control bg-state" />
+                <div className="mx-auto mt-2 h-1/6 w-1/3 rounded-full bg-foreground/5" />
               </div>
             )}
           </div>

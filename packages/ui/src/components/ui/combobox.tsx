@@ -163,7 +163,7 @@ const Combobox = React.forwardRef<HTMLDivElement, ComboboxProps>(
             }
           }}
           className={cn(
-            'rounded-control focus-visible:outline-signal flex w-full items-center justify-between border transition-opacity focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+            'flex w-full items-center justify-between rounded-control border transition-opacity focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
             triggerClasses[v],
             sizeClasses[s],
             disabled && 'pointer-events-none opacity-50',
@@ -189,11 +189,11 @@ const Combobox = React.forwardRef<HTMLDivElement, ComboboxProps>(
         {open && (
           <div
             className={cn(
-              'rounded-control absolute z-(--z-dropdown) mt-1 w-full border',
+              'absolute z-(--z-dropdown) mt-1 w-full rounded-control border',
               v === 'cyber'
                 ? 'border-signal/30 bg-panel'
                 : v === 'glass'
-                  ? 'glass border-rule'
+                  ? 'border-rule glass'
                   : 'border-border bg-popover',
             )}
           >
@@ -213,8 +213,8 @@ const Combobox = React.forwardRef<HTMLDivElement, ComboboxProps>(
                 }}
                 onKeyDown={handleSearchKeyDown}
                 className={cn(
-                  'placeholder:text-muted-foreground focus-visible:outline-signal w-full rounded border-none bg-transparent px-2 py-1 text-sm focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
-                  v === 'cyber' && 'text-signal font-mono',
+                  'w-full rounded border-none bg-transparent px-2 py-1 text-sm placeholder:text-muted-foreground focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
+                  v === 'cyber' && 'font-mono text-signal',
                 )}
               />
             </div>
@@ -225,7 +225,7 @@ const Combobox = React.forwardRef<HTMLDivElement, ComboboxProps>(
               className="max-h-48 overflow-auto p-1"
             >
               {filtered.length === 0 ? (
-                <p role="status" className="text-muted-foreground px-2 py-1.5 text-center text-xs">
+                <p role="status" className="px-2 py-1.5 text-center text-xs text-muted-foreground">
                   {emptyMessage}
                 </p>
               ) : (
@@ -254,7 +254,7 @@ const Combobox = React.forwardRef<HTMLDivElement, ComboboxProps>(
                         value !== option.value &&
                         (v === 'cyber' ? 'bg-signal/10' : 'bg-state'),
                       index === active &&
-                        'outline-signal outline-1 -outline-offset-1 outline-solid',
+                        'outline-1 -outline-offset-1 outline-signal outline-solid',
                     )}
                   >
                     <svg

@@ -77,7 +77,7 @@ const Dropzone = React.forwardRef<HTMLDivElement, DropzoneProps>(
           className="hidden"
         />
 
-        <div className="rounded-card mb-6 flex h-16 w-16 items-center justify-center bg-current/5 transition-transform duration-(--motion-base) group-hover:scale-110">
+        <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-card bg-current/5 transition-transform duration-(--motion-base) group-hover:scale-110">
           <CloudUpload
             size={32}
             className="opacity-40 transition-opacity group-hover:opacity-100"
@@ -88,7 +88,7 @@ const Dropzone = React.forwardRef<HTMLDivElement, DropzoneProps>(
           <h3 className="text-sm font-bold tracking-widest uppercase opacity-90">
             Select or Drop Files
           </h3>
-          <p className="text-muted-foreground font-mono text-[10px] uppercase">
+          <p className="font-mono text-[10px] text-muted-foreground uppercase">
             Signal_Ingestion_Active // Max_Size: 50MB
           </p>
         </div>

@@ -48,7 +48,7 @@ const BadgeGroup = React.forwardRef<HTMLDivElement, BadgeGroupProps>(
         {shouldTruncate && (
           <button
             onClick={() => setIsExpanded(true)}
-            className="text-muted-foreground hover:text-primary pl-1 text-[10px] font-black tracking-tighter uppercase transition-colors"
+            className="pl-1 text-[10px] font-black tracking-tighter text-muted-foreground uppercase transition-colors hover:text-primary"
           >
             + {remainingCount} more
           </button>
@@ -56,7 +56,7 @@ const BadgeGroup = React.forwardRef<HTMLDivElement, BadgeGroupProps>(
         {isExpanded && maxItems && (
           <button
             onClick={() => setIsExpanded(false)}
-            className="text-muted-foreground hover:text-primary pl-1 text-[10px] font-black tracking-tighter uppercase transition-colors"
+            className="pl-1 text-[10px] font-black tracking-tighter text-muted-foreground uppercase transition-colors hover:text-primary"
           >
             Show less
           </button>

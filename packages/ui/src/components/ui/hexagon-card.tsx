@@ -98,7 +98,7 @@ const HexagonCardTitle = React.forwardRef<
   HTMLHeadingElement,
   React.HTMLAttributes<HTMLHeadingElement>
 >(({ className, ...props }, ref) => (
-  <h3 ref={ref} className={cn('text-foreground mb-1 text-sm font-bold', className)} {...props} />
+  <h3 ref={ref} className={cn('mb-1 text-sm font-bold text-foreground', className)} {...props} />
 ));
 HexagonCardTitle.displayName = 'HexagonCardTitle';
 

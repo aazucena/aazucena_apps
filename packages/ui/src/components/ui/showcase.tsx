@@ -85,7 +85,7 @@ const ShowcaseCaption = React.forwardRef<
   <figcaption
     ref={ref}
     className={cn(
-      'text-muted-foreground group-hover:text-foreground text-center text-[10px] font-black tracking-widest uppercase transition duration-(--motion-base) group-hover:translate-y-1',
+      'text-center text-[10px] font-black tracking-widest text-muted-foreground uppercase transition duration-(--motion-base) group-hover:translate-y-1 group-hover:text-foreground',
       className,
     )}
     {...props}

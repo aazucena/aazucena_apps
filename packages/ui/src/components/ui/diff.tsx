@@ -113,7 +113,7 @@ const Diff = React.forwardRef<HTMLDivElement, DiffProps>(
                     {line.type !== 'remove' ? addNum : ''}
                   </span>
                 )}
-                <span className="text-muted-foreground mr-2 select-none">{prefix}</span>
+                <span className="mr-2 text-muted-foreground select-none">{prefix}</span>
                 <span className="flex-1">{line.content || ' '}</span>
               </div>
             );

@@ -50,7 +50,7 @@ const InteractiveCardHeader = React.forwardRef<
   <button
     ref={ref}
     className={cn(
-      'focus-visible:outline-signal flex w-full cursor-pointer items-start gap-4 border-none bg-transparent p-6 text-left focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+      'flex w-full cursor-pointer items-start gap-4 border-none bg-transparent p-6 text-left focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
       className,
     )}
     {...props}
@@ -115,7 +115,7 @@ const InteractiveCardSubtitle = React.forwardRef<
   <p
     ref={ref}
     className={cn(
-      'text-muted-foreground mt-1 text-[10px] font-black tracking-widest uppercase',
+      'mt-1 text-[10px] font-black tracking-widest text-muted-foreground uppercase',
       className,
     )}
     {...props}

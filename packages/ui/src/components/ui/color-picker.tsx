@@ -118,9 +118,9 @@ const ColorPicker = React.forwardRef<HTMLDivElement, ColorPickerProps>(
               aria-label="Choose color"
             />
           </PopoverTrigger>
-          <PopoverContent variant={v} className="bg-background w-64 space-y-4 p-4">
+          <PopoverContent variant={v} className="w-64 space-y-4 bg-background p-4">
             <div className="space-y-2">
-              <Label className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase">
+              <Label className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                 Presets
               </Label>
               <div className="grid grid-cols-5 gap-2">
@@ -130,9 +130,9 @@ const ColorPicker = React.forwardRef<HTMLDivElement, ColorPickerProps>(
                     type="button"
                     onClick={() => handleColorChange(c)}
                     className={cn(
-                      'group rounded-control relative h-8 w-8 border transition hover:scale-110 active:scale-95',
+                      'group relative h-8 w-8 rounded-control border transition hover:scale-110 active:scale-95',
                       c === value
-                        ? 'ring-primary ring-2'
+                        ? 'ring-2 ring-primary'
                         : 'border-border/50 hover:border-primary/50',
                     )}
                     style={{
@@ -161,10 +161,10 @@ const ColorPicker = React.forwardRef<HTMLDivElement, ColorPickerProps>(
                 {/* Custom Color Trigger */}
                 <label
                   htmlFor={nativePickerId}
-                  className="border-muted-foreground/40 hover:border-primary hover:bg-muted/50 rounded-control flex h-8 w-8 cursor-pointer items-center justify-center border border-dashed transition-colors"
+                  className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-control border border-dashed border-muted-foreground/40 transition-colors hover:border-primary hover:bg-muted/50"
                   title="Custom Color"
                 >
-                  <Plus className="text-muted-foreground h-4 w-4" />
+                  <Plus className="h-4 w-4 text-muted-foreground" />
                   <input
                     id={nativePickerId}
                     type="color"
@@ -180,15 +180,15 @@ const ColorPicker = React.forwardRef<HTMLDivElement, ColorPickerProps>(
               <div className="flex items-center justify-between">
                 <Label
                   htmlFor="hex-input"
-                  className="text-muted-foreground text-[10px] font-bold tracking-wider uppercase"
+                  className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase"
                 >
                   HEX Code
                 </Label>
-                <Paint className="text-muted-foreground h-3 w-3" />
+                <Paint className="h-3 w-3 text-muted-foreground" />
               </div>
               <div className="flex gap-2">
                 <div
-                  className="rounded-control h-9 w-9 shrink-0 border"
+                  className="h-9 w-9 shrink-0 rounded-control border"
                   style={{ backgroundColor: value }}
                 />
                 <Input

@@ -46,14 +46,14 @@ const Frame = React.forwardRef<HTMLDivElement, FrameProps>(
           <div className="flex items-center gap-2">
             {showControls && (
               <div className="flex gap-1.5">
-                <span className="bg-alert size-2.5 rounded-full" />
-                <span className="bg-warning size-2.5 rounded-full" />
-                <span className="bg-success size-2.5 rounded-full" />
+                <span className="size-2.5 rounded-full bg-alert" />
+                <span className="size-2.5 rounded-full bg-warning" />
+                <span className="size-2.5 rounded-full bg-success" />
               </div>
             )}
             <span
               className={cn(
-                variant === 'cyber' && 'text-signal font-mono',
+                variant === 'cyber' && 'font-mono text-signal',
                 variant === 'glass' && 'text-foreground/90',
               )}
             >

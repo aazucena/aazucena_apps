@@ -76,8 +76,8 @@ const AssistantTrigger = React.forwardRef<HTMLButtonElement, AssistantTriggerPro
         {/* Branded Pulse / Notification */}
         {hasNotification && !isOpen && (
           <span className="absolute -top-1 -right-1 flex h-4 w-4">
-            <span className="bg-success absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"></span>
-            <span className="border-rule bg-success relative inline-flex h-4 w-4 rounded-full border-2"></span>
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75"></span>
+            <span className="relative inline-flex h-4 w-4 rounded-full border-2 border-rule bg-success"></span>
           </span>
         )}
 

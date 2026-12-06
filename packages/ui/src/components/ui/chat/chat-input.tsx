@@ -47,7 +47,7 @@ export const ChatInputArea = React.forwardRef<
     maxRows={maxRows}
     className={cn(
       'min-h-[56px] w-full resize-none py-4 pr-14 pl-6 text-sm',
-      'border-input focus-visible:ring-ring bg-transparent focus-visible:ring-2 focus-visible:outline-none',
+      'border-input bg-transparent focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
       variant === 'cyber' ? 'rounded-card font-mono text-xs' : 'rounded-card',
       variant === 'glass' && 'glass-input',
       className,
@@ -66,7 +66,7 @@ export const ChatInputSubmit = React.forwardRef<
       ref={ref}
       size="icon"
       aria-label="Send message"
-      className={cn('rounded-card h-10 w-10', className)}
+      className={cn('h-10 w-10 rounded-card', className)}
       {...props}
     >
       <Send size={18} />
@@ -82,7 +82,7 @@ export const ChatInputFooter = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      'text-muted-foreground mt-3 flex items-center justify-between px-2 font-mono text-[8px] tracking-widest uppercase',
+      'mt-3 flex items-center justify-between px-2 font-mono text-[8px] tracking-widest text-muted-foreground uppercase',
       className,
     )}
     {...props}
@@ -195,7 +195,7 @@ export const ChatInput = React.forwardRef<HTMLDivElement, ChatInputProps>(
                     type="button"
                     size="icon"
                     variant="ghost"
-                    className="text-muted-foreground h-8 w-8"
+                    className="h-8 w-8 text-muted-foreground"
                     onClick={open}
                   >
                     <Paperclip size={18} />
@@ -229,7 +229,7 @@ export const ChatInput = React.forwardRef<HTMLDivElement, ChatInputProps>(
                 <Select value={selectedModelId} onValueChange={onSelectModel}>
                   <SelectTrigger
                     aria-label="Model"
-                    className="hover:bg-muted/50 rounded-control h-8 gap-1 border-none bg-transparent text-xs"
+                    className="h-8 gap-1 rounded-control border-none bg-transparent text-xs hover:bg-muted/50"
                   >
                     <Robot className="h-4 w-4 shrink-0" />
                     <SelectValue placeholder="Model" />

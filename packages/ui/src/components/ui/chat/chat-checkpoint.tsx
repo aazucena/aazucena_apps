@@ -52,7 +52,7 @@ const ChatCheckpoint = React.forwardRef<HTMLDivElement, ChatCheckpointProps>(
         {Icon && <Icon className="h-5 w-5 shrink-0" />}
         <div className="flex flex-grow flex-col">
           <span className="font-medium">{label}</span>
-          {timestamp && <span className="text-muted-foreground text-xs">{timestamp}</span>}
+          {timestamp && <span className="text-xs text-muted-foreground">{timestamp}</span>}
         </div>
       </div>
     );

@@ -76,12 +76,12 @@ const FilePreview = React.forwardRef<HTMLDivElement, FilePreviewProps>(
             <Image
               src={file.preview!}
               alt={file.name}
-              className="rounded-control size-10 flex-shrink-0 object-cover"
+              className="size-10 flex-shrink-0 rounded-control object-cover"
             />
           ) : (
             <div
               className={cn(
-                'rounded-control flex size-10 flex-shrink-0 items-center justify-center',
+                'flex size-10 flex-shrink-0 items-center justify-center rounded-control',
                 variant === 'cyber'
                   ? 'bg-signal/10 text-signal'
                   : variant === 'glass'
@@ -97,7 +97,7 @@ const FilePreview = React.forwardRef<HTMLDivElement, FilePreviewProps>(
               className={cn(
                 'truncate font-medium',
                 isFailed && 'text-alert',
-                variant === 'cyber' && 'text-signal font-mono',
+                variant === 'cyber' && 'font-mono text-signal',
                 variant === 'glass' && 'text-foreground',
               )}
             >
@@ -105,10 +105,10 @@ const FilePreview = React.forwardRef<HTMLDivElement, FilePreviewProps>(
             </span>
             <div
               className={cn(
-                'text-muted-foreground flex items-center gap-2',
+                'flex items-center gap-2 text-muted-foreground',
                 size === 'lg' && 'text-sm',
                 variant === 'glass' && 'text-muted-foreground',
-                variant === 'cyber' && 'text-muted-foreground font-mono text-[10px]',
+                variant === 'cyber' && 'font-mono text-[10px] text-muted-foreground',
               )}
             >
               <span>{formatFileSize(file.size)}</span>
@@ -116,7 +116,7 @@ const FilePreview = React.forwardRef<HTMLDivElement, FilePreviewProps>(
                 <span>- {file.progress}% Uploading</span>
               )}
               {isFailed && file.error && (
-                <span className="text-alert font-medium">{file.error}</span>
+                <span className="font-medium text-alert">{file.error}</span>
               )}
             </div>
           </div>

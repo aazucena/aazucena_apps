@@ -92,7 +92,7 @@ const CardStack = React.forwardRef<HTMLDivElement, CardStackProps>(
           <button
             type="button"
             onClick={cycle}
-            className="bg-panel text-foreground border-rule rounded-control focus-visible:outline-signal sr-only z-(--z-dock) border px-2 py-1 text-xs focus-visible:not-sr-only focus-visible:absolute focus-visible:right-2 focus-visible:bottom-2 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid"
+            className="sr-only z-(--z-dock) rounded-control border border-rule bg-panel px-2 py-1 text-xs text-foreground focus-visible:not-sr-only focus-visible:absolute focus-visible:right-2 focus-visible:bottom-2 focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid"
           >
             {nextLabel}
           </button>

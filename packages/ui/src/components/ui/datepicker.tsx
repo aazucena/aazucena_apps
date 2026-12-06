@@ -91,7 +91,7 @@ const Datepicker = React.forwardRef<HTMLDivElement, DatepickerProps>(
           disabled={disabled}
           onClick={() => inputRef.current?.showPicker()}
           className={cn(
-            'rounded-control focus-visible:outline-signal flex w-full items-center gap-2 border transition-opacity focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+            'flex w-full items-center gap-2 rounded-control border transition-opacity focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
             triggerStyles[v],
             sizeStyles[s],
             disabled && 'pointer-events-none opacity-50',
@@ -104,7 +104,7 @@ const Datepicker = React.forwardRef<HTMLDivElement, DatepickerProps>(
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
-            className="text-muted-foreground shrink-0"
+            className="shrink-0 text-muted-foreground"
           >
             <rect width="18" height="18" x="3" y="4" rx="2" />
             <path d="M16 2v4" />

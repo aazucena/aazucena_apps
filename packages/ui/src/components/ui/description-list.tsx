@@ -49,7 +49,7 @@ const DescriptionList = React.forwardRef<HTMLDivElement, DescriptionListProps>(
               size === 'sm' && 'text-base',
               size === 'default' && 'text-lg',
               size === 'lg' && 'text-xl',
-              variant === 'cyber' && 'text-signal font-mono italic',
+              variant === 'cyber' && 'font-mono text-signal italic',
               variant === 'glass' && 'text-foreground',
             )}
           >
@@ -61,9 +61,9 @@ const DescriptionList = React.forwardRef<HTMLDivElement, DescriptionListProps>(
             <div key={index} className="flex flex-col md:flex-row md:items-start">
               <dt
                 className={cn(
-                  'text-muted-foreground font-medium md:w-1/3',
+                  'font-medium text-muted-foreground md:w-1/3',
                   variant === 'glass' && 'text-foreground/70',
-                  variant === 'cyber' && 'text-muted-foreground font-mono',
+                  variant === 'cyber' && 'font-mono text-muted-foreground',
                   size === 'sm' && 'text-xs',
                   size === 'lg' && 'text-base',
                 )}
@@ -74,7 +74,7 @@ const DescriptionList = React.forwardRef<HTMLDivElement, DescriptionListProps>(
                 className={cn(
                   'mt-1 md:mt-0 md:w-2/3',
                   variant === 'glass' && 'text-foreground',
-                  variant === 'cyber' && 'text-signal font-mono',
+                  variant === 'cyber' && 'font-mono text-signal',
                   size === 'sm' && 'text-sm',
                   size === 'lg' && 'text-xl',
                 )}

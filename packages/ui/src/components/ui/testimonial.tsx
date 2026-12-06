@@ -75,7 +75,7 @@ const TestimonialTitle = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<
   ({ className, ...props }, ref) => (
     <span
       ref={ref}
-      className={cn('text-muted-foreground text-sm font-medium', className)}
+      className={cn('text-sm font-medium text-muted-foreground', className)}
       {...props}
     />
   ),

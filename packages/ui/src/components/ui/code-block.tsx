@@ -52,8 +52,8 @@ export const CodeBlockHeader = React.forwardRef<HTMLDivElement, CodeBlockHeaderP
       <div
         ref={ref}
         className={cn(
-          'rounded-control flex items-center justify-between rounded-b-none border-b px-4 py-2',
-          v === 'cyber' ? 'border-signal/20 bg-signal/5' : 'border-border bg-muted/50 border',
+          'flex items-center justify-between rounded-control rounded-b-none border-b px-4 py-2',
+          v === 'cyber' ? 'border-signal/20 bg-signal/5' : 'border border-border bg-muted/50',
           className,
         )}
         {...props}
@@ -88,7 +88,7 @@ export const CodeBlockHeader = React.forwardRef<HTMLDivElement, CodeBlockHeaderP
             type="button"
             onClick={onCopy}
             className={cn(
-              'rounded-control flex min-w-[64px] items-center justify-center gap-1.5 px-2 py-1 text-[10px] font-bold uppercase transition active:scale-95',
+              'flex min-w-[64px] items-center justify-center gap-1.5 rounded-control px-2 py-1 text-[10px] font-bold uppercase transition active:scale-95',
               v === 'cyber'
                 ? 'text-muted-foreground hover:bg-signal/10 hover:text-signal'
                 : 'text-muted-foreground hover:bg-state hover:text-foreground',

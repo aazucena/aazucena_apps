@@ -80,8 +80,8 @@ const TimelineDot = React.forwardRef<HTMLDivElement, TimelineDotProps>(
         <div
           ref={ref}
           className={cn(
-            'bg-rule-strong dark:bg-panel-raised h-3 w-3 rounded-full transition-colors duration-(--motion-base)',
-            variant === 'cyber' && 'bg-signal animate-pulse',
+            'h-3 w-3 rounded-full bg-rule-strong transition-colors duration-(--motion-base) dark:bg-panel-raised',
+            variant === 'cyber' && 'animate-pulse bg-signal',
           )}
           {...props}
         />
@@ -152,7 +152,7 @@ const TimelineTitle = React.forwardRef<
   HTMLHeadingElement,
   React.HTMLAttributes<HTMLHeadingElement>
 >(({ className, children, ...props }, ref) => (
-  <h3 ref={ref} className={cn('text-foreground text-2xl font-bold', className)} {...props}>
+  <h3 ref={ref} className={cn('text-2xl font-bold text-foreground', className)} {...props}>
     {children || 'Item'}
   </h3>
 ));
@@ -164,7 +164,7 @@ const TimelineDescription = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-muted-foreground text-sm leading-relaxed', className)}
+    className={cn('text-sm leading-relaxed text-muted-foreground', className)}
     {...props}
   />
 ));
@@ -175,7 +175,7 @@ const TimelineBadge = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTML
     <div
       ref={ref}
       className={cn(
-        'bg-muted text-muted-foreground border-border rounded-badge mb-6 inline-flex items-center border px-3 py-1 text-[10px] font-black tracking-[0.2em] uppercase',
+        'mb-6 inline-flex items-center rounded-badge border border-border bg-muted px-3 py-1 text-[10px] font-black tracking-[0.2em] text-muted-foreground uppercase',
         className,
       )}
       {...props}

@@ -48,11 +48,11 @@ const ChatImage = React.forwardRef<HTMLDivElement, ChatImageProps>(
       <img
         src={src}
         alt={alt}
-        className="rounded-control h-auto w-full object-cover"
+        className="h-auto w-full rounded-control object-cover"
         style={{ maxWidth: width, maxHeight: height }}
       />
     );
-    const captionEl = caption && <p className="text-muted-foreground text-sm">{caption}</p>;
+    const captionEl = caption && <p className="text-sm text-muted-foreground">{caption}</p>;
 
     return (
       <div ref={ref} className={cn(chatImageVariants({ variant }), className)} {...props}>
@@ -63,12 +63,12 @@ const ChatImage = React.forwardRef<HTMLDivElement, ChatImageProps>(
                 type="button"
                 // Starts with the visible overlay text, so voice control can target it by what it says.
                 aria-label={`Click to enlarge image: ${alt}`}
-                className="peer rounded-control focus-visible:outline-signal block cursor-pointer text-left focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid"
+                className="peer block cursor-pointer rounded-control text-left focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid"
               >
                 {image}
                 <span
                   aria-hidden="true"
-                  className="rounded-control bg-scrim text-foreground absolute inset-0 flex items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 group-has-[button:focus-visible]:opacity-100"
+                  className="absolute inset-0 flex items-center justify-center rounded-control bg-scrim text-foreground opacity-0 transition-opacity group-hover:opacity-100 group-has-[button:focus-visible]:opacity-100"
                 >
                   Click to Enlarge
                 </span>

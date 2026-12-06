@@ -144,11 +144,11 @@ const MegaMenu = React.forwardRef<HTMLDivElement, MegaMenuProps>(
       >
         <nav
           className={cn(
-            'rounded-control flex items-center gap-1 border px-2 py-1',
+            'flex items-center gap-1 rounded-control border px-2 py-1',
             v === 'cyber'
               ? 'border-signal/30 bg-panel'
               : v === 'glass'
-                ? 'glass border-rule'
+                ? 'border-rule glass'
                 : 'border-border bg-background',
           )}
         >
@@ -214,7 +214,7 @@ const MegaMenu = React.forwardRef<HTMLDivElement, MegaMenuProps>(
                           <a
                             href={link.href ?? '#'}
                             className={cn(
-                              'group rounded-control flex items-start gap-3 p-3 transition-colors',
+                              'group flex items-start gap-3 rounded-control p-3 transition-colors',
                               focusRing,
                               v === 'cyber' ? 'hover:bg-signal/10' : 'hover:bg-state',
                             )}
@@ -242,7 +242,7 @@ const MegaMenu = React.forwardRef<HTMLDivElement, MegaMenuProps>(
                                 {link.label}
                               </span>
                               {link.description && (
-                                <span className="text-muted-foreground mt-0.5 block text-xs leading-relaxed">
+                                <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
                                   {link.description}
                                 </span>
                               )}

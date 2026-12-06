@@ -165,7 +165,7 @@ const SpeechInput = React.forwardRef<HTMLDivElement, SpeechInputProps>(
     return (
       <div ref={ref} className={cn(speechInputVariants({ variant }), className)} {...props}>
         {error ? (
-          <div className="text-alert flex items-center gap-2 text-sm">
+          <div className="flex items-center gap-2 text-sm text-alert">
             <Danger className="size-4" />
             <span className="truncate">{error}</span>
             <Button
@@ -190,7 +190,7 @@ const SpeechInput = React.forwardRef<HTMLDivElement, SpeechInputProps>(
                 'size-8 shrink-0',
                 isListening && 'border-alert/20 text-alert',
                 variant === 'cyber' && 'border-signal/30 text-signal',
-                variant === 'glass' && 'glass border-input/20 text-foreground',
+                variant === 'glass' && 'border-input/20 glass text-foreground',
               )}
             >
               {isListening ? <StopCircle className="size-4" /> : <Microphone className="size-4" />}
@@ -204,7 +204,7 @@ const SpeechInput = React.forwardRef<HTMLDivElement, SpeechInputProps>(
             >
               {transcript || placeholder}
             </span>
-            {isListening && <Refresh className="text-primary size-4 shrink-0 animate-spin" />}
+            {isListening && <Refresh className="size-4 shrink-0 animate-spin text-primary" />}
           </>
         )}
       </div>

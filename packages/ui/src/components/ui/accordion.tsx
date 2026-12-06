@@ -151,7 +151,7 @@ const AccordionTrigger = React.forwardRef<
                     icon={icon}
                     data-slot="accordion-trigger-icon"
                     className={cn(
-                      'text-muted-foreground pointer-events-none absolute h-4 w-4 shrink-0 transition duration-(--motion-base) group-data-[state=open]/accordion-trigger:scale-0 group-data-[state=open]/accordion-trigger:opacity-0',
+                      'pointer-events-none absolute h-4 w-4 shrink-0 text-muted-foreground transition duration-(--motion-base) group-data-[state=open]/accordion-trigger:scale-0 group-data-[state=open]/accordion-trigger:opacity-0',
                       variant === 'cyber' && 'text-foreground',
                       iconClassName,
                     )}
@@ -160,7 +160,7 @@ const AccordionTrigger = React.forwardRef<
                     icon={openIcon}
                     data-slot="accordion-trigger-icon"
                     className={cn(
-                      'text-muted-foreground pointer-events-none absolute h-4 w-4 shrink-0 scale-0 opacity-0 transition duration-(--motion-base) group-data-[state=open]/accordion-trigger:scale-100 group-data-[state=open]/accordion-trigger:opacity-100',
+                      'pointer-events-none absolute h-4 w-4 shrink-0 scale-0 text-muted-foreground opacity-0 transition duration-(--motion-base) group-data-[state=open]/accordion-trigger:scale-100 group-data-[state=open]/accordion-trigger:opacity-100',
                       variant === 'cyber' && 'text-foreground',
                       iconClassName,
                     )}
@@ -171,7 +171,7 @@ const AccordionTrigger = React.forwardRef<
                   icon={icon}
                   data-slot="accordion-trigger-icon"
                   className={cn(
-                    'text-muted-foreground pointer-events-none h-4 w-4 shrink-0 transition-transform duration-(--motion-base)',
+                    'pointer-events-none h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-(--motion-base)',
                     variant === 'cyber' && 'text-foreground',
                     iconClassName,
                   )}
@@ -193,7 +193,7 @@ const AccordionContent = React.forwardRef<
   <AccordionPrimitive.Content
     ref={ref}
     data-slot="accordion-content"
-    className="data-[state=open]:animate-accordion-down data-[state=closed]:animate-accordion-up overflow-hidden text-sm"
+    className="overflow-hidden text-sm data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down"
     {...props}
   >
     <div className={cn('pt-0 pb-4', className)}>{children}</div>

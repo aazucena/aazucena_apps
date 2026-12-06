@@ -48,11 +48,11 @@ const ChatSources = React.forwardRef<HTMLDivElement, ChatSourcesProps>(
       <div ref={ref} className={cn(chatSourcesVariants({ variant }), className)} {...props}>
         {title && <h3 className="text-lg font-semibold">{title}</h3>}
         {sources.length === 0 && (
-          <p className="text-muted-foreground text-center text-sm">{emptyMessage}</p>
+          <p className="text-center text-sm text-muted-foreground">{emptyMessage}</p>
         )}
         <ul className="flex flex-col gap-2">
           {sources.map((source) => (
-            <li key={source.id} className="bg-muted/50 rounded-control p-3 text-sm">
+            <li key={source.id} className="rounded-control bg-muted/50 p-3 text-sm">
               <a
                 href={source.url || '#'}
                 target={source.url ? '_blank' : '_self'}
@@ -62,9 +62,9 @@ const ChatSources = React.forwardRef<HTMLDivElement, ChatSourcesProps>(
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {source.url ? (
-                      <Link className="text-muted-foreground h-4 w-4 shrink-0" />
+                      <Link className="h-4 w-4 shrink-0 text-muted-foreground" />
                     ) : (
-                      <FileText className="text-muted-foreground h-4 w-4 shrink-0" />
+                      <FileText className="h-4 w-4 shrink-0 text-muted-foreground" />
                     )}
                     <span className="font-medium group-hover:underline">{source.title}</span>
                   </div>
@@ -75,10 +75,10 @@ const ChatSources = React.forwardRef<HTMLDivElement, ChatSourcesProps>(
                   )}
                 </div>
                 {source.snippet && (
-                  <p className="text-muted-foreground line-clamp-2 text-xs">{source.snippet}</p>
+                  <p className="line-clamp-2 text-xs text-muted-foreground">{source.snippet}</p>
                 )}
                 {source.url && (
-                  <span className="text-signal flex items-center gap-1 text-xs group-hover:underline">
+                  <span className="flex items-center gap-1 text-xs text-signal group-hover:underline">
                     <ExternalLink className="h-3 w-3" /> {new URL(source.url).hostname}
                   </span>
                 )}

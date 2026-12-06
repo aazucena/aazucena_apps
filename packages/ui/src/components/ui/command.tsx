@@ -49,7 +49,7 @@ const CommandDialog = ({ children, variant, ...props }: CommandDialogProps) => {
       >
         <Command
           variant={variant}
-          className="[&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5"
+          className="[&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground [&_[cmdk-group]]:px-2 [&_[cmdk-group]:not([hidden])~[cmdk-group]]:pt-0 [&_[cmdk-input-wrapper]_svg]:h-5 [&_[cmdk-input-wrapper]_svg]:w-5 [&_[cmdk-input]]:h-12 [&_[cmdk-item]]:px-2 [&_[cmdk-item]]:py-3 [&_[cmdk-item]_svg]:h-5 [&_[cmdk-item]_svg]:w-5"
         >
           {children}
         </Command>
@@ -63,14 +63,14 @@ const CommandInput = React.forwardRef<
   ComponentPropsWithoutRef<typeof CommandPrimitive.Input>
 >(({ className: _className, ...props }, ref) => (
   <div
-    className="focus-within:outline-signal flex items-center border-b px-3 focus-within:outline-1 focus-within:-outline-offset-1 focus-within:outline-solid"
+    className="flex items-center border-b px-3 focus-within:outline-1 focus-within:-outline-offset-1 focus-within:outline-signal focus-within:outline-solid"
     cmdk-input-wrapper=""
   >
     <Search className="mr-2 h-4 w-4 shrink-0 opacity-50" />
     <CommandPrimitive.Input
       ref={ref}
       className={cn(
-        'placeholder:text-muted-foreground rounded-control flex h-11 w-full bg-transparent py-3 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-50',
+        'flex h-11 w-full rounded-control bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50',
         _className,
       )}
       {...props}
@@ -109,7 +109,7 @@ const CommandGroup = React.forwardRef<
   <CommandPrimitive.Group
     ref={ref}
     className={cn(
-      'text-foreground [&_[cmdk-group-heading]]:text-muted-foreground overflow-hidden p-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium',
+      'overflow-hidden p-1 text-foreground [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-xs [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-muted-foreground',
       _className,
     )}
     {...props}
@@ -124,7 +124,7 @@ const CommandSeparator = React.forwardRef<
 >(({ className: _className, ...props }, ref) => (
   <CommandPrimitive.Separator
     ref={ref}
-    className={cn('bg-border -mx-1 h-px', _className)}
+    className={cn('-mx-1 h-px bg-border', _className)}
     {...props}
   />
 ));
@@ -137,7 +137,7 @@ const CommandItem = React.forwardRef<
   <CommandPrimitive.Item
     ref={ref}
     className={cn(
-      "data-[selected='true']:bg-accent data-[selected='true']:text-accent-foreground relative flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
+      "relative flex cursor-default items-center rounded-sm px-2 py-1.5 text-sm outline-none select-none data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-[selected='true']:bg-accent data-[selected='true']:text-accent-foreground",
       _className,
     )}
     {...props}
@@ -149,7 +149,7 @@ CommandItem.displayName = CommandPrimitive.Item.displayName;
 const CommandShortcut = ({ className, ...props }: React.HTMLAttributes<HTMLSpanElement>) => {
   return (
     <span
-      className={cn('text-muted-foreground ml-auto text-xs tracking-widest', className)}
+      className={cn('ml-auto text-xs tracking-widest text-muted-foreground', className)}
       {...props}
     />
   );
@@ -214,14 +214,14 @@ const CommandPalette = React.forwardRef<HTMLDivElement, CommandPaletteProps>(
                     onSelect={() => handleSelect(action)}
                     className="flex items-center gap-3"
                   >
-                    <div className="bg-muted rounded-control flex h-8 w-8 items-center justify-center border transition-colors">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-control border bg-muted transition-colors">
                       <action.icon className="h-4 w-4" />
                     </div>
                     <div className="flex flex-1 flex-col">
                       <span className="text-xs font-bold tracking-wide uppercase">
                         {action.name}
                       </span>
-                      <span className="text-muted-foreground truncate font-mono text-[10px]">
+                      <span className="truncate font-mono text-[10px] text-muted-foreground">
                         {action.keywords}
                       </span>
                     </div>

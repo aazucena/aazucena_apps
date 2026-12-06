@@ -42,14 +42,14 @@ const ChatTerminalOutput = React.forwardRef<HTMLDivElement, ChatTerminalOutputPr
     return (
       <div ref={ref} className={cn(chatTerminalOutputVariants({ variant }), className)} {...props}>
         <div className="flex items-center gap-2">
-          <Terminal className="text-muted-foreground h-5 w-5" />
+          <Terminal className="h-5 w-5 text-muted-foreground" />
           <h3 className="font-semibold">{title}</h3>
         </div>
         <ScrollArea
           style={{ maxHeight }}
-          className="rounded-control bg-background border p-3 font-mono text-xs"
+          className="rounded-control border bg-background p-3 font-mono text-xs"
         >
-          <CodeBlock code={output} language={language} className="text-foreground p-0" />
+          <CodeBlock code={output} language={language} className="p-0 text-foreground" />
         </ScrollArea>
       </div>
     );

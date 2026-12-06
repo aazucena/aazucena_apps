@@ -107,10 +107,10 @@ const Import = React.forwardRef<HTMLDivElement, ImportProps>(
         <div
           {...getRootProps()}
           className={cn(
-            'rounded-control flex flex-col items-center justify-center border-2 border-dashed p-10 text-center transition-colors',
+            'flex flex-col items-center justify-center rounded-control border-2 border-dashed p-10 text-center transition-colors',
             isDragActive
               ? 'border-primary bg-primary/5'
-              : 'border-muted-foreground/20 hover:border-muted-foreground/40 bg-muted/5',
+              : 'border-muted-foreground/20 bg-muted/5 hover:border-muted-foreground/40',
             status === 'error' && 'border-alert bg-alert/5',
             status === 'success' && 'border-success bg-success/5',
             !enableDragAndDrop && 'pointer-events-none',
@@ -118,11 +118,11 @@ const Import = React.forwardRef<HTMLDivElement, ImportProps>(
         >
           <input {...getInputProps()} />
 
-          <div className="bg-muted/10 mb-4 rounded-full p-4">
+          <div className="mb-4 rounded-full bg-muted/10 p-4">
             <UploadCloud
               className={cn(
                 'size-8 opacity-50',
-                isDragActive && 'text-primary animate-bounce opacity-100',
+                isDragActive && 'animate-bounce text-primary opacity-100',
               )}
             />
           </div>
@@ -131,7 +131,7 @@ const Import = React.forwardRef<HTMLDivElement, ImportProps>(
             <p className="font-bold tracking-tight">
               {isDragActive ? 'Drop files now' : 'Drag and drop files here'}
             </p>
-            <p className="text-muted-foreground text-xs">
+            <p className="text-xs text-muted-foreground">
               {allowedFileTypes?.length
                 ? `Supported: ${allowedFileTypes.join(', ')}`
                 : 'All formats supported'}
@@ -143,14 +143,14 @@ const Import = React.forwardRef<HTMLDivElement, ImportProps>(
               <div className="flex items-center gap-2 text-xs font-medium">
                 <FileText className="size-3" />
                 <span>{fileName}</span>
-                {status === 'success' && <X className="text-success size-3" />}
+                {status === 'success' && <X className="size-3 text-success" />}
               </div>
               {status === 'uploading' && <Progress value={progress} className="h-1 w-32" />}
             </div>
           )}
 
           {error && (
-            <p role="alert" className="text-alert mt-4 text-xs font-medium">
+            <p role="alert" className="mt-4 text-xs font-medium text-alert">
               {error}
             </p>
           )}

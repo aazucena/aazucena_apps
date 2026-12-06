@@ -92,7 +92,7 @@ const SectionSubtitle = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<H
   ({ className, ...props }, ref) => (
     <span
       ref={ref}
-      className={cn('text-signal mt-4 block text-2xl font-medium md:text-3xl', className)}
+      className={cn('mt-4 block text-2xl font-medium text-signal md:text-3xl', className)}
       {...props}
     />
   ),

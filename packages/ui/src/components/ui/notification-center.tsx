@@ -50,7 +50,7 @@ const NotificationCenter = React.forwardRef<HTMLDivElement, NotificationCenterPr
                   unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'
                 }
                 type="button"
-                className="text-muted-foreground hover:text-foreground rounded-control relative p-2 transition-colors"
+                className="relative rounded-control p-2 text-muted-foreground transition-colors hover:text-foreground"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -84,7 +84,7 @@ const NotificationCenter = React.forwardRef<HTMLDivElement, NotificationCenterPr
                 <button
                   type="button"
                   onClick={onMarkAllRead}
-                  className="text-muted-foreground hover:text-foreground text-xs transition-colors"
+                  className="text-xs text-muted-foreground transition-colors hover:text-foreground"
                 >
                   Mark all read
                 </button>
@@ -92,7 +92,7 @@ const NotificationCenter = React.forwardRef<HTMLDivElement, NotificationCenterPr
             </div>
             <ScrollArea className="max-h-80">
               {notifications.length === 0 ? (
-                <p className="text-muted-foreground px-4 py-8 text-center text-sm">
+                <p className="px-4 py-8 text-center text-sm text-muted-foreground">
                   No notifications
                 </p>
               ) : (

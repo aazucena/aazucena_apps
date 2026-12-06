@@ -148,7 +148,7 @@ const NavbarMobile = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="bg-background dark:bg-scrim fixed inset-0 z-(--z-overlay) md:hidden"
+            className="fixed inset-0 z-(--z-overlay) bg-background md:hidden dark:bg-scrim"
           />
           <motion.div
             initial={{ x: '100%' }}
@@ -158,8 +158,8 @@ const NavbarMobile = ({
             className={cn(
               'fixed top-0 right-0 bottom-0 z-(--z-modal) flex w-[85vw] max-w-sm flex-col border-l p-8 md:hidden',
               variant === 'cyber'
-                ? 'bg-background border-signal/20'
-                : 'bg-background border-border',
+                ? 'border-signal/20 bg-background'
+                : 'border-border bg-background',
               variant === 'glass' && 'border-border/10 bg-background/5 dark:bg-panel-raised',
             )}
           >

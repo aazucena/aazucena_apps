@@ -97,12 +97,12 @@ const CardFlip = React.forwardRef<HTMLDivElement, CardFlipProps>(
           {/* Front Face */}
           <div
             className={cn(
-              'front-face rounded-control absolute h-full w-full',
+              'front-face absolute h-full w-full rounded-control',
               variant === 'glass'
                 ? 'border-rule bg-state'
                 : variant === 'cyber'
                   ? 'border-signal/20 bg-background'
-                  : 'bg-card border-border border',
+                  : 'border border-border bg-card',
             )}
             style={commonFaceStyle}
           >
@@ -112,12 +112,12 @@ const CardFlip = React.forwardRef<HTMLDivElement, CardFlipProps>(
           {/* Back Face */}
           <div
             className={cn(
-              'back-face rounded-control absolute h-full w-full',
+              'back-face absolute h-full w-full rounded-control',
               variant === 'glass'
                 ? 'border-rule bg-state'
                 : variant === 'cyber'
                   ? 'border-signal/20 bg-background'
-                  : 'bg-card border-border border',
+                  : 'border border-border bg-card',
             )}
             style={{
               ...commonFaceStyle,

@@ -54,20 +54,20 @@ const ChatChainOfThought = React.forwardRef<HTMLDivElement, ChatChainOfThoughtPr
 
     return (
       <div ref={ref} className={cn(chatChainOfThoughtVariants({ variant }), className)} {...props}>
-        {chain.length === 0 && <p className="text-muted-foreground text-center">{emptyMessage}</p>}
+        {chain.length === 0 && <p className="text-center text-muted-foreground">{emptyMessage}</p>}
         <div className="flex flex-col gap-2">
           {chain.map((step, index) => (
             <Collapsible
               key={step.id}
               open={expandedStates[step.id]}
               onOpenChange={() => toggleExpanded(step.id)}
-              className="bg-muted/50 rounded-control border p-3"
+              className="rounded-control border bg-muted/50 p-3"
             >
               <CollapsibleTrigger className="flex w-full items-center justify-between text-left font-semibold">
                 <span>{`Step ${index + 1}: ${step.title}`}</span>
                 <ChevronsUpDown className="h-4 w-4 shrink-0 transition-transform duration-(--motion-base) data-[state=closed]:rotate-0 data-[state=open]:rotate-180" />
               </CollapsibleTrigger>
-              <CollapsibleContent className="text-muted-foreground pt-2 text-sm">
+              <CollapsibleContent className="pt-2 text-sm text-muted-foreground">
                 {step.description}
               </CollapsibleContent>
             </Collapsible>

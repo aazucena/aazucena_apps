@@ -162,7 +162,7 @@ const Map = React.forwardRef<HTMLDivElement, MapProps>(
           ref={ref}
           className={cn(
             mapVariants({ variant }),
-            'bg-muted h-full w-full animate-pulse',
+            'h-full w-full animate-pulse bg-muted',
             className,
           )}
           {...props}

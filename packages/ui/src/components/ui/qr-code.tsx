@@ -92,7 +92,7 @@ const QrCode = React.forwardRef<HTMLDivElement, QrCodeProps>(
           <span
             className={cn(
               'text-xs font-medium',
-              v === 'cyber' ? 'text-signal font-mono' : 'text-muted-foreground',
+              v === 'cyber' ? 'font-mono text-signal' : 'text-muted-foreground',
             )}
           >
             {label}

@@ -89,7 +89,7 @@ const Meter = React.forwardRef<HTMLDivElement, MeterProps>(
               <span
                 className={cn(
                   'text-muted-foreground',
-                  variant === 'cyber' && 'text-muted-foreground font-mono',
+                  variant === 'cyber' && 'font-mono text-muted-foreground',
                   variant === 'glass' && 'text-foreground/70',
                 )}
               >
@@ -100,7 +100,7 @@ const Meter = React.forwardRef<HTMLDivElement, MeterProps>(
               <span
                 className={cn(
                   'text-foreground',
-                  variant === 'cyber' && 'text-signal font-mono',
+                  variant === 'cyber' && 'font-mono text-signal',
                   variant === 'glass' && 'text-foreground',
                 )}
               >

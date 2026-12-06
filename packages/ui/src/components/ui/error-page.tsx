@@ -83,18 +83,18 @@ const ErrorPageVisual = React.forwardRef<
       />
 
       <div className="relative">
-        <h1 className="text-foreground font-mono text-[10rem] leading-none font-black tracking-tighter md:text-[15rem]">
+        <h1 className="font-mono text-[10rem] leading-none font-black tracking-tighter text-foreground md:text-[15rem]">
           {resolvedCode}
         </h1>
         {resolvedLabel && (
           <div
             className={cn(
-              'rounded-control absolute -bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 border px-4 py-1.5 text-[10px] font-black tracking-[0.3em] whitespace-nowrap uppercase transition-transform',
+              'absolute -bottom-2 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-control border px-4 py-1.5 text-[10px] font-black tracking-[0.3em] whitespace-nowrap uppercase transition-transform',
               resolvedColor === 'primary'
-                ? 'bg-signal text-signal-foreground border-signal/30 rotate-[-2deg]'
+                ? 'rotate-[-2deg] border-signal/30 bg-signal text-signal-foreground'
                 : resolvedColor === 'secondary'
-                  ? 'bg-secondary-600 text-foreground border-secondary-400/30 rotate-[2deg]'
-                  : 'border-alert/30 bg-alert text-alert-foreground rotate-0',
+                  ? 'bg-secondary-600 border-secondary-400/30 rotate-[2deg] text-foreground'
+                  : 'rotate-0 border-alert/30 bg-alert text-alert-foreground',
             )}
           >
             {resolvedColor === 'destructive' ? (
@@ -125,7 +125,7 @@ const ErrorPageTitle = React.forwardRef<
   <h2
     ref={ref}
     className={cn(
-      'text-foreground text-3xl font-black tracking-tight uppercase md:text-5xl',
+      'text-3xl font-black tracking-tight text-foreground uppercase md:text-5xl',
       className,
     )}
     {...props}
@@ -140,7 +140,7 @@ const ErrorPageDescription = React.forwardRef<
   <p
     ref={ref}
     className={cn(
-      'text-muted-foreground mx-auto max-w-sm font-mono text-sm leading-relaxed tracking-wider uppercase md:text-base',
+      'mx-auto max-w-sm font-mono text-sm leading-relaxed tracking-wider text-muted-foreground uppercase md:text-base',
       className,
     )}
     {...props}
@@ -180,7 +180,7 @@ const ErrorPageBeacon = React.forwardRef<
   <div ref={ref} className={cn('flex flex-col items-center gap-4', className)} {...props}>
     <div className="flex items-center gap-3">
       <Activity size={14} className="text-secondary-500 animate-pulse" />
-      <h3 className="text-muted-foreground font-mono text-[10px] font-black tracking-[0.4em] uppercase">
+      <h3 className="font-mono text-[10px] font-black tracking-[0.4em] text-muted-foreground uppercase">
         {label || 'Incident_Protocol_Active'}
       </h3>
     </div>

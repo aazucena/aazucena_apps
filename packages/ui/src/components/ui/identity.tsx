@@ -30,8 +30,8 @@ const IdentityProfile = React.forwardRef<
   React.HTMLAttributes<HTMLDivElement> & { src?: string; alt?: string }
 >(({ className, src, alt, ...props }, ref) => (
   <div ref={ref} className={cn('group relative flex-shrink-0', className)} {...props}>
-    <div className="rounded-card absolute inset-0 opacity-20 blur-2xl transition-opacity duration-(--motion-base) group-hover:opacity-40" />
-    <div className="border-border rounded-card relative h-48 w-48 overflow-hidden border-2 md:h-64 md:w-64">
+    <div className="absolute inset-0 rounded-card opacity-20 blur-2xl transition-opacity duration-(--motion-base) group-hover:opacity-40" />
+    <div className="relative h-48 w-48 overflow-hidden rounded-card border-2 border-border md:h-64 md:w-64">
       {src && (
         <img
           src={src}
@@ -93,7 +93,7 @@ const IdentityOccupation = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <p
     ref={ref}
-    className={cn('text-muted-foreground text-2xl font-bold tracking-tight md:text-3xl', className)}
+    className={cn('text-2xl font-bold tracking-tight text-muted-foreground md:text-3xl', className)}
     {...props}
   />
 ));

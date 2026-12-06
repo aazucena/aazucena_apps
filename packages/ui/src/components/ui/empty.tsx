@@ -106,7 +106,7 @@ const EmptyDescription = React.forwardRef<
     ref={ref}
     data-slot="empty-description"
     className={cn(
-      'text-muted-foreground [&>a:hover]:text-primary mx-auto max-w-xs text-sm/relaxed [&>a]:underline [&>a]:underline-offset-4',
+      'mx-auto max-w-xs text-sm/relaxed text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary',
       className,
     )}
     {...props}

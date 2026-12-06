@@ -100,17 +100,17 @@ const MentionInput = React.forwardRef<HTMLTextAreaElement, MentionInputProps>(
           onChange={handleInput}
           placeholder={placeholder}
           disabled={disabled}
-          className="placeholder:text-muted-foreground w-full resize-none bg-transparent px-3 py-2 outline-none disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full resize-none bg-transparent px-3 py-2 outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
           rows={3}
           {...props}
         />
         {showDropdown && filtered.length > 0 && (
-          <div className="bg-popover rounded-control absolute left-0 z-(--z-dropdown) mt-1 max-h-48 w-full overflow-auto border p-1">
+          <div className="absolute left-0 z-(--z-dropdown) mt-1 max-h-48 w-full overflow-auto rounded-control border bg-popover p-1">
             {filtered.map((s) => (
               <button
                 key={s.id}
                 type="button"
-                className="hover:bg-accent hover:text-accent-foreground flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm"
+                className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm hover:bg-accent hover:text-accent-foreground"
                 onMouseDown={(e) => {
                   e.preventDefault();
                   insertMention(s);

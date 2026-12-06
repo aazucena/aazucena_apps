@@ -65,7 +65,7 @@ export const ChatThread = React.forwardRef<
         aria-current={isActive ? 'true' : undefined}
         className={cn(
           chatThreadVariants({ variant, isActive }),
-          'focus-visible:outline-signal focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid',
+          'focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-signal focus-visible:outline-solid',
           className,
         )}
         {...props}
@@ -123,7 +123,7 @@ export const ChatThreadMeta = React.forwardRef<
   <p
     ref={ref}
     className={cn(
-      'text-muted-foreground mt-1 font-mono text-[8px] tracking-widest uppercase',
+      'mt-1 font-mono text-[8px] tracking-widest text-muted-foreground uppercase',
       className,
     )}
     {...props}

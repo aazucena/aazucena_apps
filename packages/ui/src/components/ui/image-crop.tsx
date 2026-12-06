@@ -182,7 +182,7 @@ const ImageCrop = React.forwardRef<HTMLDivElement, ImageCropProps>(
           <img src={src} alt="" className="block w-full" draggable={false} />
           {/* Overlay */}
           <div
-            className="bg-scrim absolute inset-0"
+            className="absolute inset-0 bg-scrim"
             style={{
               clipPath: `polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${crop.x}% ${crop.y}%, ${crop.x}% ${crop.y + crop.height}%, ${crop.x + crop.width}% ${crop.y + crop.height}%, ${crop.x + crop.width}% ${crop.y}%, ${crop.x}% ${crop.y}%)`,
             }}
@@ -195,7 +195,7 @@ const ImageCrop = React.forwardRef<HTMLDivElement, ImageCropProps>(
             aria-label="Crop area. Use the arrow keys to move it"
             aria-roledescription="movable crop area"
             aria-describedby={descId}
-            className={cn('border-rule absolute cursor-move border-2', focusRing)}
+            className={cn('absolute cursor-move border-2 border-rule', focusRing)}
             style={{
               left: `${crop.x}%`,
               top: `${crop.y}%`,

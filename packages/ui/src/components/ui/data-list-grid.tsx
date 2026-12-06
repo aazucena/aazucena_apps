@@ -69,7 +69,7 @@ export const DataListLabel = React.forwardRef<
   <span
     ref={ref}
     className={cn(
-      'text-muted-foreground text-[10px] font-black tracking-widest uppercase',
+      'text-[10px] font-black tracking-widest text-muted-foreground uppercase',
       className,
     )}
     {...props}
@@ -83,7 +83,7 @@ export const DataListValue = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <span
     ref={ref}
-    className={cn('text-foreground font-mono text-sm font-bold', className)}
+    className={cn('font-mono text-sm font-bold text-foreground', className)}
     {...props}
   />
 ));

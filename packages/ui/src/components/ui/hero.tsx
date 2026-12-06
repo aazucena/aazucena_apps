@@ -88,7 +88,7 @@ const HeroSubtitle = React.forwardRef<
   <p
     ref={ref}
     className={cn(
-      'text-muted-foreground mx-auto max-w-3xl text-xl leading-relaxed font-medium md:text-2xl',
+      'mx-auto max-w-3xl text-xl leading-relaxed font-medium text-muted-foreground md:text-2xl',
       className,
     )}
     {...props}

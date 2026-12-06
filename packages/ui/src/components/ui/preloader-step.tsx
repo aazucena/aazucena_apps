@@ -91,10 +91,10 @@ export const PreloaderStep = React.forwardRef<
       className={cn(
         'flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors',
         status === 'active'
-          ? 'bg-primary text-primary-foreground border-primary'
+          ? 'border-primary bg-primary text-primary-foreground'
           : status === 'completed'
-            ? 'bg-success text-success-foreground border-success'
-            : 'bg-muted text-muted-foreground border-border',
+            ? 'border-success bg-success text-success-foreground'
+            : 'border-border bg-muted text-muted-foreground',
       )}
     >
       {status === 'completed' ? <CheckCircleSolid className="h-4 w-4" /> : icon}

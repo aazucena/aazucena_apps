@@ -78,9 +78,9 @@ const GithubStar = React.forwardRef<HTMLAnchorElement, GithubStarProps>(
         <div
           className={cn(
             'flex items-center gap-1.5 px-2.5 transition-colors',
-            variant === 'default' ? 'bg-background border-r' : 'bg-transparent',
-            isCyber && 'border-signal/20 bg-signal/5 border-r',
-            isGlass && 'border-rule bg-state border-r',
+            variant === 'default' ? 'border-r bg-background' : 'bg-transparent',
+            isCyber && 'border-r border-signal/20 bg-signal/5',
+            isGlass && 'border-r border-rule bg-state',
           )}
         >
           {showBranding && (
@@ -106,7 +106,7 @@ const GithubStar = React.forwardRef<HTMLAnchorElement, GithubStarProps>(
               'flex items-center px-2.5 font-mono font-medium',
               variant === 'default' ? 'bg-muted/30' : 'bg-transparent',
               isCyber && 'bg-panel text-signal',
-              error && 'text-alert text-[9px] italic',
+              error && 'text-[9px] text-alert italic',
             )}
           >
             {isLoading ? (

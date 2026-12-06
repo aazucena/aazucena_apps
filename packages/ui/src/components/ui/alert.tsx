@@ -84,7 +84,7 @@ const Alert = React.forwardRef<
         <button
           onClick={onClose}
           className={cn(
-            'focus:ring-ring rounded-control shrink-0 p-1 opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:outline-none',
+            'shrink-0 rounded-control p-1 opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:outline-none',
             !compact && '-mt-1',
           )}
           aria-label="Close alert"

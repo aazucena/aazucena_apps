@@ -28,7 +28,7 @@ const PageTitle = React.forwardRef<
 >(({ className, variant, version, children, ...props }, ref) => (
   <h1 ref={ref} className={cn(pageTitleVariants({ variant }), className)} {...props}>
     {children}
-    {version && <span className="text-signal ml-1">{version}</span>}
+    {version && <span className="ml-1 text-signal">{version}</span>}
   </h1>
 ));
 PageTitle.displayName = 'PageTitle';
@@ -153,7 +153,7 @@ const DashboardTitle = React.forwardRef<
   <h2
     ref={ref}
     className={cn(
-      'text-foreground dark:text-muted-foreground flex items-center gap-3 text-xs font-black tracking-[0.2em] uppercase',
+      'flex items-center gap-3 text-xs font-black tracking-[0.2em] text-foreground uppercase dark:text-muted-foreground',
       className,
     )}
     {...props}
@@ -166,7 +166,7 @@ const DashboardStatus = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<H
     <span
       ref={ref}
       className={cn(
-        'text-muted-foreground font-mono text-[10px] font-bold tracking-widest uppercase',
+        'font-mono text-[10px] font-bold tracking-widest text-muted-foreground uppercase',
         className,
       )}
       {...props}

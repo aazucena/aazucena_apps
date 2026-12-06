@@ -67,7 +67,7 @@ const FlipWords = React.forwardRef<HTMLParagraphElement, FlipWordsProps>(
           <React.Fragment key={index}>
             {part}
             {index < parts.length - 1 && (
-              <span className="perspective-1000 inline-block">
+              <span className="inline-block perspective-1000">
                 <span
                   ref={elementRef as any}
                   className={cn(flipWordVariants({ variant }), 'inline-block')}

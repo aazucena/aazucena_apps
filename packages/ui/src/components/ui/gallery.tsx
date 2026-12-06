@@ -66,7 +66,7 @@ const Gallery = React.forwardRef<HTMLDivElement, GalleryProps>(
                 type="button"
                 onClick={() => setOpenIndex(i)}
                 className={cn(
-                  'focus-visible:outline-signal relative aspect-square overflow-hidden transition focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-solid',
+                  'relative aspect-square overflow-hidden transition focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
                   thumbStyles[v],
                 )}
               >

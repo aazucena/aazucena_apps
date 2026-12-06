@@ -84,7 +84,7 @@ const TreeItem = React.forwardRef<HTMLDivElement, TreeItemProps>(
             }
           }}
           className={cn(
-            'focus-visible:outline-signal flex cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 transition-colors focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid',
+            'flex cursor-pointer items-center gap-1.5 rounded-sm px-2 py-1 transition-colors focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-signal focus-visible:outline-solid',
             itemRowClasses[v],
             isSelected && (v === 'cyber' ? 'bg-signal/10' : 'bg-state'),
             node.disabled && 'pointer-events-none opacity-50',

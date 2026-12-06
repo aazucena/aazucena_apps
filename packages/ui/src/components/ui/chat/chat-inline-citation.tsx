@@ -60,20 +60,20 @@ const ChatInlineCitation = React.forwardRef<HTMLSpanElement, ChatInlineCitationP
                 href={source.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-primary text-sm hover:underline"
+                className="text-sm text-primary hover:underline"
               >
                 {source.url.length > 50 ? source.url.substring(0, 47) + '...' : source.url}
               </a>
             )}
             {source.snippet && (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 {source.snippet.length > 150
                   ? source.snippet.substring(0, 147) + '...'
                   : source.snippet}
               </p>
             )}
             {!source.url && !source.snippet && (
-              <p className="text-muted-foreground text-sm">
+              <p className="text-sm text-muted-foreground">
                 No additional details available for this source.
               </p>
             )}

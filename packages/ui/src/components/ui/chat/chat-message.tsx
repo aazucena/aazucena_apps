@@ -112,12 +112,12 @@ export const ChatReasoning = React.forwardRef<HTMLDivElement, React.HTMLAttribut
     <div
       ref={ref}
       className={cn(
-        'border-primary/30 glass bg-signal-faint text-muted-foreground rounded-r-control my-3 border-l-2 px-4 py-2 text-left font-mono text-[11px] italic',
+        'my-3 rounded-r-control border-l-2 border-primary/30 glass bg-signal-faint px-4 py-2 text-left font-mono text-[11px] text-muted-foreground italic',
         className,
       )}
       {...props}
     >
-      <span className="text-primary mb-1 block text-[9px] font-black tracking-tighter uppercase">
+      <span className="mb-1 block text-[9px] font-black tracking-tighter text-primary uppercase">
         INTERNAL_REASONING
       </span>
       {children}

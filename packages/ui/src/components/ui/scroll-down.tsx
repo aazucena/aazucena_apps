@@ -73,7 +73,7 @@ const ScrollDownLabel = React.forwardRef<HTMLSpanElement, React.HTMLAttributes<H
     <span
       ref={ref}
       className={cn(
-        'text-muted-foreground text-[10px] font-black tracking-widest uppercase',
+        'text-[10px] font-black tracking-widest text-muted-foreground uppercase',
         className,
       )}
       {...props}

@@ -37,7 +37,7 @@ const FilterBarHeader = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
       )}
       {...props}
     >
-      <h2 className="text-muted-foreground text-[10px] font-black tracking-[0.3em] uppercase">
+      <h2 className="text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase">
         {children || 'Filter_Archive'}
       </h2>
     </div>
@@ -73,14 +73,14 @@ const FilterBarSearch = React.forwardRef<
       {label && (
         <label
           htmlFor={id}
-          className="text-muted-foreground hover:text-foreground ml-2 block cursor-pointer text-[10px] font-black tracking-widest uppercase transition-colors"
+          className="ml-2 block cursor-pointer text-[10px] font-black tracking-widest text-muted-foreground uppercase transition-colors hover:text-foreground"
         >
           {label}
         </label>
       )}
       <div className="relative w-full">
         <Search className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 opacity-40" />
-        <Input id={id} ref={ref} className={cn('rounded-card h-12 pl-11', className)} {...props} />
+        <Input id={id} ref={ref} className={cn('h-12 rounded-card pl-11', className)} {...props} />
       </div>
     </div>
   );

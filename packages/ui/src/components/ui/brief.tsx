@@ -30,7 +30,7 @@ const BriefHeader = React.forwardRef<HTMLHeadingElement, React.HTMLAttributes<HT
     <h2
       ref={ref}
       className={cn(
-        'text-muted-foreground border-b border-current/10 pb-4 text-[10px] font-black tracking-[0.3em] uppercase',
+        'border-b border-current/10 pb-4 text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase',
         className,
       )}
       {...props}
@@ -58,7 +58,7 @@ const BriefLabel = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDiv
     <div
       ref={ref}
       className={cn(
-        'text-muted-foreground text-[9px] font-black tracking-widest uppercase',
+        'text-[9px] font-black tracking-widest text-muted-foreground uppercase',
         className,
       )}
       {...props}

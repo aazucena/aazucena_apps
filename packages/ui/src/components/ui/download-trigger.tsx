@@ -88,7 +88,7 @@ const DownloadTrigger = React.forwardRef<HTMLAnchorElement, DownloadTriggerProps
           <span
             className={cn(
               'font-medium',
-              v === 'cyber' ? 'text-signal font-mono' : 'text-foreground',
+              v === 'cyber' ? 'font-mono text-signal' : 'text-foreground',
             )}
           >
             {fileName ?? 'Download'}

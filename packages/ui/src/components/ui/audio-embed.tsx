@@ -92,7 +92,7 @@ const AudioEmbed = React.forwardRef<HTMLDivElement, AudioEmbedProps>(
             <span
               className={cn(
                 'truncate text-xs font-medium',
-                v === 'cyber' ? 'text-signal font-mono' : 'text-foreground',
+                v === 'cyber' ? 'font-mono text-signal' : 'text-foreground',
               )}
             >
               {title}
@@ -116,7 +116,7 @@ const AudioEmbed = React.forwardRef<HTMLDivElement, AudioEmbedProps>(
         <span
           className={cn(
             'shrink-0 text-[10px] tabular-nums',
-            v === 'cyber' ? 'text-muted-foreground font-mono' : 'text-muted-foreground',
+            v === 'cyber' ? 'font-mono text-muted-foreground' : 'text-muted-foreground',
           )}
         >
           {fmt(current)} / {fmt(duration)}

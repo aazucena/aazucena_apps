@@ -60,7 +60,7 @@ function VirtualListInner<T>(
       tabIndex={0}
       className={cn(
         virtualListVariants({ variant }),
-        'focus-visible:outline-signal focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid',
+        'focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-signal focus-visible:outline-solid',
         className,
       )}
       style={{ height, ...style }}

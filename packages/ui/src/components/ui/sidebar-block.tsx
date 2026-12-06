@@ -32,7 +32,7 @@ const SidebarBlockTitle = React.forwardRef<
   <h2
     ref={ref}
     className={cn(
-      'text-muted-foreground text-[10px] font-black tracking-[0.3em] uppercase',
+      'text-[10px] font-black tracking-[0.3em] text-muted-foreground uppercase',
       className,
     )}
     {...props}

@@ -122,11 +122,11 @@ function TieredMenuPanel({
       aria-orientation="vertical"
       onKeyDown={handleKeyDown}
       className={cn(
-        'rounded-control min-w-[12rem] border p-1',
+        'min-w-[12rem] rounded-control border p-1',
         variant === 'cyber'
           ? 'border-signal/30 bg-panel'
           : variant === 'glass'
-            ? 'glass border-rule'
+            ? 'border-rule glass'
             : 'border-border bg-popover',
         depth > 0 && 'absolute top-0 left-full ml-1',
       )}
@@ -165,7 +165,7 @@ function TieredMenuPanel({
                 if (hasChildren) setActiveIndex(index);
               }}
               className={cn(
-                'focus-visible:bg-state focus-visible:outline-signal flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-solid',
+                'flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-sm transition-colors focus-visible:bg-state focus-visible:outline-1 focus-visible:-outline-offset-1 focus-visible:outline-signal focus-visible:outline-solid',
                 item.disabled && 'pointer-events-none opacity-50',
                 activeIndex === index
                   ? variant === 'cyber'

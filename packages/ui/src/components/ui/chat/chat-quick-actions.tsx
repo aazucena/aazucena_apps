@@ -59,7 +59,7 @@ const ChatQuickActions = React.forwardRef<HTMLDivElement, ChatQuickActionsProps>
       <div ref={ref} className={cn(chatQuickActionsVariants({ variant }), className)} {...props}>
         {title && <h3 className="text-lg font-semibold">{title}</h3>}
         {actions.length === 0 && (
-          <p className="text-muted-foreground text-center text-sm">{emptyMessage}</p>
+          <p className="text-center text-sm text-muted-foreground">{emptyMessage}</p>
         )}
         <div className="flex flex-wrap gap-2">
           {actions.map((action) => {

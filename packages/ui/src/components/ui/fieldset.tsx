@@ -36,7 +36,7 @@ const Fieldset = React.forwardRef<HTMLFieldSetElement, FieldsetProps>(
             className={cn(
               'px-2 text-lg font-semibold',
               variant === 'glass' && 'text-foreground',
-              variant === 'cyber' && 'text-signal font-mono italic',
+              variant === 'cyber' && 'font-mono text-signal italic',
             )}
           >
             {legend}

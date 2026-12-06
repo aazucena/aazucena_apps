@@ -117,7 +117,7 @@ const Transfer = React.forwardRef<HTMLDivElement, TransferProps>(
       const allChecked = enabled.length > 0 && enabled.every((i) => selected.has(i.key));
 
       return (
-        <div className={cn('rounded-control flex w-52 flex-col border', panelClass[v])}>
+        <div className={cn('flex w-52 flex-col rounded-control border', panelClass[v])}>
           <div
             className={cn(
               'flex items-center gap-2 border-b px-3 py-2',
@@ -133,14 +133,14 @@ const Transfer = React.forwardRef<HTMLDivElement, TransferProps>(
               className="size-3.5 rounded"
             />
             <span className="flex-1 font-medium">{title}</span>
-            <span className="text-muted-foreground text-xs">
+            <span className="text-xs text-muted-foreground">
               {selected.size}/{list.length}
             </span>
           </div>
           {searchable && (
             <div
               className={cn(
-                'focus-within:outline-signal border-b px-2 py-1.5 focus-within:outline-1 focus-within:-outline-offset-1 focus-within:outline-solid',
+                'border-b px-2 py-1.5 focus-within:outline-1 focus-within:-outline-offset-1 focus-within:outline-signal focus-within:outline-solid',
                 v === 'cyber' ? 'border-signal/20' : 'border-border',
               )}
             >
@@ -151,7 +151,7 @@ const Transfer = React.forwardRef<HTMLDivElement, TransferProps>(
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 className={cn(
-                  'placeholder:text-muted-foreground w-full bg-transparent px-1 py-0.5 outline-none',
+                  'w-full bg-transparent px-1 py-0.5 outline-none placeholder:text-muted-foreground',
                   v === 'cyber' && 'text-signal',
                 )}
               />
@@ -159,7 +159,7 @@ const Transfer = React.forwardRef<HTMLDivElement, TransferProps>(
           )}
           <div className="max-h-48 flex-1 overflow-auto p-1">
             {filtered.length === 0 ? (
-              <p className="text-muted-foreground px-2 py-3 text-center text-xs">No items</p>
+              <p className="px-2 py-3 text-center text-xs text-muted-foreground">No items</p>
             ) : (
               filtered.map((item) => (
                 <label

@@ -71,9 +71,9 @@ const MicSelector = React.forwardRef<HTMLDivElement, MicSelectorProps>(
           className={cn(micSelectorVariants({ variant }), 'min-w-0', className)}
           {...props}
         >
-          <Alert className="text-alert h-5 w-5 shrink-0" />
+          <Alert className="h-5 w-5 shrink-0 text-alert" />
           {/* One line: narrow toolbars (chat input) otherwise wrap this word by word */}
-          <span className="text-alert truncate text-sm">
+          <span className="truncate text-sm text-alert">
             {error || 'Microphone access required.'}
           </span>
         </div>
@@ -83,8 +83,8 @@ const MicSelector = React.forwardRef<HTMLDivElement, MicSelectorProps>(
     if (devices.length === 0) {
       return (
         <div ref={ref} className={cn(micSelectorVariants({ variant }), className)} {...props}>
-          <Microphone className="text-muted-foreground h-5 w-5" />
-          <span className="text-muted-foreground text-sm">No microphones found.</span>
+          <Microphone className="h-5 w-5 text-muted-foreground" />
+          <span className="text-sm text-muted-foreground">No microphones found.</span>
         </div>
       );
     }
@@ -96,8 +96,8 @@ const MicSelector = React.forwardRef<HTMLDivElement, MicSelectorProps>(
             aria-label="Microphone"
             className={cn(
               'flex items-center gap-2 [&>span]:line-clamp-1',
-              variant === 'cyber' && 'border-signal/30 bg-signal/5 text-signal font-mono',
-              variant === 'glass' && 'glass border-input/20',
+              variant === 'cyber' && 'border-signal/30 bg-signal/5 font-mono text-signal',
+              variant === 'glass' && 'border-input/20 glass',
             )}
           >
             <Microphone className="h-4 w-4 shrink-0" />
@@ -106,8 +106,8 @@ const MicSelector = React.forwardRef<HTMLDivElement, MicSelectorProps>(
           </SelectTrigger>
           <SelectContent
             className={cn(
-              variant === 'cyber' && 'border-signal/30 bg-background text-signal font-mono',
-              variant === 'glass' && 'glass border-input/20',
+              variant === 'cyber' && 'border-signal/30 bg-background font-mono text-signal',
+              variant === 'glass' && 'border-input/20 glass',
             )}
           >
             {devices.map((device) => (
