@@ -12,7 +12,7 @@ export default {
 
 function validatePreloaderData(data: any) {
   // Validate minDisplayTime < maxDisplayTime
-  if (data.minDisplayTime && data.maxDisplayTime) {
+  if (typeof data.minDisplayTime === 'number' && typeof data.maxDisplayTime === 'number') {
     if (data.minDisplayTime >= data.maxDisplayTime) {
       throw new Error(
         `minDisplayTime (${data.minDisplayTime}ms) must be less than maxDisplayTime (${data.maxDisplayTime}ms)`

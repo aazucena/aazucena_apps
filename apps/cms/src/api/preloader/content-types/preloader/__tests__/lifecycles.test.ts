@@ -17,10 +17,18 @@ describe('preloader lifecycles', () => {
     );
   });
 
-  it('skips the display time rule when either value is missing or zero', async () => {
-    // FINDING: the check is truthy-based, so a 0 minDisplayTime is never compared.
-    await expect(create({ minDisplayTime: 0, maxDisplayTime: 0 })).resolves.toBeUndefined();
+  it('compares zero display times too', async () => {
+    await expect(create({ minDisplayTime: 0, maxDisplayTime: 0 })).rejects.toThrow(
+      'minDisplayTime (0ms) must be less than maxDisplayTime (0ms)'
+    );
+    await expect(create({ minDisplayTime: 0, maxDisplayTime: 1000 })).resolves.toBeUndefined();
+  });
+
+  it('skips the display time rule when either value is missing', async () => {
+    // beforeUpdate only sees the fields in the request; a lone value is not compared.
     await expect(create({ minDisplayTime: 5000 })).resolves.toBeUndefined();
+    await expect(update({ maxDisplayTime: 0 })).resolves.toBeUndefined();
+    await expect(create({ minDisplayTime: null, maxDisplayTime: 0 })).resolves.toBeUndefined();
   });
 
   it('duplicate loading step ids are refused, naming the ids', async () => {
