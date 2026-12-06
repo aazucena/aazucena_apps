@@ -1,0 +1,4 @@
+# Test fixtures: prettier inputs must stay unformatted, secret fixtures plant fake values,
+# eslint fixtures are lint inputs. The root .prettierignore does not apply when
+# Prettier runs inside the package (turbo format:check).
+src/__tests__/fixtures/
