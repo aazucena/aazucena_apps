@@ -45,7 +45,22 @@ function findRepoRoot(from: string): string {
   return dir;
 }
 
-/** True when the config resolves to `strict: true`, directly or through `extends`. */
+const STRICT_FAMILY = [
+  'strictNullChecks',
+  'noImplicitAny',
+  'strictFunctionTypes',
+  'strictBindCallApply',
+  'strictPropertyInitialization',
+  'noImplicitThis',
+  'alwaysStrict',
+  'useUnknownInCatchVariables',
+] as const;
+
+/**
+ * True when the config resolves to `strict: true`, directly or through `extends`,
+ * and no option in the strict family is switched back off.
+ */
 export function isStrict(configPath: string): boolean {
-  return parseConfig(configPath).options.strict === true;
+  const options = parseConfig(configPath).options as Record<string, unknown>;
+  return options.strict === true && STRICT_FAMILY.every((flag) => options[flag] !== false);
 }

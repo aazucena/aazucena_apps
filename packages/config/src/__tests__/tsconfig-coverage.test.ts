@@ -1,3 +1,5 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -39,5 +41,38 @@ describe('tsconfigs are strict', () => {
   );
   it.each(entries)('%s is strict', (_name, path) => {
     expect(isStrict(path)).toBe(true);
+  });
+});
+
+describe('isStrict on a temp config', () => {
+  const write = (options: Record<string, unknown>): string => {
+    const dir = mkdtempSync(join(tmpdir(), 'strict-'));
+    mkdirSync(dir, { recursive: true });
+    const file = join(dir, 'tsconfig.json');
+    writeFileSync(file, JSON.stringify({ compilerOptions: options }));
+    return file;
+  };
+
+  it('accepts plain strict and rejects a missing strict', () => {
+    expect(isStrict(write({ strict: true }))).toBe(true);
+    expect(isStrict(write({}))).toBe(false);
+  });
+
+  it.each([
+    'strictNullChecks',
+    'noImplicitAny',
+    'strictFunctionTypes',
+    'strictBindCallApply',
+    'strictPropertyInitialization',
+    'noImplicitThis',
+    'alwaysStrict',
+    'useUnknownInCatchVariables',
+  ])('rejects strict true with %s off', (flag) => {
+    const file = write({ strict: true, [flag]: false });
+    try {
+      expect(isStrict(file)).toBe(false);
+    } finally {
+      rmSync(dirname(file), { recursive: true, force: true });
+    }
   });
 });

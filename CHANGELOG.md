@@ -508,6 +508,7 @@ All notable changes to this project are documented here, grouped by phase milest
 
 ### 🧪 Tests
 
+- _(config)_ Skip **tests** in structure rules and pin each root
 - _(icons,api)_ Add type tests for the public types
 - _(config)_ Require type-checked, strict tests in every workspace
 - _(config)_ Enforce the **tests** layout
