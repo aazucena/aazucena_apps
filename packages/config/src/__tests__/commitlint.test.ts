@@ -57,4 +57,9 @@ describe('commitlint config', () => {
   it('allows a model name in the subject', () => {
     expect(lint('✨ feat(api): add the gpt-5 pricing table').code).toBe(0);
   });
+
+  it('allows a body line that mentions a model', () => {
+    const result = lint('✨ feat(api): add a thing\n\nRin is built with Claude via the AI SDK');
+    expect(result.code).toBe(0);
+  });
 });
