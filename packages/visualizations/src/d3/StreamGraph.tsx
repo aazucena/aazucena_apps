@@ -72,7 +72,7 @@ export const StreamGraph = forwardRef<HTMLDivElement, StreamGraphProps>(
 
     return (
       <ChartContainer ref={ref} className={className} style={{ height }} {...props}>
-        <div ref={containerRef} className="flex flex-col h-full">
+        <div ref={containerRef} className="flex h-full flex-col">
           {!hideHeader && (
             <ChartHeader>
               <div>
@@ -88,7 +88,7 @@ export const StreamGraph = forwardRef<HTMLDivElement, StreamGraphProps>(
               ref={svgRef}
               width={width}
               height="100%"
-              className="w-full h-full text-foreground"
+              className="h-full w-full text-foreground"
             />
           </ChartContent>
         </div>

@@ -124,7 +124,7 @@ export const Heatmap = forwardRef<HTMLDivElement, HeatmapProps>(
 
     return (
       <ChartContainer ref={ref} className={className} {...props}>
-        <div className="flex flex-col h-full">
+        <div className="flex h-full flex-col">
           {header}
           <ChartContent>
             <div ref={containerRef} className="w-full">

@@ -154,7 +154,7 @@ export const ForceDirectedGraph = forwardRef<HTMLDivElement, ForceDirectedGraphP
 
     return (
       <ChartContainer ref={ref} className={className} style={{ height }} {...props}>
-        <div ref={containerRef} className="flex flex-col h-full">
+        <div ref={containerRef} className="flex h-full flex-col">
           {header}
 
           <ChartContent className="relative p-0">
@@ -162,7 +162,7 @@ export const ForceDirectedGraph = forwardRef<HTMLDivElement, ForceDirectedGraphP
               ref={svgRef}
               width={width}
               height="100%"
-              className="w-full h-full text-foreground transition-colors cursor-move"
+              className="h-full w-full cursor-move text-foreground transition-colors"
             />
 
             {showPhysicsControls && (
@@ -203,7 +203,7 @@ export const ForceDirectedGraph = forwardRef<HTMLDivElement, ForceDirectedGraphP
 
                 {showControls && (
                   <div className="absolute top-14 left-3 z-10 w-56 rounded-[var(--radius-card,6px)] border border-(--rule) bg-(--panel-raised) p-4">
-                    <p className="mb-3 font-mono text-[10px] uppercase tracking-[0.2em] text-(--muted-foreground)">
+                    <p className="mb-3 font-mono text-[10px] tracking-[0.2em] text-(--muted-foreground) uppercase">
                       Physics
                     </p>
                     <div className="flex flex-col gap-3">

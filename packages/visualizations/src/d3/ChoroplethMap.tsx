@@ -73,7 +73,7 @@ export const ChoroplethMap = forwardRef<HTMLDivElement, ChoroplethMapProps>(
 
     return (
       <ChartContainer ref={ref} className={className} style={{ height }} {...props}>
-        <div ref={containerRef} className="flex flex-col h-full">
+        <div ref={containerRef} className="flex h-full flex-col">
           {!hideHeader && (
             <ChartHeader>
               <div>
@@ -91,7 +91,7 @@ export const ChoroplethMap = forwardRef<HTMLDivElement, ChoroplethMapProps>(
               aria-label={title ?? 'Geographic distribution map'}
               width={width}
               height="100%"
-              className="w-full h-full text-foreground"
+              className="h-full w-full text-foreground"
             />
           </ChartContent>
         </div>

@@ -54,7 +54,7 @@ export const Treemap = forwardRef<HTMLDivElement, TreemapProps>(
 
     return (
       <ChartContainer ref={ref} className={className} style={{ height }} {...props}>
-        <div ref={containerRef} className="flex flex-col h-full">
+        <div ref={containerRef} className="flex h-full flex-col">
           <ChartHeader>
             <div>
               <ChartTitle>{title}</ChartTitle>
@@ -68,7 +68,7 @@ export const Treemap = forwardRef<HTMLDivElement, TreemapProps>(
               ref={svgRef}
               width={width}
               height="100%"
-              className="w-full h-full text-foreground"
+              className="h-full w-full text-foreground"
             />
           </ChartContent>
         </div>

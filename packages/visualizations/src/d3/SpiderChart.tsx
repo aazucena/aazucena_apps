@@ -132,7 +132,7 @@ export const SpiderChart = forwardRef<HTMLDivElement, SpiderChartProps>(
         style={{ height: containerHeight }}
         {...props}
       >
-        <div ref={containerRef} className="flex flex-col h-full">
+        <div ref={containerRef} className="flex h-full flex-col">
           {header}
 
           <ChartContent>
@@ -140,7 +140,7 @@ export const SpiderChart = forwardRef<HTMLDivElement, SpiderChartProps>(
               ref={svgRef}
               width={width}
               height="100%"
-              className="w-full h-full text-foreground"
+              className="h-full w-full text-foreground"
             />
           </ChartContent>
 
@@ -253,7 +253,7 @@ export const SpiderChart = forwardRef<HTMLDivElement, SpiderChartProps>(
               {/* Current year badge — hidden in compare mode */}
               {!showComparison && (
                 <div className="rounded-[var(--radius-control,4px)] border border-(--rule) px-3 py-1">
-                  <span className="font-mono text-lg tabular-nums text-(--signal)">
+                  <span className="font-mono text-lg text-(--signal) tabular-nums">
                     {currentYear}
                   </span>
                 </div>

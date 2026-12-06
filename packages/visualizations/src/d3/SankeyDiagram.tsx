@@ -84,7 +84,7 @@ export const SankeyDiagram = forwardRef<HTMLDivElement, SankeyDiagramProps>(
 
     return (
       <ChartContainer ref={ref} className={className} style={{ height }} {...props}>
-        <div ref={containerRef} className="flex flex-col h-full">
+        <div ref={containerRef} className="flex h-full flex-col">
           {!hideHeader && (
             <ChartHeader>
               <div>
@@ -100,7 +100,7 @@ export const SankeyDiagram = forwardRef<HTMLDivElement, SankeyDiagramProps>(
               ref={svgRef}
               width={width}
               height="100%"
-              className="w-full h-full text-foreground"
+              className="h-full w-full text-foreground"
             />
           </ChartContent>
 
@@ -110,9 +110,9 @@ export const SankeyDiagram = forwardRef<HTMLDivElement, SankeyDiagramProps>(
                 {legend.map((item) => (
                   <div
                     key={item.label}
-                    className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-muted-foreground"
+                    className="flex items-center gap-2 text-[10px] font-black tracking-widest text-muted-foreground uppercase"
                   >
-                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
+                    <div className="h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />
                     <span>{item.label}</span>
                   </div>
                 ))}

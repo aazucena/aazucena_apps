@@ -123,7 +123,7 @@ export const NeuralNode = forwardRef<HTMLDivElement, NeuralNodeProps>(
     return (
       <div
         ref={ref}
-        className={cn('flex flex-col items-center gap-2 shrink-0', className)}
+        className={cn('flex shrink-0 flex-col items-center gap-2', className)}
         {...props}
       >
         <motion.div

@@ -55,7 +55,7 @@ export const ChartTitle = forwardRef<
   <h3
     ref={ref}
     className={cn(
-      'font-mono text-[10px] leading-[14px] font-normal tracking-[0.2em] uppercase text-(--muted-foreground)',
+      'font-mono text-[10px] leading-[14px] font-normal tracking-[0.2em] text-(--muted-foreground) uppercase',
       className,
     )}
     {...props}

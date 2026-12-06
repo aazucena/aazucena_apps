@@ -167,7 +167,7 @@ export const InteractiveTimeline = forwardRef<HTMLDivElement, InteractiveTimelin
 
     return (
       <ChartContainer ref={ref} className={className} style={{ height }} {...props}>
-        <div ref={containerRef} className="relative flex flex-col h-full">
+        <div ref={containerRef} className="relative flex h-full flex-col">
           {/* Filter pills */}
           {showFilter && laneValues.length > 1 && (
             <div className="flex flex-wrap gap-2 px-4 pt-4">
@@ -203,7 +203,7 @@ export const InteractiveTimeline = forwardRef<HTMLDivElement, InteractiveTimelin
           </div>
 
           {/* SVG */}
-          <div className="relative flex-1 min-h-0">
+          <div className="relative min-h-0 flex-1">
             <svg
               ref={svgRef}
               width={width}
@@ -222,7 +222,7 @@ export const InteractiveTimeline = forwardRef<HTMLDivElement, InteractiveTimelin
 
           {/* Legend */}
           {laneValues.length > 0 && (
-            <div className="flex flex-wrap justify-center gap-6 px-4 pb-4 pt-2">
+            <div className="flex flex-wrap justify-center gap-6 px-4 pt-2 pb-4">
               {laneValues.map((v) => {
                 const color =
                   colorMap[v] ?? categorical[laneValues.indexOf(v) % categorical.length];
@@ -233,7 +233,7 @@ export const InteractiveTimeline = forwardRef<HTMLDivElement, InteractiveTimelin
                       className="size-2.5 rounded-full"
                       style={{ backgroundColor: color }}
                     />
-                    <span className="text-xs capitalize text-(--muted-foreground)">{v}</span>
+                    <span className="text-xs text-(--muted-foreground) capitalize">{v}</span>
                   </div>
                 );
               })}

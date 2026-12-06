@@ -29,20 +29,20 @@ export const NeuralMap = forwardRef<HTMLDivElement, NeuralMapProps>(
       <div
         ref={ref}
         className={cn(
-          'relative w-full h-full flex items-center justify-start sm:justify-center gap-4 lg:gap-8 p-6 overflow-x-auto overflow-y-hidden scrollbar-none',
+          'relative flex h-full w-full scrollbar-none items-center justify-start gap-4 overflow-x-auto overflow-y-hidden p-6 sm:justify-center lg:gap-8',
           className,
         )}
         {...props}
       >
         <div
-          className="absolute inset-0 opacity-[0.05] dark:opacity-[0.03] pointer-events-none sticky left-0"
+          className="pointer-events-none absolute sticky inset-0 left-0 opacity-[0.05] dark:opacity-[0.03]"
           style={{
             backgroundImage: 'radial-gradient(circle, currentColor 1px, transparent 1px)',
             backgroundSize: '32px 32px',
           }}
         />
 
-        <div className="flex items-center gap-4 lg:gap-8 min-w-max px-4">
+        <div className="flex min-w-max items-center gap-4 px-4 lg:gap-8">
           {nodes.map((node, i) => {
             const isActive = i === currentStepIndex;
             const isCompleted = i < currentStepIndex;
@@ -60,7 +60,7 @@ export const NeuralMap = forwardRef<HTMLDivElement, NeuralMapProps>(
                   isFailed={isFailed}
                 />
                 {i < nodes.length - 1 && (
-                  <div className="flex flex-col items-center shrink-0">
+                  <div className="flex shrink-0 flex-col items-center">
                     <ArrowRight
                       size={16}
                       className={
