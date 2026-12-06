@@ -3,7 +3,7 @@
  * test in packages/config can load it.
  *
  * The CSP is report-only: browsers log violations and block nothing. Enforce it later, once the
- * reports are clean (see docs/phase-5-testing.md).
+ * reports are clean (see "P2 merge runbook (owner)" in docs/next-release-backlog.md).
  */
 
 export interface SecurityHeader {
