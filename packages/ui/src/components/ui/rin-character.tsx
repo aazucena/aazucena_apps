@@ -96,10 +96,12 @@ function RinCanvas({
 
   // The state machine inputs take the index of the value in the shared lists
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- Rive state machine inputs are mutable handles; .value is the only way to set them
     if (emotionSMI) emotionSMI.value = RIN_EMOTIONS.indexOf(currentEmotion);
   }, [currentEmotion, emotionSMI]);
 
   React.useEffect(() => {
+    // eslint-disable-next-line react-hooks/immutability -- Rive state machine inputs are mutable handles; .value is the only way to set them
     if (behaviorSMI) behaviorSMI.value = RIN_BEHAVIORS.indexOf(behavior);
   }, [behavior, behaviorSMI]);
 
