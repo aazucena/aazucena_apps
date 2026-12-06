@@ -4,7 +4,7 @@
   "license": "MIT",
   "scripts": {
     "changeset": "changeset",
-    "version-packages": "changeset version",
+    "version-packages": "changeset version && pnpm changelog",
     "release": "turbo build && changeset publish",
     "build": "turbo build",
     "dev": "turbo dev",
