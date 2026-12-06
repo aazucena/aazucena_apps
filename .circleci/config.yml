@@ -105,9 +105,17 @@ jobs:
       - run:
           name: Verify Commit Messages
           command: |
-            if [ -n "$CIRCLE_PR_NUMBER" ]; then
-              npx commitlint --from=main --to=HEAD --verbose
+            # On main the commits were checked on their pull request, and a squash or
+            # merge title written by GitHub is not ours to fix, so nothing runs here.
+            if [ "$CIRCLE_BRANCH" = "main" ]; then
+              echo "On main: commits were checked on the pull request"
+              exit 0
             fi
+            git fetch https://github.com/aazucena/aazucena_apps.git main
+            if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
+              git fetch --unshallow https://github.com/aazucena/aazucena_apps.git main || true
+            fi
+            pnpm exec commitlint --from "$(git merge-base FETCH_HEAD HEAD)" --to HEAD --verbose
 
   format_packages:
     executor: node-large-executor
@@ -451,6 +459,8 @@ workflows:
             matches: { pattern: "^renovate/.*$", value: << pipeline.git.branch >> }
     jobs:
       - setup
+      - verify_commits:
+          requires: [ setup ]
       - test_unit:
           requires: [ setup ]
       - clickhouse_migrations

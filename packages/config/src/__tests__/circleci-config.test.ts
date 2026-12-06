@@ -109,6 +109,34 @@ describe('CircleCI config', () => {
     });
   });
 
+  describe('commit messages', () => {
+    it('verify_commits fetches main and lints from the merge base, off main only', () => {
+      const run = commands('verify_commits').join('\n');
+      expect(run).toContain('git fetch https://github.com/aazucena/aazucena_apps.git main');
+      expect(run).toContain(
+        'pnpm exec commitlint --from "$(git merge-base FETCH_HEAD HEAD)" --to HEAD',
+      );
+      expect(run).toContain('"$CIRCLE_BRANCH" = "main"');
+      expect(run).not.toContain('CIRCLE_PR_NUMBER');
+    });
+
+    it('verify_commits runs in unit_tests and quality_gate after setup', () => {
+      expect(jobEntry('unit_tests', 'verify_commits')?.requires).toEqual(['setup']);
+      expect(jobEntry('quality_gate', 'verify_commits')?.requires).toEqual(['setup']);
+    });
+
+    it('commitlint is a root dependency and the repo config exists', () => {
+      const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
+        devDependencies: Record<string, string>;
+      };
+      expect(pkg.devDependencies['@commitlint/cli']).toBeDefined();
+      expect(pkg.devDependencies['@commitlint/config-conventional']).toBeDefined();
+      expect(readFileSync(resolve(root, 'commitlint.config.mjs'), 'utf8')).toContain(
+        'config-conventional',
+      );
+    });
+  });
+
   describe('service suites', () => {
     const skipCommand = config.commands.skip_unless_changed?.steps[0]?.run?.command ?? '';
 
