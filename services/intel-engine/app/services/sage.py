@@ -6,14 +6,10 @@ from app.services.matching import matches_any
 class Sage:
     def __init__(self):
         self.TRAFFIC_KEYWORDS = ["traffic", "visitor", "visitors", "popular", "popularity"]
-        self.HEALTH_KEYWORDS = [
-            "performance", "perform", "performs", "performing", "performed",
-            "health", "healthy", "latency", "latencies", "uptime",
-        ]
-        self.ENTITY_KEYWORDS = self.TRAFFIC_KEYWORDS + self.HEALTH_KEYWORDS
+        self.ENTITY_KEYWORDS = self.TRAFFIC_KEYWORDS
 
     def is_relevant(self, query: str) -> bool:
-        """Checks if the query is relevant to telemetry or traffic."""
+        """Checks if the query asks about site traffic. Sage serves only the public aggregate."""
         return matches_any(query, self.ENTITY_KEYWORDS)
 
     async def get_traffic_summary(self) -> str:
@@ -35,32 +31,9 @@ class Sage:
                 return "No traffic data recorded in the last 24 hours."
             return f"Traffic (24h): {row[0]} visits, {row[1]} page views."
         except Exception as e:
-            return f"Error fetching traffic: {str(e)}"
-
-    async def get_health_summary(self) -> str:
-        """Fetches a summary of system health from Analytics."""
-        try:
-            client = ch_core.get_analytics_client()
-            # Query average latency and status of services
-            query = """
-                SELECT 
-                    service,
-                    any(status) as status,
-                    avg(latency_ms) as avg_latency
-                FROM analytics.system_integrity
-                WHERE timestamp >= subtractHours(now(), 1)
-                GROUP BY service
-            """
-            result = client.query(query)
-            if not result.result_rows:
-                return "No system health data recorded in the last hour."
-            
-            summary = "System Health (1h):\n"
-            for row in result.result_rows:
-                summary += f"- {row[0]}: {row[1]} (Avg Latency: {row[2]:.2f}ms)\n"
-            return summary
-        except Exception as e:
-            return f"Error fetching system health: {str(e)}"
+            # The raw error stays in the server log; the visitor-facing context gets a plain line.
+            print(f"[Sage] Error fetching traffic: {e}")
+            return "Traffic data unavailable."
 
     async def discover_knowledge(self, query: str) -> str:
         """Combined insights based on query context."""
@@ -68,9 +41,6 @@ class Sage:
         
         if matches_any(query, self.TRAFFIC_KEYWORDS):
             insights += await self.get_traffic_summary() + "\n"
-            
-        if matches_any(query, self.HEALTH_KEYWORDS):
-            insights += await self.get_health_summary() + "\n"
             
         insights += "---\n"
         return insights
