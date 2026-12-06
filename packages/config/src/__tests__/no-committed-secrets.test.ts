@@ -20,7 +20,19 @@ const EXCLUDED = [
 function trackedConfigFiles(): string[] {
   const out = execFileSync(
     'git',
-    ['ls-files', '*.json', '*.yml', '*.yaml', '*.mjs', '*.toml', '.env.example', '**/.env.example'],
+    [
+      'ls-files',
+      '*.json',
+      '*.yml',
+      '*.yaml',
+      '*.mjs',
+      '*.toml',
+      // env templates only; a pathspec ending in .example/.template never matches a plain .env
+      '.env*.example',
+      '**/.env*.example',
+      '.env.template',
+      '**/.env.template',
+    ],
     { cwd: repoRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   );
   return [...new Set(out.split('\n').filter(Boolean))].filter(
@@ -35,6 +47,11 @@ describe('committed secrets', () => {
     expect(hits.map((hit) => hit.pattern)).toEqual(
       expect.arrayContaining(['private key block', 'URL with credentials']),
     );
+  });
+
+  it('a placeholder on the same line does not hide a real hit', () => {
+    const hits = findSecrets(['mixed.yml'], resolve(repoRoot, fixtureDir));
+    expect(hits).toEqual([{ file: 'mixed.yml', line: 2, pattern: 'sk- API key' }]);
   });
 
   it('the scan lets a placeholder through', () => {

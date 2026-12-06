@@ -20,6 +20,8 @@ export const SECRET_PATTERNS: readonly { name: string; regex: RegExp }[] = [
     name: 'URL with credentials',
     regex: /\b[a-z][a-z0-9+.-]*:\/\/[^\s/:@'"$<{]+:[^\s/@'"$<{}]{3,}@[^\s/'"]+/i,
   },
+  // Mainly guards .env* and config docs; .sql and .sh under services/clickhouse stay covered by
+  // services/clickhouse/tests/no-committed-secrets.test.sh.
   // Same rule as services/clickhouse/tests/no-committed-secrets.test.sh
   { name: 'literal password in IDENTIFIED BY', regex: /IDENTIFIED[^;]*BY\s*'/ },
 ];
@@ -36,6 +38,19 @@ export const PLACEHOLDER_ALLOWLIST: readonly string[] = [
   'username:password@', // placeholder in connection-string docs
 ];
 
+/**
+ * A hit is a placeholder only when the matched text itself is one. For a URL the
+ * credentials part (`user:pass@`) is compared, so a placeholder elsewhere on the
+ * line, or inside a longer real value, never hides a secret.
+ */
+function isPlaceholder(pattern: string, matched: string): boolean {
+  const subject =
+    pattern === 'URL with credentials'
+      ? matched.slice(matched.indexOf('://') + 3, matched.indexOf('@') + 1)
+      : matched;
+  return PLACEHOLDER_ALLOWLIST.includes(subject);
+}
+
 /** Scans `files` (paths relative to `root`) and reports `{ file, line, pattern }` per hit. */
 export function findSecrets(files: string[], root: string): SecretHit[] {
   const hits: SecretHit[] = [];
@@ -47,9 +62,14 @@ export function findSecrets(files: string[], root: string): SecretHit[] {
       continue; // listed but deleted in the working tree
     }
     text.split('\n').forEach((content, index) => {
-      if (PLACEHOLDER_ALLOWLIST.some((placeholder) => content.includes(placeholder))) return;
       for (const { name, regex } of SECRET_PATTERNS) {
-        if (regex.test(content)) hits.push({ file, line: index + 1, pattern: name });
+        const global = new RegExp(
+          regex.source,
+          regex.flags.includes('g') ? regex.flags : `${regex.flags}g`,
+        );
+        for (const match of content.matchAll(global)) {
+          if (!isPlaceholder(name, match[0])) hits.push({ file, line: index + 1, pattern: name });
+        }
       }
     });
   }
