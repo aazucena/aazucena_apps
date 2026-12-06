@@ -169,6 +169,25 @@ describe('CircleCI config', () => {
       },
     );
 
+    it('intel_engine_tests lists every document its retrieval fixture expects', () => {
+      const fixture = JSON.parse(
+        readFileSync(
+          resolve(root, 'services/intel-engine/tests/fixtures/retrieval_questions.json'),
+          'utf8',
+        ),
+      ) as { questions: Array<{ id: string; expected: string[] }> };
+      const steps = config.jobs.intel_engine_tests!.steps as Array<
+        string | Record<string, { paths?: string }>
+      >;
+      const skip = steps[1] as Record<string, { paths?: string }>;
+      const listed = skip.skip_unless_changed?.paths?.split(' ') ?? [];
+      const covered = (path: string) =>
+        listed.some((entry) => path === entry || path.startsWith(`${entry}/`));
+      const expected = fixture.questions.flatMap((question) => question.expected);
+      expect(expected.length).toBeGreaterThan(0);
+      expect(expected.filter((path) => !covered(path))).toEqual([]);
+    });
+
     it('unit_tests runs the three service jobs without requires', () => {
       for (const job of Object.keys(SERVICE_JOBS)) {
         expect(jobEntry('unit_tests', job)).toBeDefined();
