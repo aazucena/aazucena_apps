@@ -90,14 +90,16 @@ The streaming column (2026-12-07, Task 3) is 5 runs with the same stubs. The tru
 
 Parallel branches were tried and not kept: `expert_dispatcher` and `retrieve_knowledge` read only the query, so they can run side by side after `analyze_intent`. The pinned and streaming tests passed, but median first token went from 614.7 to 614.1 ms, which is noise: the dispatcher takes 1.7 ms against the 204 ms retrieval in this harness, so overlapping them saves under 2 ms. The change also made the two nodes write `steps_count` at once and gave their telemetry steps the same index. Real experts may take longer than the stub; that gain is not measured here.
 
-| intel-engine container | Value         |
-| ---------------------- | ------------- |
-| Image                  | 925.9 MB      |
-| Boot to first 200      | 2.3 s         |
-| Idle memory            | 184.5 MiB     |
-| Stop                   | 0.8 s, exit 0 |
+| intel-engine container | Baseline (Task 1) | After startup indexing (Task 5) |
+| ---------------------- | ----------------- | ------------------------------- |
+| Image                  | 925.9 MB          | 925.9 MB                        |
+| Boot to first 200      | 2.3 s             | 2.3 s                           |
+| Idle memory            | 184.5 MiB         | 182.5 MiB                       |
+| Stop                   | 0.8 s, exit 0     | 1.0 s, exit 0                   |
 
 The container rows come from one smoke run (`smoke-baseline service=intel-engine image_mb=925.9 boot_s=2.3 idle_mem=184.5MiB`, `shutdown 0.8s exit=0`). The table above is a separate earlier run; the two differ by 0.5 s of boot and 45.6 MiB of idle memory, so compare later runs with this one.
+
+Task 5 (2026-12-07) moved the docs and Strapi re-index out of the lifespan into a background task (`sync_knowledge`), so the service answers `/health` while it indexes; `/health` now also reports `index` (`pending`, `running`, `done`, `failed`). The smoke container has no database, so indexing fails at once and the boot time does not move (2.3 s both times); the smoke shows `index: failed` in `/health`. The saving is the length of the docs and Strapi re-index on a real database, which used to sit before the first 200 and is not measured here.
 
 ## Test file layout
 
