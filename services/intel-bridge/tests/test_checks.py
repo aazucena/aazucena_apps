@@ -284,3 +284,41 @@ def test_production_redis_client_uses_the_check_timeout(monkeypatch, make_settin
     clients = checks_module.production_clients(make_settings(redis_password="pw"), httpx.AsyncClient())
     clients.redis_for(Monitor(id="redis", check="redis", host="r", port=6379, timeout_s=2))
     assert seen["socket_timeout"] == 2 and seen["socket_connect_timeout"] == 2 and seen["password"] == "pw"
+
+
+def _many_monitors(count):
+    return [Monitor(id=f"svc{i}", check="http", url=f"http://svc{i}/health", timeout_s=1) for i in range(count)]
+
+
+def test_forwards_run_concurrently():
+    async def handler(request):
+        return httpx.Response(204)
+    clients, _ = make_clients(handler=handler)
+    sent = []
+
+    async def slow_forward(payload):
+        await asyncio.sleep(0.3)
+        sent.append(payload["service"])
+        return True
+
+    started = time.monotonic()
+    asyncio.run(run_cycle(_many_monitors(10), clients, slow_forward, self_message="uptime 1s"))
+    assert time.monotonic() - started < 1.0
+    assert len(sent) == 11
+
+
+def test_a_failing_forward_does_not_stop_the_others(caplog):
+    async def handler(request):
+        return httpx.Response(204)
+    clients, _ = make_clients(handler=handler)
+    sent = []
+
+    async def forward(payload):
+        if payload["service"] == "svc1":
+            raise RuntimeError("ingest exploded")
+        sent.append(payload["service"])
+        return True
+
+    asyncio.run(run_cycle(_many_monitors(3), clients, forward, self_message="uptime 1s"))
+    assert sorted(sent) == ["intel-bridge", "svc0", "svc2"]
+    assert "forwarding svc1 failed" in caplog.text

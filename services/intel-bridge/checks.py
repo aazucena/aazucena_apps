@@ -217,11 +217,14 @@ async def run_cycle(
     for result in results:
         if result.status != "UP":
             log.warning("%s is %s: %s", result.service, result.status, result.message)
-    for result in results:
+
+    async def send(result: CheckResult) -> None:
         try:
             await forward(to_payload(result))
-        except Exception:
+        except Exception:  # one failing forward must not stop the others
             log.exception("forwarding %s failed", result.service)
+
+    await asyncio.gather(*(send(r) for r in results))
     return results
 
 
