@@ -1,7 +1,7 @@
 import os
 import time
 import asyncio
-import requests
+import httpx
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, RedirectResponse
 from contextlib import asynccontextmanager
@@ -9,6 +9,7 @@ from app.core.database import reflect_db
 from app.services.indexer import indexer
 from app.services.strapi_source import index_strapi
 from app.core.brain import brain
+from app.core.rl_agent import rl_agent
 from app.api.router import api_router
 
 INTEL_BRIDGE_URL = os.getenv("INTEL_BRIDGE_URL", "")
@@ -28,7 +29,8 @@ async def start_heartbeat():
                     "message": "Neural engine operational"
                 }
                 headers = {"X-Bridge-Secret": INTEL_BRIDGE_SECRET} if INTEL_BRIDGE_SECRET else {}
-                requests.post(f"{INTEL_BRIDGE_URL}/pulse/health", json=payload, headers=headers, timeout=5)
+                async with httpx.AsyncClient(timeout=5.0) as client:
+                    await client.post(f"{INTEL_BRIDGE_URL}/pulse/health", json=payload, headers=headers)
         except Exception as e:
             print(f"❌ [Intel-Engine] Heartbeat pulse failed: {e}")
         
@@ -78,6 +80,8 @@ async def lifespan(app: FastAPI):
     yield
     # Cleanup
     heartbeat_task.cancel()
+    await rl_agent.drain()
+    await rl_agent.aclose()
     print("🧠 [Intel-Engine] Shutting down...")
 
 # Live API docs only in development (ENGINE_ENV=development); openapi.json is committed.

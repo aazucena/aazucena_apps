@@ -1,8 +1,11 @@
+import asyncio
+import json
 import os
+import threading
 import time
 import uuid
 import random
-import requests
+import httpx
 from typing import List, Dict, Any
 
 class RLAgent:
@@ -10,7 +13,67 @@ class RLAgent:
         # Default to host.docker.internal for local dev if analytics is on host
         self.ingest_url = os.getenv("INTERNAL_INGEST_URL", "http://host.docker.internal:8080/api/ingest")
         self.secret_key = os.getenv("INGESTION_SECRET_KEY", "dev-secret-123")
-        
+        self._client: httpx.AsyncClient | None = None
+        self._pending: set[asyncio.Task] = set()
+
+    def _get_client(self) -> httpx.AsyncClient:
+        if self._client is None:
+            self._client = httpx.AsyncClient(timeout=2.0)
+        return self._client
+
+    async def _post(self, payload: Dict[str, Any], label: str, ok_label: str) -> None:
+        """POST one payload. Failures are printed, never raised."""
+        try:
+            headers = {"x-secret-key": self.secret_key}
+            response = await self._get_client().post(self.ingest_url, json=payload, headers=headers)
+            if response.status_code == 200:
+                print(f"✅ [RL-Agent] {label} Ingested: {ok_label}")
+            else:
+                print(f"❌ [RL-Agent] {label} Ingestion failed ({response.status_code}): {response.text}")
+        except Exception as e:
+            print(f"❌ [RL-Agent] Error sending {label.lower()}: {e}")
+
+    def _post_in_thread(self, payload: Dict[str, Any], label: str, ok_label: str) -> None:
+        def run() -> None:
+            try:
+                headers = {"x-secret-key": self.secret_key}
+                response = httpx.post(self.ingest_url, json=payload, headers=headers, timeout=2.0)
+                if response.status_code == 200:
+                    print(f"✅ [RL-Agent] {label} Ingested: {ok_label}")
+                else:
+                    print(f"❌ [RL-Agent] {label} Ingestion failed ({response.status_code}): {response.text}")
+            except Exception as e:
+                print(f"❌ [RL-Agent] Error sending {label.lower()}: {e}")
+
+        threading.Thread(target=run, daemon=True).start()
+
+    def _schedule(self, payload: Dict[str, Any], label: str, ok_label: str) -> None:
+        """Return at once: send on the running loop, or on a thread when there is none."""
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            self._post_in_thread(payload, label, ok_label)
+            return
+        task = loop.create_task(self._post(payload, label, ok_label))
+        self._pending.add(task)
+        task.add_done_callback(self._pending.discard)
+
+    async def drain(self, timeout_s: float = 5.0) -> None:
+        """Wait for pending sends up to timeout_s, then cancel what is left."""
+        pending = list(self._pending)
+        if not pending:
+            return
+        _, still = await asyncio.wait(pending, timeout=timeout_s)
+        for task in still:
+            task.cancel()
+        if still:
+            await asyncio.gather(*still, return_exceptions=True)
+
+    async def aclose(self) -> None:
+        if self._client is not None:
+            client, self._client = self._client, None
+            await client.aclose()
+
     def _send_ai_event(self, model: str, agent_name: str, input_tokens: int, output_tokens: int, latency_ms: int, session_id: str, trace_id: str = ""):
         print(f"📡 [RL-Agent] Attempting AI event ingestion to: {self.ingest_url}")
         payload = {
@@ -25,15 +88,7 @@ class RLAgent:
             "form_type": "brain_query"
         }
         
-        try:
-            headers = {"x-secret-key": self.secret_key}
-            response = requests.post(self.ingest_url, json=payload, headers=headers, timeout=10)
-            if response.status_code == 200:
-                print(f"✅ [RL-Agent] AI Event Ingested: {agent_name}")
-            else:
-                print(f"❌ [RL-Agent] AI Event Ingestion failed ({response.status_code}): {response.text}")
-        except Exception as e:
-            print(f"❌ [RL-Agent] Error sending AI event: {e}")
+        self._schedule(payload, "AI Event", agent_name)
 
     async def run_simulation(self, steps: int = 10):
         """Simulates a simple trajectory and emits events."""
@@ -94,15 +149,7 @@ class RLAgent:
             }
         }
         
-        try:
-            headers = {"x-secret-key": self.secret_key}
-            response = requests.post(self.ingest_url, json=payload, headers=headers, timeout=10)
-            if response.status_code == 200:
-                print(f"✅ [RL-Agent] Trajectory Step Ingested: {step}")
-            else:
-                print(f"❌ [RL-Agent] Trajectory Step Ingestion failed ({response.status_code}): {response.text}")
-        except Exception as e:
-            print(f"❌ [RL-Agent] Error sending trajectory step: {e}")
+        self._schedule(payload, "Trajectory Step", str(step))
 
 # Global Instance
 rl_agent = RLAgent()
