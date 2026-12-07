@@ -23,7 +23,7 @@ export const SECRET_PATTERNS: readonly { name: string; regex: RegExp }[] = [
   // Mainly guards .env* and config docs; .sql and .sh under services/clickhouse stay covered by
   // services/clickhouse/tests/no-committed-secrets.test.sh.
   // Same rule as services/clickhouse/tests/no-committed-secrets.test.sh
-  { name: 'literal password in IDENTIFIED BY', regex: /IDENTIFIED[^;]*BY\s*'/ },
+  { name: 'literal password in an IDENTIFIED clause', regex: /IDENTIFIED[^;]*BY\s*'/ },
 ];
 
 /**

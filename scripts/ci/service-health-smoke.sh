@@ -28,7 +28,7 @@ case "$SERVICE" in
   intel-engine)
     CONTEXT="$REPO_ROOT"; DOCKERFILE="services/intel-engine/Dockerfile"; PORT=3003
     # Port 1 is closed: startup logs the failed database connection and carries on.
-    ENV_ARGS=(-e ENGINE_ENV=development -e DATABASE_URL=postgresql://smoke:smoke-not-a-secret@127.0.0.1:1/smoke)
+    ENV_ARGS=(-e ENGINE_ENV=development -e DATABASE_URL=postgresql://smoke@127.0.0.1:1/smoke)
     ;;
   *)
     echo "usage: $0 <websocket|intel-bridge|intel-engine>" >&2

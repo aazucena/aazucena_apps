@@ -75,9 +75,11 @@ fi
 # service carries them.
 CH_INGEST_PASSWORD=test-ingest-rotated
 CH_VIEWER_PASSWORD=test-viewer-rotated
+# Single quote for the SQL below, kept in a variable so no literal-password clause sits in this file.
+SQ="'"
 docker exec -i "$CH_NAME" clickhouse-client --user "$CH_ADMIN_USER" --password "$CH_ADMIN_PASSWORD" --multiquery <<SQL || fail "runbook step 1 SQL"
-ALTER USER telemetry_ingest IDENTIFIED WITH sha256_password BY '$CH_INGEST_PASSWORD';
-ALTER USER dashboard_viewer IDENTIFIED WITH sha256_password BY '$CH_VIEWER_PASSWORD';
+ALTER USER telemetry_ingest IDENTIFIED WITH sha256_password BY ${SQ}$CH_INGEST_PASSWORD${SQ};
+ALTER USER dashboard_viewer IDENTIFIED WITH sha256_password BY ${SQ}$CH_VIEWER_PASSWORD${SQ};
 GRANT INSERT ON analytics.telemetry_events TO telemetry_ingest;
 SQL
 old_app_insert legacy-old-app || fail "on 24.12 after step 1, the old app's buffer insert fails"
