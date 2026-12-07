@@ -72,19 +72,23 @@ Measure-only numbers from `scripts/ci/service-health-smoke.sh`, on the local dev
 
 ### Service performance baseline (2026-12-06, before any change)
 
-Measured by `services/intel-engine/scripts/perf/brain_timing.py` (10 sequential runs after one warm-up, then a batch of 5 in parallel) and `scripts/ci/service-health-smoke.sh intel-engine`, on the same local box. The brain runs with a fake model (0.2 s per call), a fake retriever (0.2 s) and a telemetry stub that answers after 0.3 s, so the numbers show the engine's own waiting, not a provider's. Time is read where the brain yields each event; `first_event` is the first status event, and `first_token` stays empty until the answer streams (Task 3). Each later task adds its after-number as a new column.
+Measured by `services/intel-engine/scripts/perf/brain_timing.py` (10 sequential runs after one warm-up, then a batch of 5 in parallel) and `scripts/ci/service-health-smoke.sh intel-engine`, on the same local box. The brain runs with a fake model (0.2 s per call), a fake retriever (0.2 s) and a telemetry stub that answers after 0.3 s, so the numbers show the engine's own waiting, not a provider's. Time is read where the brain yields each event; `first_event` is the first status event, and `first_token` is the first `token` event of the streamed answer (empty before Task 3). Each later task adds its after-number as a new column.
 
-| Measure                              | Baseline median (ms) | Baseline p95 (ms) | After non-blocking telemetry, median (ms) | After p95 (ms) |
-| ------------------------------------ | -------------------- | ----------------- | ----------------------------------------- | -------------- |
-| First event                          | 0.6                  | 0.8               | 0.5                                       | 0.6            |
-| First token                          | none yet             | none yet          | none yet                                  | none yet       |
-| Final answer sent                    | 3232.2               | 3234.6            | 824.1                                     | 825.1          |
-| Total                                | 3232.8               | 3235.2            | 824.5                                     | 825.4          |
-| 5 requests in parallel (whole batch) | 12924.0              | n/a               | 871.2                                     | n/a            |
+| Measure                              | Baseline median (ms) | Baseline p95 (ms) | After non-blocking telemetry, median (ms) | After p95 (ms) | After streaming, median (ms) | After p95 (ms) |
+| ------------------------------------ | -------------------- | ----------------- | ----------------------------------------- | -------------- | ---------------------------- | -------------- |
+| First event                          | 0.6                  | 0.8               | 0.5                                       | 0.6            | 0.4                          | 0.5            |
+| First token                          | none yet             | none yet          | none yet                                  | none yet       | 614.7                        | 615.4          |
+| Final answer sent                    | 3232.2               | 3234.6            | 824.1                                     | 825.1          | 618.5                        | 619.7          |
+| Total                                | 3232.8               | 3235.2            | 824.5                                     | 825.4          | 619.1                        | 620.3          |
+| 5 requests in parallel (whole batch) | 12924.0              | n/a               | 871.2                                     | n/a            | 660.7                        | n/a            |
 
 The after columns (2026-12-07, Task 2) are 5 runs with the same stubs: the brain no longer waits for the 0.3 s telemetry stub, because the POSTs run as background tasks on a shared `httpx.AsyncClient`. Total drops by about 2.4 s: 8 telemetry sends per question x 0.3 s = 2.4 s. The parallel batch drops from 12.9 s to 0.87 s because the blocking `requests.post` no longer serializes the loop. With the stub at 0.0 s the same run gives 824.2 ms total and 878.9 ms for the batch, so what is left is the fake model and retriever delays (4 x 0.2 s). Prompts come from LangSmith's own prompt cache, set to a 300 s TTL at startup; the fake setup uses built-in prompts, so this run does not show that gain.
 
 Per node, baseline, last run (ms): analyze intent 808.6, expert dispatcher 302.9, retrieve knowledge 806.6, generate response 808.6, validate response 504.6. Per node, after Task 2, last run (ms): analyze intent 205.4, expert dispatcher 1.7, retrieve knowledge 205.0, generate response 206.4, validate response 204.2. Postgres connections: not measured (no `TEST_DATABASE_URL`).
+
+The streaming column (2026-12-07, Task 3) is 5 runs with the same stubs. The truth check no longer sits in the request path: it runs as a held background task after `final_response` (and `rl_agent.drain()` awaits it at shutdown), so total drops by one fake model call, 824.5 to 619.1 ms (the validator's 204 ms). The answer's first token arrives at 614.7 ms, 4 ms before the full answer, because the fake model emits the whole reply right after its 0.2 s delay; with a real model the token comes well before the end. The batch of 5 drops from 871.2 to 660.7 ms. The checkpointer and its Postgres pool are gone, so the first request no longer opens a Postgres pool (max 20 connections) or creates checkpoint tables. Per node, after Task 3, last run (ms): analyze intent 204.8, expert dispatcher 1.7, retrieve knowledge 204.2, generate response 207.9.
+
+Parallel branches were tried and not kept: `expert_dispatcher` and `retrieve_knowledge` read only the query, so they can run side by side after `analyze_intent`. The pinned and streaming tests passed, but median first token went from 614.7 to 614.1 ms, which is noise: the dispatcher takes 1.7 ms against the 204 ms retrieval in this harness, so overlapping them saves under 2 ms. The change also made the two nodes write `steps_count` at once and gave their telemetry steps the same index. Real experts may take longer than the stub; that gain is not measured here.
 
 | intel-engine container | Value         |
 | ---------------------- | ------------- |
