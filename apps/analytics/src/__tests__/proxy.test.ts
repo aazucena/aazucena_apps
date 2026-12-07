@@ -29,4 +29,29 @@ describe('proxy', () => {
     expect(proxy(request('/api/health/public')).status).toBe(200);
     expect(proxy(request('/status')).status).toBe(200);
   });
+
+  it.each(['/api/ai/chat', '/api/stats/ai'])('refuses %s without a session', (path) => {
+    vi.stubEnv('ADMIN_SECRET', SECRET);
+    expect(proxy(request(path)).status).toBe(401);
+  });
+
+  it.each(['/api/ai/chat', '/api/stats/ai'])('refuses %s with a wrong session', (path) => {
+    vi.stubEnv('ADMIN_SECRET', SECRET);
+    expect(proxy(request(path, 'not-the-secret')).status).toBe(401);
+  });
+
+  it.each(['/api/ai/chat', '/api/stats/ai'])('refuses %s when ADMIN_SECRET is unset', (path) => {
+    vi.stubEnv('ADMIN_SECRET', '');
+    expect(proxy(request(path, '')).status).toBe(401);
+  });
+
+  it.each(['/api/ai/chat', '/api/stats/ai'])('serves %s to the right session', (path) => {
+    vi.stubEnv('ADMIN_SECRET', SECRET);
+    expect(proxy(request(path, SECRET)).status).toBe(200);
+  });
+
+  it('keeps /api/brain public', () => {
+    vi.stubEnv('ADMIN_SECRET', SECRET);
+    expect(proxy(request('/api/brain/think')).status).toBe(200);
+  });
 });
