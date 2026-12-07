@@ -67,6 +67,9 @@ export async function GET(req: Request) {
       ORDER BY date ASC
     `;
 
+    // Stays on raw events: daily_event_summary has no country and holds uniqCombined
+    // over sessionId, but this counts distinct userAgent hashes per country over a
+    // rolling 30 days. No summary table has that grain, so it cannot be rebuilt exactly.
     // 3. Top Countries (Full list for Map)
     // telemetry_events has real geo from x-vercel-ip-country (set by Vercel edge at ingest time).
     // vercel_analytics_events (log drain) never includes geo, so we use the right source here.

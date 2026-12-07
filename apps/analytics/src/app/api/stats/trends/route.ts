@@ -6,6 +6,10 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     searchParams.get('range'); // reserved for future filtering
 
+    // Both queries stay on raw events. The stream counts every event name by month;
+    // daily_event_summary only splits out four event classes. The heatmap cuts at a
+    // rolling `now() - 365 DAY` timestamp (a partial first day), and the summary
+    // is by whole day and outlives the 90-day raw TTL, so its numbers would differ.
     // 1. Fetch time-series data grouped by month and event type
     // We use toStartOfMonth for the long-term trend
     const resultSet = await clickhouse.query({

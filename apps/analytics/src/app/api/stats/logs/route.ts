@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 
 export async function GET(req: Request) {
   try {
+    // Stays on raw events: the latest 100 individual rows, which no summary holds.
     const resultSet = await clickhouse.query({
       query: `
         SELECT 

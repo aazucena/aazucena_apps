@@ -24,8 +24,11 @@ export async function GET(req: Request) {
         (SELECT countIf(status != 'UP') FROM analytics.system_integrity WHERE timestamp >= subtractMinutes(now(), 5)) as down_services,
 
         -- 1.5 Anomaly Detection (Today vs 7d Average)
-        (SELECT count() FROM analytics.telemetry_events WHERE toDate(timestamp) = today()) as current_volume,
-        (SELECT count() / 7 FROM analytics.telemetry_events WHERE toDate(timestamp) >= subtractDays(today(), 7) AND toDate(timestamp) < today()) as avg_volume
+        -- daily_event_summary is a SummingMergeTree fed by a view on telemetry_events
+        -- with the same toDate(timestamp) day, so sum() over it equals count() over the
+        -- raw rows; sum() (not a plain read) because unmerged rows share a day.
+        (SELECT sum(total_events) FROM analytics.daily_event_summary WHERE event_date = today()) as current_volume,
+        (SELECT sum(total_events) / 7 FROM analytics.daily_event_summary WHERE event_date >= subtractDays(today(), 7) AND event_date < today()) as avg_volume
     `;
 
     const resultSet = await clickhouse.query({

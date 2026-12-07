@@ -6,6 +6,9 @@ export async function GET(req: NextRequest) {
     const searchParams = req.nextUrl.searchParams;
     const sessionId = searchParams.get('sessionId');
 
+    // Stays on raw events: the session view returns individual rows and the list is
+    // grouped by sessionId (min/max timestamp, anyLast, groupUniqArray); no summary
+    // table keeps sessions.
     if (sessionId) {
       // 1. Fetch details for a specific session
       const resultSet = await clickhouse.query({
