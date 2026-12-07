@@ -114,6 +114,32 @@ Task 7 (2026-12-07) moved the sentinel route's volume anomaly (today's events an
 | journeys list (raw, kept)         | 180,000          | 2,997,246         | same            | same             |
 | logs (raw, kept)                  | 299,969          | 12,360,217        | same            | same             |
 
+### Service performance: final numbers (2026-12-07, Task 8)
+
+One row per change from the plan. The brain rows use the fake model (0.2 s per call), fake retriever and a 0.3 s telemetry stub from the baseline above; container rows come from the smoke runs.
+
+| Change                                        | Measure                                    | Before              | After                                            |
+| --------------------------------------------- | ------------------------------------------ | ------------------- | ------------------------------------------------ |
+| Telemetry off the request path (Task 2)       | One question, total                        | 3232.8 ms           | 824.5 ms                                         |
+| Telemetry off the request path (Task 2)       | Batch of 5 in parallel                     | 12,927.7 ms         | 873.1 ms                                         |
+| Streaming and background truth check (Task 3) | First token                                | none (no streaming) | 615.1 ms                                         |
+| Streaming and background truth check (Task 3) | Total / batch of 5                         | 824.9 ms / 873.1 ms | 619.7 ms / 660.7 ms                              |
+| Startup indexing in the background (Task 5)   | `lifespan` ready, 2 s fake re-index        | 2002.6 ms           | 0.5 ms                                           |
+| Startup indexing in the background (Task 5)   | Container boot to first 200 (no DB)        | 2.3 s               | 2.3 s (unchanged)                                |
+| One pool, slimmer image (Task 6)              | Image                                      | 925.9 MB            | 685.9 MB                                         |
+| One pool, slimmer image (Task 6)              | Idle memory                                | 184.5 MiB           | 143.3 MiB                                        |
+| One pool, slimmer image (Task 6)              | Postgres max connections                   | 35                  | 7 (measured peak 6)                              |
+| Summary tables (Task 7)                       | Sentinel volume, rows read                 | 299,970             | 109                                              |
+| Bridge forwards concurrently (Task 8)         | One cycle, 10 monitors, 0.3 s forward stub | 3307 ms             | 303 ms                                           |
+| Websocket probe (Task 8), no change           | 50 clients: median / p95 emit-to-receive   | n/a                 | 1.6 ms / 3.1 ms, 118 KB per client               |
+| Websocket probe (Task 8), no change           | 200 clients: median / p95                  | n/a                 | 5.0 to 5.2 ms / 9.0 to 9.3 ms, 101 KB per client |
+
+Websocket (Task 8): `pnpm --filter @aazucena/websocket-bridge exec tsx scripts/perf/fanout.ts --clients 200` starts the server in-process, connects N `socket.io-client` sockets to `activity` and sends 20 `/emit` events (4000 deliveries at 200 clients, none missing). The median is far under the 50 ms line. Memory per client reads 100.7 to 101.6 KB at 200 clients, just over the 100 KB line, but the figure is RSS growth of one process that holds the server and the clients together, so it overstates the server's share, and the 50-client figure (118 KB) shows fixed costs weighing in. No server change was made; the rule was to report, not change, when a line is crossed.
+
+intel-bridge (Task 8): `run_cycle` forwarded each pulse in turn, so 11 pulses (the bridge and 10 monitors) against a 0.3 s ingest took 3307 ms. It now forwards with `asyncio.gather`, one failing forward still logged and isolated, and the same cycle takes 303 ms. `test_forwards_run_concurrently` failed before the change (3.3 s) and `test_a_failing_forward_does_not_stop_the_others` pins the isolation.
+
+`brain_timing.py --real` (owner-only) times the real model and retriever. It needs `AI_GATEWAY_API_KEY`, `VOYAGE_API_KEY` and `DATABASE_URL` in the environment and refuses to start without them (`tests/test_brain_timing_real.py`). The ingest stays a loopback stub. Real-model latency and Railway behaviour are not measured locally.
+
 ## Test file layout
 
 ```
