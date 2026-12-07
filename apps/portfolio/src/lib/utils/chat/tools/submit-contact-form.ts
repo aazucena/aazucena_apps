@@ -9,7 +9,13 @@ export function createSubmitContactFormTool(
 ) {
   // One submission per tools instance (one chat request)
   let submitted = false;
-  const typedByVisitor = visitorText.toLowerCase();
+  // Whole emails the visitor typed (lowercased, trailing punctuation dropped),
+  // so a fragment such as "da@x.test" out of "ada@x.test" does not count.
+  const typedByVisitor = new Set(
+    (visitorText.match(/[^\s<>()[\],;:"']+@[^\s<>()[\],;:"']+/g) ?? []).map(
+      (token) => token.replace(/[.!?]+$/, "").toLowerCase(),
+    ),
+  );
   return tool({
     description:
       "Submit a contact form on behalf of the visitor. Collect name, email, subject, and message naturally in conversation before calling this.",
@@ -66,7 +72,7 @@ export function createSubmitContactFormTool(
       tags: string[];
     }) => {
       if (submitted) return { success: false, error: "already submitted" };
-      if (!typedByVisitor.includes(email.toLowerCase())) {
+      if (!typedByVisitor.has(email.toLowerCase())) {
         return { success: false, error: "email not given by the visitor" };
       }
       submitted = true;
