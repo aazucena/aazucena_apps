@@ -20,6 +20,7 @@ import subprocess
 import sys
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ENGINE_DIR = Path(__file__).resolve().parents[1]
 REPO_ROOT = ENGINE_DIR.parents[1]
@@ -157,6 +158,16 @@ def main(argv: list[str]) -> int:
     if not scratch:
         print("Refusing to run: set TEST_DATABASE_URL to a scratch pgvector database "
               "(the build empties knowledge_items).", file=sys.stderr)
+        return 2
+    # The build empties knowledge_items, so it may only point at a throwaway local database.
+    host = urlsplit(scratch).hostname
+    if host not in ("localhost", "127.0.0.1"):
+        print(f"Refusing to run: TEST_DATABASE_URL must be on localhost or 127.0.0.1, not {host!r} "
+              "(the build empties knowledge_items).", file=sys.stderr)
+        return 2
+    if scratch == os.environ.get("DATABASE_URL"):
+        print("Refusing to run: TEST_DATABASE_URL equals DATABASE_URL; use a separate scratch database.",
+              file=sys.stderr)
         return 2
     os.environ["DATABASE_URL"] = scratch
     sys.path.insert(0, str(ENGINE_DIR))

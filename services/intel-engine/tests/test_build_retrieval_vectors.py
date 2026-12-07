@@ -24,3 +24,22 @@ def test_builder_refuses_without_voyage_key():
     result = _run("--confirm-live")
     assert result.returncode == 2
     assert "VOYAGE_API_KEY" in result.stderr
+
+
+def test_builder_refuses_a_remote_database():
+    result = _run(
+        "--confirm-live",
+        env={"VOYAGE_API_KEY": "placeholder", "TEST_DATABASE_URL": "postgresql://u@db.example.test:5432/railway"},
+    )
+    assert result.returncode == 2
+    assert "localhost" in result.stderr
+
+
+def test_builder_refuses_the_app_database():
+    url = "postgresql://postgres@127.0.0.1:5432/postgres"
+    result = _run(
+        "--confirm-live",
+        env={"VOYAGE_API_KEY": "placeholder", "TEST_DATABASE_URL": url, "DATABASE_URL": url},
+    )
+    assert result.returncode == 2
+    assert "DATABASE_URL" in result.stderr
