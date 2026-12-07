@@ -11,11 +11,17 @@ export function createSubmitContactFormTool(
   let submitted = false;
   // Whole emails the visitor typed (lowercased, trailing punctuation dropped),
   // so a fragment such as "da@x.test" out of "ada@x.test" does not count.
-  const typedByVisitor = new Set(
-    (visitorText.match(/[^\s<>()[\],;:"']+@[^\s<>()[\],;:"']+/g) ?? []).map(
-      (token) => token.replace(/[.!?]+$/, "").toLowerCase(),
-    ),
-  );
+  // A single split on delimiters is linear; a regex with two unbounded runs
+  // around "@" backtracks quadratically on long text with no "@".
+  // Built on the first call only, so requests that never use the tool skip it.
+  let typedByVisitor: Set<string> | undefined;
+  const emailsTyped = () =>
+    (typedByVisitor ??= new Set(
+      visitorText
+        .split(/[\s<>()[\],;:"']+/)
+        .filter((token) => token.length <= 320 && token.includes("@"))
+        .map((token) => token.replace(/[.!?]+$/, "").toLowerCase()),
+    ));
   return tool({
     description:
       "Submit a contact form on behalf of the visitor. Collect name, email, subject, and message naturally in conversation before calling this.",
@@ -72,7 +78,7 @@ export function createSubmitContactFormTool(
       tags: string[];
     }) => {
       if (submitted) return { success: false, error: "already submitted" };
-      if (!typedByVisitor.has(email.toLowerCase())) {
+      if (!emailsTyped().has(email.toLowerCase())) {
         return { success: false, error: "email not given by the visitor" };
       }
       submitted = true;
