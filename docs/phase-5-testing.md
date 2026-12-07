@@ -74,17 +74,17 @@ Measure-only numbers from `scripts/ci/service-health-smoke.sh`, on the local dev
 
 Measured by `services/intel-engine/scripts/perf/brain_timing.py` (10 sequential runs after one warm-up, then a batch of 5 in parallel) and `scripts/ci/service-health-smoke.sh intel-engine`, on the same local box. The brain runs with a fake model (0.2 s per call), a fake retriever (0.2 s) and a telemetry stub that answers after 0.3 s, so the numbers show the engine's own waiting, not a provider's. Time is read where the brain yields each event; `first_event` is the first status event, and `first_token` stays empty until the answer streams (Task 3). Each later task adds its after-number as a new column.
 
-| Measure                              | Baseline median (ms) | After non-blocking telemetry, median (ms) |
-| ------------------------------------ | -------------------- | ----------------------------------------- |
-| First event                          | 0.6                  | 0.4                                       |
-| First token                          | none yet             | none yet                                  |
-| Final answer sent                    | 3232.2               | 822.9                                     |
-| Total                                | 3232.8               | 823.1                                     |
-| 5 requests in parallel (whole batch) | 12924.0              | 873.2                                     |
+| Measure                              | Baseline median (ms) | Baseline p95 (ms) | After non-blocking telemetry, median (ms) | After p95 (ms) |
+| ------------------------------------ | -------------------- | ----------------- | ----------------------------------------- | -------------- |
+| First event                          | 0.6                  | 0.8               | 0.5                                       | 0.6            |
+| First token                          | none yet             | none yet          | none yet                                  | none yet       |
+| Final answer sent                    | 3232.2               | 3234.6            | 824.1                                     | 825.1          |
+| Total                                | 3232.8               | 3235.2            | 824.5                                     | 825.4          |
+| 5 requests in parallel (whole batch) | 12924.0              | n/a               | 871.2                                     | n/a            |
 
-The after column (2026-12-07, Task 2) is 5 runs, same stubs: the brain no longer waits for the 0.3 s telemetry stub, because the POSTs run as background tasks on a shared `httpx.AsyncClient`. Total drops by about 2.4 s (7 sends, 0.3 s each, plus the event-loop stalls they caused); the parallel batch drops from 12.9 s to 0.87 s because the blocking `requests.post` no longer serializes the loop. With the stub at 0.0 s the same run gives 824.2 ms total and 878.9 ms for the batch, so what is left is the fake model and retriever delays (4 x 0.2 s). Prompt pulls are now cached for 300 s per name; the fake setup uses built-in prompts, so this run does not show that gain.
+The after columns (2026-12-07, Task 2) are 5 runs with the same stubs: the brain no longer waits for the 0.3 s telemetry stub, because the POSTs run as background tasks on a shared `httpx.AsyncClient`. Total drops by about 2.4 s: 8 telemetry sends per question x 0.3 s = 2.4 s. The parallel batch drops from 12.9 s to 0.87 s because the blocking `requests.post` no longer serializes the loop. With the stub at 0.0 s the same run gives 824.2 ms total and 878.9 ms for the batch, so what is left is the fake model and retriever delays (4 x 0.2 s). Prompts come from LangSmith's own prompt cache, set to a 300 s TTL at startup; the fake setup uses built-in prompts, so this run does not show that gain.
 
-Per node, last run (ms): analyze intent 808.6, expert dispatcher 302.9, retrieve knowledge 806.6, generate response 808.6, validate response 504.6. Postgres connections: not measured (no `TEST_DATABASE_URL`).
+Per node, baseline, last run (ms): analyze intent 808.6, expert dispatcher 302.9, retrieve knowledge 806.6, generate response 808.6, validate response 504.6. Per node, after Task 2, last run (ms): analyze intent 205.4, expert dispatcher 1.7, retrieve knowledge 205.0, generate response 206.4, validate response 204.2. Postgres connections: not measured (no `TEST_DATABASE_URL`).
 
 | intel-engine container | Value         |
 | ---------------------- | ------------- |
