@@ -52,6 +52,11 @@ export async function createRinChatStream(
   });
 
   const { lastUserMessage } = sanitized;
+  // Every text the visitor typed; the contact tool only accepts an email found here
+  const visitorText = sanitized.messages
+    .filter((m) => m.role === "user")
+    .flatMap((m) => m.parts.map((p) => p.text))
+    .join("\n");
 
   const [{ systemPrompt }, ragContext] = await Promise.all([
     fetchChatContext(pathname),
@@ -66,6 +71,6 @@ export async function createRinChatStream(
     messages: await convertToModelMessages(sanitized.messages),
     maxOutputTokens: 1024,
     stopWhen: isStepCount(3),
-    tools: createChatTools(pathname),
+    tools: createChatTools(pathname, visitorText),
   });
 }
