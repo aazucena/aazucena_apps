@@ -292,14 +292,12 @@ class IntelBrain:
             workflow.add_node("expert_dispatcher", self.node_expert_dispatcher)
             workflow.add_node("retrieve_knowledge", self.node_retrieve_knowledge)
             workflow.add_node("generate_response", self.node_generate_response)
-            workflow.add_node("validate_response", self.node_validator)
 
             workflow.set_entry_point("analyze_intent")
             workflow.add_edge("analyze_intent", "expert_dispatcher")
             workflow.add_edge("expert_dispatcher", "retrieve_knowledge")
             workflow.add_edge("retrieve_knowledge", "generate_response")
-            workflow.add_edge("generate_response", "validate_response")
-            workflow.add_edge("validate_response", END)
+            workflow.add_edge("generate_response", END)
 
             self._compiled_graph = workflow.compile(checkpointer=self.checkpointer)
             
@@ -399,14 +397,12 @@ class IntelBrain:
             {"id": "analyze_intent", "label": "Analyze Intent"},
             {"id": "expert_dispatcher", "label": "Expert Dispatcher"},
             {"id": "retrieve_knowledge", "label": "Retrieve Knowledge"},
-            {"id": "generate_response", "label": "Generate Response"},
-            {"id": "validate_response", "label": "Validate Response"}
+            {"id": "generate_response", "label": "Generate Response"}
         ]
         edges = [
             {"from": "analyze_intent", "to": "expert_dispatcher"},
             {"from": "expert_dispatcher", "to": "retrieve_knowledge"},
-            {"from": "retrieve_knowledge", "to": "generate_response"},
-            {"from": "generate_response", "to": "validate_response"}
+            {"from": "retrieve_knowledge", "to": "generate_response"}
         ]
         return {"nodes": nodes, "edges": edges}
 
@@ -544,8 +540,8 @@ class IntelBrain:
         except: pass
         return {"response": res.content, "messages": [AIMessage(content=res.content)], "steps_count": state['steps_count'] + 1}
 
-    async def node_validator(self, state: AgentState):
-        """Truth check."""
+    async def run_validator(self, state: AgentState) -> None:
+        """Truth check, run after the answer has been sent. Recorded as telemetry only."""
         print(f"🛡️ [Brain] Validating output...")
         prompt = [SystemMessage(content=self.SYSTEM_PROMPTS["validator"])
 , HumanMessage(content=f"TRUTH:\n{state['expert_context']}\n\nRESPONSE:\n{state['response']}")]
@@ -562,7 +558,27 @@ class IntelBrain:
             rl_agent._send_step(state['trajectory_id'], state['steps_count'], {"is_valid": is_valid, "feedback": res.content}, "VALIDATE_OUTPUT", 1.0, state['session_id'], observation=observation)
         except Exception as e:
             print(f"❌ [Brain] Validator Ingestion Failed: {e}")
-        return {"is_valid": is_valid, "steps_count": state['steps_count'] + 1}
+
+    async def _validate_in_background(self, state: AgentState) -> None:
+        try:
+            await self.run_validator(state)
+        except Exception as e:
+            print(f"❌ [Brain] Background validator failed: {e}")
+
+    def _schedule_validator(self, state: AgentState) -> None:
+        """Run the truth check as a held task that rl_agent.drain() awaits on shutdown."""
+        task = asyncio.get_running_loop().create_task(self._validate_in_background(state))
+        rl_agent._pending.add(task)
+        task.add_done_callback(rl_agent._pending.discard)
+
+    @staticmethod
+    def _chunk_text(chunk) -> str:
+        content = getattr(chunk, "content", "")
+        if isinstance(content, str):
+            return content
+        return "".join(
+            part.get("text", "") if isinstance(part, dict) else str(part) for part in content or []
+        )
 
     async def summarize(self, text: str, scope: Optional[str] = "concise technical title") -> str:
         """Generates a high-quality summary title based on the provided scope."""
@@ -601,7 +617,7 @@ class IntelBrain:
         }
         graph = await self.get_graph()
         config = {"configurable": {"thread_id": thread_id}}
-        TRACKED_NODES = ["analyze_intent", "expert_dispatcher", "retrieve_knowledge", "generate_response", "validate_response"]
+        TRACKED_NODES = ["analyze_intent", "expert_dispatcher", "retrieve_knowledge", "generate_response"]
         print("⚡ [Brain-Stream] Starting astream_events loop...")
         yield {"event": "status", "data": "BRAIN_INITIALIZED"}
         try:
@@ -612,6 +628,10 @@ class IntelBrain:
                     node_label = name.replace("_", " ").upper()
                     print(f"📍 [Brain-Stream] Node Start: {node_label}")
                     yield {"event": "node_start", "data": node_label}
+                elif kind == "on_chat_model_stream" and event.get("metadata", {}).get("langgraph_node") == "generate_response":
+                    text = self._chunk_text(event["data"].get("chunk"))
+                    if text:
+                        yield {"event": "token", "data": json.dumps(text)}
                 elif kind == "on_chain_end" and name == "LangGraph":
                     print("🏁 [Brain-Stream] Chain End Detected.")
                     final_output = event["data"]["output"]
@@ -624,6 +644,8 @@ class IntelBrain:
                             "response": final_output.get("response", "No response generated.")
                         })
                     }
+                    if final_output.get("response"):
+                        self._schedule_validator({**initial_state, **final_output})
         except Exception as e:
             print(f"❌ [Brain-Stream] Loop Error: {e}")
             yield {"event": "status", "data": f"ERROR: {str(e)}"}

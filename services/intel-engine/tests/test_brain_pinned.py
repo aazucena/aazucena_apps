@@ -33,6 +33,12 @@ def pinned_brain(monkeypatch):
     return brain, steps
 
 
+def brain_module_rl():
+    from app.core.rl_agent import rl_agent
+
+    return rl_agent
+
+
 async def run(brain):
     return [event async for event in brain.process_query(QUERY)]
 
@@ -54,13 +60,13 @@ async def test_node_order_is_pinned(pinned_brain):
         "EXPERT DISPATCHER",
         "RETRIEVE KNOWLEDGE",
         "GENERATE RESPONSE",
-        "VALIDATE RESPONSE",
     ]
 
 
 async def test_validator_verdict_reaches_telemetry(pinned_brain):
     brain, steps = pinned_brain
     await run(brain)
+    await brain_module_rl().drain()
     verdicts = [(a, k) for a, k in steps if a[3] == "VALIDATE_OUTPUT"]
     assert len(verdicts) == 1
     assert verdicts[0][0][2]["is_valid"] is True
