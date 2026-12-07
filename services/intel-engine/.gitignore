@@ -2,3 +2,6 @@
 __pycache__/
 .pytest_cache/
 .venv-tests
+
+# brain_timing.py default output folder
+perf/
