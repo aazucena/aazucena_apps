@@ -103,6 +103,17 @@ Task 5 (2026-12-07) moved the docs and Strapi re-index out of the lifespan into 
 
 Task 6 (2026-12-07) removed the second engine (`pool_engine`, 20 connections, never used after Task 3) and sized the one engine from a measured peak. `brain_timing.py` could not measure it: the fake retriever and expert bypass the database, so its `pg_connections` read 1 (its own probe). A scratch script against `pgvector/pgvector:0.8.1-pg16` ran 5 concurrent requests (each holding one session at a time, as `brain.py` does) plus one background sync and sampled `pg_stat_activity`: peak 6 connections. The pool is therefore `DB_POOL_SIZE=5` plus `DB_MAX_OVERFLOW=2` (capacity 7, peak + 1), with `pool_pre_ping`. The image is multi-stage (venv built in one stage, no gcc, libpq-dev or curl in the runtime) and drops five unused packages (`langchain`, `langchain-postgres`, `langgraph-checkpoint-postgres`, `psycopg-pool`, `asyncpg`), which takes 240 MB and 41 MiB of idle memory off the image. `sqlalchemy[asyncio]` is now declared, because `greenlet` used to arrive through `langchain-postgres`.
 
+Task 7 (2026-12-07) moved the sentinel route's volume anomaly (today's events and the 7-day average) from raw `telemetry_events` to `daily_event_summary`, summed because the SummingMergeTree holds unmerged rows. `services/clickhouse/tests/summary-queries.test.sh` seeds 180,000 rows in six inserts with merges stopped (12 summary parts, 66 rows over 11 days), runs the old and new SQL, and requires equal results (`11973 / 17999.857...`, and again with today emptied). Four other routes stay raw, each with a code comment: traffic geo (distinct `userAgent` hashes per country; the summary has no country), trends stream (every event name; the summary splits out four classes), trends heatmap (a rolling `now() - 365 DAY` cut; the summary is by whole day and outlives the 90-day raw TTL), journeys and logs (individual rows and sessions). `logs.xml` already expires `system.query_log` after 3 days (`TTL event_date + toIntervalDay(3)`, `ttl_only_drop_parts = 1`) and removes the other system logs, so no TTL change was needed. `read_rows` / `read_bytes` from `system.query_log` (`CH_MEASURE=1 bash services/clickhouse/tests/summary-queries.test.sh`):
+
+| Query                             | read_rows before | read_bytes before | read_rows after | read_bytes after |
+| --------------------------------- | ---------------- | ----------------- | --------------- | ---------------- |
+| sentinel volume (both subselects) | 299,970          | 1,199,877         | 109             | 1,081            |
+| traffic geo (raw, kept)           | 130,848          | 1,936,174         | same            | same             |
+| trends stream (raw, kept)         | 180,000          | 902,082           | same            | same             |
+| trends heatmap (raw, kept)        | 180,000          | 720,000           | same            | same             |
+| journeys list (raw, kept)         | 180,000          | 2,997,246         | same            | same             |
+| logs (raw, kept)                  | 299,969          | 12,360,217        | same            | same             |
+
 ## Test file layout
 
 ```
