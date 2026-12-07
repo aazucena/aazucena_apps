@@ -40,7 +40,8 @@ export function useAssistantChat() {
     typeof window !== "undefined" ? window.location.pathname : "/";
 
   // Switch to /api/brain (LangGraph) when PUBLIC_USE_BRAIN_ENDPOINT is set.
-  // Falls back to /api/chat (AI SDK direct) when unset or on any error.
+  // /api/chat (AI SDK direct) is the default. /api/brain falls back to the same
+  // chat stream on the server when the engine fails before its first word.
   const chatApi =
     import.meta.env.PUBLIC_USE_BRAIN_ENDPOINT === "true"
       ? "/api/brain"

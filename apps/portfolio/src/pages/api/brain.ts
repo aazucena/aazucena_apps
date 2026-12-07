@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
+import { createRinChatStream } from "../../lib/utils/chat/rin-chat-stream";
 
 export const prerender = false;
 
@@ -59,6 +60,24 @@ export const POST: APIRoute = async ({ request }) => {
     });
   }
 
+  /** Rin answering straight from the model: the fallback while the engine can't answer. */
+  const chatFallback = async () =>
+    createRinChatStream({
+      messages: body.messages as never,
+      pathname: typeof body.pathname === "string" ? body.pathname : undefined,
+    });
+
+  const fallbackResponse = async (): Promise<Response> => {
+    try {
+      return (await chatFallback()).toUIMessageStreamResponse();
+    } catch {
+      return new Response(JSON.stringify({ error: "Intel-engine error" }), {
+        status: 502,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  };
+
   let engineResponse: Response;
   try {
     engineResponse = await fetch(`${INTEL_ENGINE_URL}/brain/think`, {
@@ -71,17 +90,11 @@ export const POST: APIRoute = async ({ request }) => {
       signal: AbortSignal.timeout(90_000),
     });
   } catch {
-    return new Response(JSON.stringify({ error: "Intel-engine unreachable" }), {
-      status: 502,
-      headers: { "Content-Type": "application/json" },
-    });
+    return fallbackResponse();
   }
 
   if (!engineResponse.ok || !engineResponse.body) {
-    return new Response(JSON.stringify({ error: "Intel-engine error" }), {
-      status: 502,
-      headers: { "Content-Type": "application/json" },
-    });
+    return fallbackResponse();
   }
 
   const engineBody = engineResponse.body;
@@ -89,12 +102,60 @@ export const POST: APIRoute = async ({ request }) => {
   const stream = createUIMessageStream({
     execute: async ({ writer }) => {
       const textId = crypto.randomUUID();
-      let finalResponseWritten = false;
+      let textStarted = false;
+      let finished = false;
 
       const reader = engineBody.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
       let pendingEventLine = "";
+
+      /** Handles one engine event; returns true when the stream is over. */
+      const handle = (event: string, data: string): boolean => {
+        if (event === "node_start") {
+          // Emit each LangGraph node as a reasoning step so it's visible
+          // in the chat as a thinking indicator while the brain processes.
+          const rid = crypto.randomUUID();
+          writer.write({ type: "reasoning-start", id: rid });
+          writer.write({ type: "reasoning-delta", id: rid, delta: data });
+          writer.write({ type: "reasoning-end", id: rid });
+        } else if (event === "token") {
+          // The engine sends each token as a JSON string, so newlines survive.
+          let delta: string;
+          try {
+            delta = JSON.parse(data) as string;
+          } catch {
+            return false;
+          }
+          if (typeof delta !== "string") return false;
+          if (!textStarted) {
+            writer.write({ type: "text-start", id: textId });
+            textStarted = true;
+          }
+          writer.write({ type: "text-delta", id: textId, delta });
+        } else if (event === "final_response") {
+          if (textStarted) {
+            // The tokens already carried the text; ignore the duplicate.
+            writer.write({ type: "text-end", id: textId });
+          } else {
+            let response = "No response received.";
+            try {
+              const parsed = JSON.parse(data) as { response?: string };
+              response = parsed.response ?? response;
+            } catch {
+              // malformed JSON — use fallback text
+            }
+            writer.write({ type: "text-start", id: textId });
+            writer.write({ type: "text-delta", id: textId, delta: response });
+            writer.write({ type: "text-end", id: textId });
+          }
+          finished = true;
+          return true;
+        } else if (event === "status" && data.startsWith("ERROR:")) {
+          return true;
+        }
+        return false;
+      };
 
       try {
         outer: while (true) {
@@ -114,60 +175,37 @@ export const POST: APIRoute = async ({ request }) => {
               const parsed = parseSseLine(pendingEventLine, line);
               pendingEventLine = "";
               if (!parsed) continue;
-
-              const { event, data } = parsed;
-
-              if (event === "node_start") {
-                // Emit each LangGraph node as a reasoning step so it's visible
-                // in the chat as a thinking indicator while the brain processes.
-                const rid = crypto.randomUUID();
-                writer.write({ type: "reasoning-start", id: rid });
-                writer.write({
-                  type: "reasoning-delta",
-                  id: rid,
-                  delta: data,
-                });
-                writer.write({ type: "reasoning-end", id: rid });
-              } else if (event === "final_response") {
-                let response = "No response received.";
-                try {
-                  const parsed = JSON.parse(data) as {
-                    response?: string;
-                    intent?: string;
-                    trajectory_id?: string;
-                  };
-                  response = parsed.response ?? response;
-                } catch {
-                  // malformed JSON — use fallback text
-                }
-
-                writer.write({ type: "text-start", id: textId });
-                writer.write({
-                  type: "text-delta",
-                  id: textId,
-                  delta: response,
-                });
-                writer.write({ type: "text-end", id: textId });
-                finalResponseWritten = true;
-                break outer;
-              } else if (event === "status" && data.startsWith("ERROR:")) {
-                writer.write({
-                  type: "error",
-                  errorText: data.slice(6).trim(),
-                });
-                break outer;
-              }
+              if (handle(parsed.event, parsed.data)) break outer;
             }
           }
         }
+      } catch {
+        // a read failure is handled like any other early end below
       } finally {
-        reader.releaseLock();
-        if (!finalResponseWritten) {
-          writer.write({
-            type: "error",
-            errorText: "Brain did not return a final response.",
-          });
-        }
+        reader.cancel().catch(() => {});
+      }
+
+      if (finished) return;
+
+      if (textStarted) {
+        // Words are already on screen: keep them and say what happened.
+        writer.write({ type: "text-end", id: textId });
+        writer.write({
+          type: "error",
+          errorText: "Rin lost the thread — try again.",
+        });
+        return;
+      }
+
+      // Nothing shown yet: answer through the chat route instead.
+      try {
+        const rinChat = await chatFallback();
+        writer.merge(rinChat.toUIMessageStream({ sendStart: false }));
+      } catch {
+        writer.write({
+          type: "error",
+          errorText: "Brain did not return a final response.",
+        });
       }
     },
   });
