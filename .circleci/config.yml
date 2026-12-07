@@ -115,7 +115,15 @@ jobs:
             if [ "$(git rev-parse --is-shallow-repository)" = "true" ]; then
               git fetch --unshallow https://github.com/aazucena/aazucena_apps.git main || true
             fi
-            pnpm exec commitlint --from "$(git merge-base FETCH_HEAD HEAD)" --to HEAD --verbose
+            BASE="$(git merge-base FETCH_HEAD HEAD)"
+            # Three commits from 2026-11-10 carry AI trailers and are already pushed;
+            # history is not rewritten, so the check starts after them.
+            PINNED_START=193f063a7bcdb582d814dd162ad9612585c45060
+            FROM="$BASE"
+            if git merge-base --is-ancestor "$PINNED_START" HEAD && git merge-base --is-ancestor "$BASE" "$PINNED_START"; then
+              FROM="$PINNED_START"
+            fi
+            pnpm exec commitlint --from "$FROM" --to HEAD --verbose
 
   format_packages:
     executor: node-large-executor

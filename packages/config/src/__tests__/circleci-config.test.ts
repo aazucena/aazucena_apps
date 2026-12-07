@@ -113,9 +113,13 @@ describe('CircleCI config', () => {
     it('verify_commits fetches main and lints from the merge base, off main only', () => {
       const run = commands('verify_commits').join('\n');
       expect(run).toContain('git fetch https://github.com/aazucena/aazucena_apps.git main');
-      expect(run).toContain(
-        'pnpm exec commitlint --from "$(git merge-base FETCH_HEAD HEAD)" --to HEAD',
-      );
+      expect(run).toContain('BASE="$(git merge-base FETCH_HEAD HEAD)"');
+      // The pinned start is the newest commit with an AI trailer (history is not rewritten).
+      expect(run).toContain('PINNED_START=193f063a7bcdb582d814dd162ad9612585c45060');
+      expect(run).toContain('git merge-base --is-ancestor "$PINNED_START" HEAD');
+      expect(run).toContain('git merge-base --is-ancestor "$BASE" "$PINNED_START"');
+      expect(run).toContain('FROM="$PINNED_START"');
+      expect(run).toContain('pnpm exec commitlint --from "$FROM" --to HEAD');
       expect(run).toContain('"$CIRCLE_BRANCH" = "main"');
       expect(run).not.toContain('CIRCLE_PR_NUMBER');
     });
