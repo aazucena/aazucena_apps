@@ -41,7 +41,10 @@ const commands = (job: string): string[] =>
   (config.jobs[job]?.steps as Step[]).filter((step) => step.run).map((step) => step.run!.command);
 
 const SERVICE_JOBS = {
-  clickhouse_migrations: ['services/clickhouse'],
+  clickhouse_migrations: [
+    'services/clickhouse',
+    'apps/analytics/src/app/api/stats/sentinel/route.ts',
+  ],
   intel_bridge_tests: [
     'services/intel-bridge',
     'apps/analytics/src/lib/service-ids.ts',

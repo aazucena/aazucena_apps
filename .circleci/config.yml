@@ -292,7 +292,7 @@ jobs:
     steps:
       - checkout
       - skip_unless_changed:
-          paths: "services/clickhouse"
+          paths: "services/clickhouse apps/analytics/src/app/api/stats/sentinel/route.ts"
       - run:
           name: Boot ClickHouse and run its migration tests
           command: bash services/clickhouse/tests/run.sh
