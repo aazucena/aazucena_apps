@@ -28,7 +28,7 @@ def _patch_boot(monkeypatch, *, docs_error: Exception | None = None):
 async def test_a_docs_failure_at_boot_still_runs_the_strapi_sync(monkeypatch, capsys):
     indexer, strapi = _patch_boot(monkeypatch, docs_error=RuntimeError("github down"))
     async with main.lifespan(main.app):
-        pass
+        await main.app.state.index_task
     indexer.index_github_docs.assert_awaited_once()
     strapi.assert_awaited_once()
     assert "github down" in capsys.readouterr().out
@@ -38,7 +38,7 @@ async def test_a_strapi_failure_at_boot_is_logged_not_fatal(monkeypatch, capsys)
     _, strapi = _patch_boot(monkeypatch)
     strapi.side_effect = RuntimeError("export down")
     async with main.lifespan(main.app):
-        pass
+        await main.app.state.index_task
     out = capsys.readouterr().out
     assert "export down" in out
     assert "FATAL" not in out

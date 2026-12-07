@@ -2,6 +2,7 @@ import os
 import time
 import asyncio
 import httpx
+from datetime import datetime, timezone
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse, RedirectResponse
 from contextlib import asynccontextmanager
@@ -36,6 +37,48 @@ async def start_heartbeat():
         
         await asyncio.sleep(interval)
 
+# Re-indexing runs after the service is up, so /health answers while it works.
+INDEX_STATE: dict = {"status": "pending", "finished_at": None}
+
+
+def _finish_index(status: str) -> None:
+    INDEX_STATE["status"] = status
+    INDEX_STATE["finished_at"] = datetime.now(timezone.utc).isoformat()
+
+
+async def sync_knowledge() -> None:
+    """Re-index docs and public CMS content. A failed step never skips the next one."""
+    INDEX_STATE["status"] = "running"
+    failed = False
+
+    # 4. Automated Knowledge Sync (Internal RAG)
+    try:
+        print("📚 [Indexer] Starting Automated Knowledge Sync...")
+        if os.getenv("GITHUB_REPO"):
+            await indexer.index_github_docs()
+        else:
+            await indexer.index_docs_folder("/app/data")
+    except asyncio.CancelledError:
+        raise
+    except Exception as e:
+        failed = True
+        print(f"⚠️ [Indexer] Docs sync failed, index left as it was: {type(e).__name__}: {e}")
+
+    # 5. Public CMS content: the docs index stands without it, and it stands without the docs.
+    if os.getenv("PORTFOLIO_URL"):
+        try:
+            print(f"📰 [Indexer] Strapi sync: {await index_strapi()}")
+        except asyncio.CancelledError:
+            raise
+        except Exception as e:
+            failed = True
+            print(f"⚠️ [Indexer] Strapi sync failed, index left as it was: {type(e).__name__}: {e}")
+    else:
+        print("📰 [Indexer] PORTFOLIO_URL not set — skipping Strapi sync")
+
+    _finish_index("failed" if failed else "done")
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     print("🧠 [Intel-Engine] INITIALIZING COGNITIVE SERVICES...")
@@ -58,28 +101,12 @@ async def lifespan(app: FastAPI):
     except Exception as e:
         print(f"❌ [Vector Store] FATAL INITIALIZATION ERROR: {e}")
 
-    # 4. Automated Knowledge Sync (Internal RAG)
-    try:
-        print("📚 [Indexer] Starting Automated Knowledge Sync...")
-        if os.getenv("GITHUB_REPO"):
-            await indexer.index_github_docs()
-        else:
-            await indexer.index_docs_folder("/app/data")
-    except Exception as e:
-        print(f"⚠️ [Indexer] Docs sync failed, index left as it was: {type(e).__name__}: {e}")
-
-    # 5. Public CMS content: the docs index stands without it, and it stands without the docs.
-    if os.getenv("PORTFOLIO_URL"):
-        try:
-            print(f"📰 [Indexer] Strapi sync: {await index_strapi()}")
-        except Exception as e:
-            print(f"⚠️ [Indexer] Strapi sync failed, index left as it was: {type(e).__name__}: {e}")
-    else:
-        print("📰 [Indexer] PORTFOLIO_URL not set — skipping Strapi sync")
+    app.state.index_task = asyncio.create_task(sync_knowledge())
 
     yield
     # Cleanup
     heartbeat_task.cancel()
+    app.state.index_task.cancel()
     await rl_agent.drain()
     await rl_agent.aclose()
     print("🧠 [Intel-Engine] Shutting down...")
@@ -99,7 +126,7 @@ app.include_router(api_router)
 
 @app.get("/health")
 async def health():
-    return {"status": "UP", "service": "intel-engine"}
+    return {"status": "UP", "service": "intel-engine", "index": INDEX_STATE["status"]}
 
 @app.get("/")
 async def root():
