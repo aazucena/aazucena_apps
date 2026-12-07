@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from scripts.perf.fakes import PINNED_ANSWER, install_fakes, install_memory_graph
+from scripts.perf.fakes import PINNED_ANSWER, install_fakes
 
 QUERY = "what do you build?"
 
@@ -17,15 +17,12 @@ def pinned_brain(monkeypatch):
         (brain, "_llm"),
         (brain, "_get_prompt"),
         (brain, "_compiled_graph"),
-        (brain, "setup"),
-        (brain, "checkpointer"),
         (retriever, "find_relevant_docs"),
         (retriever, "_embedder"),
     ]:
         monkeypatch.setattr(obj, name, getattr(obj, name))
     install_fakes(brain, retriever, delay_s=0)
-    install_memory_graph(brain)
-    brain.checkpointer = None
+    brain._compiled_graph = None
 
     steps = []
     monkeypatch.setattr(rl_agent, "_send_ai_event", lambda *a, **k: None)

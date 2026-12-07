@@ -16,7 +16,6 @@ from langchain_core.language_models.fake_chat_models import GenericFakeChatModel
 from langchain_core.messages import AIMessage
 from langchain_core.outputs import ChatGenerationChunk, ChatResult
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
-from langgraph.checkpoint.memory import MemorySaver
 
 PINNED_ANSWER = "PINNED ANSWER: grounded reply."
 INTENT_TEXT = '{"reasoning": "fake reasoning", "intent": "GENERAL_INFO"}'
@@ -112,17 +111,6 @@ def install_fakes(brain, retriever, delay_s: float, answer: str = PINNED_ANSWER)
     brain._get_prompt = _fallback_prompt
     retriever.find_relevant_docs = fake_find_relevant_docs
     retriever._embedder = _FakeEmbedder()
-
-
-def install_memory_graph(brain) -> None:
-    """Compile the graph with an in-memory checkpointer so no Postgres is needed."""
-
-    async def memory_setup() -> None:
-        if brain.checkpointer is None:
-            brain.checkpointer = MemorySaver()
-
-    brain._compiled_graph = None
-    brain.setup = memory_setup
 
 
 def start_slow_ingest(delay_s: float) -> tuple[str, Callable[[], None]]:

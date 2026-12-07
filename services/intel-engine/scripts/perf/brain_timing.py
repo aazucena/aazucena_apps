@@ -26,7 +26,7 @@ os.environ.setdefault("ENGINE_ENV", "development")
 
 import httpx  # noqa: E402
 
-from scripts.perf.fakes import install_fakes, install_memory_graph, start_slow_ingest  # noqa: E402
+from scripts.perf.fakes import install_fakes, start_slow_ingest  # noqa: E402
 
 QUERY = "what do you build?"
 
@@ -95,7 +95,7 @@ async def main(args: argparse.Namespace) -> dict:
     ingest_url, stop_ingest = start_slow_ingest(args.ingest_delay)
     rl_agent.ingest_url = ingest_url
     install_fakes(brain, retriever, delay_s=args.model_delay)
-    install_memory_graph(brain)
+    brain._compiled_graph = None
 
     # Wrap the generator so each event is stamped when the brain yields it.
     # One list per request, appended to `sinks` as the request starts.

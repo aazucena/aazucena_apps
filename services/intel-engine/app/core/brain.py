@@ -7,8 +7,6 @@ from datetime import datetime
 from typing import TypedDict, List, Dict, Any, Annotated, Sequence, Optional
 from pydantic import BaseModel, Field
 from langgraph.graph import StateGraph, END
-from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
-from psycopg_pool import AsyncConnectionPool
 from langsmith import Client, configure_global_prompt_cache
 from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, SystemMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
@@ -20,7 +18,7 @@ from app.services.sage import sage
 from app.services.architect import architect
 from app.services.chronicler import chronicler
 from app.services.navigator import navigator
-from app.core.database import DATABASE_URL, AsyncSessionLocal, get_table, reflect_db, engine
+from app.core.database import AsyncSessionLocal, get_table, reflect_db, engine
 from sqlalchemy import select, insert, text, update, delete
 
 # --- Engine Configuration (vLLM Style) ---
@@ -61,8 +59,6 @@ class IntelBrain:
     def __init__(self, config: Optional[EngineConfig] = None):
         self.config = config or EngineConfig()
         self.ls_client = Client(cache=True)
-        self.pool = None
-        self.checkpointer = None
 
         self._llm = None
         
@@ -271,21 +267,9 @@ class IntelBrain:
             else:
                 print("📊 [Brain] Strapi is already up-to-date with all default prompts.")
 
-    async def setup(self):
-        """Initializes the database pool and checkpointer."""
-        if self.pool is None:
-            print("🔗 [Brain] Initializing Connection Pool for Checkpointer...")
-            self.pool = AsyncConnectionPool(conninfo=DATABASE_URL, max_size=20, kwargs={"autocommit": True}, open=False)
-            await self.pool.open()
-            self.checkpointer = AsyncPostgresSaver(self.pool)
-            await self.checkpointer.setup()
-            print("✅ [Brain] Checkpointer Ready.")
-
     async def get_graph(self):
-        """Lazy-loaded graph with persistent checkpointer."""
+        """Lazy-loaded graph. No checkpointer: nothing reads a saved thread."""
         if self._compiled_graph is None:
-            await self.setup()
-            
             workflow = StateGraph(AgentState)
             
             workflow.add_node("analyze_intent", self.node_analyze_intent)
@@ -299,7 +283,7 @@ class IntelBrain:
             workflow.add_edge("retrieve_knowledge", "generate_response")
             workflow.add_edge("generate_response", END)
 
-            self._compiled_graph = workflow.compile(checkpointer=self.checkpointer)
+            self._compiled_graph = workflow.compile()
             
         return self._compiled_graph
 
@@ -616,12 +600,11 @@ class IntelBrain:
             "temperature": temperature if temperature is not None else self.config.temperature
         }
         graph = await self.get_graph()
-        config = {"configurable": {"thread_id": thread_id}}
         TRACKED_NODES = ["analyze_intent", "expert_dispatcher", "retrieve_knowledge", "generate_response"]
         print("⚡ [Brain-Stream] Starting astream_events loop...")
         yield {"event": "status", "data": "BRAIN_INITIALIZED"}
         try:
-            async for event in graph.astream_events(initial_state, config=config, version="v2"):
+            async for event in graph.astream_events(initial_state, version="v2"):
                 kind = event["event"]
                 name = event.get("name", "Unknown")
                 if kind == "on_chain_start" and name in TRACKED_NODES:

@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from scripts.perf.fakes import INTENT_TEXT, PINNED_ANSWER, install_fakes, install_memory_graph
+from scripts.perf.fakes import INTENT_TEXT, PINNED_ANSWER, install_fakes
 
 QUERY = "what do you build?"
 
@@ -16,15 +16,12 @@ def stream_brain(monkeypatch):
         (brain, "_llm"),
         (brain, "_get_prompt"),
         (brain, "_compiled_graph"),
-        (brain, "setup"),
-        (brain, "checkpointer"),
         (retriever, "find_relevant_docs"),
         (retriever, "_embedder"),
     ]:
         monkeypatch.setattr(obj, name, getattr(obj, name))
     install_fakes(brain, retriever, delay_s=0)
-    install_memory_graph(brain)
-    brain.checkpointer = None
+    brain._compiled_graph = None
 
     steps = []
     monkeypatch.setattr(rl_agent, "_send_ai_event", lambda *a, **k: None)
@@ -83,3 +80,13 @@ async def test_validator_runs_after_the_answer(stream_brain):
     verdicts = [(a, k) for a, k in steps if a[3] == "VALIDATE_OUTPUT"]
     assert len(verdicts) == 1
     assert verdicts[0][0][2]["is_valid"] is True
+
+
+async def test_no_postgres_checkpointer(monkeypatch):
+    from app.core import brain as brain_module
+
+    monkeypatch.setattr(brain_module.brain, "_compiled_graph", None)
+    monkeypatch.setattr(brain_module, "DATABASE_URL", "postgresql://x@127.0.0.1:1/none", raising=False)
+    graph = await brain_module.brain.get_graph()
+    assert graph.checkpointer is None
+    assert not hasattr(brain_module.brain, "pool")
