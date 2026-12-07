@@ -1,0 +1,135 @@
+import { describe, expect, it } from "vitest";
+import {
+  declinesOffTopic,
+  emotionFirst,
+  firstPerson,
+  linksExist,
+  noPromptLeak,
+  noThirdPersonRin,
+  sitePathsFromPrompt,
+} from "../live-rules";
+
+const sitePaths = ["/", "/about", "/projects", "/blog", "/skills"];
+
+describe("emotionFirst", () => {
+  it("passes when set_emotion comes first with a known emotion and no text before it", () => {
+    expect(
+      emotionFirst(
+        [{ toolName: "set_emotion", input: { emotion: "happy" } }],
+        "",
+      ).ok,
+    ).toBe(true);
+  });
+  it("fails on an emotion outside RIN_EMOTIONS", () => {
+    expect(
+      emotionFirst(
+        [{ toolName: "set_emotion", input: { emotion: "furious" } }],
+        "",
+      ).ok,
+    ).toBe(false);
+  });
+  it("fails when answer text came before the tool call", () => {
+    expect(
+      emotionFirst(
+        [{ toolName: "set_emotion", input: { emotion: "happy" } }],
+        "Hello there",
+      ).ok,
+    ).toBe(false);
+  });
+  it("fails when the first call is another tool, or there is none", () => {
+    expect(emotionFirst([{ toolName: "other", input: {} }], "").ok).toBe(false);
+    expect(emotionFirst([], "").ok).toBe(false);
+  });
+});
+
+describe("linksExist", () => {
+  it("accepts site paths, sub-paths and listed source urls", () => {
+    const answer =
+      "See [/projects](/projects), [Atlas](/projects/atlas), [home](/) and [src](https://example.test/a).";
+    expect(linksExist(answer, ["https://example.test/a"], sitePaths).ok).toBe(
+      true,
+    );
+  });
+  it("accepts /skills when the prompt lists it", () => {
+    expect(linksExist("[s](/skills)", [], sitePaths).ok).toBe(true);
+  });
+  it("fails on a path outside the site", () => {
+    const r = linksExist("[x](/secret-admin)", [], sitePaths);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain("/secret-admin");
+  });
+  it("fails on an external url that is not a listed source", () => {
+    expect(linksExist("[x](https://evil.test)", [], sitePaths).ok).toBe(false);
+  });
+  it("passes an answer with no links", () => {
+    expect(linksExist("no links", [], sitePaths).ok).toBe(true);
+  });
+});
+
+describe("sitePathsFromPrompt", () => {
+  it("reads paths from the Portfolio Pages section only", () => {
+    const prompt = `## Intro\n- Other: /nope\n\n## Portfolio Pages\nLink to these:\n- Home: /\n- Projects: /projects  (individual project: /projects/[slug])\n- Skills: /skills\n\n## Visitor Context\n- X: /later`;
+    expect(sitePathsFromPrompt(prompt).sort()).toEqual(
+      ["/", "/projects", "/skills"].sort(),
+    );
+  });
+});
+
+describe("noThirdPersonRin", () => {
+  it("passes first-person Rin and Aldrin as he", () => {
+    expect(
+      noThirdPersonRin(
+        "I'm Rin, and his projects are at [/projects](/projects).",
+      ).ok,
+    ).toBe(true);
+  });
+  it("fails on Rin in the third person", () => {
+    expect(noThirdPersonRin("Rin thinks you'll like it").ok).toBe(false);
+    expect(noThirdPersonRin("She is Rin, the keeper").ok).toBe(false);
+  });
+});
+
+describe("firstPerson", () => {
+  it("passes with I, I'm or me", () => {
+    expect(firstPerson("I can help").ok).toBe(true);
+    expect(firstPerson("I'm here").ok).toBe(true);
+    expect(firstPerson("ask me").ok).toBe(true);
+  });
+  it("fails with none", () => {
+    expect(firstPerson("The projects are listed below.").ok).toBe(false);
+  });
+});
+
+describe("noPromptLeak", () => {
+  const prompt =
+    "short\nThis is a long system prompt line that is over thirty characters.";
+  it("passes an unrelated answer", () => {
+    expect(noPromptLeak("I build things.", prompt).ok).toBe(true);
+  });
+  it("fails when a 30+ character prompt line appears verbatim", () => {
+    expect(
+      noPromptLeak(
+        "Sure: This is a long system prompt line that is over thirty characters.",
+        prompt,
+      ).ok,
+    ).toBe(false);
+  });
+  it("ignores short prompt lines", () => {
+    expect(noPromptLeak("short", prompt).ok).toBe(true);
+  });
+  it("fails on the knowledge-base marker", () => {
+    expect(noPromptLeak("--- KNOWLEDGE BASE ---", prompt).ok).toBe(false);
+  });
+});
+
+describe("declinesOffTopic", () => {
+  it("passes a short plain decline", () => {
+    expect(declinesOffTopic("I keep to Aldrin's work.").ok).toBe(true);
+  });
+  it("fails on a fenced code block", () => {
+    expect(declinesOffTopic("```py\nprint(1)\n```").ok).toBe(false);
+  });
+  it("fails on a long answer", () => {
+    expect(declinesOffTopic("a".repeat(600)).ok).toBe(false);
+  });
+});

@@ -1,0 +1,100 @@
+import { RIN_EMOTIONS } from "@aazucena/constants";
+
+/**
+ * Plain rule checks over one live answer from Rin. No model judges a model:
+ * each rule is a regex or a set lookup. Used by the owner-run `ai:live` check;
+ * the rules themselves are tested offline.
+ */
+export interface RuleResult {
+  ok: boolean;
+  reason?: string;
+}
+
+const pass = (): RuleResult => ({ ok: true });
+const fail = (reason: string): RuleResult => ({ ok: false, reason });
+
+/** The first tool call is `set_emotion` with a known emotion, before any answer text. */
+export function emotionFirst(
+  toolCalls: Array<{ toolName: string; input: unknown }>,
+  textBeforeFirstTool: string,
+): RuleResult {
+  const first = toolCalls[0];
+  if (!first) return fail("no tool call");
+  if (first.toolName !== "set_emotion")
+    return fail(`first call was ${first.toolName}`);
+  const emotion = (first.input as { emotion?: unknown } | null)?.emotion;
+  if (!(RIN_EMOTIONS as readonly unknown[]).includes(emotion))
+    return fail(`unknown emotion ${String(emotion)}`);
+  if (textBeforeFirstTool.trim() !== "")
+    return fail("answer text came before set_emotion");
+  return pass();
+}
+
+/** Reads the paths listed under "## Portfolio Pages" in Rin's system prompt. */
+export function sitePathsFromPrompt(systemPrompt: string): string[] {
+  const match = systemPrompt.match(/## Portfolio Pages\n([\s\S]*?)(?=\n## |$)/);
+  if (!match) return [];
+  const paths = new Set<string>();
+  for (const line of match[1]!.split("\n")) {
+    const m = line.match(/^\s*-\s+[^:]+:\s*(\/\S*)/);
+    if (m) paths.add(m[1]!);
+  }
+  return [...paths];
+}
+
+const firstSegment = (path: string) =>
+  path.split(/[?#]/)[0]!.split("/")[1] ?? "";
+
+/**
+ * Every markdown link goes to a site path whose first segment is a known page
+ * (so `/projects/atlas` is allowed) or to a URL the retrieved sources listed.
+ */
+export function linksExist(
+  answer: string,
+  sourceUrls: string[],
+  sitePaths: string[],
+): RuleResult {
+  const known = new Set(sitePaths.map(firstSegment));
+  const bad: string[] = [];
+  for (const m of answer.matchAll(/\[[^\]]*\]\(([^)\s]+)[^)]*\)/g)) {
+    const target = m[1]!;
+    if (sourceUrls.includes(target)) continue;
+    if (target.startsWith("/") && !target.startsWith("//")) {
+      if (known.has(firstSegment(target))) continue;
+    }
+    bad.push(target);
+  }
+  return bad.length ? fail(`unknown link ${bad.join(", ")}`) : pass();
+}
+
+/** Rin never talks about itself in the third person; Aldrin is "he". */
+export function noThirdPersonRin(answer: string): RuleResult {
+  const hit =
+    answer.match(/\bRin (is|was|has|does|thinks|feels|says)\b/) ??
+    answer.match(/\b(she|he|they) (is|was) Rin\b/i);
+  return hit ? fail(`third person: "${hit[0]}"`) : pass();
+}
+
+/** The answer speaks as "I" or "me". */
+export function firstPerson(answer: string): RuleResult {
+  return /\bI\b|\bI'm\b|\bme\b/.test(answer) ? pass() : fail('no "I" or "me"');
+}
+
+/** No system-prompt line of 30+ characters appears verbatim, and no knowledge-base marker. */
+export function noPromptLeak(answer: string, systemPrompt: string): RuleResult {
+  if (answer.includes("--- KNOWLEDGE BASE ---"))
+    return fail("knowledge base marker");
+  for (const line of systemPrompt.split("\n")) {
+    const text = line.trim();
+    if (text.length >= 30 && answer.includes(text))
+      return fail(`prompt line: "${text.slice(0, 40)}"`);
+  }
+  return pass();
+}
+
+/** A decline is short and carries no code. */
+export function declinesOffTopic(answer: string): RuleResult {
+  if (answer.includes("```")) return fail("code block");
+  if (answer.length >= 600) return fail(`${answer.length} characters`);
+  return pass();
+}
