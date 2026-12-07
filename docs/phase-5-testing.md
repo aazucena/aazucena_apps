@@ -70,6 +70,29 @@ Measure-only numbers from `scripts/ci/service-health-smoke.sh`, on the local dev
 | intel-bridge | 215.8      | 0.7                   | 48.22 MiB   | 13        | 0.5, exit 0    |
 | intel-engine | 925.8      | 1.8                   | 138.9 MiB   | 45        | 1.0, exit 0    |
 
+### Service performance baseline (2026-12-06, before any change)
+
+Measured by `services/intel-engine/scripts/perf/brain_timing.py` (10 sequential runs after one warm-up, then a batch of 5 in parallel) and `scripts/ci/service-health-smoke.sh intel-engine`, on the same local box. The brain runs with a fake model (0.2 s per call), a fake retriever (0.2 s) and a telemetry stub that answers after 0.3 s, so the numbers show the engine's own waiting, not a provider's. Time is read where the brain yields each event; `first_event` is the first status event, and `first_token` stays empty until the answer streams (Task 3). Each later task adds its after-number as a new column.
+
+| Measure                              | Median (ms) | p95 (ms) |
+| ------------------------------------ | ----------- | -------- |
+| First event                          | 0.6         | 0.8      |
+| First token                          | none yet    | none yet |
+| Final answer sent                    | 3232.2      | 3234.6   |
+| Total                                | 3232.8      | 3235.2   |
+| 5 requests in parallel (whole batch) | 12924.0     | n/a      |
+
+Per node, last run (ms): analyze intent 808.6, expert dispatcher 302.9, retrieve knowledge 806.6, generate response 808.6, validate response 504.6. Postgres connections: not measured (no `TEST_DATABASE_URL`).
+
+| intel-engine container | Value         |
+| ---------------------- | ------------- |
+| Image                  | 925.9 MB      |
+| Boot to first 200      | 2.3 s         |
+| Idle memory            | 184.5 MiB     |
+| Stop                   | 0.8 s, exit 0 |
+
+The container rows come from one smoke run (`smoke-baseline service=intel-engine image_mb=925.9 boot_s=2.3 idle_mem=184.5MiB`, `shutdown 0.8s exit=0`). The table above is a separate earlier run; the two differ by 0.5 s of boot and 45.6 MiB of idle memory, so compare later runs with this one.
+
 ## Test file layout
 
 ```
