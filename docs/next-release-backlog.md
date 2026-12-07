@@ -88,6 +88,8 @@ Phase 5 testing plus the work that piled up during a ~5 month break: analytics U
 
 - [ ] **Retrieval and models cutover (owner runbook).** The code is built and committed (plan: [2026-11-28-retrieval-and-models.md](./superpowers/plans/2026-11-28-retrieval-and-models.md)). Remaining owner steps, in order, with the details in `services/intel-engine/README.md`: set `AI_GATEWAY_API_KEY` and `PORTFOLIO_URL` on intel-engine, merge and deploy, add the Strapi webhook (`/knowledge/sync?target=strapi`), fill the six draft Strapi questions in `tests/fixtures/retrieval_questions.json`, run `scripts/retrieval_gate.py --confirm-live` on your go, then act on the verdict (`switch`: `EMBEDDER=gateway`, delete the `voyage-3` rows, remove `VOYAGE_API_KEY` and schedule the `VoyageEmbedder` removal; `try-4b`: stay on Voyage). Last, remove `ANTHROPIC_API_KEY` from Railway.
 
+- [ ] **Rin's RAG reasons and checks itself (owner, 2026-12-07).** Extend Rin's retrieval so it checks its own work: self-checking retrieval, a grounding check on each claim in an answer, agentic multi-step retrieval, and an honest "I don't know" when retrieval comes back thin. Design session after P3 (brainstorm, spec, plan), measured with P3's offline retrieval check and fakes so each change shows a number.
+
 - [ ] **Host intel-engine on Modal, reached through AI Gateway (held; owner, 2026-12-06).** Move intel-engine (the brain, retrieval and the five experts) from Railway to [Modal](https://modal.com) ([docs](https://modal.com/docs)). AI Gateway should route the portfolio's calls to it, so Rin's traffic gets the gateway's keys, budgets and observability. Modal is a new tool here, so nothing is built until the owner has looked at it. Design it after Phase 5 P2.
   - **Why:**
     - **Pay only when used:** Modal containers scale to zero, so the engine stops costing money while nobody talks to Rin. Railway charges for an always-on container.
@@ -103,6 +105,18 @@ Phase 5 testing plus the work that piled up during a ~5 month break: analytics U
     - **CI and deploy:** Railway's Dockerfile build becomes `modal deploy`, run by the owner or by CircleCI with a Modal token held as a project secret. Phase 5's container health check (Task 13) assumes the Railway image, so it needs revisiting.
     - **Cost:** compare Modal's pricing ([modal.com/pricing](https://modal.com/pricing)) against the current Railway bill for real Rin traffic before switching.
   - **Steps once approved:** a throwaway spike (deploy the engine as a Modal `asgi_app`, measure cold start, call it once through a private provider), then a design doc, then the move, with Railway kept running until the Modal endpoint passes the same checks.
+  - **Findings (2026-12-07):**
+    - **Environments:** Modal has `dev` and `prod` Environments with separate Secrets, Volumes and URL suffixes ([docs](https://modal.com/docs/guide/environments)). Spike in `dev`.
+    - **Credits and billing:** Starter gives $30 a month of credits per workspace. Billing runs while a container is up, plus the default 60 s `scaledown_window` (settable from 2 s to 60 min).
+    - **Public by default:** web functions are public, so deploy with `requires_proxy_auth=True` on top of the engine's `X-API-Key` ([docs](https://modal.com/docs/guide/webhook-proxy-auth)).
+    - **Rough compute cost:** the CPU-only engine is about $0.03 per active hour. A T4 is about $0.54 an hour, which only matters if a model is self-hosted.
+
+- [ ] **AI red-team tool (later security plan).** P3 keeps red-teaming offline and hand-written. Findings on tools (2026-12-07):
+  - **promptfoo** is MIT and active (0.127.0, 2026-12-02). With no OpenAI key it sends generation and grading to promptfoo's API by default. Staying local needs `redteam.provider` pointed at the AI Gateway plus `PROMPTFOO_DISABLE_REDTEAM_REMOTE_GENERATION=true` and `PROMPTFOO_SELF_HOSTED=true`. Some attack types still need the hosted service.
+  - Red-team grading uses a model judge, which goes against the live-check rule (rule checks only). Judge again if a self-hosted open model replaces Claude.
+  - Point it at a Modal `dev` environment, never prod.
+  - **garak** is not assessed yet ([garak.ai](https://garak.ai)).
+  - Links: [red-team configuration](https://www.promptfoo.dev/docs/red-team/configuration/), [command line](https://www.promptfoo.dev/docs/usage/command-line/), [garak](https://garak.ai).
 
 - [ ] **Rin explains how Rin works (owner, 2026-12-06; after Phase 5, alongside the `.riv` work).** The repo is public so that the work can be shown and explained by the agent itself, as a way to learn how the system works rather than to "solve" for the visitor. Rin knows the portfolio well but not itself: since the auditor was removed (2026-12-06, commit `1828ba8e`), it can't answer "how are you built?". Give Rin a curated description of itself, written by the owner, from public sources only.
   - **What Rin should be able to explain:**
@@ -164,6 +178,8 @@ _To be filled in from the feature list._
 
 ## Maintenance
 
+- [ ] **Dedupe the two `pricing.ts` copies.** `packages/api/src/services/ai/pricing.ts` and `apps/analytics/src/lib/services/ai/pricing.ts` each hold a copy of the price table, and a test keeps them equal. Keep one and import it.
+- [ ] **Ignore the Vitest results cache.** Add `apps/portfolio/.vitest/` to `.gitignore`; it shows as untracked.
 - [ ] **P2 merge runbook (owner).** Everything the owner does around merging `phase-5/next-release`, in order. CI shape: [phase-5-testing.md](./phase-5-testing.md#ci-layout).
   - **Before the merge**
     - [ ] Turn on CircleCI "Only build pull requests" for the project (dashboard setting). Without it, every push to a branch builds `unit_tests`.
@@ -209,6 +225,9 @@ _To be filled in from the feature list._
   - [ ] Owner cleanup: `apps/cms/node_modules/@strapi/{core,admin,design-system}` hold stale copies of older Strapi packages. Delete `apps/cms/node_modules` and reinstall.
   - [ ] Later phase: SVG uploads for the icon field (the design's "Later phase" section in [strapi-update-and-icon-field.md](./features/strapi-update-and-icon-field.md)). It needs its own guard: every stored name resolves against the manifest plus uploads.
 - [ ] **Owner runbooks, combined order.** ClickHouse (`services/clickhouse/README.md`) → intel-bridge (`services/intel-bridge/README.md`) → retrieval (`services/intel-engine/README.md`) → websocket (`services/websocket/README.md`). Turn off websocket auto-deploy before the first merge to `main`, whichever runbook gets there first (step 1 of the websocket runbook); it stays off until the websocket's own deploy.
+- [ ] **P3 AI tests (owner runbook, 2026-12-07).** Two steps once P3 is merged, with the details in [phase-5-testing.md](./phase-5-testing.md#ai):
+  - [ ] Owner: build and commit the retrieval vectors. Start a throwaway local pgvector, then run `cd services/intel-engine && VOYAGE_API_KEY=... TEST_DATABASE_URL=postgresql://postgres@127.0.0.1:<port>/postgres .venv-tests/bin/python scripts/build_retrieval_vectors.py --confirm-live`. The builder refuses non-local hosts and a URL equal to `DATABASE_URL`. Commit `tests/fixtures/retrieval_vectors.json`; until then the golden retrieval test skips.
+  - [ ] Owner: run `pnpm --filter portfolio ai:live` once, with `INTEL_ENGINE_URL` set so the brain path runs too, and paste the cost line into [phase-5-testing.md](./phase-5-testing.md) ("Cost per run").
 - [x] **ClickHouse practices built (2026-11-28).** Password env vars, 1.5 GB cap, pinned 26.8 LTS, versioned migrations V001–V010, async inserts, session skip index, content table, S3 backups. Plan: [2026-11-28-clickhouse-practices.md](./superpowers/plans/2026-11-28-clickhouse-practices.md) (design: [clickhouse-and-intel-bridge.md](./features/clickhouse-and-intel-bridge.md)). Owner steps are the runbook in `services/clickhouse/README.md`.
   - [ ] Owner: run the runbook before merging to `main` (the merge deploys analytics): rotate passwords and grant on 24.12, compare the schema dump, memory limit, bucket, cron and first backup, deploy ClickHouse from the branch with `adopt` and `apply --to V009`, then merge, then `OPTIMIZE` the buffer and `apply`.
 - [x] **intel-bridge owns health (2026-11-28).** One `MONITORS` list, canonical service ids, 5-minute checks with failures reported as DOWN, signed pulses, a pending-migrations warning, and the status page fixed to one row per service. Plan: [2026-11-28-intel-bridge-health-owner.md](./superpowers/plans/2026-11-28-intel-bridge-health-owner.md).

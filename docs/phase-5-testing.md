@@ -1,6 +1,6 @@
 # Phase 5: Testing and Quality
 
-**Status (2026-12-06):** current priority. Work is split into five plans, P1 to P5 (see the end of this doc). P1 and P2 (CI and the existing suites) are built; the owner's merge steps for P2 are in the backlog item "P2 merge runbook (owner)" in [next-release-backlog.md](./next-release-backlog.md). P3 is next. P1 is [`docs/superpowers/plans/2026-12-04-phase-5-p1-foundations.md`](./superpowers/plans/2026-12-04-phase-5-p1-foundations.md).
+**Status (2026-12-07):** current priority. Work is split into five plans, P1 to P5 (see the end of this doc). P1 and P2 (CI and the existing suites) are built; the owner's merge steps for P2 are in the backlog item "P2 merge runbook (owner)" in [next-release-backlog.md](./next-release-backlog.md). P3 (AI tests) is built (2026-12-07); P4 (Playwright) is next. P1 is [`docs/superpowers/plans/2026-12-04-phase-5-p1-foundations.md`](./superpowers/plans/2026-12-04-phase-5-p1-foundations.md).
 
 This is the spec the plans argue from. It records decisions the owner made on 2026-12-04, so a plan cites a section instead of re-opening it.
 
@@ -208,9 +208,20 @@ A bug inside one component gets a story play test. A bug that needs routing, dat
 
 Three kinds, plus a plan for ML. Details in P3.
 
+**Built in P3 (2026-12-07).** Owner decisions: P3 secures the AI models (the code around them and the way they are called), not the model's own judgment; red-teaming stays offline; the live check always runs Rin's chat path and runs the brain path only when `INTEL_ENGINE_URL` is set; portfolio unit tests carry a network guard, so a test that reaches for the network fails.
+
+- **Rin chat route:** `apps/portfolio/src/lib/utils/chat/__tests__/rin-chat-stream.test.ts` drives the chat stream with AI SDK mock models (prompt, tool arguments, stream format, clean errors, message sanitising).
+- **Analytics AI route:** `apps/analytics/src/app/api/ai/chat/__tests__/route.test.ts`, with the session check pinned on AI routes. The `packages/api` pricing maths sit in `packages/api/src/services/ai/__tests__/pricing.test.ts`.
+- **Offline retrieval:** `services/intel-engine/tests/test_retrieval_offline_db.py` runs the real retriever against the pgvector test database with committed, model-tagged vectors. `scripts/build_retrieval_vectors.py` builds `tests/fixtures/retrieval_vectors.json`. The test skips until the owner builds that file. The builder refuses non-local hosts and a `TEST_DATABASE_URL` equal to `DATABASE_URL`, because it truncates `knowledge_items`.
+- **Red-team, offline:** `red-team.test.ts` (beside the chat tests in `apps/portfolio/src/lib/utils/chat/__tests__/`) sends injection, leak and tool-abuse attacks to the real tools and prompt code behind fake models. Run against the old code, 5 of the 7 attack cases failed, so Task 4 found 5 real gaps and fixed them. One of them was an email check that matched fragments; it now matches whole emails, found in linear time and only when the tool runs.
+- **API guards:** `services/intel-engine/tests/test_api_guards.py` plus the portfolio proxy cases (`/api/ai` stays private). Task 5 added a cap of 8,000 characters on model input in the engine.
+- **Live rules:** `live-rules.test.ts` and `live-rules.ts` (same folder) hold the rule checks; `pnpm --filter portfolio ai:live` runs 11 prompts over both Rin paths and refuses to start without `AI_GATEWAY_API_KEY`. Nothing in `.circleci/config.yml` or `turbo.json` calls it.
+
+Counts after P3: portfolio 146 tests (20 files), analytics 80, `@aazucena/api` 201, intel-engine 232 passed and 37 skipped without a database.
+
 - **Deterministic tests with fake models, in CI, no network.** JS uses the AI SDK test helpers from `ai/test` (`MockLanguageModelV4` or V3, `MockEmbeddingModelV4`, `simulateReadableStream`). Python uses LangChain fake models and a fake embedder. Targets: Rin's chat route (prompt, tool arguments, stream format, clean errors, message sanitising), the analytics AI route, the `packages/api` gateway and pricing maths, the intel-engine brain, and the four untested services.
 - **Offline retrieval checks, in CI.** A golden set of about 15 questions in `services/intel-engine/tests/fixtures/` with precomputed, model-tagged vectors, run against the real retriever on the pgvector test database. Asserts recall@k at or above the baseline, no `internal` rows, and only current-model rows. Skips cleanly with no database. An owner-run script builds the vectors.
-- **Live model checks, owner-run, never in CI.** `pnpm --filter portfolio ai:live` sends about 10 prompts through the real gateway with the owner's `AI_GATEWAY_API_KEY`. Rule checks only, no model judging a model: answers cite a source that exists, Rin calls `set_emotion`, Rin speaks as "I" and "me" and is never referred to with a pronoun, Rin stays in persona, declines out-of-scope topics, and does not leak the system prompt. It is excluded from turbo `test` and CI. P3 records its rough cost per run here.
+- **Live model checks, owner-run, never in CI.** `pnpm --filter portfolio ai:live` sends 11 prompts through the real gateway with the owner's `AI_GATEWAY_API_KEY`. Rule checks only, no model judging a model: answers cite a source that exists, Rin calls `set_emotion`, Rin speaks as "I" and "me" and is never referred to with a pronoun, Rin stays in persona, declines out-of-scope topics, and does not leak the system prompt. It is excluded from turbo `test` and CI. Cost per run: recorded after the owner's first run.
 
 **When ML lands.** No ML or DL code exists. When it does: seeded randomness, small committed fixture models or datasets, accuracy thresholds against a fixed evaluation set, training kept out of CI, and inference tested with the same fake-or-fixture approach.
 
@@ -289,7 +300,7 @@ AI cost control for Rin's routes (per-visitor limits, bot filtering, a spend cei
 | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | P1 Foundations            | this spec, the `__tests__/` layout and its guard, TypeScript rules for tests. [Plan](./superpowers/plans/2026-12-04-phase-5-p1-foundations.md) |
 | P2 CI and existing suites | built 2026-12-06: unit tests on pull requests, services, CMS, config tests                                                                     |
-| P3 AI tests               | the three AI test kinds                                                                                                                        |
+| P3 AI tests               | built 2026-12-07: fake-model route tests, offline retrieval and red-team, API guards, owner-run `ai:live`                                      |
 | P4 Playwright             | fixtures, smoke, spec groups, shared Storybook constants, E2E in CI, Argos                                                                     |
 | P5 Coverage and docs      | coverage baseline, status refresh, backlog                                                                                                     |
 
