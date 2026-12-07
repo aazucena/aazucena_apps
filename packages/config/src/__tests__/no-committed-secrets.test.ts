@@ -14,6 +14,7 @@ const EXCLUDED = [
   /^services\/[^/]+\/openapi\.json$/, // generated API contracts, no credentials
   /^apps\/cms\/src\/icon-field\/(icon|brand)-manifest\.json$/, // generated icon name lists
   /^apps\/cms\/src\/extensions\/documentation\/.*full_documentation\.json$/, // generated Strapi OpenAPI document
+  /(^|\/)node_modules\//, // not tracked; named so a vendored copy is never scanned
   new RegExp(`^${fixtureDir}/`), // planted secrets that prove the scan works
 ];
 
@@ -27,6 +28,13 @@ function trackedConfigFiles(): string[] {
       '*.yaml',
       '*.mjs',
       '*.toml',
+      '*.js',
+      '*.cjs',
+      '*.ts',
+      '*.py',
+      '*.sh',
+      'Dockerfile*',
+      '**/Dockerfile*',
       // env templates only; a pathspec ending in .example/.template never matches a plain .env
       '.env*.example',
       '**/.env*.example',
@@ -52,6 +60,31 @@ describe('committed secrets', () => {
   it('a placeholder on the same line does not hide a real hit', () => {
     const hits = findSecrets(['mixed.yml'], resolve(repoRoot, fixtureDir));
     expect(hits).toEqual([{ file: 'mixed.yml', line: 2, pattern: 'sk- API key' }]);
+  });
+
+  it('the scan catches a planted secret in a .py and a .sh file', () => {
+    const dir = resolve(repoRoot, fixtureDir);
+    expect(findSecrets(['planted.py'], dir)).toContainEqual({
+      file: 'planted.py',
+      line: 2,
+      pattern: 'URL with credentials',
+    });
+    expect(findSecrets(['planted.sh'], dir)).toContainEqual({
+      file: 'planted.sh',
+      line: 2,
+      pattern: 'sk- API key',
+    });
+  });
+
+  it('the real scan covers source, script and Dockerfile files', () => {
+    const files = trackedConfigFiles();
+    for (const ext of ['.ts', '.py', '.sh', '.js']) {
+      expect(
+        files.some((file) => file.endsWith(ext)),
+        ext,
+      ).toBe(true);
+    }
+    expect(files.some((file) => /(^|\/)Dockerfile/.test(file))).toBe(true);
   });
 
   it('the scan lets a placeholder through', () => {
