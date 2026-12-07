@@ -1,9 +1,14 @@
 from pydantic import BaseModel, Field
 from typing import Optional, List, Dict, Any
 
+# Characters of model input one request may carry. Equals the portfolio's
+# MAX_MESSAGE_CHARS (a test keeps them equal), so a valid visitor message is never refused.
+MAX_QUERY_CHARS = 8_000
+MAX_SCOPE_CHARS = 200
+
 # --- Brain Schemas ---
 class BrainQueryRequest(BaseModel):
-    query: str = Field(..., example="What is the monorepo stack?")
+    query: str = Field(..., max_length=MAX_QUERY_CHARS, example="What is the monorepo stack?")
     session_id: Optional[str] = Field(None, example="user-session-123")
     temperature: Optional[float] = Field(None, ge=0, le=2.0)
 
@@ -17,15 +22,15 @@ class BrainSyncResponse(BaseModel):
     urls: Dict[str, str]
 
 class SummarizeRequest(BaseModel):
-    text: str
-    scope: Optional[str] = "concise technical title"
+    text: str = Field(..., max_length=MAX_QUERY_CHARS)
+    scope: Optional[str] = Field("concise technical title", max_length=MAX_SCOPE_CHARS)
 
 class SummarizeResponse(BaseModel):
     title: str
 
 # --- Knowledge Schemas ---
 class KnowledgeSearchRequest(BaseModel):
-    query: str = Field(..., example="Astro deployment")
+    query: str = Field(..., max_length=MAX_QUERY_CHARS, example="Astro deployment")
     limit: int = Field(3, ge=1, le=10)
 
 class KnowledgeSyncResponse(BaseModel):

@@ -5,6 +5,7 @@
         "properties": {
           "query": {
             "example": "What is the monorepo stack?",
+            "maxLength": 8000,
             "title": "Query",
             "type": "string"
           },
@@ -85,6 +86,7 @@
           },
           "query": {
             "example": "Astro deployment",
+            "maxLength": 8000,
             "title": "Query",
             "type": "string"
           }
@@ -143,6 +145,7 @@
           "scope": {
             "anyOf": [
               {
+                "maxLength": 200,
                 "type": "string"
               },
               {
@@ -153,6 +156,7 @@
             "title": "Scope"
           },
           "text": {
+            "maxLength": 8000,
             "title": "Text",
             "type": "string"
           }
