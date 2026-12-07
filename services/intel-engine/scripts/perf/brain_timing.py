@@ -5,6 +5,12 @@
 Run from services/intel-engine. No network: the model, retriever and prompts are
 fakes, and the ingest is a loopback server that answers after --ingest-delay.
 
+--real is owner-only: it times the real model and the real retriever, so it
+spends model tokens and reads the knowledge base. It reads AI_GATEWAY_API_KEY,
+VOYAGE_API_KEY and DATABASE_URL from the environment at run time and refuses to
+start when any is missing; the placeholders below are never used in this mode.
+The telemetry ingest stays the loopback stub, so nothing is posted to analytics.
+
 Timing is taken inside the brain's event generator. httpx's ASGITransport hands
 back the response only after the app finishes, so the client alone could not see
 the first event.
@@ -15,13 +21,24 @@ import asyncio
 import json
 import os
 import statistics
+import sys
 import time
 from pathlib import Path
 
+REAL_ENV = ("AI_GATEWAY_API_KEY", "VOYAGE_API_KEY", "DATABASE_URL")
+
+
+def missing_real_env(environ) -> list[str]:
+    """Names of the variables --real needs that are unset or blank."""
+    return [name for name in REAL_ENV if not (environ.get(name) or "").strip()]
+
+
 # Importing the app builds engines without connecting; same placeholders as tests.
-os.environ.setdefault("DATABASE_URL", "postgresql://test@127.0.0.1:1/test")
-os.environ.setdefault("AI_GATEWAY_API_KEY", "test-key")
-os.environ.setdefault("VOYAGE_API_KEY", "test-key")
+# --real must see the owner's own values, so it gets no placeholders.
+if "--real" not in sys.argv:
+    os.environ.setdefault("DATABASE_URL", "postgresql://test@127.0.0.1:1/test")
+    os.environ.setdefault("AI_GATEWAY_API_KEY", "test-key")
+    os.environ.setdefault("VOYAGE_API_KEY", "test-key")
 os.environ.setdefault("ENGINE_ENV", "development")
 
 import httpx  # noqa: E402
@@ -94,7 +111,8 @@ async def main(args: argparse.Namespace) -> dict:
     brain, retriever, rl_agent = brain_module.brain, brain_module.retriever, brain_module.rl_agent
     ingest_url, stop_ingest = start_slow_ingest(args.ingest_delay)
     rl_agent.ingest_url = ingest_url
-    install_fakes(brain, retriever, delay_s=args.model_delay)
+    if not args.real:
+        install_fakes(brain, retriever, delay_s=args.model_delay)
     brain._compiled_graph = None
 
     # Wrap the generator so each event is stamped when the brain yields it.
@@ -146,7 +164,8 @@ async def main(args: argparse.Namespace) -> dict:
         stop_ingest()
 
     result = {
-        "model_delay_s": args.model_delay,
+        "real": args.real,
+        "model_delay_s": None if args.real else args.model_delay,
         "ingest_delay_s": args.ingest_delay,
         "runs": runs,
         "first_event_ms": summarize([r["first_event_ms"] for r in runs]),
@@ -161,8 +180,9 @@ async def main(args: argparse.Namespace) -> dict:
 
 
 def print_table(result: dict) -> None:
+    model = "REAL model" if result["real"] else f"fake model {result['model_delay_s']} s per call"
     print(
-        f"fake model {result['model_delay_s']} s per call, "
+        f"{model}, "
         f"ingest stub {result['ingest_delay_s']} s, {len(result['runs'])} runs"
     )
     print(f"{'metric':<22}{'median ms':>12}{'p95 ms':>12}")
@@ -184,11 +204,16 @@ def parse() -> argparse.Namespace:
     p.add_argument("--model-delay", type=float, default=0.2)
     p.add_argument("--ingest-delay", type=float, default=0.3)
     p.add_argument("--out", default="perf/brain.json")
+    p.add_argument("--real", action="store_true", help="owner-only: time the real model and retriever")
     return p.parse_args()
 
 
 if __name__ == "__main__":
     args = parse()
+    if args.real:
+        missing = missing_real_env(os.environ)
+        if missing:
+            sys.exit(f"--real needs {', '.join(missing)} in the environment; nothing was run")
     result = asyncio.run(main(args))
     print_table(result)
     out = Path(args.out)
