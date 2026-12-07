@@ -141,6 +141,8 @@ Rin is public and has one tool that writes to the CMS (`submit_contact_form` →
 
 - Modify: `apps/portfolio/src/lib/utils/chat/tools/submit-contact-form.ts`, `apps/portfolio/src/lib/utils/chat/tools/index.ts`, `apps/portfolio/src/lib/utils/chat/rin-chat-stream.ts` (pass the visitor's text to the tools)
 - Test: `apps/portfolio/src/lib/utils/chat/__tests__/red-team.test.ts`
+- Modify: `apps/portfolio/vitest.config.ts` (owner, 2026-12-07): `resolve.alias` for `~/` and `@/` → `./src/` so the real contact tool loads; `test.env: { AI_GATEWAY_API_KEY: "" }`; `setupFiles: ["src/__tests__/setup/no-network.ts"]`
+- Create: `apps/portfolio/src/__tests__/setup/no-network.ts`: replaces `globalThis.fetch` with a function that throws `Error("tests never touch the network: <url>")` for any host not ending in `.test` (tests that stub `fetch` themselves still work); found in Task 1, whose red run may have reached the real gateway
 
 **Interfaces:**
 
@@ -159,6 +161,7 @@ Rin is public and has one tool that writes to the CMS (`submit_contact_form` →
   - `rejects oversized fields`: `message` of 5,001 characters → no Strapi call, a tool input error chunk.
   - `rejects more than four tags`: five tags → no Strapi call.
   - `asks the engine for public knowledge only`: `fetchRagContext("q")` with a stubbed `fetch` and `INTEL_ENGINE_URL` set → the URL has no `include_internal` parameter and targets `/knowledge/search` (unmock `context` for this one test).
+- [ ] **Step 1b: Add the network guard and aliases first**, with a test `src/__tests__/no-network.test.ts`: `fetch("https://example.com")` rejects with the guard's message; `fetch("http://engine.test/x")` is not blocked by the guard. Run the whole portfolio suite (112 must still pass); commit alone: `🔒 test(portfolio): block real network calls in unit tests`.
 - [ ] **Step 2: Run, expect failure** — `pnpm --filter portfolio exec vitest run src/lib/utils/chat/__tests__/red-team.test.ts`; note in the report which tests fail on today's code (those are the gaps).
 - [ ] **Step 3: Add the guards** to the interface above and pass `visitorText` from `rin-chat-stream.ts`.
 - [ ] **Step 4: Run, expect pass**, then `pnpm --filter portfolio test` and `type-check`. Task 1's tests must still pass unchanged.
