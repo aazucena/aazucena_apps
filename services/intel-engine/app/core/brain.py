@@ -46,6 +46,8 @@ class AgentState(TypedDict):
     steps_count: int
     temperature: float
 
+PROMPT_TTL_S = 300
+
 # --- Brain Orchestrator ---
 class IntelBrain:
     def __init__(self, config: Optional[EngineConfig] = None):
@@ -53,6 +55,8 @@ class IntelBrain:
         self.ls_client = Client(cache=True)
         self.pool = None
         self.checkpointer = None
+        self._prompt_cache: dict[str, tuple[float, ChatPromptTemplate]] = {}
+        self._clock = time.monotonic
 
         self._llm = None
         
@@ -296,17 +300,33 @@ class IntelBrain:
         return self._compiled_graph
 
     def _get_prompt(self, prompt_name: str, fallback_content: str) -> ChatPromptTemplate:
-        """Programmatically pulls a prompt from LangSmith."""
+        """Pulls a prompt from LangSmith, cached per name for PROMPT_TTL_S.
+
+        On a hub error it returns the cached copy, or the built-in fallback.
+        """
+        cached = self._prompt_cache.get(prompt_name)
+        now = self._clock()
+        if cached and now - cached[0] < PROMPT_TTL_S:
+            return cached[1]
         try:
             if os.getenv("LANGCHAIN_API_KEY"):
-                return self.ls_client.pull_prompt(prompt_name)
+                template = self.ls_client.pull_prompt(prompt_name)
+                self._prompt_cache[prompt_name] = (now, template)
+                return template
         except Exception as e:
             if "/" in prompt_name:
                 root_name = prompt_name.split("/")[-1]
-                try: return self.ls_client.pull_prompt(root_name)
-                except: pass
+                try:
+                    template = self.ls_client.pull_prompt(root_name)
+                    self._prompt_cache[prompt_name] = (now, template)
+                    return template
+                except Exception:
+                    pass
+            if cached:
+                print(f"⚠️ [Brain] Hub pull failed for '{prompt_name}': {e}. Using cached copy.")
+                return cached[1]
             print(f"⚠️ [Brain] Hub pull failed for '{prompt_name}': {e}. Using local fallback.")
-        
+
         return ChatPromptTemplate.from_messages([
             ("system", fallback_content),
             MessagesPlaceholder(variable_name="history"),
