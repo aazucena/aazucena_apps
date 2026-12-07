@@ -82,6 +82,17 @@ async def test_validator_runs_after_the_answer(stream_brain):
     assert verdicts[0][0][2]["is_valid"] is True
 
 
+async def test_validator_runs_when_client_disconnects_at_final_response(stream_brain):
+    brain, steps, rl_agent = stream_brain
+    stream = brain.process_query(QUERY)
+    async for event in stream:
+        if event["event"] == "final_response":
+            await stream.aclose()  # a visitor closing the tab as the answer lands
+            break
+    await rl_agent.drain()
+    assert [a[3] for a, _ in steps].count("VALIDATE_OUTPUT") == 1
+
+
 async def test_no_postgres_checkpointer(monkeypatch):
     from app.core import brain as brain_module
 

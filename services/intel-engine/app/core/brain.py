@@ -618,6 +618,10 @@ class IntelBrain:
                 elif kind == "on_chain_end" and name == "LangGraph":
                     print("🏁 [Brain-Stream] Chain End Detected.")
                     final_output = event["data"]["output"]
+                    # Scheduled before any yield: a client that disconnects at a yield
+                    # stops this generator there, and the truth check must still run.
+                    if final_output.get("response"):
+                        self._schedule_validator({**initial_state, **final_output})
                     yield {"event": "status", "data": "SYNTHESIZING_FINAL_ANSWER"}
                     yield {
                         "event": "final_response",
@@ -627,8 +631,6 @@ class IntelBrain:
                             "response": final_output.get("response", "No response generated.")
                         })
                     }
-                    if final_output.get("response"):
-                        self._schedule_validator({**initial_state, **final_output})
         except Exception as e:
             print(f"❌ [Brain-Stream] Loop Error: {e}")
             yield {"event": "status", "data": f"ERROR: {str(e)}"}
