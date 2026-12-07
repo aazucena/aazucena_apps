@@ -1,6 +1,5 @@
 import os
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession
-from sqlalchemy.pool import NullPool
 from sqlalchemy.orm import sessionmaker, declarative_base
 from sqlalchemy import Column, String, Text, Integer, DateTime, JSON, MetaData, Table
 from pgvector.sqlalchemy import Vector
@@ -14,13 +13,22 @@ if DATABASE_URL.startswith("postgresql://"):
 else:
     ASYNC_DATABASE_URL = DATABASE_URL
 
-# Main Engine for general SQLAlchemy tasks
-engine = create_async_engine(ASYNC_DATABASE_URL, echo=False)
+# The one engine for every query. Pool size comes from the environment.
+# Defaults come from a measured peak (2026-12-07, scratch run against pgvector
+# 0.8.1-pg16): 5 concurrent brain requests, each holding one session at a time
+# (the expert lookup, then retrieval), plus one background knowledge sync held
+# 6 connections at once. Capacity is peak + 1 = 7: 5 kept open, 2 overflow.
+# pool_pre_ping drops a connection the server closed while it sat idle.
+DB_POOL_SIZE = int(os.getenv("DB_POOL_SIZE", "5"))
+DB_MAX_OVERFLOW = int(os.getenv("DB_MAX_OVERFLOW", "2"))
+engine = create_async_engine(
+    ASYNC_DATABASE_URL,
+    echo=False,
+    pool_size=DB_POOL_SIZE,
+    max_overflow=DB_MAX_OVERFLOW,
+    pool_pre_ping=True,
+)
 AsyncSessionLocal = sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
-
-# Specialized Engine for LangGraph Checkpointing (Pooling enabled)
-# LangGraph requires a specific pool setup for reliability
-pool_engine = create_async_engine(ASYNC_DATABASE_URL, pool_size=20, max_overflow=0)
 
 Base = declarative_base()
 metadata = MetaData()
