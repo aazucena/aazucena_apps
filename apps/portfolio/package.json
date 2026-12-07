@@ -14,7 +14,8 @@
     "format": "prettier --write \"**/*.{js,jsx,ts,tsx,astro,json,css,md}\"",
     "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,astro,json,css,md}\"",
     "test:strapi": "tsx scripts/test-strapi-api.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "ai:live": "vitest run --config vitest.live.config.ts"
   },
   "dependencies": {
     "@aazucena/analytics": "workspace:*",
