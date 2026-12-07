@@ -136,3 +136,26 @@ def test_no_running_loop_sends_one_post_from_a_thread(agent):
     assert seen[0][0] == "/api/ingest"
     assert seen[0][1] == "S3CRET"
     assert seen[0][2]["trajectory_id"] == "traj_1"
+
+
+async def test_drain_waits_for_sends_started_by_pending_tasks(agent):
+    """A truth check still running at shutdown sends its step when it ends; drain must wait for it."""
+    import asyncio
+
+    base, seen, stop = _capture_server()
+    agent.ingest_url = f"{base}/api/ingest"
+
+    async def truth_check():
+        await asyncio.sleep(0.05)
+        agent._send_step("traj_1", 4, {"is_valid": True}, "VALIDATE_OUTPUT", 1.0, "sess_1", observation="o")
+
+    task = asyncio.get_running_loop().create_task(truth_check())
+    agent._pending.add(task)
+    task.add_done_callback(agent._pending.discard)
+    try:
+        await agent.drain(timeout_s=2.0)
+    finally:
+        await agent.aclose()
+        stop()
+    assert [body["action"] for _, _, body in seen] == ["VALIDATE_OUTPUT"]
+    assert not agent._pending

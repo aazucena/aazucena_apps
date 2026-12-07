@@ -59,11 +59,19 @@ class RLAgent:
         task.add_done_callback(self._pending.discard)
 
     async def drain(self, timeout_s: float = 5.0) -> None:
-        """Wait for pending sends up to timeout_s, then cancel what is left."""
-        pending = list(self._pending)
-        if not pending:
-            return
-        _, still = await asyncio.wait(pending, timeout=timeout_s)
+        """Wait for pending sends up to timeout_s, then cancel what is left.
+
+        Loops until nothing is pending: a task that finishes during the wait
+        (the truth check) can start a new send, which must be awaited too.
+        """
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + timeout_s
+        while self._pending:
+            remaining = deadline - loop.time()
+            if remaining <= 0:
+                break
+            await asyncio.wait(list(self._pending), timeout=remaining)
+        still = list(self._pending)
         for task in still:
             task.cancel()
         if still:
