@@ -3,6 +3,7 @@ import {
   convertToModelMessages,
   isStepCount,
   createGateway,
+  type LanguageModel,
   type UIMessage,
 } from "ai";
 import { getSecret } from "astro:env/server";
@@ -27,9 +28,13 @@ export interface RinChatStreamInput {
 
 /**
  * Streams Rin's answer straight from the model with the knowledge base and tools.
- * Shared by `/api/chat` and by `/api/brain` as its fallback.
+ * Shared by `/api/chat` and by `/api/brain` as its fallback. `deps.model` lets tests
+ * swap the gateway model for a fake.
  */
-export async function createRinChatStream(input: RinChatStreamInput) {
+export async function createRinChatStream(
+  input: RinChatStreamInput,
+  deps: { model?: LanguageModel } = {},
+) {
   // Sanitize pathname — strip anything that isn't a valid URL path character
   // to prevent prompt injection via newlines or fabricated section headers
   const rawPathname = typeof input.pathname === "string" ? input.pathname : "/";
@@ -54,7 +59,7 @@ export async function createRinChatStream(input: RinChatStreamInput) {
   ]);
 
   return streamText({
-    model: gateway(DEFAULT_CHAT_MODEL),
+    model: deps.model ?? gateway(DEFAULT_CHAT_MODEL),
     instructions: ragContext
       ? `${systemPrompt}\n\n--- KNOWLEDGE BASE ---\n${ragContext}`
       : systemPrompt,
