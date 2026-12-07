@@ -48,3 +48,91 @@ async def test_ingest_down_never_raises(agent):
     agent._send_step("traj_1", 0, {}, "A", 0.1, "sess_1", observation="o")
     await agent.drain()
     await agent.aclose()
+
+
+def _capture_server():
+    """Loopback server that records path, x-secret-key header and JSON body of each POST."""
+    import json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    seen = []
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_POST(self):  # noqa: N802
+            raw = self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            seen.append((self.path, self.headers.get("x-secret-key"), json.loads(raw)))
+            self.send_response(200)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def stop():
+        server.shutdown()
+        server.server_close()
+
+    return f"http://127.0.0.1:{server.server_address[1]}", seen, stop
+
+
+async def test_requests_carry_path_header_and_body(agent):
+    base, seen, stop = _capture_server()
+    agent.ingest_url = f"{base}/api/ingest"
+    agent.secret_key = "S3CRET"
+    try:
+        agent._send_ai_event("model-x", "intent_classifier", 11, 22, 33, "sess_1", "trace_1")
+        agent._send_step("traj_1", 2, {"a": 1}, "ACT", 0.5, "sess_1", observation="obs")
+        await agent.drain()
+    finally:
+        await agent.aclose()
+        stop()
+    by_type = {body["type"]: (path, key, body) for path, key, body in seen}
+    assert set(by_type) == {"ai_event", "ai_trajectory"}
+    path, key, body = by_type["ai_event"]
+    assert (path, key) == ("/api/ingest", "S3CRET")
+    assert body == {
+        "type": "ai_event",
+        "model": "model-x",
+        "agent_name": "intent_classifier",
+        "input_tokens": 11,
+        "output_tokens": 22,
+        "latency_ms": 33,
+        "trace_id": "trace_1",
+        "sessionId": "sess_1",
+        "form_type": "brain_query",
+    }
+    path, key, body = by_type["ai_trajectory"]
+    assert (path, key) == ("/api/ingest", "S3CRET")
+    assert body == {
+        "type": "ai_trajectory",
+        "trajectory_id": "traj_1",
+        "step_index": 2,
+        "state": {"a": 1},
+        "observation": "obs",
+        "action": "ACT",
+        "reward": 0.5,
+        "sessionId": "sess_1",
+        "metadata": {"agent_version": "1.0.0", "env": "Intel-Brain-Logic", "raw_observation": 3},
+    }
+
+
+def test_no_running_loop_sends_one_post_from_a_thread(agent):
+    base, seen, stop = _capture_server()
+    agent.ingest_url = f"{base}/api/ingest"
+    agent.secret_key = "S3CRET"
+    try:
+        agent._send_step("traj_1", 0, {}, "ACT", 0.1, "sess_1", observation="o")
+        deadline = time.time() + 5
+        while not seen and time.time() < deadline:
+            time.sleep(0.01)
+    finally:
+        stop()
+    assert len(seen) == 1
+    assert seen[0][0] == "/api/ingest"
+    assert seen[0][1] == "S3CRET"
+    assert seen[0][2]["trajectory_id"] == "traj_1"
