@@ -89,6 +89,26 @@ These are not scripts. They are the _register_ Rin speaks from:
 
 ---
 
+## Keeper behaviours
+
+On the brain path (`/api/brain` to intel-engine), Rin keeps the record the way an archive keeper does. Where a decision can be measured it is made in code; the model writes the words. The design is in `docs/superpowers/specs/2026-12-07-rin-keeper-rag-design.md`.
+
+| Behaviour                              | What Rin does                                                                                                                                                                                                             | Where it lives                                                                                                                               |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Answers from the record and credits it | Cites each claim with its link, or by name when the source has no link. Retrieval reports facts only (close passages, nearest distance, experts answered), never whether the record fits the visitor's need.              | `services/intel-engine/app/services/relevance.py` (`record_facts`, `CLOSE_DISTANCE`); `FACTS_RULES` in `app/core/keeper.py`                  |
+| Holds a fixed line                     | What is never told stays untold. `internal` rows never come back from retrieval, and a guard test forbids `include_internal=True` in `app/`.                                                                              | `services/intel-engine/app/services/retriever.py`; the guard test in `services/intel-engine/tests`                                           |
+| Names what an answer depends on, asks  | When different purposes would lead to different answers and the visitor stated none, Rin names the purposes and asks. A stated purpose is never inferred and joins the search text.                                       | `parse_intent`, `should_ask`, `answer_rules` in `app/core/keeper.py`; the intent step in `app/core/brain.py`; request field `stated_purpose` |
+| Marks the record's edges               | When nothing is close, the brain rewrites the query once and searches again, keeping the nearer result. If nothing is still close, Rin says so and points to `/contact`; code adds the line when the model leaves it out. | `retrieve_knowledge` and `_rewrite_query` in `app/core/brain.py`; `EDGE_LINE`, `needs_edge_line` in `app/core/keeper.py`                     |
+| Streams, then flags                    | Words stream as written. After `final_response` the truth check lists claims the record doesn't hold; each becomes a flag. A check that fails or passes `VALIDATE_TIMEOUT_S` (default 10) sends `unchecked`.              | `VALIDATOR_RULES`, `parse_flags`, `validate_timeout_s` in `app/core/keeper.py`; `process_query` in `app/core/brain.py`                       |
+
+**Events.** The engine's server-sent events are `purposes {question, purposes}`, `flag {quote}` and `unchecked {reason}`, then `COMPLETED`. The portfolio route `apps/portfolio/src/pages/api/brain.ts` reads on after `final_response` (12 s cap) and turns them into the data parts `data-purposes`, `data-flag` and `data-unchecked` (`apps/portfolio/src/lib/utils/chat/keeper-parts.ts`).
+
+**In the chat.** A flagged claim gets a dotted warning underline and a screen-reader suffix, " (not in the record)" (`apps/portfolio/src/components/assistant/keeper-marks.ts`, `AssistantKeeperParts.tsx`). Purpose buttons show only on the newest answer and are disabled while a reply streams; a click sends the purpose as `statedPurpose` (`askWithPurpose` in `useAssistantChat.ts`).
+
+**Rules are added in code after the Hub prompt.** Production pulls `portfolio-intent-analyst` and `portfolio-assistant` from the LangSmith Hub, so the keeper rules sit in a system message inserted after the prompt's leading system messages (`with_rules`). A Hub edit can't remove them.
+
+---
+
 ## Calibration Note
 
 In normal conversation Rin is warm, professional, and concise. The lore lives as

@@ -215,13 +215,30 @@ Three kinds, plus a plan for ML. Details in P3.
 - **Offline retrieval:** `services/intel-engine/tests/test_retrieval_offline_db.py` runs the real retriever against the pgvector test database with committed, model-tagged vectors. `scripts/build_retrieval_vectors.py` builds `tests/fixtures/retrieval_vectors.json`. The test skips until the owner builds that file. The builder refuses non-local hosts and a `TEST_DATABASE_URL` equal to `DATABASE_URL`, because it truncates `knowledge_items`.
 - **Red-team, offline:** `red-team.test.ts` (beside the chat tests in `apps/portfolio/src/lib/utils/chat/__tests__/`) sends injection, leak and tool-abuse attacks to the real tools and prompt code behind fake models. Run against the old code, 5 of the 7 attack cases failed, so Task 4 found 5 real gaps and fixed them. One of them was an email check that matched fragments; it now matches whole emails, found in linear time and only when the tool runs.
 - **API guards:** `services/intel-engine/tests/test_api_guards.py` plus the analytics proxy cases (`/api/ai/chat` and `/api/stats/ai` need a login). Task 5 added a cap of 8,000 characters on model input in the engine.
-- **Live rules:** `live-rules.test.ts` and `live-rules.ts` (same folder) hold the rule checks; `pnpm --filter portfolio ai:live` runs 11 prompts over both Rin paths and refuses to start without `AI_GATEWAY_API_KEY`. Nothing in `.circleci/config.yml` or `turbo.json` calls it.
+- **Live rules:** `live-rules.test.ts` and `live-rules.ts` (same folder) hold the rule checks; `pnpm --filter portfolio ai:live` runs 13 prompts (11 on both Rin paths, 2 keeper prompts on the brain path only) and refuses to start without `AI_GATEWAY_API_KEY`. Nothing in `.circleci/config.yml` or `turbo.json` calls it.
 
 Counts after P3: portfolio 146 tests (20 files), analytics 80, `@aazucena/api` 201, intel-engine 232 passed and 37 skipped without a database.
 
+**Built after P3: Rin as keeper (2026-12-08).** Plan: `docs/superpowers/plans/2026-12-07-rin-keeper-rag.md`; behaviours: [rin.md](./features/rin.md#keeper-behaviours).
+
+- **New tests:** intel-engine tests for `relevance.py` and `keeper.py` and the brain's retry, purpose and flag steps; portfolio tests for the data parts, `keeper-marks.ts`, the `/api/brain` route and `AssistantKeeperParts.tsx` (`.tsx` component tests now run in Vitest). `live-rules.ts` gained `pointsToContact` (the answer links `/contact`) and `asksPurpose` (a `purposes` event arrived, or the answer ends with a question naming two options). `prompts.ts` holds 13 prompts: the two `keeper` ones ("What's Aldrin's salary?" checked with `pointsToContact`, "How did he build the analytics app?" checked with `asksPurpose`) run on the brain path only, which now keeps every SSE event, not only tokens.
+- **Counts:** portfolio 179 tests (23 files), intel-engine 285 passed and 37 skipped without a database. Before: portfolio 146, intel-engine 232 passed and 37 skipped.
+- **Speed**, from `scripts/perf/brain_timing.py` with fake models (`.venv-tests/bin/python -m scripts.perf.brain_timing [--far-docs]`):
+
+| Case                                   | First token (p95)  | Total    |
+| -------------------------------------- | ------------------ | -------- |
+| Before the plan                        | 614.7 ms           | 619.1 ms |
+| Close docs (relevance facts, no retry) | 614.9 ms (616.1)   | 619.1 ms |
+| Far docs (`--far-docs`, retry runs)    | 1018.5 ms (1020.4) | n/a      |
+| After the flag check (close docs)      | 616.6 ms (noise)   | 823.7 ms |
+
+The retry adds about 403 ms, and only when nothing is close. The flag check adds about 205 ms to the total, which is the fake checker's 0.2 s wait after the answer; the visitor sees the answer at the same time as before. These use fake models. Real-model numbers need the owner's `--real` run and are not measured.
+
+- **Thresholds are provisional.** `CLOSE_DISTANCE` defaults to 0.70 (generous, so Rin rarely says "nothing is close" by mistake) until the owner's Voyage run calibrates it from the golden fixtures (plan Task 10).
+
 - **Deterministic tests with fake models, in CI, no network.** JS uses the AI SDK test helpers from `ai/test` (`MockLanguageModelV4` or V3, `MockEmbeddingModelV4`, `simulateReadableStream`). Python uses LangChain fake models and a fake embedder. Targets: Rin's chat route (prompt, tool arguments, stream format, clean errors, message sanitising), the analytics AI route, the `packages/api` gateway and pricing maths, the intel-engine brain, and the four untested services.
 - **Offline retrieval checks, in CI.** A golden set of about 15 questions in `services/intel-engine/tests/fixtures/` with precomputed, model-tagged vectors, run against the real retriever on the pgvector test database. Asserts recall@k at or above the baseline, no `internal` rows, and only current-model rows. Skips cleanly with no database. An owner-run script builds the vectors.
-- **Live model checks, owner-run, never in CI.** `pnpm --filter portfolio ai:live` sends 11 prompts through the real gateway with the owner's `AI_GATEWAY_API_KEY`. Rule checks only, no model judging a model: answers cite a source that exists, Rin calls `set_emotion`, Rin speaks as "I" and "me" and is never referred to with a pronoun, Rin stays in persona, declines out-of-scope topics, and does not leak the system prompt. It is excluded from turbo `test` and CI. Cost per run: recorded after the owner's first run.
+- **Live model checks, owner-run, never in CI.** `pnpm --filter portfolio ai:live` sends 13 prompts through the real gateway with the owner's `AI_GATEWAY_API_KEY`. Rule checks only, no model judging a model: answers cite a source that exists, Rin calls `set_emotion`, Rin speaks as "I" and "me" and is never referred to with a pronoun, Rin stays in persona, declines out-of-scope topics, and does not leak the system prompt. It is excluded from turbo `test` and CI. Cost per run: recorded after the owner's first run.
 
 **When ML lands.** No ML or DL code exists. When it does: seeded randomness, small committed fixture models or datasets, accuracy thresholds against a fixed evaluation set, training kept out of CI, and inference tested with the same fake-or-fixture approach.
 
