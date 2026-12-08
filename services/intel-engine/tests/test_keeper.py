@@ -81,3 +81,26 @@ def test_registry_intent_template_names_no_conflicting_format():
 
     template = next(p for p in brain.DEFAULT_PROMPTS if p["name"] == "portfolio-intent-analyst")["human_template"]
     assert "FORMAT AS JSON" not in template and '"reasoning"' not in template
+
+
+def test_answer_rules_hold_facts_only():
+    from app.core.keeper import answer_rules
+
+    for facts in ({}, {"nothing_close": False}, {"nothing_close": True}):
+        rules = answer_rules(facts, None, ())
+        assert "cite each source with its link" in rules
+        assert "from Aldrin's career record" in rules
+        assert "the visitor decides" in rules
+        lowered = rules.lower()
+        for word in ("strong", "weak", "fully answers"):
+            assert word not in lowered
+    assert "/contact" not in answer_rules({"nothing_close": False}, None, ())
+    assert "/contact" in answer_rules({"nothing_close": True}, None, ())
+
+
+def test_needs_edge_line():
+    from app.core.keeper import needs_edge_line
+
+    assert needs_edge_line({"nothing_close": True}, "no link") is True
+    assert needs_edge_line({"nothing_close": True}, "see [here](/contact)") is False
+    assert needs_edge_line({"nothing_close": False}, "x") is False

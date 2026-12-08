@@ -14,7 +14,9 @@ from app.core.llm import engine_chat_model_id, get_chat_model
 from app.services.retriever import retriever
 from app.core.keeper import (
     INTENT_FORMAT_RULES,
+    EDGE_LINE,
     answer_rules,
+    needs_edge_line,
     clean_purpose,
     parse_intent,
     should_ask,
@@ -703,6 +705,11 @@ class IntelBrain:
                 elif kind == "on_chain_end" and name == "LangGraph":
                     print("🏁 [Brain-Stream] Chain End Detected.")
                     final_output = event["data"]["output"]
+                    answer = final_output.get("response") or ""
+                    facts = final_output.get("record_facts") or initial_state["record_facts"]
+                    if answer and needs_edge_line(facts, answer):
+                        final_output = {**final_output, "response": answer + EDGE_LINE}
+                        yield {"event": "token", "data": json.dumps(EDGE_LINE)}
                     # Scheduled before any yield: a client that disconnects at a yield
                     # stops this generator there, and the truth check must still run.
                     if final_output.get("response"):

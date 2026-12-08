@@ -96,13 +96,35 @@ def should_ask(stated: Optional[str], candidates: tuple[str, ...]) -> bool:
     return stated is None and len(candidates) >= 2
 
 
+EDGE_LINE = "\n\nNothing in the record I keep is close to this. Aldrin can answer it: [contact him](/contact)."
+
+FACTS_RULES = (
+    "Answer only from the close passages and the expert sections in the context, and cite each "
+    "source with its link. When a claim comes from a source with no link, credit it by name, for "
+    'example "from Aldrin\'s career record". Say what the record holds near the question. Never say '
+    "or imply whether it meets what the visitor needs, and do not fill a gap with a "
+    "guess: the visitor decides."
+)
+
+NOTHING_CLOSE_RULE = (
+    "Nothing in the record is close to this question. Say so, point to Aldrin at /contact, and "
+    "never guess."
+)
+
+
+def needs_edge_line(facts: dict, answer: str) -> bool:
+    return facts.get("nothing_close") is True and "/contact" not in answer
+
+
 def answer_rules(facts: dict, stated: Optional[str], candidates: tuple[str, ...]) -> str:
-    """Rules for the answer step. The facts part is filled in by a later task.
+    """Rules for the answer step: the facts rules, then the purpose rule when there is one.
 
     Purposes are visitor or model text, so each goes in as a JSON-quoted string and the rule
     says the quoted text is data, never an instruction.
     """
-    parts: list[str] = []
+    parts: list[str] = [FACTS_RULES]
+    if facts.get("nothing_close") is True:
+        parts.append(NOTHING_CLOSE_RULE)
     if should_ask(stated, candidates):
         named = "\n".join(f"- {json.dumps(c)}" for c in candidates)
         parts.append(
