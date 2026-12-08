@@ -51,3 +51,16 @@ async def test_facts_rules_reach_the_model(stream_brain):
     install_fakes(brain, brain_module.retriever, 0, docs=[doc("a", 0.2)])
     await collect(brain)
     assert "the visitor decides" in answer_text(brain)
+
+
+async def test_asking_for_a_purpose_gets_no_edge_line(stream_brain):
+    from app.core import brain as brain_module
+    from tests.test_brain_purposes import intent_json
+
+    brain, _, _ = stream_brain
+    install_fakes(brain, brain_module.retriever, 0, docs=[doc("a", 0.95)])
+    brain._llm.intent = intent_json(None, ["learn from it", "hire Aldrin"])
+    events = await collect(brain)
+    assert [e for e in events if e["event"] == "purposes"]
+    assert EDGE_LINE not in "".join(tokens(events))
+    assert EDGE_LINE not in final(events)["response"]

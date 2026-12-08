@@ -123,9 +123,10 @@ def answer_rules(facts: dict, stated: Optional[str], candidates: tuple[str, ...]
     says the quoted text is data, never an instruction.
     """
     parts: list[str] = [FACTS_RULES]
-    if facts.get("nothing_close") is True:
+    asking = should_ask(stated, candidates)
+    if facts.get("nothing_close") is True and not asking:
         parts.append(NOTHING_CLOSE_RULE)
-    if should_ask(stated, candidates):
+    if asking:
         named = "\n".join(f"- {json.dumps(c)}" for c in candidates)
         parts.append(
             "The visitor has not said what they want this for, and the purposes below would lead to "

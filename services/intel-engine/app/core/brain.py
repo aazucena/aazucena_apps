@@ -707,7 +707,11 @@ class IntelBrain:
                     final_output = event["data"]["output"]
                     answer = final_output.get("response") or ""
                     facts = final_output.get("record_facts") or initial_state["record_facts"]
-                    if answer and needs_edge_line(facts, answer):
+                    asking = should_ask(
+                        final_output.get("stated_purpose", initial_state["stated_purpose"]),
+                        tuple(final_output.get("candidate_purposes") or ()),
+                    )
+                    if answer and not asking and needs_edge_line(facts, answer):
                         final_output = {**final_output, "response": answer + EDGE_LINE}
                         yield {"event": "token", "data": json.dumps(EDGE_LINE)}
                     # Scheduled before any yield: a client that disconnects at a yield

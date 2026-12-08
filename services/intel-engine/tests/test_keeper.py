@@ -104,3 +104,11 @@ def test_needs_edge_line():
     assert needs_edge_line({"nothing_close": True}, "no link") is True
     assert needs_edge_line({"nothing_close": True}, "see [here](/contact)") is False
     assert needs_edge_line({"nothing_close": False}, "x") is False
+
+
+def test_asking_for_a_purpose_withholds_the_contact_rule():
+    from app.core.keeper import answer_rules
+
+    rules = answer_rules({"nothing_close": True}, None, ("learn from it", "hire Aldrin"))
+    assert "Do not answer the question yet" in rules
+    assert "/contact" not in rules
