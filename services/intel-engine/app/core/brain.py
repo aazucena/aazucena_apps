@@ -615,11 +615,18 @@ class IntelBrain:
         llm = self.llm.bind(temperature=state.get("temperature", self.config.temperature))
         res = await llm.ainvoke(prompt)
         flags = parse_flags(res.content)
+        dropped = 0
+        if flags is not None:
+            # A flag is shown as words from the answer, so keep only exact substrings of it.
+            kept = [q for q in flags if q in state['response']]
+            dropped = len(flags) - len(kept)
+            flags = kept
         is_valid = flags == []
         observation = json.dumps({
             "validation_engine": "Self-Correction-Chain",
             "is_valid": is_valid,
             "flags": flags,
+            "dropped_quotes": dropped,
             "reasoning": res.content,
             "claims_checked_against": "experts_and_docs"
         })

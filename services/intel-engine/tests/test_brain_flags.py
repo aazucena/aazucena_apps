@@ -91,3 +91,17 @@ async def test_check_reads_docs_too(stream_brain):
     text = "\n".join(str(m.content) for m in prompt)
     assert "Fake content about the first project." in text
     assert "https://example.test/one" in text
+
+
+async def test_invented_quotes_are_dropped_and_counted(stream_brain):
+    brain, steps, rl_agent = stream_brain
+    brain._llm.validator = json.dumps(
+        {"unsupported": [{"quote": "grounded reply"}, {"quote": "words Rin never wrote"}]}
+    )
+    events = await run(brain)
+    flags = [json.loads(e["data"]) for e in events if e["event"] == "flag"]
+    assert flags == [{"quote": "grounded reply"}]
+    await rl_agent.drain()
+    (args, kwargs), = checks(steps)
+    assert json.loads(kwargs["observation"])["dropped_quotes"] == 1
+    assert args[2]["flags"] == ["grounded reply"]
