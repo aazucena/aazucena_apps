@@ -1,6 +1,7 @@
 """Owner-run: freeze the docs corpus and its Voyage vectors for the offline retrieval test.
 
-Embeds every public doc chunk and every committed docs question with voyage-3 (this
+Embeds every public doc chunk, every committed docs question and the unanswerable
+negatives (retrieval_negatives.json) with voyage-3 (this
 bills), scores the result, and writes tests/fixtures/retrieval_vectors.json.
 
 Sources come from the working tree, not GitHub: the files git tracks that match
@@ -72,6 +73,23 @@ def select(sources: list[dict], expected: set[str]) -> list[dict]:
     return sorted(chosen, key=lambda s: s["source"])
 
 
+def embed_queries(voyage, questions: list[str]) -> dict[str, str]:
+    """Embed each question text once, keyed by the hash the replay embedder looks up."""
+    from tests.retrieval_replay import encode_vector, query_key
+
+    return {query_key(q): encode_vector(voyage.embed_query(q)) for q in questions}
+
+
+async def best_distances(search, positives: list[tuple[str, str]], negatives: list[tuple[str, str]]) -> dict:
+    """Best (smallest) cosine distance per question; `search(question)` returns rows with a `distance`."""
+    out: dict[str, dict[str, float]] = {"positive": {}, "negative": {}}
+    for kind, pairs in (("positive", positives), ("negative", negatives)):
+        for qid, question in pairs:
+            rows = await search(question)
+            out[kind][qid] = min(r["distance"] for r in rows)
+    return out
+
+
 async def _build() -> dict:
     from sqlalchemy import text as sql
 
@@ -82,7 +100,7 @@ async def _build() -> dict:
     from app.services.retrieval_gate import score
     from app.services.sources import classify_visibility, doc_title
     from tests.retrieval_replay import (
-        DIMENSIONS, ReplayEmbedder, docs_questions, encode_vector, query_key, seed, sha256,
+        DIMENSIONS, ReplayEmbedder, docs_questions, encode_vector, negative_questions, seed, sha256,
     )
 
     voyage = VoyageEmbedder(MODEL)
@@ -122,7 +140,8 @@ async def _build() -> dict:
     await seed({}, recorder, sources=sources)
     print(f"{len(recorder.vectors)} chunk vectors")
 
-    queries = {query_key(q.question): encode_vector(voyage.embed_query(q.question)) for q in questions}
+    negatives = negative_questions()
+    queries = embed_queries(voyage, [q.question for q in questions] + [q for _, q in negatives])
 
     fixture = {
         "model_id": MODEL, "dimensions": DIMENSIONS, "built_at": date.today().isoformat(),
@@ -138,6 +157,15 @@ async def _build() -> dict:
         ranked[q.id] = [r["source"] for r in rows]
     result = score(ranked, questions)
     fixture["baseline"] = {"hit_at_5": result.hit_at_5, "mrr": result.mrr}
+
+    async def search(question):
+        return await KnowledgeRetriever().find_relevant_docs(
+            question, top_k=5, embedder=replay, recency_boost=False
+        )
+
+    fixture["best_distance"] = await best_distances(
+        search, [(q.id, q.question) for q in questions], negatives
+    )
     print(f"baseline: hit@5 {result.hit_at_5:.3f}, MRR {result.mrr:.3f}")
     await engine.dispose()
     return fixture
