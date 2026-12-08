@@ -82,9 +82,20 @@ The portfolio keeps, per answer, the visitor's current reactions and whether Rin
 
 The intent step reads the reactions together with the excerpt and returns one reading of the set, plus two or three alternative meanings, each tagged positive, neutral or negative. The brain emits them as a `reaction_reading` event before the answer's first token, carrying the earlier answer's `trajectory_id` and token so a confirmation lands on the right trajectory; the reading is recorded as a `READ_REACTION` step on the new trajectory, naming the earlier one; the answer opens with the reading in Rin's voice ("You reacted 🤔 to my last answer. Was it unclear?"), and the chat shows one button per meaning. A click calls `POST /api/reaction/confirm` with `{ trajectoryId, visitorId, meaning, tone }`, recorded as a `VISITOR_REACTION_CONFIRMED` step that sets the reward. Rin's reading itself is recorded on the trajectory as Rin's, apart from the reaction and the confirmation.
 
+### 4b. Big emoji messages, and no assumed intent without words (owner, 2026-12-07)
+
+**Big emoji messages.** A visitor can send a message made only of emojis (1 to 3 of them, no other text; my call). The chat shows it big (about 48 px), with no bubble, right-aligned like the visitor's other messages; Rin's reaction can sit under it. It counts as **both**: it is recorded as a reaction on Rin's previous answer (same validation, stacking, cap and 👍/👎 cancel as a reaction added from the bar), and Rin answers it like any message. In `@aazucena/ui` this is a `big` variation of the visitor's message, with its own Figma component, stories and tests.
+
+**No assumed intent without words.** If the visitor has been communicating only through emojis, Rin cannot know what they mean, whatever the emoji usually conveys (owner: "we cannot assume, we do not know what's the intent"). A streak (owner: "when they haven't typed words recently"; my call for "recently") is: the visitor's current message and their previous message contain no words; a first message that is emoji-only also counts. The portfolio holds the conversation, so it works out the streak from the visitor's own messages and sends `context: "worded" | "emoji_only"` with the request.
+
+- **In a streak, Rin offers no reading.** The opening line is written in code, not by the model: `I can't tell what {emojis} means on its own. Which is closer?` The model supplies two or three possible meanings, shown as equal buttons in the order given, plus "Something else" (which focuses the composer). Rin answers no content question it would have to invent; the rest of the answer is withheld until the visitor clicks or types words.
+- **With words recently,** section 4 stands: Rin offers its reading plus alternatives, because the words around the reaction give it something to read.
+- **Settling:** in a streak, only a click or a worded message settles a reading. Until then Rin neither reacts nor uses emojis (section 5).
+- **Reward:** a clicked meaning is the visitor's statement and counts as in section 2; an unclicked emoji counts only if it is 👍 or 👎.
+
 ### 5. Rin reacts, and uses emojis
 
-After the reading is settled, Rin's answer may react and use emojis. **(My call, from the owner's "when it has been determined"):** settled means the visitor clicked a meaning, or sent another message without clicking; the portfolio sends `reading_settled: true` with that next request, so the earliest answer that reacts is the one after the reading. Rin's answer may then:
+After the reading is settled, Rin's answer may react and use emojis. **(My call, from the owner's "when it has been determined"):** settled means the visitor clicked a meaning, or sent another message with words without clicking (an emoji-only message never settles a reading, section 4b); the portfolio sends `reading_settled: true` with that next request, so the earliest answer that reacts is the one after the reading. Rin's answer may then:
 
 - add **one reaction** to the visitor's message, chosen by the model and checked in code against the same emoji validation; sent as a `rin_reaction` event and shown on the visitor's message;
 - use **emojis in its text** where they fit, under a new voice rule added in code: at most two per answer, never in place of words, never to soften a correction.
