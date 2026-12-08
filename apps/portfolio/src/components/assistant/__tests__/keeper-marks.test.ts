@@ -4,7 +4,7 @@ import { markFlaggedClaims } from "../keeper-marks";
 const MARK_CLASS =
   "bg-transparent text-inherit underline decoration-dotted decoration-warning underline-offset-4";
 const MARK = (t: string) =>
-  `<mark data-flag title="Not in the record" class="${MARK_CLASS}">${t}</mark>`;
+  `<mark data-flag title="Not in the record" class="${MARK_CLASS}">${t}<span class="sr-only"> (not in the record)</span></mark>`;
 
 describe("markFlaggedClaims", () => {
   it("wraps a plain match", () => {
@@ -47,5 +47,32 @@ describe("markFlaggedClaims", () => {
       html: "<p>hi</p>",
       unmatched: [],
     });
+  });
+
+  it("does not nest marks when one quote contains another", () => {
+    const r = markFlaggedClaims("<p>He won a Nobel.</p>", [
+      "won a Nobel",
+      "Nobel",
+    ]);
+    expect(r.html).toBe(`<p>He ${MARK("won a Nobel")}.</p>`);
+    expect(r.html.match(/<mark/g)).toHaveLength(1);
+    expect(r.unmatched).toEqual(["Nobel"]);
+  });
+
+  it("still marks a later occurrence outside an existing mark", () => {
+    const r = markFlaggedClaims("<p>won a Nobel, then Nobel again</p>", [
+      "won a Nobel",
+      "Nobel",
+    ]);
+    expect(r.html).toBe(
+      `<p>${MARK("won a Nobel")}, then ${MARK("Nobel")} again</p>`,
+    );
+    expect(r.unmatched).toEqual([]);
+  });
+
+  it("does not match the screen-reader suffix as answer text", () => {
+    const r = markFlaggedClaims("<p>He won.</p>", ["won", "not in the record"]);
+    expect(r.html).toBe(`<p>He ${MARK("won")}.</p>`);
+    expect(r.unmatched).toEqual(["not in the record"]);
   });
 });

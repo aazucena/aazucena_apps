@@ -28,13 +28,21 @@ export function markFlaggedClaims(
     const needle = escapeText(quote);
     let found = false;
     if (needle) {
-      for (let i = 0; i < segments.length; i += 2) {
+      // Text inside an earlier <mark> (the quote and its hidden suffix) is not searched.
+      let markDepth = 0;
+      for (let i = 0; i < segments.length; i++) {
+        if (i % 2 === 1) {
+          if (/^<mark[\s>]/i.test(segments[i]!)) markDepth++;
+          else if (/^<\/mark\s*>/i.test(segments[i]!)) markDepth--;
+          continue;
+        }
+        if (markDepth > 0) continue;
         const at = segments[i]!.indexOf(needle);
         if (at === -1) continue;
         const seg = segments[i]!;
         segments[i] =
           seg.slice(0, at) +
-          `<mark data-flag title="Not in the record" class="${MARK_CLASS}">${needle}</mark>` +
+          `<mark data-flag title="Not in the record" class="${MARK_CLASS}">${needle}<span class="sr-only"> (not in the record)</span></mark>` +
           seg.slice(at + needle.length);
         // Re-split so the new <mark> tags sit at odd indexes and are never searched inside.
         const next = segments.join("").split(/(<[^>]*>)/);
