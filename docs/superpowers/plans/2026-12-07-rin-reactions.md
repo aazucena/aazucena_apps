@@ -1,7 +1,6 @@
 # Rin Visitor Reactions Implementation Plan
 
 > Built after the keeper plan (`docs/superpowers/plans/2026-12-07-rin-keeper-rag.md`). Execution (owner's choice): subagent-driven, stop after each task for the owner's go.
-> On approval this is saved as `docs/superpowers/plans/2026-12-07-rin-reactions.md` and committed. Built after the keeper plan (`docs/superpowers/plans/2026-12-07-rin-keeper-rag.md`). Execution (owner's choice): subagent-driven, stop after each task for the owner's go.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
