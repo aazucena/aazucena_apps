@@ -12,6 +12,7 @@ from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, System
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from app.core.llm import engine_chat_model_id, get_chat_model
 from app.services.retriever import retriever
+from app.services.relevance import RecordFacts, record_facts
 from app.core.rl_agent import rl_agent
 from app.services.librarian import librarian
 from app.services.sage import sage
@@ -39,6 +40,7 @@ class AgentState(TypedDict):
     reasoning: str
     expert_context: str
     context: List[Dict[Any, Any]]
+    record_facts: Dict[str, Any]
     response: str
     is_valid: bool
     steps_count: int
@@ -476,7 +478,10 @@ class IntelBrain:
         docs = await retriever.find_relevant_docs(state['query'], top_k=5)
         latency = int((time.time() - start_time) * 1000)
         embedding_model = retriever.embedder.model_id
+        facts = record_facts(docs, state.get('expert_context', ''))
+        facts_dict = {**facts.to_dict(), "nothing_close": facts.nothing_close}
         observation = json.dumps({
+            **facts_dict,
             "vector_engine": "pgVector",
             "embedding_model": embedding_model,
             "top_k": 5,
@@ -494,7 +499,7 @@ class IntelBrain:
             rl_agent._send_ai_event(embedding_model, "vector_retriever", self._estimate_tokens(state['query']), 0, latency, state['session_id'], state['trajectory_id'])
             rl_agent._send_step(state['trajectory_id'], state['steps_count'], {"found": len(docs)}, "RETRIEVE_CONTEXT", 0.5, state['session_id'], observation=observation)
         except: pass
-        return {"context": docs, "steps_count": state['steps_count'] + 1}
+        return {"context": list(facts.close), "record_facts": facts_dict, "steps_count": state['steps_count'] + 1}
 
     async def node_generate_response(self, state: AgentState):
         """Synthesis."""
@@ -596,7 +601,8 @@ class IntelBrain:
             "session_id": thread_id,
             "query": query,
             "messages": [HumanMessage(content=query)],
-            "intent": "", "reasoning": "", "expert_context": "", "context": [], "response": "", "is_valid": True, "steps_count": 0,
+            "intent": "", "reasoning": "", "expert_context": "", "context": [],
+            "record_facts": {**RecordFacts((), None, False).to_dict(), "nothing_close": True}, "response": "", "is_valid": True, "steps_count": 0,
             "temperature": temperature if temperature is not None else self.config.temperature
         }
         graph = await self.get_graph()

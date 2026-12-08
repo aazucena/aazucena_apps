@@ -28,6 +28,7 @@ FAKE_DOCS = [
         "url": "https://example.test/one",
         "content": "Fake content about the first project.",
         "score": 0.9,
+        "distance": 0.20,
     },
     {
         "source": "strapi",
@@ -35,6 +36,7 @@ FAKE_DOCS = [
         "url": "https://example.test/two",
         "content": "Fake content about the second project.",
         "score": 0.8,
+        "distance": 0.35,
     },
 ]
 
@@ -96,7 +98,7 @@ def _fallback_prompt(_name: str, fallback_content: str) -> ChatPromptTemplate:
     )
 
 
-def install_fakes(brain, retriever, delay_s: float, answer: str = PINNED_ANSWER) -> None:
+def install_fakes(brain, retriever, delay_s: float, answer: str = PINNED_ANSWER, docs=None) -> None:
     """Point the brain at the fake model, the fake retriever and the built-in prompts.
 
     Sets attributes on the live objects; tests wrap them with monkeypatch so
@@ -105,7 +107,7 @@ def install_fakes(brain, retriever, delay_s: float, answer: str = PINNED_ANSWER)
 
     async def fake_find_relevant_docs(query: str, *args: Any, **kwargs: Any):
         await asyncio.sleep(delay_s)
-        return [dict(d) for d in FAKE_DOCS]
+        return [dict(d) for d in (FAKE_DOCS if docs is None else docs)]
 
     brain._llm = make_fake_llm(delay_s, answer)
     brain._get_prompt = _fallback_prompt
