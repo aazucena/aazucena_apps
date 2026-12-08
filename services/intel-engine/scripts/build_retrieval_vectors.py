@@ -81,12 +81,15 @@ def embed_queries(voyage, questions: list[str]) -> dict[str, str]:
 
 
 async def best_distances(search, positives: list[tuple[str, str]], negatives: list[tuple[str, str]]) -> dict:
-    """Best (smallest) cosine distance per question; `search(question)` returns rows with a `distance`."""
-    out: dict[str, dict[str, float]] = {"positive": {}, "negative": {}}
+    """Best (smallest) cosine distance per question; `search(question)` returns rows with a `distance`.
+
+    A question with no rows records None, so the paid run still writes its fixture.
+    """
+    out: dict[str, dict[str, float | None]] = {"positive": {}, "negative": {}}
     for kind, pairs in (("positive", positives), ("negative", negatives)):
         for qid, question in pairs:
             rows = await search(question)
-            out[kind][qid] = min(r["distance"] for r in rows)
+            out[kind][qid] = min((r["distance"] for r in rows), default=None)
     return out
 
 

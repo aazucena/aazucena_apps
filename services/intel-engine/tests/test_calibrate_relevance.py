@@ -56,6 +56,18 @@ def test_cli_writes_calibration(tmp_path):
     assert json.loads(out.read_text())["close_distance"] == 0.4
 
 
+def test_calibrate_ignores_questions_with_no_rows():
+    best = {"positive": {"a": 0.2, "b": None}, "negative": {"x": 0.6, "y": None}}
+    assert calibrate(best)["close_distance"] == 0.4
+
+
+def test_cli_refuses_an_old_fixture(tmp_path, capsys):
+    fixture = tmp_path / "retrieval_vectors.json"
+    fixture.write_text(json.dumps({"queries": {}}))
+    assert main(["--fixture", str(fixture), "--out", str(tmp_path / "cal.json")]) == 2
+    assert "build_retrieval_vectors.py --confirm-live" in capsys.readouterr().err
+
+
 class FakeVoyage:
     def __init__(self):
         self.asked = []
@@ -71,6 +83,7 @@ def test_builder_embeds_negatives():
     negatives = negative_questions()
     queries = builder.embed_queries(voyage, [q for _, q in positives] + [q for _, q in negatives])
     assert all(query_key(q) in queries for _, q in negatives)
+    assert sorted(voyage.asked) == sorted([q for _, q in positives] + [q for _, q in negatives])
     assert decode_vector(queries[query_key(positives[0][1])])[0] == 0.5
 
     async def search(question):
@@ -80,3 +93,11 @@ def test_builder_embeds_negatives():
     assert best["positive"] == {"p1": 0.3}
     assert set(best["negative"]) == {i for i, _ in negatives}
     assert len(best["negative"]) == 8
+
+
+def test_best_distances_records_none_when_no_rows():
+    async def search(question):
+        return []
+
+    best = asyncio.run(builder.best_distances(search, [("p", "q")], [("n", "q2")]))
+    assert best == {"positive": {"p": None}, "negative": {"n": None}}

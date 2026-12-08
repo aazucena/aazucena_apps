@@ -18,8 +18,12 @@ OUTPUT = FIXTURES / "relevance_calibration.json"
 
 
 def calibrate(best: dict) -> dict:
-    positive_max = max(best["positive"].values())
-    negative_min = min(best["negative"].values())
+    positives = [d for d in best["positive"].values() if d is not None]
+    negatives = [d for d in best["negative"].values() if d is not None]
+    if not positives or not negatives:
+        raise ValueError("need at least one best distance for answerable and for unanswerable questions")
+    positive_max = max(positives)
+    negative_min = min(negatives)
     separated = positive_max < negative_min
     close = (positive_max + negative_min) / 2 if separated else positive_max
     return {
@@ -38,7 +42,16 @@ def main(argv: list[str]) -> int:
     if not args.fixture.exists():
         print("retrieval_vectors.json not built yet: run scripts/build_retrieval_vectors.py first.", file=sys.stderr)
         return 2
-    result = calibrate(json.loads(args.fixture.read_text())["best_distance"])
+    fixture = json.loads(args.fixture.read_text())
+    if "best_distance" not in fixture:
+        print("retrieval_vectors.json has no best_distance: rebuild with "
+              "scripts/build_retrieval_vectors.py --confirm-live.", file=sys.stderr)
+        return 2
+    try:
+        result = calibrate(fixture["best_distance"])
+    except ValueError as err:
+        print(f"Cannot calibrate: {err}.", file=sys.stderr)
+        return 2
     args.out.write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
     return 0
