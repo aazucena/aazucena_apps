@@ -201,6 +201,13 @@ export function useAssistantChat() {
     sendMessage({ text });
   }
 
+  function askWithPurpose(question: string, purpose: string) {
+    sendMessage(
+      { text: question },
+      { body: { pathname, statedPurpose: purpose } },
+    );
+  }
+
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
     // Enter that confirms an IME composition (Japanese, Chinese, Korean) must not send
     if (e.nativeEvent.isComposing || e.keyCode === 229) return;
@@ -241,6 +248,7 @@ export function useAssistantChat() {
     pathname,
     messages,
     sendMessage,
+    askWithPurpose,
     handleRetry,
     hasError: status === "error",
     isLoading,

@@ -39,6 +39,7 @@ export default function AssistantChat() {
     pathname,
     messages,
     sendMessage,
+    askWithPurpose,
     handleRetry,
     hasError,
     isLoading,
@@ -231,7 +232,11 @@ export default function AssistantChat() {
                   rinSrc={RIN_SRC}
                 />
               )}
-              <AssistantMessageList messages={messages} />
+              <AssistantMessageList
+                messages={messages}
+                onPurpose={askWithPurpose}
+                disabled={isLoading}
+              />
               {isLoading && (
                 <AssistantLoadingBubble statusIdx={loadingStatusIdx} />
               )}

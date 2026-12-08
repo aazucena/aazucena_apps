@@ -6,12 +6,21 @@ import { cn } from "@aazucena/utils";
 import type { UIMessage } from "ai";
 import { getToolOutput, renderMarkdown } from "./utils";
 import { rinAvatarIcon } from "./RinMark";
+import { markFlaggedClaims } from "./keeper-marks";
+import { AssistantKeeperParts } from "./AssistantKeeperParts";
 
 interface AssistantMessageListProps {
   messages: UIMessage[];
+  onPurpose: (question: string, purpose: string) => void;
+  disabled?: boolean;
 }
 
-export function AssistantMessageList({ messages }: AssistantMessageListProps) {
+export function AssistantMessageList({
+  messages,
+  onPurpose,
+  disabled,
+}: AssistantMessageListProps) {
+  const lastId = messages.at(-1)?.id;
   return (
     <>
       {messages.map((msg) => {
@@ -20,10 +29,30 @@ export function AssistantMessageList({ messages }: AssistantMessageListProps) {
         const hasVisibleParts = parts.some(
           (p: any) =>
             p.type === "text" ||
+            p.type === "data-purposes" ||
+            p.type === "data-flag" ||
+            p.type === "data-unchecked" ||
             getToolOutput<{ success: boolean }>(p, "submit_contact_form")
               ?.success === true,
         );
         if (!hasVisibleParts) return null;
+        const quotes = isUser
+          ? []
+          : parts.flatMap((p: any) =>
+              p.type === "data-flag" ? [p.data.quote as string] : [],
+            );
+        // Quotes are matched against the first text part's rendered HTML.
+        const firstTextIdx = parts.findIndex((p: any) => p.type === "text");
+        let unmatched: string[] = quotes;
+        let markedHtml: string | undefined;
+        if (!isUser && firstTextIdx !== -1) {
+          const marked = markFlaggedClaims(
+            renderMarkdown((parts[firstTextIdx] as any).text),
+            quotes,
+          );
+          markedHtml = marked.html;
+          unmatched = marked.unmatched;
+        }
         return (
           <ChatMessage key={msg.id} role={msg.role as "user" | "assistant"}>
             {!isUser && <ChatAvatar variant="ai" icon={rinAvatarIcon} />}
@@ -51,7 +80,10 @@ export function AssistantMessageList({ messages }: AssistantMessageListProps) {
                         <div
                           className="text-xs [&_a]:text-signal [&_a]:underline [&_code]:rounded [&_code]:bg-muted [&_code]:px-1 [&_code]:py-0.5 [&_code]:font-mono [&_code]:text-[10px] [&_em]:text-muted-foreground [&_li]:mb-0.5 [&_li]:text-xs [&_ol]:mb-1.5 [&_ol]:list-decimal [&_ol]:pl-4 [&_ol]:text-xs [&_p]:mb-1.5 [&_p]:text-xs [&_p]:last:mb-0 [&_strong]:font-semibold [&_ul]:mb-1.5 [&_ul]:list-disc [&_ul]:pl-4 [&_ul]:text-xs"
                           dangerouslySetInnerHTML={{
-                            __html: renderMarkdown(part.text),
+                            __html:
+                              i === firstTextIdx && markedHtml !== undefined
+                                ? markedHtml
+                                : renderMarkdown(part.text),
                           }}
                         />
                       )}
@@ -75,6 +107,15 @@ export function AssistantMessageList({ messages }: AssistantMessageListProps) {
                 }
                 return null;
               })}
+              {!isUser && (
+                <AssistantKeeperParts
+                  parts={parts}
+                  unmatched={unmatched}
+                  isLatest={msg.id === lastId}
+                  onPurpose={onPurpose}
+                  disabled={disabled}
+                />
+              )}
             </ChatContent>
           </ChatMessage>
         );
