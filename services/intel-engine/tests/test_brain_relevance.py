@@ -25,8 +25,8 @@ async def test_far_chunks_never_reach_the_answer(stream_brain):
     seen = []
     plain = brain._get_prompt
 
-    def recording_prompt(name, fallback):
-        template = plain(name, fallback)
+    def recording_prompt(name, fallback, *rest):
+        template = plain(name, fallback, *rest)
         invoke = template.invoke
 
         class Recorder:

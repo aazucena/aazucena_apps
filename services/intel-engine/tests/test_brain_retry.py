@@ -22,8 +22,8 @@ def setup(brain, retriever, first, second):
     retriever.find_relevant_docs = find
     plain = brain._get_prompt
 
-    def recording_prompt(name, fallback):
-        template = plain(name, fallback)
+    def recording_prompt(name, fallback, *rest):
+        template = plain(name, fallback, *rest)
         invoke = template.invoke
 
         class Recorder:

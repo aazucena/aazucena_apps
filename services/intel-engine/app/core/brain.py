@@ -12,6 +12,14 @@ from langchain_core.messages import BaseMessage, HumanMessage, AIMessage, System
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from app.core.llm import engine_chat_model_id, get_chat_model
 from app.services.retriever import retriever
+from app.core.keeper import (
+    INTENT_FORMAT_RULES,
+    answer_rules,
+    clean_purpose,
+    parse_intent,
+    should_ask,
+    with_rules,
+)
 from app.services.relevance import RecordFacts, record_facts
 from app.core.rl_agent import rl_agent
 from app.services.librarian import librarian
@@ -45,6 +53,8 @@ class AgentState(TypedDict):
     is_valid: bool
     steps_count: int
     temperature: float
+    stated_purpose: Optional[str]
+    candidate_purposes: List[str]
 
 PROMPT_CACHE_TTL_S = 300
 
@@ -294,7 +304,7 @@ class IntelBrain:
             
         return self._compiled_graph
 
-    def _get_prompt(self, prompt_name: str, fallback_content: str) -> ChatPromptTemplate:
+    def _get_prompt(self, prompt_name: str, fallback_content: str, human_template: str = "{input}") -> ChatPromptTemplate:
         """Programmatically pulls a prompt from LangSmith."""
         try:
             if os.getenv("LANGCHAIN_API_KEY"):
@@ -309,7 +319,7 @@ class IntelBrain:
         return ChatPromptTemplate.from_messages([
             ("system", fallback_content),
             MessagesPlaceholder(variable_name="history"),
-            ("human", "{input}")
+            ("human", human_template)
         ])
 
     async def push_default_prompts(self, clean: bool = True, force_reset: bool = False) -> Dict[str, str]:
@@ -410,26 +420,27 @@ class IntelBrain:
         history = state.get("messages", [])[:-1]
         # Use bound temperature if provided
         llm = self.llm.bind(temperature=state.get("temperature", self.config.temperature))
-        res = await llm.ainvoke(template.invoke({
+        messages = with_rules(template.invoke({
             "input": state['query'],
             "history": history
-        }))
-        
+        }).to_messages(), INTENT_FORMAT_RULES)
+        res = await llm.ainvoke(messages)
+
         latency = int((time.time() - start_time) * 1000)
-        try:
-            data = json.loads(res.content)
-            intent = data.get("intent", "GENERAL_INFO")
-            reasoning = data.get("reasoning", "")
-        except:
-            intent = "GENERAL_INFO"
-            reasoning = res.content
+        parsed = parse_intent(res.content)
+        intent, reasoning = parsed.intent, parsed.reasoning
+        # The request's purpose wins over the model's.
+        stated = clean_purpose(state.get("stated_purpose")) or parsed.stated_purpose
+        candidates = list(parsed.candidate_purposes)
         
         # RICH OBSERVATION: Intent Classification Details
         observation = json.dumps({
             "detected_intent": intent,
             "reasoning": reasoning,
             "history_snapshot_length": len(history),
-            "input_query": state['query']
+            "input_query": state['query'],
+            "stated_purpose": stated,
+            "candidate_purposes": candidates
         })
 
         try:
@@ -438,7 +449,13 @@ class IntelBrain:
         except Exception as e:
             print(f"❌ [Brain] Intent Ingestion Failed: {e}")
 
-        return {"intent": intent, "reasoning": reasoning, "steps_count": state['steps_count'] + 1}
+        return {
+            "intent": intent,
+            "reasoning": reasoning,
+            "stated_purpose": stated,
+            "candidate_purposes": candidates,
+            "steps_count": state['steps_count'] + 1,
+        }
 
     async def node_expert_dispatcher(self, state: AgentState):
         """Parallel Expert discovery."""
@@ -498,13 +515,15 @@ class IntelBrain:
         print(f"🔍 [Brain] Vector Search...")
         start_time = time.time()
         # Increased top_k to 5 to catch relevant docs that might be slightly lower ranked
-        docs = await retriever.find_relevant_docs(state['query'], top_k=5)
+        stated = state.get('stated_purpose')
+        search_query = f"{state['query']} ({stated})" if stated else state['query']
+        docs = await retriever.find_relevant_docs(search_query, top_k=5)
         expert_context = state.get('expert_context', '')
         facts = record_facts(docs, expert_context)
         retried = False
         rewritten = None
         if not facts.close:
-            rewritten = await self._rewrite_query(state['query'], state)
+            rewritten = await self._rewrite_query(search_query, state)
             if rewritten:
                 retried = True
                 try:
@@ -548,14 +567,24 @@ class IntelBrain:
         start_time = time.time()
         doc_context = "\n".join([f"SOURCE: {d.get('title') or d['source']} ({d.get('url') or d['source']})\nCONTENT: {d['content']}" for d in state['context']])
         combined_context = f"--- TRUTH ---\n{state['expert_context']}\n\n--- DOCS ---\n{doc_context}"
-        template = self._get_prompt("portfolio-assistant", self.SYSTEM_PROMPTS["portfolio_assistant"])
+        template = self._get_prompt(
+            "portfolio-assistant",
+            self.SYSTEM_PROMPTS["portfolio_assistant"],
+            "CONTEXT:\n{context}\n\nUSER_QUERY: {input}",
+        )
         history = state.get("messages", [])[:-1]
         llm = self.llm.bind(temperature=state.get("temperature", self.config.temperature))
-        res = await llm.ainvoke(template.invoke({
-            "context": combined_context, 
+        rules = answer_rules(
+            state.get("record_facts", {}),
+            state.get("stated_purpose"),
+            tuple(state.get("candidate_purposes", [])),
+        )
+        messages = with_rules(template.invoke({
+            "context": combined_context,
             "input": state['query'],
             "history": history
-        }))
+        }).to_messages(), rules)
+        res = await llm.ainvoke(messages)
         latency = int((time.time() - start_time) * 1000)
         observation = json.dumps({
             "model": self.config.model,
@@ -625,7 +654,7 @@ class IntelBrain:
         }))
         return res.content.strip()
 
-    async def process_query(self, query: str, session_id: str = None, temperature: Optional[float] = None):
+    async def process_query(self, query: str, session_id: str = None, temperature: Optional[float] = None, stated_purpose: Optional[str] = None):
         """Entry with memory and real-time event streaming."""
         yield {"event": "status", "data": "CONNECTION_ESTABLISHED"}
         yield {"event": "status", "data": "BRAIN_WAKING_UP"}
@@ -644,7 +673,8 @@ class IntelBrain:
             "messages": [HumanMessage(content=query)],
             "intent": "", "reasoning": "", "expert_context": "", "context": [],
             "record_facts": {**RecordFacts((), None, False).to_dict(), "nothing_close": True}, "response": "", "is_valid": True, "steps_count": 0,
-            "temperature": temperature if temperature is not None else self.config.temperature
+            "temperature": temperature if temperature is not None else self.config.temperature,
+            "stated_purpose": clean_purpose(stated_purpose), "candidate_purposes": []
         }
         graph = await self.get_graph()
         TRACKED_NODES = ["analyze_intent", "expert_dispatcher", "retrieve_knowledge", "generate_response"]
@@ -658,6 +688,14 @@ class IntelBrain:
                     node_label = name.replace("_", " ").upper()
                     print(f"📍 [Brain-Stream] Node Start: {node_label}")
                     yield {"event": "node_start", "data": node_label}
+                elif kind == "on_chain_end" and name == "analyze_intent":
+                    output = event["data"].get("output") or {}
+                    candidates = tuple(output.get("candidate_purposes") or ())
+                    if should_ask(output.get("stated_purpose"), candidates):
+                        yield {
+                            "event": "purposes",
+                            "data": json.dumps({"question": query, "purposes": list(candidates)}),
+                        }
                 elif kind == "on_chat_model_stream" and event.get("metadata", {}).get("langgraph_node") == "generate_response":
                     text = self._chunk_text(event["data"].get("chunk"))
                     if text:

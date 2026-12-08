@@ -56,16 +56,21 @@ class _DelayedFakeChat(GenericFakeChatModel):
 
     delay_s: float = 0.2
     answer: str = PINNED_ANSWER
+    intent: str = INTENT_TEXT
+    seen: list = []  # (kind, messages) per call, for tests
 
     def _reply_for(self, messages: list[Any]) -> str:
         system = str(messages[0].content) if messages else ""
         if "Intent Analyst" in system:
-            return INTENT_TEXT
-        if "Query Rewriter" in system:
-            return REWRITE_TEXT
-        if "hallucination checker" in system:
-            return VALIDATOR_TEXT
-        return self.answer
+            kind, reply = "intent", self.intent
+        elif "Query Rewriter" in system:
+            kind, reply = "rewrite", REWRITE_TEXT
+        elif "hallucination checker" in system:
+            kind, reply = "validate", VALIDATOR_TEXT
+        else:
+            kind, reply = "answer", self.answer
+        self.seen.append((kind, list(messages)))
+        return reply
 
     def _load(self, messages: list[Any]) -> None:
         # No await between this and the base class reading it, so it is atomic.
@@ -88,15 +93,15 @@ class _DelayedFakeChat(GenericFakeChatModel):
 
 def make_fake_llm(delay_s: float = 0.2, answer: str = PINNED_ANSWER) -> BaseChatModel:
     """A fake chat model that waits delay_s per call and streams the answer in chunks."""
-    return _DelayedFakeChat(messages=iter(()), delay_s=delay_s, answer=answer)
+    return _DelayedFakeChat(messages=iter(()), delay_s=delay_s, answer=answer, seen=[])
 
 
-def _fallback_prompt(_name: str, fallback_content: str) -> ChatPromptTemplate:
+def _fallback_prompt(_name: str, fallback_content: str, human_template: str = "{input}") -> ChatPromptTemplate:
     return ChatPromptTemplate.from_messages(
         [
             ("system", fallback_content),
             MessagesPlaceholder(variable_name="history"),
-            ("human", "{input}"),
+            ("human", human_template),
         ]
     )
 
