@@ -57,6 +57,7 @@ Phase 5 testing plus the work that piled up during a ~5 month break: analytics U
   - Footer links: the frames use a different link style from the code's.
   - Preloader: the frames draw a panel and rings; the code keeps its own wrapper and rings.
 
+- [ ] **Full-screen chat has no message column width (2026-12-07).** In `fullscreen` mode (`apps/portfolio/src/components/assistant/variants.ts`) the feed sets no maximum width, so a long answer stretches to `ChatContent`'s 85% of the screen and its reactions (reactions plan) end up far from where the visitor reads. Cap the feed in full screen (for example `max-w-3xl mx-auto`) and check it against the Figma Sheet 5 expanded frame.
 - [ ] **RAD Intel in the CMS (owner).** Add the Front End Developer role at RAD Intel · Lickly to the Strapi experience data; the Figma frames already show it.
 - [ ] **R5 final-review leftovers (2026-11-22).** Not done in the final fix wave:
   - Done 2026-11-27: `EducationItem` toggle is a button in its h3 with the details outside (46d449a6); `HexagonCard` holds phrasing content and is described by its tooltip (04d8b55f); the contact form focuses the first field the server rejects, and its duplicate `id="message"` is gone (a61ccae6). The dead code went in d91fa412; `DetailLayout.watermarkSize` is unused but kept under the watermark rule.
