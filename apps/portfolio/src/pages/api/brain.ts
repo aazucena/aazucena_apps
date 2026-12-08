@@ -1,10 +1,16 @@
 import type { APIRoute } from "astro";
 import { createUIMessageStream, createUIMessageStreamResponse } from "ai";
+import {
+  cleanStatedPurpose,
+  toKeeperPart,
+} from "../../lib/utils/chat/keeper-parts";
 import { createRinChatStream } from "../../lib/utils/chat/rin-chat-stream";
 
 export const prerender = false;
 
 const INTEL_ENGINE_URL = import.meta.env.INTEL_ENGINE_URL as string | undefined;
+/** The engine waits up to 10 s for the claim check; allow a little more. */
+const AFTER_ANSWER_LIMIT_MS = 12_000;
 const INTEL_ENGINE_KEY = import.meta.env.INTEL_ENGINE_API_KEY as
   string | undefined;
 
@@ -78,6 +84,8 @@ export const POST: APIRoute = async ({ request }) => {
     }
   };
 
+  const statedPurpose = cleanStatedPurpose(body.statedPurpose);
+
   let engineResponse: Response;
   try {
     engineResponse = await fetch(`${INTEL_ENGINE_URL}/brain/think`, {
@@ -86,7 +94,10 @@ export const POST: APIRoute = async ({ request }) => {
         "Content-Type": "application/json",
         ...(INTEL_ENGINE_KEY ? { "X-API-Key": INTEL_ENGINE_KEY } : {}),
       },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({
+        query,
+        ...(statedPurpose ? { stated_purpose: statedPurpose } : {}),
+      }),
       signal: AbortSignal.timeout(90_000),
     });
   } catch {
@@ -104,6 +115,7 @@ export const POST: APIRoute = async ({ request }) => {
       const textId = crypto.randomUUID();
       let textStarted = false;
       let finished = false;
+      let deadline: ReturnType<typeof setTimeout> | undefined;
 
       const reader = engineBody.getReader();
       const decoder = new TextDecoder();
@@ -150,9 +162,17 @@ export const POST: APIRoute = async ({ request }) => {
             writer.write({ type: "text-end", id: textId });
           }
           finished = true;
-          return true;
-        } else if (event === "status" && data.startsWith("ERROR:")) {
-          return true;
+          // Keep reading: flags or "unchecked" may follow the answer.
+          deadline = setTimeout(() => {
+            reader.cancel().catch(() => {});
+          }, AFTER_ANSWER_LIMIT_MS);
+          return false;
+        } else if (event === "status") {
+          if (data.startsWith("ERROR:")) return true;
+          if (data.trim() === "COMPLETED" && finished) return true;
+        } else {
+          const part = toKeeperPart(event, data);
+          if (part) writer.write({ ...part, id: crypto.randomUUID() } as never);
         }
         return false;
       };
@@ -182,6 +202,7 @@ export const POST: APIRoute = async ({ request }) => {
       } catch {
         // a read failure is handled like any other early end below
       } finally {
+        if (deadline) clearTimeout(deadline);
         reader.cancel().catch(() => {});
       }
 

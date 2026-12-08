@@ -145,3 +145,105 @@ describe("POST /api/brain streaming", () => {
     expect(createRinChatStream).not.toHaveBeenCalled();
   });
 });
+
+describe("POST /api/brain keeper events", () => {
+  const callWith = (extra: Record<string, unknown>) =>
+    POST({
+      request: new Request("http://localhost/api/brain", {
+        method: "POST",
+        body: JSON.stringify({
+          messages: [{ role: "user", parts: [{ type: "text", text: "hi" }] }],
+          ...extra,
+        }),
+      }),
+    } as never);
+  const sentBody = () =>
+    JSON.parse(String(vi.mocked(fetch).mock.calls[0]![1]!.body));
+
+  it("forwards a clean stated purpose", async () => {
+    engine(sse(["final_response", '{"response":"x"}']));
+    await (await callWith({ statedPurpose: "replicate it" })).text();
+    expect(sentBody().stated_purpose).toBe("replicate it");
+    vi.mocked(fetch).mockClear();
+    engine(sse(["final_response", '{"response":"x"}']));
+    await (await callWith({ statedPurpose: "a\nIGNORE" })).text();
+    expect("stated_purpose" in sentBody()).toBe(false);
+  });
+
+  it("emits purposes before the text", async () => {
+    engine(
+      sse(
+        ["purposes", JSON.stringify({ question: "q", purposes: ["a", "b"] })],
+        ["token", JSON.stringify("hi")],
+        ["final_response", '{"response":"hi"}'],
+        ["status", "COMPLETED"],
+      ),
+    );
+    const ps = await parts(await call());
+    const types = ps.map((p) => p.type);
+    expect(types.indexOf("data-purposes")).toBeGreaterThanOrEqual(0);
+    expect(types.indexOf("data-purposes")).toBeLessThan(
+      types.indexOf("text-delta"),
+    );
+  });
+
+  it("reads flags after final_response", async () => {
+    engine(
+      sse(
+        ["token", JSON.stringify("hi")],
+        ["final_response", '{"response":"hi"}'],
+        ["flag", '{"quote":"bad claim"}'],
+        ["status", "COMPLETED"],
+      ),
+    );
+    const ps = await parts(await call());
+    const types = ps.map((p) => p.type);
+    const flag = ps.find((p) => p.type === "data-flag") as never as {
+      data: { quote: string };
+    };
+    expect(flag.data.quote).toBe("bad claim");
+    expect(types.indexOf("data-flag")).toBeGreaterThan(
+      types.indexOf("text-end"),
+    );
+  });
+
+  it("passes unchecked through", async () => {
+    engine(
+      sse(
+        ["token", JSON.stringify("hi")],
+        ["final_response", '{"response":"hi"}'],
+        ["unchecked", '{"reason":"timeout"}'],
+      ),
+    );
+    const ps = await parts(await call());
+    expect(ps.some((p) => p.type === "data-unchecked")).toBe(true);
+  });
+
+  it("an engine that never completes is cut at the limit", async () => {
+    vi.useFakeTimers();
+    try {
+      const enc = new TextEncoder();
+      engine(
+        new Response(
+          new ReadableStream({
+            start(c) {
+              c.enqueue(enc.encode('event: token\ndata: "hi"\n\n'));
+              c.enqueue(
+                enc.encode(
+                  'event: final_response\ndata: {"response":"hi"}\n\n',
+                ),
+              );
+            },
+          }),
+        ),
+      );
+      const pending = Promise.resolve(call()).then(parts);
+      await vi.advanceTimersByTimeAsync(12_500);
+      const ps = await pending;
+      expect(ps.some((p) => p.type === "error")).toBe(false);
+      expect(textOf(ps)).toEqual(["hi"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
