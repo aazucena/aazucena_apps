@@ -25,7 +25,7 @@ The owner's starting point: language models lack judgment. They assume they can 
 
 ## Constraints
 
-- Owner chose speed earlier: the answer streams, and the truth check runs in the background (service performance plan, 2026-12-06). This design keeps the first word as fast as today, except for the retry in step 2, which happens only when retrieval is weak.
+- Owner chose speed earlier: the answer streams, and the truth check runs in the background (service performance plan, 2026-12-06). This design keeps the first word as fast as today, except for the retry in step 2, which happens only when nothing in the record is close.
 - Rin has no pronouns and speaks as "I" and "me"; Aldrin is "he".
 - Tests never touch the network; fake models from `services/intel-engine/scripts/perf/fakes.py` and P3's portfolio helpers.
 - No new tools or dependencies.
@@ -39,27 +39,28 @@ The owner's starting point: language models lack judgment. They assume they can 
 
 ## Design (approach B), in build order
 
-### 1. Relevance floor
+### 1. Record facts, not verdicts
 
-`retrieve_knowledge` (`services/intel-engine/app/core/brain.py:470`) keeps fetching the top 5, then labels the retrieval from the cosine distances the retriever already returns (`retriever.py`, `distance`):
+**Owner, 2026-12-07 (plan review):** a strong/weak/none label "really provides the assumptions to the intent of the prompt": the same passage can serve one visitor's purpose and not another's, so a verdict on relevance silently picks a purpose. Retrieval reports "only facts about the record until they state why/how/what and the other rationales", and after they do, it stays with facts: "facts only, the visitor decides".
 
-- `strong`: the best match is within `STRONG_DISTANCE`.
-- `weak`: the best match is within `WEAK_DISTANCE` but not `STRONG_DISTANCE`.
-- `none`: nothing within `WEAK_DISTANCE`.
+`retrieve_knowledge` (`services/intel-engine/app/core/brain.py:470`) keeps fetching the top 5 and reports facts from the cosine distances the retriever already returns (`retriever.py`, `distance`), which measure closeness in wording and nothing more:
 
-Chunks beyond `WEAK_DISTANCE` are dropped before the answer step.
+- **close passages:** the chunks within `CLOSE_DISTANCE`, each with its source, title, link and distance;
+- **nearest distance:** the best match's distance, recorded even when it is not close;
+- **experts answered:** whether any expert returned a section (the record is docs plus experts, owner 2026-12-07);
+- **nothing close:** no close passage and no expert answer.
 
-**The record is docs plus experts (owner, 2026-12-07).** Any non-empty expert section raises the label to at least `weak`, so a career question the chronicler answers is never treated as "the record doesn't hold this". The label goes into the graph state as `retrieval_strength` and into the `RETRIEVE_CONTEXT` step's observation.
+Chunks beyond `CLOSE_DISTANCE` are dropped before the answer step. The facts go into the graph state as `record_facts` and into the `RETRIEVE_CONTEXT` step's observation. No field says whether the record answers the visitor.
 
-Thresholds are config values (environment, with defaults), chosen from the golden fixture: run every committed question, record the best-match distance for questions that hit and for those that have no answer in the record, and set the thresholds where they separate. The calibration script and its output are committed so the numbers can be rechecked.
+`CLOSE_DISTANCE` is a config value (environment, with a default), chosen from the golden fixture: record the best-match distance for questions the record answers and for those it doesn't, and set the cutoff where they separate, or at the largest answered distance when they overlap, so no answered question reads as "nothing close". The calibration script and its output are committed.
 
-**Unanswerable questions (my call):** today all 12 usable docs questions have answers, so there is nothing to calibrate `none` against. About eight questions the record doesn't answer are added to `retrieval_questions.json` with an empty `expected` and a `negative: true` marker, before the owner's first Voyage run, so the same paid run embeds them. The frozen fixture holds about a third of the public chunks, so offline distances run larger than production; the thresholds are set conservatively and rechecked in the owner's live run.
+**Unanswerable questions (my call):** about eight questions the record doesn't answer go in their own file, `tests/fixtures/retrieval_negatives.json`, before the owner's first Voyage run, so the same paid run embeds them. `retrieval_questions.json` is capped at 20 questions and feeds the Voyage-vs-Qwen gate, which negatives would distort. The frozen fixture holds about a third of the public chunks, so offline distances run larger than production; the cutoff is set generously and rechecked in the owner's live run.
 
-### 2. One retry when retrieval is weak
+### 2. One retry when nothing is close
 
-When the label is `weak` or `none`, the brain rewrites the query once and searches again, keeping the better of the two results. Never more than one retry. The rewrite is a short model call; it only happens on weak retrieval, so strong questions pay nothing.
+When nothing is close, the brain rewrites the query once and searches again, keeping the result with the smaller nearest distance. Never more than one retry. The rewrite is a short model call that only happens when nothing is close, so other questions pay nothing.
 
-**Measuring (my call):** the replay embedder has no vector for a rewritten query, so offline tests check the mechanics only (a retry happens on `weak`/`none`, at most once, the better result is kept). The effect on recall is measured in the owner's live run.
+**Measuring (my call):** the replay embedder has no vector for a rewritten query, so offline tests check the mechanics only (a retry happens when nothing is close, at most once, the closer result is kept). The effect on recall is measured in the owner's live run.
 
 ### 3. Purpose check inside the intent step
 
@@ -74,15 +75,14 @@ If `stated_purpose` is `null` and there are two or more candidates, the answer s
 
 **Prompts in code (my call):** production pulls `portfolio-intent-analyst` and `portfolio-assistant` from the LangSmith Hub when `LANGCHAIN_API_KEY` is set, so prompt-only changes could pass offline tests and be ignored in production. The intent fields are enforced by parsing in the intent node, and the strength-dependent answer rules are appended in code by the answer node, so the Hub can't override them. The code fallback gains its missing `{context}`. Re-syncing the Hub prompts (`/brain/sync`) is an owner runbook line.
 
-### 4. Edges in the answer
+### 4. Facts in the answer; the visitor decides
 
-The answer step receives `retrieval_strength` and the sources. The prompt rules it follows:
+The answer step receives `record_facts`. The rules it follows, added in code:
 
-- `strong`: answer from the sources, cite them.
-- `weak`: say what the record holds, where it stops, and link the nearest sources.
-- `none`: say the record doesn't hold this, point to Aldrin (`/contact`) and to any related sources.
-
-Because the label is computed in code, a test can assert the behaviour: given `none`, the answer contains the edge statement and the `/contact` pointer.
+- Answer only from the close passages and expert sections, and cite each source.
+- Say what the record holds near the question, never whether it fully answers the visitor's need: that is the visitor's call.
+- When the visitor has stated a purpose, use it to choose which facts to show first, and still let the visitor judge whether they serve it. **(My call:)** a stated purpose is added to the search text, so the closeness facts are about the question and the purpose together.
+- When nothing is close, the answer says so and points to Aldrin (`/contact`). **(My call:)** this line is written in code when the model's answer lacks a `/contact` link, so it holds whatever the model writes.
 
 ### 5. Stream, then flag
 
@@ -100,10 +100,10 @@ The verdict still goes to analytics as a `VALIDATE_OUTPUT` step. P3's disconnect
 
 ## Measuring
 
-- **Retrieval (steps 1, 2):** P3's golden check, hit@5 and MRR, plus the share of questions labelled `none` that truly have no answer in the record.
-- **Behaviour (steps 3–5):** offline tests with fake models: no stated purpose plus divergent candidates means the answer asks; `none` means the edge statement and the `/contact` pointer; an unsupported claim produces a `flag` event and a rendered mark.
+- **Retrieval (steps 1, 2):** P3's golden check, hit@5 and MRR, plus the share of unanswerable questions that read as "nothing close" while no answered question does.
+- **Behaviour (steps 3–5):** offline tests with fake models: no stated purpose plus divergent candidates means the answer asks; nothing close means the edge statement and the `/contact` pointer; an unsupported claim produces a `flag` event and a rendered mark.
 - **Live (owner-run):** new `ai:live` prompts for each behaviour, scored by fixed rules (no model judging a model).
-- **Speed:** P3's timing harness (`scripts/perf/brain_timing.py`): first word unchanged for strong retrieval; the retry cost reported separately.
+- **Speed:** P3's timing harness (`scripts/perf/brain_timing.py`): first word unchanged when passages are close; the retry cost reported separately.
 
 ## Left to the builder
 
