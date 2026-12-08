@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. Execution chosen by the owner: subagent-driven, stop after each task for the owner's go.
 
-**Goal:** On the brain path, Rin labels how strong retrieval was, retries once when it's weak, asks when the visitor's purpose would change the answer, marks where the record stops, and flags unsupported claims after the answer streams.
+**Goal:** On the brain path, Rin reports facts about the record (what is close to the question, how close, from which sources), retries once when nothing is close, asks when the visitor's purpose would change the answer, points to Aldrin when nothing is close, and flags unsupported claims after the answer streams. Facts only; the visitor decides whether they serve their purpose.
 
 **Architecture:** Every decision that can be measured is made in code in intel-engine (`app/services/relevance.py`, `app/core/keeper.py`), and the brain graph only calls them; rules the model must follow are added in code after the Hub prompt, so the LangSmith Hub can't drop them. New SSE events (`purposes`, `flag`, `unchecked`) cross `/api/brain` as AI SDK data parts (`data-purposes`, `data-flag`, `data-unchecked`) and render in `AssistantMessageList`.
 
@@ -14,7 +14,8 @@
 
 - Tests never touch the network: fake models from `services/intel-engine/scripts/perf/fakes.py`, stubbed `fetch` in the portfolio (the `no-network.ts` setup file stays on).
 - No new tools or dependencies.
-- The first word stays as fast as today for strong retrieval; only the weak-retrieval retry may add a wait.
+- The first word stays as fast as today when passages are close; only the retry when nothing is close may add a wait.
+- Facts only (owner, 2026-12-07): no field, label or rule says whether the record answers the visitor's need. Retrieval reports what is close in wording, how close and from where; the visitor decides.
 - Rin has no pronouns and speaks as "I" and "me"; Aldrin is "he".
 - The fixed line doesn't move: `internal` rows never come back; nothing here passes `include_internal=True` (a guard test forbids it in `app/`).
 - Only a purpose the visitor stated (typed, or clicked) may shape an answer. Rin never acts for the visitor; "points to" means a `/contact` link.
@@ -26,10 +27,11 @@
 ## Decisions made while planning (my calls, for the owner to check)
 
 1. **Negative questions live in their own file**, `tests/fixtures/retrieval_negatives.json`, not in `retrieval_questions.json`: that file is capped at 20 questions (it has 18) and feeds the Voyage-vs-Qwen gate, which negatives would distort.
-2. **Thresholds ship with provisional defaults** (`STRONG_DISTANCE=0.45`, `WEAK_DISTANCE=0.70`, generous so Rin rarely says "the record doesn't hold this" by mistake). Task 10 replaces them from the golden fixture and is blocked until the owner's Voyage run.
-3. **The `none` edge is written in code.** When retrieval is `none` and the answer has no `/contact` link, the brain streams a fixed closing line, so the behaviour holds whatever the model writes.
-4. **Rules are inserted right after the prompt's leading system message(s)**, so Anthropic sees one system block, and Hub prompts can't drop them.
-5. **Flag marks are matched in the rendered HTML**, first occurrence only, with the quote HTML-escaped the same way; a quote that doesn't match becomes a note under the message.
+2. **The cutoff ships with a provisional default** (`CLOSE_DISTANCE=0.70`, generous so Rin rarely says "nothing in the record is close" by mistake). Task 10 replaces it from the golden fixture and is blocked until the owner's Voyage run.
+3. **The "nothing close" line is written in code.** When nothing is close and the answer has no `/contact` link, the brain streams a fixed closing line, so the behaviour holds whatever the model writes.
+4. **A stated purpose joins the search text** (`"{query} ({purpose})"`), so the closeness facts are about the question and the purpose together.
+5. **Rules are inserted right after the prompt's leading system message(s)**, so Anthropic sees one system block, and Hub prompts can't drop them.
+6. **Flag marks are matched in the rendered HTML**, first occurrence only, with the quote HTML-escaped the same way; a quote that doesn't match becomes a note under the message.
 
 ## Review Focus
 
@@ -58,14 +60,14 @@ The owner's one paid run must embed the unanswerable questions too, so this task
 - Produces: `retrieval_negatives.json` = `{"questions": [{"id": str, "question": str}]}`, exactly 8 entries, ids unique and distinct from `retrieval_questions.json` ids. Each asks something the public docs don't answer but a visitor plausibly would (examples: Aldrin's salary, his favourite food, a project that doesn't exist, the weather). No question may name a secret or internal system.
 - Produces: `negative_questions(path=NEGATIVES_PATH) -> list[tuple[str, str]]` (id, question) in `tests/retrieval_replay.py`.
 - Produces: builder writes `queries[query_key(q)]` for negatives too, and adds `"best_distance": {"positive": {id: float}, "negative": {id: float}}` to the fixture (best cosine distance per question, `recency_boost=False`).
-- Produces: `calibrate(best: dict) -> dict` in `scripts/calibrate_relevance.py`, returning `{"strong_distance": float, "weak_distance": float, "positive_max": float, "negative_min": float, "separated": bool}`. CLI: `python scripts/calibrate_relevance.py [--fixture PATH] [--out tests/fixtures/relevance_calibration.json]`; exits 2 with "retrieval_vectors.json not built yet" when the fixture is missing.
+- Produces: `calibrate(best: dict) -> dict` in `scripts/calibrate_relevance.py`, returning `{"close_distance": float, "positive_max": float, "negative_min": float, "separated": bool}`. CLI: `python scripts/calibrate_relevance.py [--fixture PATH] [--out tests/fixtures/relevance_calibration.json]`; exits 2 with "retrieval_vectors.json not built yet" when the fixture is missing.
 
-Rule `calibrate` follows: `strong_distance` = the 50th percentile of positive best distances; `weak_distance` = midpoint of `positive_max` and `negative_min` when `positive_max < negative_min` (`separated: true`), otherwise `positive_max` (`separated: false`, so no answered question is ever labelled `none`). Both rounded to 3 places.
+Rule `calibrate` follows: `close_distance` = midpoint of `positive_max` and `negative_min` when `positive_max < negative_min` (`separated: true`), otherwise `positive_max` (`separated: false`, so no answered question ever reads as "nothing close"). Rounded to 3 places.
 
 - [ ] **Step 1: Write the failing tests** (no network, no database):
   - `test_negatives_file_shape`: 8 entries, unique ids, none shared with `retrieval_questions.json`, every question non-empty.
-  - `test_calibrate_separated`: positives `{a: .20, b: .30, c: .40}`, negatives `{x: .60, y: .70}` → `strong_distance == 0.3`, `weak_distance == 0.5`, `separated is True`.
-  - `test_calibrate_overlapping_keeps_every_positive`: positives max `.65`, negatives min `.55` → `weak_distance == 0.65`, `separated is False`.
+  - `test_calibrate_separated`: positives `{a: .20, b: .30, c: .40}`, negatives `{x: .60, y: .70}` → `close_distance == 0.5`, `separated is True`.
+  - `test_calibrate_overlapping_keeps_every_positive`: positives max `.65`, negatives min `.55` → `close_distance == 0.65`, `separated is False`.
   - `test_cli_refuses_without_fixture`: `main(["--fixture", str(tmp_path / "missing.json")]) == 2` and the message names `retrieval_vectors.json`.
   - `test_builder_embeds_negatives` (extends the builder's offline test style; fake Voyage): the built fixture's `queries` contains a key for every negative and `best_distance.negative` has all 8 ids.
 - [ ] **Step 2: Run, expect failure** — `cd services/intel-engine && .venv-tests/bin/pytest -q tests/test_calibrate_relevance.py` → import errors.
@@ -74,7 +76,7 @@ Rule `calibrate` follows: `strong_distance` = the 50th percentile of positive be
 - [ ] **Step 5: Commit as two concerns:** `✅ test(intel-engine): add unanswerable questions for the relevance floor`; `🔧 chore(intel-engine): add the relevance calibration script`.
 - [ ] **Step 6: Runbook line** in `docs/next-release-backlog.md`, inside "P3 AI tests (owner runbook, 2026-12-07)": the Voyage run now also embeds `retrieval_negatives.json`; afterwards run `python scripts/calibrate_relevance.py` and commit `tests/fixtures/relevance_calibration.json`. Commit: `📝 docs(intel-engine): add calibration to the retrieval runbook`.
 
-### Task 2: Relevance floor
+### Task 2: Record facts
 
 **Files:**
 
@@ -86,31 +88,30 @@ Rule `calibrate` follows: `strong_distance` = the 50th percentile of positive be
 **Interfaces:**
 
 - Produces, in `app/services/relevance.py`:
-  - `Strength = Literal["strong", "weak", "none"]`
-  - `strong_distance() -> float` reads `STRONG_DISTANCE` (default `0.45`); `weak_distance() -> float` reads `WEAK_DISTANCE` (default `0.70`). A non-number, a value outside (0, 2], or strong > weak falls back to both defaults with one printed warning.
-  - `label(docs: list[dict], expert_context: str) -> Strength`: from the smallest `doc["distance"]`; docs without `distance` are ignored; any non-blank `expert_context` raises `none` to `weak` (never lowers `strong`).
-  - `within_floor(docs: list[dict]) -> list[dict]`: keeps docs with `distance <= weak_distance()`, order kept.
-- Produces: `AgentState["retrieval_strength"]: str` (initial `"none"`). `node_retrieve_knowledge` returns `{"context": within_floor(docs), "retrieval_strength": label(docs, state["expert_context"]), ...}` and adds `"retrieval_strength"` plus each doc's `distance` to the `RETRIEVE_CONTEXT` observation.
-- The graph order is analyze_intent → expert_dispatcher → retrieve_knowledge, so `expert_context` is set when retrieval runs; the existing streaming test pins that order.
+  - `close_distance() -> float` reads `CLOSE_DISTANCE` (default `0.70`); a non-number or a value outside (0, 2] falls back to the default with one printed warning.
+  - `@dataclass(frozen=True) class RecordFacts: close: tuple[dict, ...]; nearest_distance: float | None; experts_answered: bool` with the property `nothing_close -> bool` = `not close and not experts_answered`, and `to_dict() -> dict` (each close passage as `{source, title, url, distance}`).
+  - `record_facts(docs: list[dict], expert_context: str) -> RecordFacts`: `close` = docs with `distance <= close_distance()`, order kept; docs without `distance` are ignored; `nearest_distance` = the smallest distance or `None`; `experts_answered` = `expert_context.strip() != ""`.
+  - No function, field or name in this module may judge whether the record answers the visitor (no "strong", "weak", "relevant", "answers"); a test greps the module for those words.
+- Produces: `AgentState["record_facts"]: dict` (initial `RecordFacts((), None, False).to_dict()` plus `"nothing_close": True`). `node_retrieve_knowledge` returns `{"context": list(facts.close), "record_facts": {**facts.to_dict(), "nothing_close": facts.nothing_close}, ...}` and puts the same dict in the `RETRIEVE_CONTEXT` observation.
+- The graph order is analyze_intent → expert_dispatcher → retrieve_knowledge → generate_response (confirmed in `get_graph`), so `expert_context` is set when retrieval runs.
 - Fakes: `FAKE_DOCS[0]["distance"] = 0.20`, `FAKE_DOCS[1]["distance"] = 0.35`; `install_fakes(brain, retriever, delay_s, answer=PINNED_ANSWER, docs=None)` serves `docs` when given.
 
 - [ ] **Step 1: Write the failing unit tests** in `test_relevance.py`:
-  - `test_label_strong`: best distance `0.30` → `"strong"`.
-  - `test_label_weak`: best `0.60` → `"weak"`.
-  - `test_label_none`: best `0.90` → `"none"`; and `[]` with `""` → `"none"` (empty list never raises).
-  - `test_experts_raise_none_to_weak`: best `0.90` with `expert_context="career rows"` → `"weak"`; best `0.30` with experts → `"strong"`.
-  - `test_within_floor_drops_far_chunks`: distances `[0.2, 0.69, 0.71]` → the first two, same order.
-  - `test_bad_env_falls_back`: `STRONG_DISTANCE=abc` → `(0.45, 0.70)`; `STRONG_DISTANCE=0.8, WEAK_DISTANCE=0.5` → defaults.
-- [ ] **Step 2: Write the failing brain test** in `test_brain_relevance.py` (reuse the `stream_brain` fixture pattern from `test_brain_streaming.py`; capture the prompt the fake model receives):
-  - `test_far_chunks_never_reach_the_answer`: docs at `0.2` (title "near") and `0.95` (title "far") → the answer prompt contains "near" and not "far"; the `RETRIEVE_CONTEXT` step observation has `"retrieval_strength": "strong"`.
-  - `test_strength_none_recorded`: all docs at `0.95`, no experts → observation `"retrieval_strength": "none"`.
+  - `test_close_passages_kept_in_order`: distances `[0.2, 0.69, 0.71]` → `close` has the first two, same order; `nearest_distance == 0.2`.
+  - `test_nothing_close`: distances `[0.9]`, `""` → `close == ()`, `nearest_distance == 0.9`, `nothing_close is True`; `[]` with `""` → `nearest_distance is None`, `nothing_close is True` (never raises).
+  - `test_experts_count_as_record`: distances `[0.9]` with `expert_context="career rows"` → `experts_answered is True`, `nothing_close is False`.
+  - `test_bad_env_falls_back`: `CLOSE_DISTANCE=abc` → `0.70`; `CLOSE_DISTANCE=3` → `0.70`.
+  - `test_module_states_no_verdict`: the source of `relevance.py` contains none of `strong`, `weak`, `relevant`, `answers` (case-insensitive).
+- [ ] **Step 2: Write the failing brain tests** in `test_brain_relevance.py` (the `stream_brain` fixture pattern from `test_brain_streaming.py`; capture the prompt the fake model receives):
+  - `test_far_chunks_never_reach_the_answer`: docs at `0.2` (title "near") and `0.95` (title "far") → the answer prompt contains "near" and not "far"; the `RETRIEVE_CONTEXT` observation lists one close passage and `"nearest_distance": 0.2`.
+  - `test_nothing_close_recorded`: all docs at `0.95`, no experts → observation `"nothing_close": true`, `"close": []`.
 - [ ] **Step 3: Run, expect failure** — `.venv-tests/bin/pytest -q tests/test_relevance.py tests/test_brain_relevance.py`.
 - [ ] **Step 4: Implement** `relevance.py`, the fakes change and the brain wiring.
 - [ ] **Step 5: Run, expect pass**, then the whole suite (the pinned and streaming tests must pass unchanged).
-- [ ] **Step 6: Mutation proof** (report, don't commit): make `label` ignore `expert_context` → `test_experts_raise_none_to_weak` fails; restore.
-- [ ] **Step 7: Commit:** `✨ feat(intel-engine): label retrieval strength and drop chunks past the floor`.
+- [ ] **Step 6: Mutation proof** (report, don't commit): make `experts_answered` always `False` → `test_experts_count_as_record` fails; restore.
+- [ ] **Step 7: Commit:** `✨ feat(intel-engine): report facts about the record from retrieval`.
 
-### Task 3: One retry when retrieval is weak
+### Task 3: One retry when nothing is close
 
 **Files:**
 
@@ -120,24 +121,24 @@ Rule `calibrate` follows: `strong_distance` = the 50th percentile of positive be
 
 **Interfaces:**
 
-- Consumes: `label`, `within_floor` (Task 2).
+- Consumes: `record_facts`, `RecordFacts` (Task 2).
 - Produces: `SYSTEM_PROMPTS["query_rewriter"]`, whose text contains the marker `Query Rewriter` (the fake picks its reply by it) and asks for one search query, plain text, under 200 characters. Called directly with `[SystemMessage, HumanMessage(query)]`, not through the Hub.
-- Produces: `async def _rewrite_query(self, query: str, state: AgentState) -> str | None` — returns the stripped rewrite, or `None` on any error, an empty reply, or a reply equal to the query (case-insensitive). Telemetry: one `_send_ai_event(..., "query_rewriter", ...)`.
-- Behaviour in `node_retrieve_knowledge`: first search; if the label is `weak` or `none`, rewrite once and search again; keep the result whose best `distance` is smaller (ties keep the first); label the kept result. Never a second retry. The observation gains `"retried": bool` and `"rewritten_query": str | None`.
+- Produces: `async def _rewrite_query(self, query: str, state: AgentState) -> str | None` — the stripped rewrite, or `None` on any error, an empty reply, or a reply equal to the query (case-insensitive). Telemetry: one `_send_ai_event(..., "query_rewriter", ...)`.
+- Behaviour in `node_retrieve_knowledge`: first search; if `nothing_close` (experts don't count here: the retry is about the docs, so use `not facts.close`), rewrite once and search again; keep the result with the smaller `nearest_distance` (ties and `None` keep the first); build the facts from the kept result. Never a second retry. The observation gains `"retried": bool` and `"rewritten_query": str | None`.
 - Fakes: `REWRITE_TEXT = "rewritten fake query"`; `_reply_for` returns it when the system text contains `Query Rewriter`.
 
 - [ ] **Step 1: Write the failing tests** (a fake `find_relevant_docs` that records each query and returns docs per query):
-  - `test_strong_retrieval_never_retries`: first search best `0.2` → one search, no rewriter call (fake model saw no `Query Rewriter` prompt).
-  - `test_weak_retrieval_retries_once_and_keeps_the_better`: first best `0.6`, second best `0.3` → two searches, the second with `REWRITE_TEXT`; strength `strong`; the answer prompt contains the second result's title.
-  - `test_worse_retry_keeps_the_first`: first `0.6`, second `0.8` → kept result is the first, strength `weak`.
-  - `test_at_most_one_retry`: both searches `0.95` → exactly two searches, strength `none`.
-  - `test_rewriter_failure_keeps_the_first`: the rewriter raises → one search, no crash, strength from the first.
+  - `test_close_passages_never_retry`: first search nearest `0.2` → one search, no rewriter call.
+  - `test_retry_keeps_the_closer_result`: first nearest `0.9`, second `0.3` → two searches, the second with `REWRITE_TEXT`; the answer prompt contains the second result's title.
+  - `test_farther_retry_keeps_the_first`: first `0.9`, second `0.95` → facts from the first.
+  - `test_at_most_one_retry`: both `0.95` → exactly two searches, `nothing_close` true.
+  - `test_rewriter_failure_keeps_the_first`: the rewriter raises → one search, no crash.
 - [ ] **Step 2: Run, expect failure** — `.venv-tests/bin/pytest -q tests/test_brain_retry.py`.
 - [ ] **Step 3: Implement** the prompt key, `_rewrite_query` and the retry.
 - [ ] **Step 4: Run, expect pass**, then the whole suite.
-- [ ] **Step 5: Speed check:** `cd services/intel-engine && .venv-tests/bin/python scripts/perf/brain_timing.py` (fake model, strong docs) and report time to first token next to the numbers in `docs/phase-5-testing.md`; it must not move for strong retrieval. Run once with weak fake docs and report the added wait separately.
-- [ ] **Step 6: Mutation proof:** remove the "keep the smaller distance" comparison (always keep the retry) → `test_worse_retry_keeps_the_first` fails; restore.
-- [ ] **Step 7: Commit:** `✨ feat(intel-engine): retry retrieval once with a rewritten query when it is weak`.
+- [ ] **Step 5: Speed check:** `cd services/intel-engine && .venv-tests/bin/python scripts/perf/brain_timing.py` (fake model, close docs) and report time to first token next to the numbers in `docs/phase-5-testing.md`; it must not move when passages are close. Run once with far fake docs and report the added wait separately.
+- [ ] **Step 6: Mutation proof:** always keep the retry's result → `test_farther_retry_keeps_the_first` fails; restore.
+- [ ] **Step 7: Commit:** `✨ feat(intel-engine): retry retrieval once with a rewritten query when nothing is close`.
 
 ### Task 4: Purpose check and the rules in code
 
@@ -157,10 +158,11 @@ Rule `calibrate` follows: `strong_distance` = the 50th percentile of positive be
   - `parse_intent(text: str) -> IntentResult`, a frozen dataclass `(intent: str, reasoning: str, stated_purpose: str | None, candidate_purposes: tuple[str, ...])`. Non-JSON or missing fields → `intent="GENERAL_INFO"`, `reasoning=text`, `None`, `()`. Purposes are stripped, single-line, ≤ `MAX_PURPOSE_CHARS`, de-duplicated case-insensitively, at most `MAX_PURPOSES`; anything else is dropped.
   - `clean_purpose(value: str | None) -> str | None`: strips; `None` when empty, multi-line or longer than `MAX_PURPOSE_CHARS`.
   - `should_ask(stated: str | None, candidates: tuple[str, ...]) -> bool`: `stated is None and len(candidates) >= 2`.
-  - `answer_rules(strength: str, stated: str | None, candidates: tuple[str, ...]) -> str`: the code-held rules for the answer step (Task 5 fills in the strength part; this task writes the purpose part: when `should_ask`, name each candidate and ask which one the visitor means, and don't answer one; when `stated` is set, shape the answer for it).
+  - `answer_rules(facts: dict, stated: str | None, candidates: tuple[str, ...]) -> str`: the code-held rules for the answer step (Task 5 fills in the facts part; this task writes the purpose part: when `should_ask`, name each candidate and ask which one the visitor means, and don't answer one; when `stated` is set, show first the facts that bear on it and leave the visitor to judge whether they serve it).
   - `with_rules(messages: list[BaseMessage], rules: str) -> list[BaseMessage]`: inserts `SystemMessage(rules)` directly after the leading run of system messages (or first, if there are none).
 - `BrainQueryRequest.stated_purpose: Optional[str] = Field(None, max_length=100)` plus a validator that rejects a value containing `\n` or `\r` (422). Regenerate `openapi.json`. `app/api/brain.py` passes it to `process_query(query, session_id, temperature, stated_purpose)`.
 - `AgentState` gains `stated_purpose: Optional[str]` and `candidate_purposes: List[str]`. The request's purpose wins over the model's.
+- When a purpose is stated, `node_retrieve_knowledge` searches `f"{query} ({stated_purpose})"` (decision 6), so the closeness facts cover the question and the purpose.
 - `node_analyze_intent` sends `with_rules(template.invoke(...).to_messages(), INTENT_FORMAT_RULES)` and stores the parsed fields. The intent observation gains both fields.
 - `node_generate_response` sends `with_rules(messages, answer_rules(...))`.
 - `_get_prompt(prompt_name, fallback_content, human_template="{input}")`; the answer step passes `"CONTEXT:\n{context}\n\nUSER_QUERY: {input}"` (the code fallback today drops the context entirely). The fake `_fallback_prompt` gets the same signature.
@@ -174,6 +176,7 @@ Rule `calibrate` follows: `strong_distance` = the 50th percentile of positive be
   - `test_with_rules_after_leading_system`: `[System, System, Human]` → the rules are the third message; `[Human]` → the rules come first.
 - [ ] **Step 2: Write the failing brain and API tests** in `test_brain_purposes.py`:
   - `test_divergent_purposes_emit_event_and_ask_rule`: fake intent JSON with `stated_purpose: null` and two candidates → one `purposes` event before the first `token`, carrying the query and both purposes; the answer prompt contains both candidates.
+  - `test_stated_purpose_joins_the_search`: `stated_purpose="replicate it"` → the fake retriever's recorded query is `"what do you build? (replicate it)"`.
   - `test_stated_purpose_from_request_wins`: `process_query(..., stated_purpose="replicate it")` with two candidates → no `purposes` event; the answer prompt contains `replicate it`.
   - `test_intent_without_purpose_fields_answers_normally`: the fake intent reply is the old `INTENT_TEXT` → no `purposes` event, the answer streams, `COMPLETED` last.
   - `test_answer_prompt_carries_context`: with the code fallback, the answer prompt contains a fake doc's content (proves the `{context}` fix).
@@ -185,36 +188,36 @@ Rule `calibrate` follows: `strong_distance` = the 50th percentile of positive be
 - [ ] **Step 6: Mutation proof:** make `should_ask` return `False` always → `test_divergent_purposes_emit_event_and_ask_rule` fails; restore.
 - [ ] **Step 7: Commit as two concerns:** `✨ feat(intel-engine): ask the visitor's purpose when it would change the answer` (keeper, brain, fakes, tests); `✨ feat(intel-engine): accept a stated purpose on /brain/think` (schemas, route, openapi, validation test).
 
-### Task 5: Edges in the answer
+### Task 5: Facts in the answer, and the "nothing close" line
 
 **Files:**
 
-- Modify: `services/intel-engine/app/core/keeper.py` (`answer_rules` strength part, `EDGE_LINE`, `needs_edge_line`)
+- Modify: `services/intel-engine/app/core/keeper.py` (`answer_rules` facts part, `EDGE_LINE`, `needs_edge_line`)
 - Modify: `services/intel-engine/app/core/brain.py` (`node_generate_response`, `process_query`)
 - Test: add to `services/intel-engine/tests/test_keeper.py`; create `services/intel-engine/tests/test_brain_edges.py`
 
 **Interfaces:**
 
-- Consumes: `retrieval_strength` (Task 2), `answer_rules` (Task 4).
-- Produces: `answer_rules` strength rules, worded for Rin in the first person:
-  - `strong`: answer from the sources and cite each with its link.
-  - `weak`: say what the record holds and where it stops, and link the nearest sources; don't fill the gap.
-  - `none`: say the record doesn't hold this; point to Aldrin at `/contact` and to any related sources; never guess.
-  - Always: credit a claim from a linkless source by name ("from Aldrin's career record").
-- Produces: `EDGE_LINE = "\n\nThe record I keep doesn't hold this. Aldrin can answer it: [contact him](/contact)."` and `needs_edge_line(strength: str, answer: str) -> bool` = `strength == "none" and "/contact" not in answer`.
+- Consumes: `record_facts` (Task 2), `answer_rules` (Task 4).
+- Produces: the facts part of `answer_rules`, worded for Rin in the first person, the same for every question:
+  - answer only from the close passages and the expert sections, and cite each source with its link;
+  - credit a claim from a linkless source by name ("from Aldrin's career record");
+  - say what the record holds near the question; never say or imply whether that fully answers the visitor's need, and don't fill a gap: the visitor decides;
+  - when `facts["nothing_close"]`: say nothing in the record is close to this, point to Aldrin at `/contact`, never guess.
+- Produces: `EDGE_LINE = "\n\nNothing in the record I keep is close to this. Aldrin can answer it: [contact him](/contact)."` and `needs_edge_line(facts: dict, answer: str) -> bool` = `facts.get("nothing_close") is True and "/contact" not in answer`.
 - In `process_query`, when the graph ends and `needs_edge_line` holds, stream `EDGE_LINE` as one more `token` event before `final_response`; the `response` in `final_response`, and the state the truth check reads, include it.
 
 - [ ] **Step 1: Write the failing tests:**
-  - `test_answer_rules_by_strength` (keeper): each strength's rules contain their key phrase; `none` contains `/contact`; every strength contains the linkless-credit rule.
-  - `test_needs_edge_line` (keeper): `("none", "no link") → True`; `("none", "see [here](/contact)") → False`; `("weak", "x") → False`.
-  - `test_none_answer_ends_with_the_edge_line` (brain): docs at `0.95`, no experts, pinned answer without a link → the joined tokens end with `EDGE_LINE`, and `final_response.response` too.
-  - `test_strong_answer_has_no_edge_line` (brain): docs at `0.2` → the joined tokens equal `PINNED_ANSWER`.
-  - `test_weak_rules_reach_the_model` (brain): docs at `0.6` → the answer prompt contains the `weak` rule text.
+  - `test_answer_rules_hold_facts_only` (keeper): the rules contain the cite rule, the linkless-credit rule and the "visitor decides" rule for any facts; with `nothing_close` they also contain `/contact`; they contain none of `strong`, `weak`, `fully answers` as instructions to judge.
+  - `test_needs_edge_line` (keeper): `({"nothing_close": True}, "no link") → True`; `({"nothing_close": True}, "see [here](/contact)") → False`; `({"nothing_close": False}, "x") → False`.
+  - `test_nothing_close_answer_ends_with_the_edge_line` (brain): docs at `0.95`, no experts, pinned answer without a link → the joined tokens end with `EDGE_LINE`, and `final_response.response` too.
+  - `test_close_answer_has_no_edge_line` (brain): docs at `0.2` → the joined tokens equal `PINNED_ANSWER`.
+  - `test_facts_rules_reach_the_model` (brain): docs at `0.2` → the answer prompt contains the "visitor decides" rule.
 - [ ] **Step 2: Run, expect failure** — `.venv-tests/bin/pytest -q tests/test_keeper.py tests/test_brain_edges.py`.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run, expect pass**, then the whole suite.
-- [ ] **Step 5: Mutation proof:** make `needs_edge_line` return `False` → `test_none_answer_ends_with_the_edge_line` fails; restore.
-- [ ] **Step 6: Commit:** `✨ feat(intel-engine): mark where the record stops and point to Aldrin`.
+- [ ] **Step 5: Mutation proof:** make `needs_edge_line` return `False` → `test_nothing_close_answer_ends_with_the_edge_line` fails; restore.
+- [ ] **Step 6: Commit:** `✨ feat(intel-engine): answer from record facts and point to Aldrin when nothing is close`.
 
 ### Task 6: Stream, then flag (engine)
 
@@ -246,7 +249,7 @@ Rule `calibrate` follows: `strong_distance` = the 50th percentile of positive be
 - [ ] **Step 2: Run, expect failure** — `.venv-tests/bin/pytest -q tests/test_keeper.py tests/test_brain_flags.py`.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run, expect pass**, then the whole suite.
-- [ ] **Step 5: Speed check:** rerun `scripts/perf/brain_timing.py`; time to first token must match Task 3's strong-retrieval number (the wait is after the answer).
+- [ ] **Step 5: Speed check:** rerun `scripts/perf/brain_timing.py`; time to first token must match Task 3's close-passages number (the wait is after the answer).
 - [ ] **Step 6: Mutation proof:** remove `asyncio.shield` → `test_slow_check_sends_unchecked` fails its "still recorded" assertion; restore.
 - [ ] **Step 7: Commit:** `✨ feat(intel-engine): flag unsupported claims after the answer streams`.
 
@@ -340,41 +343,41 @@ The look is the owner's call (spec, Open questions). This task builds plain, acc
 - [ ] **Step 4: Docs:**
   - `docs/features/rin.md`: a "Keeper behaviours" section (the five behaviours, the events, where each lives in code).
   - `docs/phase-5-testing.md`: the new tests, the speed numbers from Tasks 3 and 6, the provisional thresholds.
-  - `docs/CONTEXT.md`: one paragraph, "Rin's retrieval labels its strength and flags claims", naming `relevance.py`, `keeper.py`, the three events and data parts, and that rules are added in code after the Hub prompt.
+  - `docs/CONTEXT.md`: one paragraph, "Rin's retrieval reports facts and flags claims", naming `relevance.py`, `keeper.py`, the three events and data parts, and that rules are added in code after the Hub prompt.
   - `docs/next-release-backlog.md` runbook lines: after deploy, re-sync the Hub prompts with `/brain/sync` so they carry the new intent fields; run `ai:live` with `INTEL_ENGINE_URL` once and record the keeper rows; Task 10 after the Voyage run. Backlog item: Rin's persona text ("from the inside … because you were there") for the owner to review against "speaks only from the record".
   - `README.md` and `docs/CONTEXT.md` status lines: the counts from this plan's final runs (no invented numbers).
 - [ ] **Step 5:** `npx prettier --check` on the changed docs and TS files; `pnpm --filter portfolio type-check`.
 - [ ] **Step 6: Commit as two concerns:** `🧪 test(portfolio): add live keeper rules for the brain path`; `📝 docs(rin): record the keeper behaviours and the runbook`.
 
-### Task 10: Calibrate the thresholds (blocked until the owner's Voyage run)
+### Task 10: Calibrate the cutoff (blocked until the owner's Voyage run)
 
-Starts only when `services/intel-engine/tests/fixtures/retrieval_vectors.json` exists and contains `best_distance` (Task 1). Until then it stays open in the ledger, and the provisional defaults stand.
+Starts only when `services/intel-engine/tests/fixtures/retrieval_vectors.json` exists and contains `best_distance` (Task 1). Until then it stays open in the ledger, and the provisional default stands.
 
 **Files:**
 
 - Create: `services/intel-engine/tests/fixtures/relevance_calibration.json` (written by the script)
-- Modify: `services/intel-engine/app/services/relevance.py` (defaults)
+- Modify: `services/intel-engine/app/services/relevance.py` (default)
 - Test: add to `services/intel-engine/tests/test_relevance.py` and `tests/test_retrieval_offline_db.py`
 
 **Interfaces:**
 
-- Consumes: `calibrate` and its CLI (Task 1); `label` (Task 2); the golden test's seeding (P3).
+- Consumes: `calibrate` and its CLI (Task 1); `record_facts` (Task 2); the golden test's seeding (P3).
 
-- [ ] **Step 1:** `cd services/intel-engine && .venv-tests/bin/python scripts/calibrate_relevance.py` → writes `relevance_calibration.json`; report its five numbers.
+- [ ] **Step 1:** `cd services/intel-engine && .venv-tests/bin/python scripts/calibrate_relevance.py` → writes `relevance_calibration.json`; report its four numbers.
 - [ ] **Step 2: Write the failing tests:**
-  - `test_defaults_match_calibration`: `relevance.py`'s defaults equal the committed file's `strong_distance` and `weak_distance`.
-  - `test_golden_negatives_label_none` (DB, skips without `TEST_DATABASE_URL` or the fixture): every negative question, searched against the seeded fixture, labels `none` with empty `expert_context` when `separated` is true (when false, the test records the count and asserts no positive question labels `none`).
-  - `test_golden_positives_never_label_none` (DB): every docs question labels `weak` or `strong`.
-- [ ] **Step 3: Run, expect failure** (defaults still provisional) — `.venv-tests/bin/pytest -q tests/test_relevance.py` and, with the pgvector container from P3, `tests/test_retrieval_offline_db.py`.
-- [ ] **Step 4: Set the defaults** from the file.
+  - `test_default_matches_calibration`: `relevance.py`'s default equals the committed file's `close_distance`.
+  - `test_golden_answered_questions_have_close_passages` (DB, skips without `TEST_DATABASE_URL` or the fixture): every docs question, searched against the seeded fixture, has at least one close passage.
+  - `test_golden_negatives_read_nothing_close` (DB): when `separated` is true, every negative question gives `nothing_close` with empty `expert_context`; when false, the test reports how many do and asserts only the answered-questions rule.
+- [ ] **Step 3: Run, expect failure** (default still provisional) — `.venv-tests/bin/pytest -q tests/test_relevance.py` and, with the pgvector container from P3, `tests/test_retrieval_offline_db.py`.
+- [ ] **Step 4: Set the default** from the file.
 - [ ] **Step 5: Run, expect pass**, then the whole suite with and without `TEST_DATABASE_URL`; stop and remove the pgvector container.
-- [ ] **Step 6: Commit:** `🔧 chore(intel-engine): set relevance thresholds from the golden fixture`.
+- [ ] **Step 6: Commit:** `🔧 chore(intel-engine): set the closeness cutoff from the golden fixture`.
 
 ## Verification (whole plan)
 
 - `cd services/intel-engine && .venv-tests/bin/pytest -q` with and without `TEST_DATABASE_URL`.
 - `pnpm --filter portfolio test` and `type-check`; the design-system portfolio token test.
 - Each task's mutation proof fails the named test and passes once restored.
-- `brain_timing.py`: time to first token for strong retrieval unchanged from before Task 3.
+- `brain_timing.py`: time to first token with close passages unchanged from before Task 3.
 - `grep -rn "include_internal=True" services/intel-engine/app` finds nothing.
 - Owner, after merge: re-sync Hub prompts, run the Voyage build, run Task 10, run `ai:live` once.
