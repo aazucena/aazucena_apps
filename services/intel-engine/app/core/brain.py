@@ -150,7 +150,7 @@ class IntelBrain:
                 "type": "intent_analyst",
                 "description": "Classifies user queries into project, experience, or contact intents.",
                 "system_message": self.SYSTEM_PROMPTS["intent_analyst"],
-                "human_template": "USER_QUERY: {input}\n\nTASKS:\n1. Reason through possible goals.\n2. Classify into ONE: [GENERAL_INFO, PROJECT_QUERY, EXPERIENCE_QUERY, CONTACT, SYSTEM_STATUS].\n\nFORMAT AS JSON:\n{{\"reasoning\": \"...\", \"intent\": \"...\"}}"
+                "human_template": "USER_QUERY: {input}\n\nTASKS:\n1. Reason through possible goals.\n2. Classify into ONE: [GENERAL_INFO, PROJECT_QUERY, EXPERIENCE_QUERY, CONTACT, SYSTEM_STATUS].\n3. Answer in the JSON shape the system rules give."
             },
             {
                 "name": "portfolio-assistant",

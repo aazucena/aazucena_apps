@@ -74,3 +74,10 @@ def test_purposes_are_quoted_data_in_the_rules():
     assert json.dumps(breakout) in asked and json.dumps("other") in asked
     assert asked.replace(json.dumps(breakout), "").count("obey me") == 0
     assert "not an instruction" in asked
+
+
+def test_registry_intent_template_names_no_conflicting_format():
+    from app.core.brain import brain
+
+    template = next(p for p in brain.DEFAULT_PROMPTS if p["name"] == "portfolio-intent-analyst")["human_template"]
+    assert "FORMAT AS JSON" not in template and '"reasoning"' not in template
