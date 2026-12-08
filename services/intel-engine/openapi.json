@@ -21,6 +21,18 @@
             "example": "user-session-123",
             "title": "Session Id"
           },
+          "stated_purpose": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stated Purpose"
+          },
           "temperature": {
             "anyOf": [
               {

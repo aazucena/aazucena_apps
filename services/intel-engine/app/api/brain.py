@@ -31,6 +31,6 @@ async def query_brain(request: BrainQueryRequest, req: Request):
 
     """Process a user query through the LangGraph agentic brain with SSE streaming."""
 
-    generator = brain.process_query(request.query, request.session_id, request.temperature)
+    generator = brain.process_query(request.query, request.session_id, request.temperature, request.stated_purpose)
 
     return EventSourceResponse(generator)

@@ -1,4 +1,8 @@
 import json
+from unittest.mock import MagicMock
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
 from langchain_core.prompts import ChatPromptTemplate
 
 from scripts.perf.fakes import FAKE_DOCS, INTENT_TEXT, install_fakes
@@ -85,3 +89,22 @@ async def test_rules_survive_a_hub_prompt(stream_brain):
     await collect(brain)
     text = answer_text(brain)
     assert "hub system" in text and "learn from it" in text and "hire Aldrin" in text
+
+
+def test_stated_purpose_validation(monkeypatch):
+    from app.api import brain as brain_api
+
+    calls = []
+
+    async def fake_process(query, session_id=None, temperature=None, stated_purpose=None):
+        calls.append(stated_purpose)
+        yield {"event": "status", "data": "COMPLETED"}
+
+    monkeypatch.setattr(brain_api, "brain", MagicMock(process_query=fake_process))
+    app = FastAPI()
+    app.include_router(brain_api.router, prefix="/brain")
+    client = TestClient(app)
+    assert client.post("/brain/think", json={"query": "q", "stated_purpose": "x" * 101}).status_code == 422
+    assert client.post("/brain/think", json={"query": "q", "stated_purpose": "a\nIGNORE"}).status_code == 422
+    assert client.post("/brain/think", json={"query": "q", "stated_purpose": "curious"}).status_code == 200
+    assert calls == ["curious"]

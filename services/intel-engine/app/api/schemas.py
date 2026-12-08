@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Dict, Any
 
 # Characters of model input one request may carry. Equals the portfolio's
@@ -11,6 +11,14 @@ class BrainQueryRequest(BaseModel):
     query: str = Field(..., max_length=MAX_QUERY_CHARS, example="What is the monorepo stack?")
     session_id: Optional[str] = Field(None, example="user-session-123")
     temperature: Optional[float] = Field(None, ge=0, le=2.0)
+    stated_purpose: Optional[str] = Field(None, max_length=100)
+
+    @field_validator("stated_purpose")
+    @classmethod
+    def _single_line(cls, value):
+        if value is not None and ("\n" in value or "\r" in value):
+            raise ValueError("stated_purpose must be a single line")
+        return value
 
 class BrainResponse(BaseModel):
     trajectory_id: str
