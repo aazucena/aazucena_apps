@@ -22,6 +22,7 @@ from app.services.indexer import write_source
 TESTS_DIR = Path(__file__).resolve().parent
 FIXTURE_PATH = TESTS_DIR / "fixtures" / "retrieval_vectors.json"
 QUESTIONS_PATH = TESTS_DIR / "fixtures" / "retrieval_questions.json"
+NEGATIVES_PATH = TESTS_DIR / "fixtures" / "retrieval_negatives.json"
 DIMENSIONS = 1024
 REBUILD = "rebuild with scripts/build_retrieval_vectors.py"
 
@@ -62,6 +63,12 @@ def docs_questions(path: Path = QUESTIONS_PATH):
         for q in load_questions(path, live=False)
         if not q.draft and not any(key.startswith(STRAPI_PREFIX) for key in q.expected)
     ]
+
+
+def negative_questions(path: Path = NEGATIVES_PATH) -> list[tuple[str, str]]:
+    """Questions the public docs do not answer, as (id, question); they calibrate the relevance floor."""
+    items = json.loads(Path(path).read_text())["questions"]
+    return [(item["id"], item["question"]) for item in items]
 
 
 def twin_source(prefix: str, source: str) -> str:

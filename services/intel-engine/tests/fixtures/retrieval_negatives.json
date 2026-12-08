@@ -1,0 +1,15 @@
+{
+  "questions": [
+    { "id": "neg-salary", "question": "How much does Aldrin earn per year?" },
+    { "id": "neg-favourite-food", "question": "What is Aldrin's favourite food?" },
+    { "id": "neg-missing-project", "question": "How does the Orbital Ledger mobile app work?" },
+    { "id": "neg-weather", "question": "What is the weather like in Manila today?" },
+    { "id": "neg-pets", "question": "Does Aldrin have any pets?" },
+    { "id": "neg-home-address", "question": "Where does Aldrin live?" },
+    { "id": "neg-football", "question": "Who won the football match last night?" },
+    {
+      "id": "neg-rust-service",
+      "question": "Which Rust crate does the portfolio use for image resizing?"
+    }
+  ]
+}
