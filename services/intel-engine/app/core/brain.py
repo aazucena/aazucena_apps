@@ -115,6 +115,11 @@ class IntelBrain:
                 "Delete the rejected half. State the positive claim directly.\n"
                 "- Be specific. Use project names, stack choices, and real details. \"He works across many domains\" is weak."
             ),
+            "query_rewriter": (
+                "You are a Query Rewriter for a portfolio knowledge base. Rewrite the visitor's question "
+                "as one search query that would match the written record of Aldrin's work. "
+                "Reply with the query only, as plain text, under 200 characters."
+            ),
             "validator": (
                 "You are a hallucination checker. Verify if the generated response "
                 "is supported by the retrieved structured knowledge. "
@@ -470,16 +475,52 @@ class IntelBrain:
             )
         return self._llm
 
+    async def _rewrite_query(self, query: str, state: AgentState) -> Optional[str]:
+        """One rewrite of the visitor's question into a search query; None on any failure."""
+        start_time = time.time()
+        try:
+            llm = self.llm.bind(temperature=0)
+            res = await llm.ainvoke([SystemMessage(content=self.SYSTEM_PROMPTS["query_rewriter"]), HumanMessage(content=query)])
+            text = str(res.content).strip()
+        except Exception as e:
+            print(f"⚠️ [Brain] Query rewrite failed: {e}")
+            return None
+        try:
+            rl_agent._send_ai_event(self.config.model, "query_rewriter", self._estimate_tokens(query), self._estimate_tokens(text), int((time.time() - start_time) * 1000), state['session_id'], state['trajectory_id'])
+        except Exception:
+            pass
+        if not text or text.lower() == query.strip().lower():
+            return None
+        return text
+
     async def node_retrieve_knowledge(self, state: AgentState):
         """Vector RAG."""
         print(f"🔍 [Brain] Vector Search...")
         start_time = time.time()
         # Increased top_k to 5 to catch relevant docs that might be slightly lower ranked
         docs = await retriever.find_relevant_docs(state['query'], top_k=5)
+        expert_context = state.get('expert_context', '')
+        facts = record_facts(docs, expert_context)
+        retried = False
+        rewritten = None
+        if not facts.close:
+            rewritten = await self._rewrite_query(state['query'], state)
+            if rewritten:
+                retried = True
+                try:
+                    second_docs = await retriever.find_relevant_docs(rewritten, top_k=5)
+                except Exception as e:
+                    print(f"⚠️ [Brain] Retry search failed: {e}")
+                    second_docs = []
+                second = record_facts(second_docs, expert_context)
+                if (
+                    second.nearest_distance is not None
+                    and (facts.nearest_distance is None or second.nearest_distance < facts.nearest_distance)
+                ):
+                    docs, facts = second_docs, second
         latency = int((time.time() - start_time) * 1000)
         embedding_model = retriever.embedder.model_id
-        facts = record_facts(docs, state.get('expert_context', ''))
-        facts_dict = {**facts.to_dict(), "nothing_close": facts.nothing_close}
+        facts_dict = {**facts.to_dict(), "nothing_close": facts.nothing_close, "retried": retried, "rewritten_query": rewritten}
         observation = json.dumps({
             **facts_dict,
             "vector_engine": "pgVector",

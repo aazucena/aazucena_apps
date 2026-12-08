@@ -20,6 +20,7 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 PINNED_ANSWER = "PINNED ANSWER: grounded reply."
 INTENT_TEXT = '{"reasoning": "fake reasoning", "intent": "GENERAL_INFO"}'
 VALIDATOR_TEXT = "VALID"
+REWRITE_TEXT = "rewritten fake query"
 
 FAKE_DOCS = [
     {
@@ -60,6 +61,8 @@ class _DelayedFakeChat(GenericFakeChatModel):
         system = str(messages[0].content) if messages else ""
         if "Intent Analyst" in system:
             return INTENT_TEXT
+        if "Query Rewriter" in system:
+            return REWRITE_TEXT
         if "hallucination checker" in system:
             return VALIDATOR_TEXT
         return self.answer

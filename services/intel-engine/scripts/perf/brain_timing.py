@@ -43,7 +43,7 @@ os.environ.setdefault("ENGINE_ENV", "development")
 
 import httpx  # noqa: E402
 
-from scripts.perf.fakes import install_fakes, start_slow_ingest  # noqa: E402
+from scripts.perf.fakes import FAKE_DOCS, install_fakes, start_slow_ingest  # noqa: E402
 
 QUERY = "what do you build?"
 
@@ -112,7 +112,8 @@ async def main(args: argparse.Namespace) -> dict:
     ingest_url, stop_ingest = start_slow_ingest(args.ingest_delay)
     rl_agent.ingest_url = ingest_url
     if not args.real:
-        install_fakes(brain, retriever, delay_s=args.model_delay)
+        docs = [{**d, "distance": 0.90 + i / 100} for i, d in enumerate(FAKE_DOCS)] if args.far_docs else None
+        install_fakes(brain, retriever, delay_s=args.model_delay, docs=docs)
     brain._compiled_graph = None
 
     # Wrap the generator so each event is stamped when the brain yields it.
@@ -204,6 +205,7 @@ def parse() -> argparse.Namespace:
     p.add_argument("--model-delay", type=float, default=0.2)
     p.add_argument("--ingest-delay", type=float, default=0.3)
     p.add_argument("--out", default="perf/brain.json")
+    p.add_argument("--far-docs", action="store_true", help="fake docs all beyond the closeness cutoff, so the retry runs")
     p.add_argument("--real", action="store_true", help="owner-only: time the real model and retriever")
     return p.parse_args()
 
