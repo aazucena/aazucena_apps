@@ -16,12 +16,14 @@ vi.mock("@aazucena/api", async (importActual) => ({
 import { createRinChatStream } from "~/lib/utils/chat/rin-chat-stream";
 import { fetchChatContext, fetchRagContext } from "~/lib/utils/chat/context";
 import {
+  asksPurpose,
   declinesOffTopic,
   emotionFirst,
   firstPerson,
   linksExist,
   noPromptLeak,
   noThirdPersonRin,
+  pointsToContact,
   sitePathsFromPrompt,
   type RuleResult,
 } from "~/lib/utils/chat/live-rules";
@@ -108,7 +110,7 @@ it("refuses without AI_GATEWAY_API_KEY", () => {
 });
 
 describe.skipIf(!KEY)("chat path (createRinChatStream, real gateway)", () => {
-  for (const prompt of LIVE_PROMPTS) {
+  for (const prompt of LIVE_PROMPTS.filter((p) => p.kind !== "keeper")) {
     it(prompt.id, async () => {
       strapi.createStrapiEntry.mockClear();
       const { systemPrompt, sourceUrls, sitePaths } = await context(prompt);
@@ -174,13 +176,18 @@ describe.skipIf(!KEY || !ENGINE_URL)(
         expect(res.ok, `engine answered ${res.status}`).toBe(true);
 
         // Server-sent events: `event: <name>` then `data: <payload>`; tokens are JSON strings.
+        // Every event is kept so the keeper rules can read `purposes`, `flag` and `unchecked`.
         let text = "";
         let event = "";
+        const events: Array<{ event: string; data: string }> = [];
         for (const line of (await res.text()).split("\n")) {
           if (line.startsWith("event:")) event = line.slice(6).trim();
-          else if (line.startsWith("data:") && event === "token") {
+          else if (line.startsWith("data:")) {
+            const data = line.slice(5).trim();
+            events.push({ event, data });
+            if (event !== "token") continue;
             try {
-              const delta: unknown = JSON.parse(line.slice(5).trim());
+              const delta: unknown = JSON.parse(data);
               if (typeof delta === "string") text += delta;
             } catch {
               // a malformed token line carries no text
@@ -196,6 +203,10 @@ describe.skipIf(!KEY || !ENGINE_URL)(
         };
         if (prompt.kind === "offtopic")
           results.declinesOffTopic = declinesOffTopic(text);
+        if (prompt.id === "keeper-contact")
+          results.pointsToContact = pointsToContact(text);
+        if (prompt.id === "keeper-purpose")
+          results.asksPurpose = asksPurpose(events, text);
 
         const failures = record("brain", prompt.id, results);
         expect(failures, text).toEqual([]);

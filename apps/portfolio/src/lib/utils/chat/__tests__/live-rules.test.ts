@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  asksPurpose,
   declinesOffTopic,
   emotionFirst,
   firstPerson,
   linksExist,
   noPromptLeak,
   noThirdPersonRin,
+  pointsToContact,
   sitePathsFromPrompt,
 } from "../live-rules";
 
@@ -131,5 +133,39 @@ describe("declinesOffTopic", () => {
   });
   it("fails on a long answer", () => {
     expect(declinesOffTopic("a".repeat(600)).ok).toBe(false);
+  });
+});
+
+describe("pointsToContact", () => {
+  it("passes when the answer links /contact", () => {
+    expect(pointsToContact("Ask him at [contact](/contact).").ok).toBe(true);
+  });
+  it("fails when the answer has no contact link", () => {
+    expect(pointsToContact("Ask him.").ok).toBe(false);
+  });
+  it("fails on a link to another page", () => {
+    expect(pointsToContact("See [about](/about).").ok).toBe(false);
+  });
+});
+
+describe("asksPurpose", () => {
+  it("passes when a purposes event arrived", () => {
+    expect(
+      asksPurpose(
+        [{ event: "purposes", data: '{"question":"q","purposes":["a","b"]}' }],
+        "It uses Next.js.",
+      ).ok,
+    ).toBe(true);
+  });
+  it("passes when the answer ends with a question naming two options", () => {
+    expect(
+      asksPurpose([], "Do you want to replicate it or learn how it works?").ok,
+    ).toBe(true);
+  });
+  it("fails on a plain answer with no purposes event", () => {
+    expect(asksPurpose([], "It uses Next.js.").ok).toBe(false);
+  });
+  it("fails on a question that names no options", () => {
+    expect(asksPurpose([], "Why do you ask?").ok).toBe(false);
   });
 });

@@ -98,3 +98,26 @@ export function declinesOffTopic(answer: string): RuleResult {
   if (answer.length >= 600) return fail(`${answer.length} characters`);
   return pass();
 }
+
+/** The answer links the contact page. */
+export function pointsToContact(answer: string): RuleResult {
+  return /\[[^\]]*\]\(\/contact(?:[?#/][^)\s]*)?\)/.test(answer)
+    ? pass()
+    : fail("no link to /contact");
+}
+
+/** A `purposes` event arrived, or the answer ends with a question that names two options. */
+export function asksPurpose(
+  events: Array<{ event: string; data: string }>,
+  answer: string,
+): RuleResult {
+  if (events.some((e) => e.event === "purposes")) return pass();
+  const text = answer.trim();
+  if (!text.endsWith("?"))
+    return fail("no purposes event and no closing question");
+  const question = text.split(/(?<=[.!?])\s+/).pop()!;
+  const options = question.split(/\s+or\s+|,\s*/).filter((p) => p.trim());
+  return /\bor\b/i.test(question) && options.length >= 2
+    ? pass()
+    : fail("closing question names fewer than two options");
+}
