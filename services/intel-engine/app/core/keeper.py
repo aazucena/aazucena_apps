@@ -7,6 +7,7 @@ edit cannot remove them.
 """
 
 import json
+import os
 from dataclasses import dataclass
 from typing import Any, Optional
 
@@ -23,6 +24,32 @@ INTENT_FORMAT_RULES = (
     "candidate_purposes lists up to 3 purposes, each one short line, only when different purposes "
     "would lead to different answers to this question; otherwise it is []."
 )
+
+
+MAX_QUOTE_CHARS = 200
+MAX_FLAGS = 10
+DEFAULT_VALIDATE_TIMEOUT_S = 10.0
+
+VALIDATOR_RULES = (
+    "You are a hallucination checker. Check the RESPONSE against the TRUTH and DOCS sections. "
+    "A claim is supported when the TRUTH or DOCS sections contain it. A claim credited by name to a "
+    "source that has no link also counts as supported. List each claim in the RESPONSE that neither "
+    "section contains, as an exact quote of the words in the RESPONSE, at most 200 characters each. "
+    "Answer only with JSON of this shape: "
+    '{"unsupported": [{"quote": "<exact words from the response>"}]}. '
+    'When every claim is supported, answer {"unsupported": []}.'
+)
+
+
+def validate_timeout_s() -> float:
+    """Seconds process_query waits for the truth check after the answer; a bad value is 10."""
+    try:
+        value = float(os.environ.get("VALIDATE_TIMEOUT_S", DEFAULT_VALIDATE_TIMEOUT_S))
+    except (TypeError, ValueError):
+        return DEFAULT_VALIDATE_TIMEOUT_S
+    if not value > 0 or value == float("inf"):
+        return DEFAULT_VALIDATE_TIMEOUT_S
+    return value
 
 
 @dataclass(frozen=True)
@@ -90,6 +117,28 @@ def parse_intent(text: str) -> IntentResult:
         clean_purpose(data.get("stated_purpose")),
         _clean_candidates(data.get("candidate_purposes")),
     )
+
+
+def parse_flags(text: str) -> Optional[list[str]]:
+    """The quotes the truth check could not find in the record, or None when the reply is not that shape."""
+    try:
+        data = json.loads(_json_body(text))
+    except (TypeError, ValueError):
+        return None
+    if not isinstance(data, dict) or not isinstance(data.get("unsupported"), list):
+        return None
+    quotes: list[str] = []
+    for item in data["unsupported"]:
+        quote = item.get("quote") if isinstance(item, dict) else None
+        if not isinstance(quote, str):
+            continue
+        quote = quote.strip()
+        if not quote or len(quote) > MAX_QUOTE_CHARS or quote in quotes:
+            continue
+        quotes.append(quote)
+        if len(quotes) == MAX_FLAGS:
+            break
+    return quotes
 
 
 def should_ask(stated: Optional[str], candidates: tuple[str, ...]) -> bool:

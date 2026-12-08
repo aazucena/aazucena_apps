@@ -14,6 +14,9 @@ from app.core.llm import engine_chat_model_id, get_chat_model
 from app.services.retriever import retriever
 from app.core.keeper import (
     INTENT_FORMAT_RULES,
+    VALIDATOR_RULES,
+    parse_flags,
+    validate_timeout_s,
     EDGE_LINE,
     answer_rules,
     needs_edge_line,
@@ -132,11 +135,7 @@ class IntelBrain:
                 "as one search query that would match the written record of Aldrin's work. "
                 "Reply with the query only, as plain text, under 200 characters."
             ),
-            "validator": (
-                "You are a hallucination checker. Verify if the generated response "
-                "is supported by the retrieved structured knowledge. "
-                "Respond ONLY with 'VALID' or 'INVALID: reasoning'."
-            ),
+            "validator": VALIDATOR_RULES,
             "librarian": (
                 "You are the Guardian of Knowledge for the aazucena ecosystem. Your task is to accurately retrieve and synthesize documentation, technical research, and conceptual bridges from the collective memory."
             ),
@@ -567,7 +566,7 @@ class IntelBrain:
         """Synthesis."""
         print(f"✍️ [Brain] Generating final response...")
         start_time = time.time()
-        doc_context = "\n".join([f"SOURCE: {d.get('title') or d['source']} ({d.get('url') or d['source']})\nCONTENT: {d['content']}" for d in state['context']])
+        doc_context = self._format_docs(state['context'])
         combined_context = f"--- TRUTH ---\n{state['expert_context']}\n\n--- DOCS ---\n{doc_context}"
         template = self._get_prompt(
             "portfolio-assistant",
@@ -601,36 +600,48 @@ class IntelBrain:
         except: pass
         return {"response": res.content, "messages": [AIMessage(content=res.content)], "steps_count": state['steps_count'] + 1}
 
-    async def run_validator(self, state: AgentState) -> None:
-        """Truth check, run after the answer has been sent. Recorded as telemetry only."""
+    @staticmethod
+    def _format_docs(docs) -> str:
+        return "\n".join([f"SOURCE: {d.get('title') or d['source']} ({d.get('url') or d['source']})\nCONTENT: {d['content']}" for d in docs])
+
+    async def run_validator(self, state: AgentState) -> Optional[list[str]]:
+        """Truth check, run after the answer has been sent: the quotes it cannot find, or None."""
         print(f"🛡️ [Brain] Validating output...")
-        prompt = [SystemMessage(content=self.SYSTEM_PROMPTS["validator"])
-, HumanMessage(content=f"TRUTH:\n{state['expert_context']}\n\nRESPONSE:\n{state['response']}")]
+        doc_context = self._format_docs(state['context'])
+        prompt = [
+            SystemMessage(content=self.SYSTEM_PROMPTS["validator"]),
+            HumanMessage(content=f"TRUTH:\n{state['expert_context']}\n\nDOCS:\n{doc_context}\n\nRESPONSE:\n{state['response']}"),
+        ]
         llm = self.llm.bind(temperature=state.get("temperature", self.config.temperature))
         res = await llm.ainvoke(prompt)
-        is_valid = "INVALID" not in res.content.upper()
+        flags = parse_flags(res.content)
+        is_valid = flags == []
         observation = json.dumps({
             "validation_engine": "Self-Correction-Chain",
             "is_valid": is_valid,
+            "flags": flags,
             "reasoning": res.content,
-            "claims_checked_against": "expert_truth_context"
+            "claims_checked_against": "experts_and_docs"
         })
         try: 
-            rl_agent._send_step(state['trajectory_id'], state['steps_count'], {"is_valid": is_valid, "feedback": res.content}, "VALIDATE_OUTPUT", 1.0, state['session_id'], observation=observation)
+            rl_agent._send_step(state['trajectory_id'], state['steps_count'], {"is_valid": is_valid, "flags": flags, "feedback": res.content}, "VALIDATE_OUTPUT", 1.0, state['session_id'], observation=observation)
         except Exception as e:
             print(f"❌ [Brain] Validator Ingestion Failed: {e}")
+        return flags
 
-    async def _validate_in_background(self, state: AgentState) -> None:
+    async def _validate_in_background(self, state: AgentState) -> Optional[list[str]]:
         try:
-            await self.run_validator(state)
+            return await self.run_validator(state)
         except Exception as e:
             print(f"❌ [Brain] Background validator failed: {e}")
+            return None
 
-    def _schedule_validator(self, state: AgentState) -> None:
+    def _schedule_validator(self, state: AgentState) -> "asyncio.Task":
         """Run the truth check as a held task that rl_agent.drain() awaits on shutdown."""
         task = asyncio.get_running_loop().create_task(self._validate_in_background(state))
         rl_agent._pending.add(task)
         task.add_done_callback(rl_agent._pending.discard)
+        return task
 
     @staticmethod
     def _chunk_text(chunk) -> str:
@@ -716,8 +727,9 @@ class IntelBrain:
                         yield {"event": "token", "data": json.dumps(EDGE_LINE)}
                     # Scheduled before any yield: a client that disconnects at a yield
                     # stops this generator there, and the truth check must still run.
+                    check = None
                     if final_output.get("response"):
-                        self._schedule_validator({**initial_state, **final_output})
+                        check = self._schedule_validator({**initial_state, **final_output})
                     yield {"event": "status", "data": "SYNTHESIZING_FINAL_ANSWER"}
                     yield {
                         "event": "final_response",
@@ -727,6 +739,18 @@ class IntelBrain:
                             "response": final_output.get("response", "No response generated.")
                         })
                     }
+                    if check is not None:
+                        # Shielded: a timeout stops the wait, not the check, which still records.
+                        try:
+                            flags = await asyncio.wait_for(asyncio.shield(check), validate_timeout_s())
+                            reason = "error" if flags is None else None
+                        except asyncio.TimeoutError:
+                            flags, reason = None, "timeout"
+                        if reason:
+                            yield {"event": "unchecked", "data": json.dumps({"reason": reason})}
+                        else:
+                            for quote in flags:
+                                yield {"event": "flag", "data": json.dumps({"quote": quote})}
         except Exception as e:
             print(f"❌ [Brain-Stream] Loop Error: {e}")
             yield {"event": "status", "data": f"ERROR: {str(e)}"}

@@ -121,10 +121,10 @@ async def main(args: argparse.Namespace) -> dict:
     original = brain.process_query
     sinks: list[list] = []
 
-    async def timed(query, session_id=None, temperature=None):
+    async def timed(query, session_id=None, temperature=None, stated_purpose=None):
         sink: list = []
         sinks.append(sink)
-        async for event in original(query, session_id, temperature):
+        async for event in original(query, session_id, temperature, stated_purpose):
             sink.append((event["event"], event["data"], time.perf_counter()))
             yield event
 

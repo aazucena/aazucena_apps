@@ -112,3 +112,28 @@ def test_asking_for_a_purpose_withholds_the_contact_rule():
     rules = answer_rules({"nothing_close": True}, None, ("learn from it", "hire Aldrin"))
     assert "Do not answer the question yet" in rules
     assert "/contact" not in rules
+
+
+def test_parse_flags():
+    from app.core.keeper import parse_flags
+
+    assert parse_flags('{"unsupported": [{"quote": "a b"}, {"quote": " c "}, {"quote": "a b"}]}') == ["a b", "c"]
+    assert parse_flags('```json\n{"unsupported": []}\n```') == []
+    assert parse_flags("VALID") is None
+    assert parse_flags('{"unsupported": "x"}') is None
+    many = json.dumps({"unsupported": [{"quote": f"q{i}"} for i in range(11)]})
+    assert len(parse_flags(many)) == 10
+    long = json.dumps({"unsupported": [{"quote": "x" * 201}, {"quote": "ok"}, {"quote": ""}]})
+    assert parse_flags(long) == ["ok"]
+
+
+def test_validate_timeout_s(monkeypatch):
+    from app.core.keeper import validate_timeout_s
+
+    monkeypatch.delenv("VALIDATE_TIMEOUT_S", raising=False)
+    assert validate_timeout_s() == 10
+    monkeypatch.setenv("VALIDATE_TIMEOUT_S", "2.5")
+    assert validate_timeout_s() == 2.5
+    for bad in ("abc", "0", "-1"):
+        monkeypatch.setenv("VALIDATE_TIMEOUT_S", bad)
+        assert validate_timeout_s() == 10

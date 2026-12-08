@@ -19,7 +19,7 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 PINNED_ANSWER = "PINNED ANSWER: grounded reply."
 INTENT_TEXT = '{"reasoning": "fake reasoning", "intent": "GENERAL_INFO"}'
-VALIDATOR_TEXT = "VALID"
+VALIDATOR_TEXT = '{"unsupported": []}'
 REWRITE_TEXT = "rewritten fake query"
 
 FAKE_DOCS = [
@@ -57,6 +57,8 @@ class _DelayedFakeChat(GenericFakeChatModel):
     delay_s: float = 0.2
     answer: str = PINNED_ANSWER
     intent: str = INTENT_TEXT
+    validator: str = VALIDATOR_TEXT
+    validator_delay_s: float = 0.0  # extra wait on the truth check only
     seen: list = []  # (kind, messages) per call, for tests
 
     def _reply_for(self, messages: list[Any]) -> str:
@@ -66,7 +68,7 @@ class _DelayedFakeChat(GenericFakeChatModel):
         elif "Query Rewriter" in system:
             kind, reply = "rewrite", REWRITE_TEXT
         elif "hallucination checker" in system:
-            kind, reply = "validate", VALIDATOR_TEXT
+            kind, reply = "validate", self.validator
         else:
             kind, reply = "answer", self.answer
         self.seen.append((kind, list(messages)))
@@ -78,6 +80,8 @@ class _DelayedFakeChat(GenericFakeChatModel):
 
     async def _agenerate(self, messages, stop=None, run_manager=None, **kwargs) -> ChatResult:
         await asyncio.sleep(self.delay_s)
+        if self.validator_delay_s and "hallucination checker" in str(messages[0].content):
+            await asyncio.sleep(self.validator_delay_s)
         self._load(messages)
         return super()._generate(messages, stop=stop, run_manager=None, **kwargs)
 
