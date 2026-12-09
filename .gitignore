@@ -62,3 +62,6 @@ storybook-static
 
 *storybook.log
 package-*.json
+
+# Vitest report output (e.g. --reporter=json --outputFile)
+.vitest/
