@@ -1,0 +1,29 @@
+[
+  { "current": [], "emoji": "🤔", "action": "add", "expect": ["🤔"] },
+  { "current": ["🤔"], "emoji": "🤔", "action": "add", "expect": ["🤔"] },
+  { "current": ["🤔", "💡"], "emoji": "🤔", "action": "remove", "expect": ["💡"] },
+  { "current": ["🤔"], "emoji": "💡", "action": "remove", "expect": ["🤔"] },
+  { "current": ["👎", "🤔"], "emoji": "👍", "action": "add", "expect": ["🤔", "👍"] },
+  { "current": ["👍", "🤔"], "emoji": "👎", "action": "add", "expect": ["🤔", "👎"] },
+  { "current": ["👎", "🤔"], "emoji": "👍🏽", "action": "add", "expect": ["🤔", "👍🏽"] },
+  { "current": ["👍🏽", "🤔"], "emoji": "👎", "action": "add", "expect": ["🤔", "👎"] },
+  { "current": ["🤔", "💡", "🔥", "🎉", "🚀"], "emoji": "❤️", "action": "add", "expect": "cap" },
+  {
+    "current": ["👎", "🤔", "💡", "🔥", "🎉"],
+    "emoji": "👍",
+    "action": "add",
+    "expect": ["🤔", "💡", "🔥", "🎉", "👍"]
+  },
+  {
+    "current": ["🤔", "💡", "🔥", "🎉", "🚀"],
+    "emoji": "🚀",
+    "action": "add",
+    "expect": ["🤔", "💡", "🔥", "🎉", "🚀"]
+  },
+  {
+    "current": ["🤔", "💡", "🔥", "🎉", "🚀"],
+    "emoji": "🚀",
+    "action": "remove",
+    "expect": ["🤔", "💡", "🔥", "🎉"]
+  }
+]

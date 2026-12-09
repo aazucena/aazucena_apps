@@ -27,6 +27,7 @@ from app.core.keeper import (
 )
 from app.services.relevance import RecordFacts, record_facts
 from app.core.rl_agent import rl_agent
+from app.core.reactions import sign as sign_reaction
 from app.services.librarian import librarian
 from app.services.sage import sage
 from app.services.architect import architect
@@ -757,7 +758,8 @@ class IntelBrain:
                         "data": json.dumps({
                             "trajectory_id": final_output.get("trajectory_id", ""),
                             "intent": final_output.get("intent", ""),
-                            "response": final_output.get("response", "No response generated.")
+                            "response": final_output.get("response", "No response generated."),
+                            "reaction_token": sign_reaction(final_output.get("trajectory_id", "")),
                         })
                     }
                     if check is not None:

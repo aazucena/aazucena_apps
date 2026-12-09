@@ -1,0 +1,82 @@
+import json
+from pathlib import Path
+
+import pytest
+import regex
+
+from app.core.reactions import (
+    MAX_REACTIONS,
+    apply_change,
+    hash_visitor,
+    is_valid_reaction,
+    sign,
+    verify,
+    visitor_score,
+)
+
+CASES = json.loads((Path(__file__).parent / "fixtures" / "reaction_cases.json").read_text())
+
+
+def test_reaction_validation():
+    for ok in ["👍", "🤔", "👨‍👩‍👧", "🇨🇦", "👍🏽", "🏴󠁧󠁢󠁳󠁣󠁴󠁿"]:
+        assert is_valid_reaction(ok), ok
+    for bad in ["", "a", "👍👍", "<b>", "1", "x" * 17]:
+        assert not is_valid_reaction(bad), bad
+    tall = "\u200d".join(p + "\U0001F3FD" for p in "👨👩👧👦")
+    assert len(regex.findall(r"\X", tall)) == 1 and len(tall.encode()) > 32
+    assert not is_valid_reaction(tall)
+
+
+def test_add_remove_and_noop():
+    first = apply_change((), "🤔", "add")
+    assert first.emojis == ("🤔",) and first.changed and first.error is None
+    again = apply_change(first.emojis, "🤔", "add")
+    assert again.emojis == ("🤔",) and not again.changed
+    gone = apply_change(first.emojis, "💡", "remove")
+    assert gone.emojis == ("🤔",) and not gone.changed
+
+
+def test_thumbs_cancel():
+    assert apply_change(("👎", "🤔"), "👍", "add").emojis == ("🤔", "👍")
+
+
+def test_cap():
+    full = ("🤔", "💡", "🔥", "🎉", "🚀")
+    assert len(full) == MAX_REACTIONS
+    capped = apply_change(full, "❤️", "add")
+    assert capped.error == "cap" and capped.emojis == full and not capped.changed
+    fewer = apply_change(full, "🚀", "remove").emojis
+    assert apply_change(fewer, "❤️", "add").emojis[-1] == "❤️"
+
+
+def test_visitor_score():
+    assert visitor_score(("👍",), ()) == 1.0
+    assert visitor_score(("👎", "🤔"), ("positive",)) == 0.0
+    assert visitor_score(("🤔",), ()) is None
+    assert visitor_score((), ("neutral",)) == 0.0
+
+
+def test_sign_and_verify(monkeypatch):
+    monkeypatch.setenv("REACTION_SECRET", "s")
+    token = sign("abc")
+    assert token and verify("abc", token)
+    assert not verify("other", token)
+    assert not verify("abc", "")
+    monkeypatch.delenv("REACTION_SECRET")
+    assert sign("abc") is None
+    assert not verify("abc", token)
+
+
+def test_hash_visitor_is_stable_and_short():
+    assert hash_visitor("v1") == hash_visitor("v1")
+    assert len(hash_visitor("v1")) == 16
+    assert hash_visitor("v1") != hash_visitor("v2")
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_shared_cases(case):
+    result = apply_change(tuple(case["current"]), case["emoji"], case["action"])
+    if case["expect"] == "cap":
+        assert result.error == "cap" and result.emojis == tuple(case["current"])
+    else:
+        assert result.error is None and result.emojis == tuple(case["expect"])

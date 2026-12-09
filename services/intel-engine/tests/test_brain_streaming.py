@@ -101,3 +101,17 @@ async def test_no_postgres_checkpointer(monkeypatch):
     graph = await brain_module.brain.get_graph()
     assert graph.checkpointer is None
     assert not hasattr(brain_module.brain, "pool")
+
+
+async def test_final_response_carries_reaction_token(stream_brain, monkeypatch):
+    brain, _, _ = stream_brain
+    monkeypatch.setenv("REACTION_SECRET", "s")
+    events = await run(brain)
+    final = json.loads(next(e["data"] for e in events if e["event"] == "final_response"))
+    assert len(final["reaction_token"]) == 64
+    int(final["reaction_token"], 16)
+
+    monkeypatch.delenv("REACTION_SECRET")
+    events = await run(brain)
+    final = json.loads(next(e["data"] for e in events if e["event"] == "final_response"))
+    assert "reaction_token" in final and final["reaction_token"] is None
