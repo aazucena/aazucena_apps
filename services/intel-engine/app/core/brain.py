@@ -608,9 +608,11 @@ class IntelBrain:
         """Truth check, run after the answer has been sent: the quotes it cannot find, or None."""
         print(f"🛡️ [Brain] Validating output...")
         doc_context = self._format_docs(state['context'])
+        # Rin's own contact line is not a claim about the record, so the checker never sees it.
+        checked_text = state['response'].replace(EDGE_LINE, "")
         prompt = [
             SystemMessage(content=self.SYSTEM_PROMPTS["validator"]),
-            HumanMessage(content=f"TRUTH:\n{state['expert_context']}\n\nDOCS:\n{doc_context}\n\nRESPONSE:\n{state['response']}"),
+            HumanMessage(content=f"TRUTH:\n{state['expert_context']}\n\nDOCS:\n{doc_context}\n\nRESPONSE:\n{checked_text}"),
         ]
         llm = self.llm.bind(temperature=state.get("temperature", self.config.temperature))
         res = await llm.ainvoke(prompt)
@@ -618,7 +620,7 @@ class IntelBrain:
         dropped = 0
         if flags is not None:
             # A flag is shown as words from the answer, so keep only exact substrings of it.
-            kept = [q for q in flags if q in state['response']]
+            kept = [q for q in flags if q in checked_text and q not in EDGE_LINE]
             dropped = len(flags) - len(kept)
             flags = kept
         is_valid = flags == []
@@ -635,6 +637,14 @@ class IntelBrain:
         except Exception as e:
             print(f"❌ [Brain] Validator Ingestion Failed: {e}")
         return flags
+
+    def _record_skipped_check(self, state: AgentState, reason: str) -> None:
+        """A turn that makes no claims is not checked; the step says so."""
+        observation = json.dumps({"validation_engine": "Self-Correction-Chain", "skipped": reason})
+        try:
+            rl_agent._send_step(state['trajectory_id'], state['steps_count'], {"skipped": reason}, "VALIDATE_OUTPUT", 1.0, state['session_id'], observation=observation)
+        except Exception as e:
+            print(f"❌ [Brain] Skipped-check ingestion failed: {e}")
 
     async def _validate_in_background(self, state: AgentState) -> Optional[list[str]]:
         try:
@@ -736,7 +746,11 @@ class IntelBrain:
                     # stops this generator there, and the truth check must still run.
                     check = None
                     if final_output.get("response"):
-                        check = self._schedule_validator({**initial_state, **final_output})
+                        if asking:
+                            # A question makes no claims, so there is nothing to check.
+                            self._record_skipped_check({**initial_state, **final_output}, "asking")
+                        else:
+                            check = self._schedule_validator({**initial_state, **final_output})
                     yield {"event": "status", "data": "SYNTHESIZING_FINAL_ANSWER"}
                     yield {
                         "event": "final_response",
