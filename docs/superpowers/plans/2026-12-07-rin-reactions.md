@@ -65,7 +65,7 @@ The keeper plan added an edge line, a purpose question and a truth check after e
 ## Review Focus
 
 1. **A forged or reused token** (guessed `brain_` id, token for another trajectory, empty token): 403 and nothing recorded, for change and confirm. → Task 2, `test_bad_token_records_nothing`.
-2. **Compound emojis and junk:** 👨‍👩‍👧, 🇨🇦 and 👍🏽 are one valid reaction each; `"a"`, `"👍👍"`, `""`, a 17-byte string and `"<b>"` are refused. → Task 1, `test_reaction_validation`.
+2. **Compound emojis and junk:** 👨‍👩‍👧, 🇨🇦 and 👍🏽 are one valid reaction each; `"a"`, `"👍👍"`, `""`, one grapheme over 32 bytes and `"<b>"` are refused. → Task 1, `test_reaction_validation`.
 3. **Engine down or secret unset:** the reaction call fails, the chip reverts, the answer is untouched, and with no secret no controls show. → Task 8, `reverts the chip when the engine refuses`; Task 7, `writes no trajectory part without a token`.
 4. **History reloaded from `localStorage`:** older answers are read-only and their reactions are never sent for reading. → Task 9, `never sends reactions on reloaded answers`.
 5. **Fast double clicks** (add, add; add, remove, add): the stored set ends consistent and the limit counts real changes only. → Task 2, `test_repeated_changes_are_idempotent`.
@@ -83,8 +83,8 @@ The keeper plan added an edge line, a purpose question and a truth check after e
 **Interfaces:**
 
 - Produces, in `app/core/reactions.py`:
-  - `MAX_REACTIONS = 5`, `MAX_CHANGES_PER_HOUR = 60`, `MAX_EMOJI_BYTES = 16`, `THUMBS = ("👍", "👎")`.
-  - `is_valid_reaction(emoji: str) -> bool`: exactly one grapheme (`regex.findall(r"\X", s)`), UTF-8 length ≤ 16, and it contains at least one `\p{Extended_Pictographic}` or is a flag (two `\p{Regional_Indicator}`); thumbs with skin tones count as their base for the cancel rule only.
+  - `MAX_REACTIONS = 5`, `MAX_CHANGES_PER_HOUR = 60`, `MAX_EMOJI_BYTES = 32` (ruling 2026-12-09: 👨‍👩‍👧 is 18 bytes; 🏴󠁧󠁢󠁳󠁣󠁴󠁿 is 28), `THUMBS = ("👍", "👎")`.
+  - `is_valid_reaction(emoji: str) -> bool`: exactly one grapheme (`regex.findall(r"\X", s)`), UTF-8 length ≤ 32, and it contains at least one `\p{Extended_Pictographic}` or is a flag (two `\p{Regional_Indicator}`); a thumb with a skin tone or U+FE0F counts as its base, and a visitor holds at most one thumb: adding any thumb removes every other thumb (ruling 2026-12-09); the score counts toned thumbs too.
   - `apply_change(current: tuple[str, ...], emoji: str, action: Literal["add", "remove"]) -> ChangeResult`, frozen dataclass `(emojis: tuple[str, ...], changed: bool, error: str | None)`: add of a present emoji or remove of an absent one → `changed=False`; adding 👍 removes 👎 and the reverse; a sixth add → `error="cap"`, unchanged.
   - `visitor_score(emojis: tuple[str, ...], tones: tuple[Literal["positive", "neutral", "negative"], ...]) -> float | None`: average of +1 per 👍, −1 per 👎, and +1/0/−1 per tone; `None` when both are empty.
   - `reaction_secret() -> str | None` (env `REACTION_SECRET`, empty → `None`); `sign(trajectory_id: str) -> str | None` (hex HMAC-SHA256, `None` without a secret); `verify(trajectory_id: str, token: str) -> bool` (`hmac.compare_digest`; `False` without a secret).
@@ -92,7 +92,7 @@ The keeper plan added an edge line, a purpose question and a truth check after e
 - `final_response` data gains `"reaction_token": sign(trajectory_id)` (key present, value `None` without a secret).
 
 - [ ] **Step 1: Write the failing tests** in `test_reactions.py`:
-  - `test_reaction_validation`: valid: `"👍"`, `"🤔"`, `"👨‍👩‍👧"`, `"🇨🇦"`, `"👍🏽"`; invalid: `""`, `"a"`, `"👍👍"`, `"<b>"`, `"1"`, a 17-byte string.
+  - `test_reaction_validation`: valid: `"👍"`, `"🤔"`, `"👨‍👩‍👧"`, `"🇨🇦"`, `"👍🏽"`; invalid: `""`, `"a"`, `"👍👍"`, `"<b>"`, `"1"`, one grapheme over 32 bytes.
   - `test_add_remove_and_noop`: add 🤔 to `()` → `("🤔",)`, changed; add again → unchanged; remove 💡 → unchanged.
   - `test_thumbs_cancel`: `("👎", "🤔")` add 👍 → `("🤔", "👍")`.
   - `test_cap`: five emojis then a sixth → `error == "cap"`, emojis unchanged; removing one then adding works.
