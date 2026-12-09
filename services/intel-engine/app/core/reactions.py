@@ -41,7 +41,7 @@ def _thumb_base(emoji: str) -> str:
 def apply_change(
     current: tuple[str, ...], emoji: str, action: Literal["add", "remove"]
 ) -> ChangeResult:
-    """Add or remove one reaction; a thumb cancels the opposite thumb; five at most."""
+    """Add or remove one reaction; a thumb replaces any other thumb; five at most."""
     if action == "remove":
         if emoji not in current:
             return ChangeResult(current, False, None)
@@ -51,8 +51,7 @@ def apply_change(
     base = _thumb_base(emoji)
     kept = current
     if base in THUMBS:
-        opposite = THUMBS[1] if base == THUMBS[0] else THUMBS[0]
-        kept = tuple(e for e in current if _thumb_base(e) != opposite)
+        kept = tuple(e for e in current if _thumb_base(e) not in THUMBS)
     if len(kept) >= MAX_REACTIONS:
         return ChangeResult(current, False, "cap")
     return ChangeResult(kept + (emoji,), True, None)
@@ -63,7 +62,8 @@ def visitor_score(
     tones: tuple[Literal["positive", "neutral", "negative"], ...],
 ) -> float | None:
     """Average of thumb votes and tones (+1, 0, -1); None when there are none."""
-    values = [1.0 for e in emojis if e == "👍"] + [-1.0 for e in emojis if e == "👎"]
+    values = [1.0 for e in emojis if _thumb_base(e) == "👍"]
+    values += [-1.0 for e in emojis if _thumb_base(e) == "👎"]
     values += [{"positive": 1.0, "neutral": 0.0, "negative": -1.0}[t] for t in tones]
     return sum(values) / len(values) if values else None
 
@@ -86,7 +86,7 @@ def verify(trajectory_id: str, token: str) -> bool:
     expected = sign(trajectory_id)
     if expected is None or not token:
         return False
-    return hmac.compare_digest(expected, token)
+    return hmac.compare_digest(expected.encode(), token.encode())
 
 
 def hash_visitor(visitor_id: str) -> str:

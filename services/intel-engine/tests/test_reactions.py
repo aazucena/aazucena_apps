@@ -54,6 +54,8 @@ def test_visitor_score():
     assert visitor_score(("👎", "🤔"), ("positive",)) == 0.0
     assert visitor_score(("🤔",), ()) is None
     assert visitor_score((), ("neutral",)) == 0.0
+    assert visitor_score(("👍🏽",), ()) == 1.0
+    assert visitor_score(("👎🏿",), ()) == -1.0
 
 
 def test_sign_and_verify(monkeypatch):
@@ -65,6 +67,11 @@ def test_sign_and_verify(monkeypatch):
     monkeypatch.delenv("REACTION_SECRET")
     assert sign("abc") is None
     assert not verify("abc", token)
+
+
+def test_verify_rejects_non_ascii_token(monkeypatch):
+    monkeypatch.setenv("REACTION_SECRET", "s")
+    assert verify("abc", "é") is False
 
 
 def test_hash_visitor_is_stable_and_short():

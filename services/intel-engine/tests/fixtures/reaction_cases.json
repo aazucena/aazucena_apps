@@ -25,5 +25,13 @@
     "emoji": "🚀",
     "action": "remove",
     "expect": ["🤔", "💡", "🔥", "🎉"]
+  },
+  { "current": ["👍🏽", "🤔"], "emoji": "👍", "action": "add", "expect": ["🤔", "👍"] },
+  { "current": ["👎", "🤔"], "emoji": "👍🏽", "action": "add", "expect": ["🤔", "👍🏽"] },
+  {
+    "current": ["👍🏽", "🤔", "💡", "🔥", "🎉"],
+    "emoji": "👍",
+    "action": "add",
+    "expect": ["🤔", "💡", "🔥", "🎉", "👍"]
   }
 ]
