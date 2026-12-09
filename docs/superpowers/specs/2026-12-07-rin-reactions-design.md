@@ -95,7 +95,7 @@ The intent step reads the reactions together with the excerpt and returns one re
 
 ### 4c. The look (owner, 2026-12-09)
 
-Decided against the Figma frames: chips show no counts (a visitor sees only their own reactions); unselected chips are outlines with no fill and selected chips carry the signal tint, so the quick row and the visitor's reactions read as one component; Rin's reading line sits on its own line, with the choice buttons right under it and the rest of the answer below, in the same bubble; hovering or focusing a chip shows a tooltip in Rin's voice, `Rates my answer. I won't ask about it.` on 👍/👎 and `I'll ask what you meant in my next reply.` on any other emoji (a line under the chips read awkwardly, and "read back" is our word, not a visitor's); Rin's reaction sits right-aligned under the visitor's bubble as `Rin reacted` and one chip.
+Decided against the Figma frames: chips show no counts (a visitor sees only their own reactions); unselected chips are outlines with no fill and selected chips carry the signal tint, so the quick row and the visitor's reactions read as one component; Rin's reading line sits on its own line, with the choice buttons right under it and the rest of the answer below, in the same bubble; hovering or focusing a chip shows a tooltip in Rin's voice, `Rates my answer. I won't ask about it.` on 👍/👎 and `I'll ask what you meant in my next reply.` on any other emoji (a line under the chips read awkwardly, and "read back" is our word, not a visitor's) The tooltip points at its chip, and every tooltip takes the panel look from Figma; Rin's reaction sits right-aligned under the visitor's bubble as `Rin reacted` and one chip.
 
 ### 5. Rin reacts, and uses emojis
 

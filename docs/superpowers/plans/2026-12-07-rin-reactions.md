@@ -60,6 +60,8 @@ The keeper plan added an edge line, a purpose question and a truth check after e
     - **Rin's reaction.** Under the visitor's bubble, right-aligned: `Rin reacted` (12 px, muted) then one unselected chip. Task 9 test: `Rin's reaction is labelled and right-aligned`.
     - `ReactionBar` hugs its chips (no fixed width), so it lines up with the bubble's right edge.
 
+16. **The tooltip gets a pointer** (owner, 2026-12-09: "if it's a tooltip, why doesn't it have a pointer?"). Figma's `Tooltip` gained `Pointer=None/Top/Bottom`; the pointer is filled like the box and drawn over its border. In code, `TooltipContent` gains an optional `arrow` (Task 5); the chip tooltips use it, and other tooltips stay as they are. The owner also chose Figma's panel look over the code's solid `bg-primary` fill for every tooltip, so the analytics tooltips change look too: check them in the Task 5 owner look.
+
 ## Review Focus
 
 1. **A forged or reused token** (guessed `brain_` id, token for another trajectory, empty token): 403 and nothing recorded, for change and confirm. → Task 2, `test_bad_token_records_nothing`.
@@ -197,12 +199,13 @@ The keeper plan added an edge line, a purpose question and a truth check after e
 - [ ] **Step 4: Mutation proof:** let `rin_reaction` through when not settled → `test_rin_reacts_only_once_settled` fails; restore.
 - [ ] **Step 5: Commit as two concerns:** `✨ feat(intel-engine): read visitor reactions back and ask after an emoji-only streak`; `✨ feat(intel-engine): let Rin react and show emotion once a reading is settled`.
 
-### Task 5: `ReactionChip`, `ReactionBar` and `ChoicePrompt` (`@aazucena/ui`)
+### Task 5: `ReactionChip`, `ReactionBar`, `ChoicePrompt` and the Tooltip pointer (`@aazucena/ui`)
 
 **Files:**
 
 - Create: `packages/ui/src/components/ui/reaction-chip.tsx`, `reaction-bar.tsx`, `choice-prompt.tsx`; export from `packages/ui/src/components/ui/index.ts`
 - Create: `apps/storybook/stories/components/reaction-chip.stories.tsx`, `reaction-bar.stories.tsx`, `choice-prompt.stories.tsx`
+- Modify: `packages/ui/src/components/ui/tooltip.tsx` (pointer and fill, amendment 16); add stories to the existing tooltip story file in `apps/storybook/stories/components/` (find it with `grep -l "ui/tooltip" apps/storybook/stories/components/*.stories.tsx`)
 - Create: `.changeset/<name>.md` (`@aazucena/ui` minor)
 
 **Interfaces (props mirror the Figma variant names):**
@@ -211,14 +214,15 @@ The keeper plan added an edge line, a purpose question and a truth check after e
 - `ReactionAdd` (exported from `reaction-bar.tsx`): `{ disabled?: boolean; disabledReason?: string; size? }`, shows `+` and `Smile` from `@aazucena/icons`, `aria-label="Add reaction"`; disabled shows the reason in `micro-label` (`5 OF 5 // REMOVE ONE TO ADD`).
 - `ReactionBar`: `{ variant?: "default" | "bubble"; reactions: Array<{ emoji: string; selected: boolean }>; quick: string[]; max?: number (default 5); readOnly?: boolean; align?: "start" | "end"; onToggle: (emoji: string) => void; renderPicker?: (props: { onSelect: (emoji: string) => void; close: () => void }) => React.ReactNode }`. States: empty (quick row only), with reactions, at cap (add disabled with reason), read-only (chips without buttons, no quick row, no add). `bubble` = bare row of `sm` chips, no fill or rule; `align="end"` right-aligns. The add button toggles `renderPicker` in the library `Popover` (`side="top"`).
 - `ChoicePrompt`: `{ text: string; label?: string; choices: Array<{ id: string; label: string }> (2–3); chosenId?: string; onChoose: (id: string) => void }`; chosen state disables the others and marks the chosen one `aria-pressed`.
+- `TooltipContent` gains `arrow?: boolean` (default `false`): renders `TooltipPrimitive.Arrow` filled like the box (`fill-panel-raised`), with the rule colour on its two slanted edges only, so the box border shows no seam under it (a custom SVG through `asChild` is fine). The default variant's fill changes from `bg-primary text-primary-foreground` to `bg-panel-raised text-foreground border border-rule`, matching Figma.
 - No fetching, no reward logic: data in through props, choices out through callbacks.
 
-- [ ] **Step 1: Write the stories first, with play tests** (Gold Standard: JSDoc, `autodocs`, `interaction-test` tag, `argTypes` with `table.category`), one story per variation: chip sm/md × default/selected; bar empty, with reactions, at cap, read-only, `bubble` aligned end; prompt 2 and 3 choices, chosen. Play tests: Tab reaches each chip and the add button; Enter and Space call `onToggle`; the cap story's add button is disabled and its reason visible; read-only exposes no buttons; clicking a choice calls `onChoose` with its id.
+- [ ] **Step 1: Write the stories first, with play tests** (Gold Standard: JSDoc, `autodocs`, `interaction-test` tag, `argTypes` with `table.category`), one story per variation: chip sm/md × default/selected; bar empty, with reactions, at cap, read-only, `bubble` aligned end; prompt 2 and 3 choices, chosen. Play tests: Tab reaches each chip and the add button; Enter and Space call `onToggle`; the cap story's add button is disabled and its reason visible; read-only exposes no buttons; clicking a choice calls `onChoose` with its id; a `Tooltip` story with `arrow` on a `ReactionChip`: focus opens it and the arrow element is present, and without `arrow` it is absent.
 - [ ] **Step 2: Run, expect failure** — `cd apps/storybook && pnpm exec vitest run stories/components/reaction-chip.stories.tsx stories/components/reaction-bar.stories.tsx stories/components/choice-prompt.stories.tsx` (imports don't resolve).
 - [ ] **Step 3: Implement** the three components (CVA, `forwardRef`, Avra tokens only).
 - [ ] **Step 4: Run, expect pass** (axe at `error`), then `cd packages/ui && pnpm tsc --noEmit`, `pnpm --filter @aazucena/ui lint`, and `pnpm --filter @aazucena/design-system exec vitest run src/__tests__/ui-token-usage.test.ts`.
 - [ ] **Step 5: Add the changeset**, run `pnpm --filter @aazucena/ui build:registry`.
-- [ ] **Step 6: Commit as two concerns:** `✨ feat(ui): add ReactionChip, ReactionBar and ChoicePrompt` (components, barrel, registry, changeset); `📝 docs(storybook): add reaction and choice prompt stories with play tests`.
+- [ ] **Step 6: Commit as three concerns:** `✨ feat(ui): add ReactionChip, ReactionBar and ChoicePrompt` (components, barrel, registry, changeset); `✨ feat(ui): give Tooltip an optional pointer and the panel look`; `📝 docs(storybook): add reaction and choice prompt stories with play tests`.
 
 ### Task 6: `EmojiPicker` and the big emoji bubble (`@aazucena/ui`)
 
