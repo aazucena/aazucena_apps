@@ -13,7 +13,7 @@ MAX_CHANGES_PER_HOUR = 60
 MAX_EMOJI_BYTES = 32
 THUMBS = ("👍", "👎")
 
-_SKIN_TONES = regex.compile("[\U0001F3FB-\U0001F3FF]")
+_SKIN_TONES = regex.compile("[\U0001F3FB-\U0001F3FF\uFE0F]")
 
 
 @dataclass(frozen=True)

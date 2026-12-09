@@ -33,5 +33,7 @@
     "emoji": "👍",
     "action": "add",
     "expect": ["🤔", "💡", "🔥", "🎉", "👍"]
-  }
+  },
+  { "current": ["👍"], "emoji": "👍️", "action": "add", "expect": ["👍️"] },
+  { "current": ["👎️"], "emoji": "👍", "action": "add", "expect": ["👍"] }
 ]

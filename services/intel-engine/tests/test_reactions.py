@@ -56,6 +56,7 @@ def test_visitor_score():
     assert visitor_score((), ("neutral",)) == 0.0
     assert visitor_score(("👍🏽",), ()) == 1.0
     assert visitor_score(("👎🏿",), ()) == -1.0
+    assert visitor_score(("👍\ufe0f",), ()) == 1.0
 
 
 def test_sign_and_verify(monkeypatch):
