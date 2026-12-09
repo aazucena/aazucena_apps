@@ -246,4 +246,71 @@ describe("POST /api/brain keeper events", () => {
       vi.useRealTimers();
     }
   });
+
+  const unchecked = (ps: Array<Record<string, unknown>>) =>
+    ps.filter((p) => p.type === "data-unchecked");
+
+  it("reports unchecked when the cap fires before the check reports", async () => {
+    vi.useFakeTimers();
+    try {
+      const enc = new TextEncoder();
+      engine(
+        new Response(
+          new ReadableStream({
+            start(c) {
+              c.enqueue(enc.encode('event: token\ndata: "hi"\n\n'));
+              c.enqueue(
+                enc.encode(
+                  'event: final_response\ndata: {"response":"hi"}\n\n',
+                ),
+              );
+            },
+          }),
+        ),
+      );
+      const pending = Promise.resolve(call()).then(parts);
+      await vi.advanceTimersByTimeAsync(12_500);
+      const found = unchecked(await pending);
+      expect(found).toHaveLength(1);
+      expect(found[0]?.data).toEqual({ reason: "timeout" });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("reports unchecked when the stream ends without COMPLETED", async () => {
+    engine(
+      sse(
+        ["token", JSON.stringify("hi")],
+        ["final_response", '{"response":"hi"}'],
+      ),
+    );
+    const found = unchecked(await parts(await call()));
+    expect(found).toHaveLength(1);
+    expect(found[0]?.data).toEqual({ reason: "timeout" });
+  });
+
+  it("stays silent when COMPLETED follows with no flags", async () => {
+    engine(
+      sse(
+        ["token", JSON.stringify("hi")],
+        ["final_response", '{"response":"hi"}'],
+        ["status", "COMPLETED"],
+      ),
+    );
+    expect(unchecked(await parts(await call()))).toHaveLength(0);
+  });
+
+  it("adds no second unchecked when one already arrived", async () => {
+    engine(
+      sse(
+        ["token", JSON.stringify("hi")],
+        ["final_response", '{"response":"hi"}'],
+        ["unchecked", '{"reason":"error"}'],
+      ),
+    );
+    const found = unchecked(await parts(await call()));
+    expect(found).toHaveLength(1);
+    expect(found[0]?.data).toEqual({ reason: "error" });
+  });
 });

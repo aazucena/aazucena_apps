@@ -115,6 +115,7 @@ export const POST: APIRoute = async ({ request }) => {
       const textId = crypto.randomUUID();
       let textStarted = false;
       let finished = false;
+      let checkDone = false; // a flag, "unchecked" or COMPLETED followed the answer
       let deadline: ReturnType<typeof setTimeout> | undefined;
 
       const reader = engineBody.getReader();
@@ -169,10 +170,16 @@ export const POST: APIRoute = async ({ request }) => {
           return false;
         } else if (event === "status") {
           if (data.startsWith("ERROR:")) return true;
-          if (data.trim() === "COMPLETED" && finished) return true;
+          if (data.trim() === "COMPLETED" && finished) {
+            checkDone = true; // checked, nothing found: silence is correct
+            return true;
+          }
         } else {
           const part = toKeeperPart(event, data);
-          if (part) writer.write({ ...part, id: crypto.randomUUID() } as never);
+          if (part) {
+            if (finished) checkDone = true;
+            writer.write({ ...part, id: crypto.randomUUID() } as never);
+          }
         }
         return false;
       };
@@ -206,7 +213,17 @@ export const POST: APIRoute = async ({ request }) => {
         reader.cancel().catch(() => {});
       }
 
-      if (finished) return;
+      if (finished) {
+        // The check never reported (cap hit or stream dropped): say so, so silence never reads as verified.
+        if (!checkDone) {
+          writer.write({
+            type: "data-unchecked",
+            data: { reason: "timeout" },
+            id: crypto.randomUUID(),
+          } as never);
+        }
+        return;
+      }
 
       if (textStarted) {
         // Words are already on screen: keep them and say what happened.
