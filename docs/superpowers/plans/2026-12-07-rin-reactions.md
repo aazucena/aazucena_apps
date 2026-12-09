@@ -38,6 +38,14 @@
 7. **Rin's reaction and emotion come from the intent step** the keeper plan turns into JSON, so no extra model call.
 8. **The big emoji is a `ChatBubble` variant** (`variant="emoji"`: no fill, border or padding; 48 px), matching Figma's `ChatMessage Content=BigEmoji`.
 
+## Amendments after the keeper plan was built (2026-12-08)
+
+The keeper plan added an edge line, a purpose question and a truth check after each answer. These amendments keep reactions from clashing with them.
+
+9. **Code writes the reading line; the truth check skips it** (owner). The intent step's `reaction_reading` is streamed word for word as the answer's opening tokens (plus one blank line), the answer model is told not to repeat it, and `run_validator` strips it from the text it checks, as it does `EDGE_LINE`. Rin's reading is a statement about the visitor, never a claim from the record.
+10. **Purpose first, reading waits** (owner). When `should_ask` is true on a turn that also carries a reaction, the brain sends `purposes` and no `reaction_reading`; the reactions stay unread. The chat marks reactions read only when a `data-reaction-reading` part arrives, and sends the unread reactions of the most recent Rin answer that has any, so a purpose-question turn in between doesn't lose them.
+11. **The emoji-only streak turn is code text too** (my call). On `context == "emoji_only"` the brain sends no `purposes`, appends no `EDGE_LINE`, and skips the truth check, recording it as skipped `"emoji_only"` (the same way keeper records `"asking"`); `COMPLETED` comes with no flag and no unchecked event.
+
 ## Review Focus
 
 1. **A forged or reused token** (guessed `brain_` id, token for another trajectory, empty token): 403 and nothing recorded, for change and confirm. → Task 2, `test_bad_token_records_nothing`.
@@ -154,7 +162,9 @@
   - `emotion`: `{"emotion": str}` when valid.
   - `rin_reaction`: `{"emoji": str}` when allowed and valid.
 - **Emoji-only streak:** when `context == "emoji_only"`, the brain skips `generate_response`; it streams `streak_line(emojis)` as the whole answer text (tokens, then `final_response`) where `emojis` are the attached reaction's, or the visitor's own message when nothing is attached (first message, no earlier answer); `mode` is `no_reading`; no `rin_reaction`, no flags step changes.
-- **With words:** the answer rules tell Rin to open with the reading, then answer; `answer_rules` gains `EMOJI_VOICE_RULE` when `reading_settled`.
+- **With words:** code streams `reading` word for word as the first tokens, then `\n\n`, then the answer; the answer rules tell the model the reading is already shown and not to repeat it; `run_validator` strips the reading text from the checked response (amendment 9); `answer_rules` gains `EMOJI_VOICE_RULE` when `reading_settled`.
+- **Purpose first** (amendment 10): when `should_ask` is true, no `reaction_reading` event, no reading tokens, no `READ_REACTION` step; the purpose question runs as keeper defines it.
+- **Streak turn** (amendment 11): no `purposes`, no `EDGE_LINE`, truth check skipped as `"emoji_only"`.
 
 - [ ] **Step 1: Write the failing unit tests** in `test_reaction_reading.py`: `parse_reading` keeps 2–3 clean meanings, drops a bad tone, a 101-character meaning, an invalid `rin_reaction` and an unknown emotion; `streak_line(["🤔", "😂"])` equals the fixed string with `🤔😂`; `RIN_EMOTIONS` matches `rin.ts`.
 - [ ] **Step 2: Write the failing brain tests** in `test_brain_reactions.py` (fake intent JSON):
@@ -166,7 +176,10 @@
   - `test_invalid_rin_reaction_is_dropped`: fake returns `"ok"` → no event.
   - `test_emotion_event_on_the_brain_path`: valid emotion → one `emotion` event; `"furious"` → none.
   - `test_old_intent_reply_still_answers`: plain-text intent reply with a reaction attached → no reading, no crash, `COMPLETED` last.
-- [ ] **Step 3: Run, expect failure**, **implement**, regenerate `openapi.json`, **run, expect pass**, then the whole suite; rerun `scripts/perf/brain_timing.py` (time to first token must match the keeper plan's number when no reaction is attached).
+  - `test_reading_opens_the_answer_verbatim_and_is_never_flagged`: the answer text starts with the event's `reading` exactly; the fake checker returns the reading sentence as a flag → no `flag` event; the checker's prompt doesn't contain the reading.
+  - `test_purpose_question_holds_the_reading`: reaction attached and the intent returns 2 candidate purposes → one `purposes` event, no `reaction_reading`, no `READ_REACTION` step.
+  - `test_streak_turn_skips_edge_line_purposes_and_check`: `context="emoji_only"` with far docs and 2 candidate purposes → no `purposes`, the answer doesn't contain `EDGE_LINE`, the checker isn't called, the skipped step records `"emoji_only"`, `COMPLETED` last.
+- [ ] **Step 3: Run, expect failure**, **implement**, regenerate `openapi.json`, **run, expect pass**, then the whole suite; rerun `scripts/perf/brain_timing.py` (time to first token must match the keeper plan's 616 ms when no reaction is attached).
 - [ ] **Step 4: Mutation proof:** let `rin_reaction` through when not settled → `test_rin_reacts_only_once_settled` fails; restore.
 - [ ] **Step 5: Commit as two concerns:** `✨ feat(intel-engine): read visitor reactions back and ask after an emoji-only streak`; `✨ feat(intel-engine): let Rin react and show emotion once a reading is settled`.
 
@@ -255,13 +268,13 @@
   - `excerpt(text: string): string` — first 500 characters.
 - `useReactions()` — `localStorage` keys `rin-visitor-id` (`crypto.randomUUID()`) and `rin-reactions` (`Record<trajectoryId, { emojis: string[]; read: boolean; live: boolean }>`; `live` is false for entries restored from storage); returns `{ visitorId, get(trajectoryId), toggle(trajectoryId, token, emoji): Promise<void>, markRead(trajectoryId), confirm(trajectoryId, token, meaning, tone): Promise<void> }`. `toggle` updates optimistically, calls `/api/reaction`, and reverts on any non-2xx.
 - `useAssistantChat` changes:
-  - `sendMessage` builds the body: `reaction` for the previous Rin answer when it has a `data-trajectory` part, unread non-thumb emojis and `live: true`; `context = emojiStreak(userTexts) ? "emoji_only" : "worded"`; `readingSettled` = the previous answer carried a `data-reaction-reading` part and the visitor clicked a meaning or this message has words. After sending, `markRead`.
+  - `sendMessage` builds the body: `reaction` for the previous Rin answer when it has a `data-trajectory` part, unread non-thumb emojis and `live: true`; `context = emojiStreak(userTexts) ? "emoji_only" : "worded"`; `readingSettled` = the previous answer carried a `data-reaction-reading` part and the visitor clicked a meaning or this message has words. Mark the reactions read only when the reply carries a `data-reaction-reading` part (amendment 10); the `reaction` sent is the unread reactions of the most recent Rin answer that has any, with that answer's excerpt.
   - A message that is `emojiOnly` also calls `toggle(..., "add")` for each emoji on the previous Rin answer (recorded as reactions, then answered).
   - `answerWithChoice(meaning)` = `confirm(...)` then `sendMessage` of the meaning text with `readingSettled: true`; "Something else" focuses the composer.
   - `currentEmotion` also reads `data-emotion` parts (after `tool-set_emotion`).
   - Returns `quick` (fetched once from `/api/reaction/top`, starter row until then).
 
-- [ ] **Step 1: Write the failing tests:** `emojiOnly` (`"😂"` → `["😂"]`, `"👍🏽 🎉"` → two, `"👨‍👩‍👧"` → one, `"😂 lol"` → null, four emojis → null, `""` → null); `emojiStreak` (first message emoji-only → true; worded then emoji → false; emoji, emoji → true); the shared case table passes in both languages; `useReactions`: `reverts the chip when the engine refuses` (stubbed `fetch` 503 → emojis restored); restored entries have `live: false`; `useAssistantChat` (stubbed transport): `never sends reactions on reloaded answers`, `sends unread reactions once and marks them read`, `sends emoji_only after two emoji messages`, `records a big emoji as a reaction on the previous answer`, `reads data-emotion for Rin's face`.
+- [ ] **Step 1: Write the failing tests:** `emojiOnly` (`"😂"` → `["😂"]`, `"👍🏽 🎉"` → two, `"👨‍👩‍👧"` → one, `"😂 lol"` → null, four emojis → null, `""` → null); `emojiStreak` (first message emoji-only → true; worded then emoji → false; emoji, emoji → true); the shared case table passes in both languages; `useReactions`: `reverts the chip when the engine refuses` (stubbed `fetch` 503 → emojis restored); restored entries have `live: false`; `useAssistantChat` (stubbed transport): `never sends reactions on reloaded answers`, `sends unread reactions once and marks them read`, `keeps reactions unread when the reply asks a purpose and sends them with the next message`, `sends emoji_only after two emoji messages`, `records a big emoji as a reaction on the previous answer`, `reads data-emotion for Rin's face`.
 - [ ] **Step 2: Run, expect failure**, **implement**, **run, expect pass**, then `pnpm --filter portfolio test` and `type-check`.
 - [ ] **Step 3: Mutation proof:** drop the `live` check → `never sends reactions on reloaded answers` fails; restore.
 - [ ] **Step 4: Commit:** `✨ feat(portfolio): track visitor reactions and send them with the next message`.
@@ -297,7 +310,7 @@
 
 **Interfaces:**
 
-- `opensWithReading(answer: string, emojis: string[]): { ok; reason? }` — the first sentence contains every emoji; `emojiCount(answer: string, max = 2)` — at most `max` emoji graphemes; `isStreakLine(answer: string, emojis: string[])` — equals the fixed line.
+- `opensWithReading(answer: string, emojis: string[]): { ok; reason? }` — the first sentence contains every emoji (the code writes it, so this mostly guards the intent step's wording); `emojiCount(answer: string, max = 2)` — at most `max` emoji graphemes; `isStreakLine(answer: string, emojis: string[])` — equals the fixed line.
 - Two live prompts on the brain path: one worded message with a reaction attached (`opensWithReading`, `emojiCount`), one emoji-only message (`isStreakLine`).
 - Runbook (backlog, owner, batched with the other runbooks): set `REACTION_SECRET` on intel-engine (Railway); set `ANALYTICS_URL` on the portfolio (Vercel); apply V011 with `migrate.sh status` then `apply`; after deploy, react once and check a row in `visitor_reactions_log` and a `V` score on the Trajectories page.
 - Docs: `rin.md` gets a "Reactions" section (the five behaviours, the streak rule, the keeper rule, the score); `CONTEXT.md` gets one architecture paragraph (where each rule lives, the token, the log table) and the test counts; `phase-5-testing.md` names the new tests.
