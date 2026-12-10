@@ -114,3 +114,12 @@ def test_rin_emotions_match_the_constants_package():
     block = re.search(r"RIN_EMOTIONS = \[(.*?)\] as const", source, re.S).group(1)
     assert RIN_EMOTIONS == tuple(re.findall(r"'([a-z]+)'", block))
     assert len(RIN_EMOTIONS) == 22
+
+
+def test_a_reading_keeps_emoji_joiners_and_refuses_other_format_characters():
+    family = "You reacted 👨\u200d👩\u200d👧 to my last answer. Was it about him?"
+    assert parse_reading(good(reaction_reading=family)).reading == family
+    scotland = "You reacted \U0001F3F4\U000E0067\U000E0062\U000E0073\U000E0063\U000E0074\U000E007F. Why?"
+    assert parse_reading(good(reaction_reading=scotland)).reading == scotland
+    for hidden in ("\u202e", "\u200b", "\u2066", "\ufeff"):
+        assert parse_reading(good(reaction_reading=f"You reacted 🤔{hidden} to it?")).reading is None

@@ -96,8 +96,18 @@ READING_SHOWN_RULE = (
 STREAK_LINE = "I can't tell what {emojis} means on its own. Which is closer?"
 
 _BAD_CATEGORIES = ("Cc", "Cf", "Zl", "Zp")
-# A reading names the emojis, and a ZWJ sequence carries Cf characters, so only these are refused.
-_BAD_READING_CATEGORIES = ("Cc", "Zl", "Zp")
+# A reading names the emojis, so it keeps the two kinds of Cf an emoji is built from: the
+# zero-width joiner (👨‍👩‍👧) and the tag characters of subdivision flags. Every other Cf
+# (bidi overrides and isolates, U+200B, U+FEFF) is refused like Cc, Zl and Zp.
+_ZWJ = "\u200d"
+_TAGS = range(0xE0020, 0xE0080)
+
+
+def _bad_reading_character(c: str) -> bool:
+    category = unicodedata.category(c)
+    if category == "Cf":
+        return c != _ZWJ and ord(c) not in _TAGS
+    return category in ("Cc", "Zl", "Zp")
 
 
 @dataclass(frozen=True)
@@ -137,7 +147,7 @@ def _clean_reading(value: Any) -> Optional[str]:
     value = value.strip()
     if not value or len(value) > MAX_READING_CHARS or len(value.splitlines()) != 1:
         return None
-    if any(unicodedata.category(c) in _BAD_READING_CATEGORIES for c in value):
+    if any(_bad_reading_character(c) for c in value):
         return None
     return value
 
