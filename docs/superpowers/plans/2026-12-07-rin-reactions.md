@@ -62,6 +62,8 @@ The keeper plan added an edge line, a purpose question and a truth check after e
 
 16. **The tooltip gets a pointer** (owner, 2026-12-09: "if it's a tooltip, why doesn't it have a pointer?"). Figma's `Tooltip` gained `Pointer=None/Top/Bottom`; the pointer is filled like the box and drawn over its border. In code, `TooltipContent` gains an optional `arrow` (Task 5); the chip tooltips use it, and other tooltips stay as they are. The owner also chose Figma's panel look over the code's solid `bg-primary` fill for every tooltip, so the analytics tooltips change look too: check them in the Task 5 owner look.
 
+17. **Error codes and abuse limits** (owner, 2026-12-09: "error codes for rate limiting and anything that applies against security threats like DDoSing"). Three layers. Vercel's automatic DDoS mitigation already covers the edge on every plan; per-IP limits are Vercel WAF `rate_limit` rules (Task 10 runbook); the engine adds its own codes and a global ceiling, because `visitor_id` is made in the browser and rotating it defeats per-visitor limits. Built as Task 2b. Owner choices: answers close to reactions after **24 h**; WAF rules cover `/api/reaction*`, `/api/brain` and `/api/chat`. My calls: global ceiling 600 changes per minute across all visitors; lock wait 2 s; engine body cap 2 KB.
+
 ## Review Focus
 
 1. **A forged or reused token** (guessed `brain_` id, token for another trajectory, empty token): 403 and nothing recorded, for change and confirm. → Task 2, `test_bad_token_records_nothing`.
@@ -128,6 +130,44 @@ The keeper plan added an edge line, a purpose question and a truth check after e
 - [ ] **Step 3: Run, expect failure**, **implement**, regenerate `openapi.json`, **run, expect pass**, then the whole suite with and without `TEST_DATABASE_URL`. Remove the container.
 - [ ] **Step 4: Mutation proof:** skip `verify` → `test_bad_token_records_nothing` fails; restore.
 - [ ] **Step 5: Commit as two concerns:** `✨ feat(intel-engine): store visitor reactions and reading confirmations`; `✨ feat(intel-engine): add the reaction and confirm routes`.
+
+### Task 2b: Error codes and abuse limits on the reaction routes (intel-engine)
+
+**Files:**
+
+- Modify: `services/intel-engine/app/core/reactions.py` (token v2 and `check_token`), `app/api/reactions.py`, `app/services/reaction_store.py`, `app/api/deps.py` (401 body), `main.py` (exception handlers scoped to the reaction routes), `openapi.json`
+- Test: `services/intel-engine/tests/test_reaction_errors.py`; update `tests/test_reactions.py`, `tests/test_reaction_api.py`, `tests/test_reaction_store_db.py`
+
+**Interfaces:**
+
+- Consumes: Task 1 and Task 2 as built.
+- Every error from `POST /brain/reaction` and `POST /brain/reaction/confirm` has the body `{"error": "<code>", "detail": "<short text>"}`, never visitor input echoed back:
+
+| Status | `error`             | When                                                                                        | Header                                                                       |
+| ------ | ------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| 401    | `bad_key`           | missing or wrong `X-API-Key`                                                                |                                                                              |
+| 403    | `bad_token`         | token fails the HMAC check (empty, forged, other trajectory)                                |                                                                              |
+| 410    | `answer_closed`     | token valid but issued more than `REACTION_WINDOW_S = 86_400` ago                           |                                                                              |
+| 413    | `too_large`         | body over `MAX_BODY_BYTES = 2048` (by `Content-Length` or bytes read)                       |                                                                              |
+| 415    | `not_json`          | `Content-Type` is not `application/json`                                                    |                                                                              |
+| 422    | `bad_input`         | any schema or emoji failure (no field-level detail)                                         |                                                                              |
+| 409    | `cap`               | a sixth reaction                                                                            |                                                                              |
+| 429    | `too_many_changes`  | the visitor's hourly limit                                                                  | `Retry-After`: seconds until their oldest change in the hour expires (min 1) |
+| 503    | `overloaded`        | more than `GLOBAL_CHANGES_PER_MINUTE = 600` changes across all visitors in the last 60 s    | `Retry-After: 60`                                                            |
+| 503    | `reactions_off`     | no `REACTION_SECRET`                                                                        |                                                                              |
+| 503    | `store_unavailable` | Postgres unreachable or a query fails                                                       | `Retry-After: 30`                                                            |
+| 503    | `store_busy`        | the visitor's advisory lock waited over `LOCK_TIMEOUT_MS = 2000` (`SET LOCAL lock_timeout`) | `Retry-After: 2`                                                             |
+| 500    | `internal`          | anything else                                                                               |                                                                              |
+
+- Check order: 413/415 (before parsing) → 401 → 503 `reactions_off` → 422 → 403 → 410 → (in the locked transaction) 503 `overloaded` → 429 → 409 → apply. No-ops still return 200 and are never limited.
+- Token v2: `sign(trajectory_id)` returns `"<issued_at_unix>.<hex HMAC-SHA256 over '<trajectory_id>.<issued_at>'>"`; `check_token(trajectory_id, token, now=None) -> Literal["ok", "bad", "expired"]`; `verify(trajectory_id, token) -> bool` stays and is `check_token(...) == "ok"` (Task 4 drops a reaction on anything else). A token with a future issue time more than 60 s ahead is `"bad"`.
+- The global ceiling counts rows in `visitor_reaction_changes` from the last 60 s (the confirm path already writes there); add an index on `(at)`.
+- The 401 change touches only the shared key dependency's error body; other routes keep their status codes.
+
+- [ ] **Step 1: Write the failing tests** in `test_reaction_errors.py`: one test per row of the table asserting status, `error`, the header where listed, and that nothing was recorded; `test_error_bodies_never_echo_input` (a 422 for a meaning containing `<script>` has no `<script>` in the body); `test_expired_token_is_410_and_future_token_is_403` (freeze `now`); `test_overloaded_counts_all_visitors` (601 change rows in the last minute from different visitor ids → 503); `test_store_busy_on_lock_timeout` (DB test: hold one visitor's lock in a second connection → the change returns 503 `store_busy` within ~2 s); `test_store_unavailable_when_db_down` (store raises a connection error → 503, `Retry-After: 30`).
+- [ ] **Step 2: Run, expect failure**; **implement**; regenerate `openapi.json`; **run, expect pass**, then the whole suite with and without `TEST_DATABASE_URL` (throwaway container on port 55432, removed after).
+- [ ] **Step 3: Mutation proof:** skip the expiry check → `test_expired_token_is_410_and_future_token_is_403` fails; restore.
+- [ ] **Step 4: Commit as three concerns:** `✨ feat(intel-engine): add issue times to reaction tokens and close answers after 24 hours`; `🛡️ feat(intel-engine): add a global reaction ceiling, lock timeout and store errors`; `♻️ refactor(intel-engine): give the reaction routes one error body with stable codes`.
 
 ### Task 3: Reaction log, visitor score and top list (ClickHouse, analytics)
 
@@ -330,7 +370,7 @@ The keeper plan added an edge line, a purpose question and a truth check after e
 
 - `opensWithReading(answer: string, emojis: string[]): { ok; reason? }` — the first sentence contains every emoji (the code writes it, so this mostly guards the intent step's wording); `emojiCount(answer: string, max = 2)` — at most `max` emoji graphemes; `isStreakLine(answer: string, emojis: string[])` — equals the fixed line.
 - Two live prompts on the brain path: one worded message with a reaction attached (`opensWithReading`, `emojiCount`), one emoji-only message (`isStreakLine`).
-- Runbook (backlog, owner, batched with the other runbooks): set `REACTION_SECRET` on intel-engine (Railway); set `ANALYTICS_URL` on the portfolio (Vercel); apply V011 with `migrate.sh status` then `apply`; after deploy, react once and check a row in `visitor_reactions_log` and a `V` score on the Trajectories page.
+- Runbook (backlog, owner, batched with the other runbooks): set `REACTION_SECRET` on intel-engine (Railway); set `ANALYTICS_URL` on the portfolio (Vercel); apply V011 with `migrate.sh status` then `apply`; after deploy, react once and check a row in `visitor_reactions_log` and a `V` score on the Trajectories page. Vercel WAF per-IP rules on the portfolio project (amendment 17), staged with `vercel firewall rules add ... --action rate_limit --rate-limit-keys ip`, each first with `--rate-limit-action log` at a generous limit, reviewed in the Firewall traffic view, then published by the owner and tightened to `rate_limit` (429): `/api/reaction` prefix, log at 300 per 60 s then enforce 60 per 60 s; `/api/brain` and `/api/chat`, log at 100 per 60 s then enforce 20 per 60 s. Counters are per region.
 - Docs: `rin.md` gets a "Reactions" section (the five behaviours, the streak rule, the keeper rule, the score); `CONTEXT.md` gets one architecture paragraph (where each rule lives, the token, the log table) and the test counts; `phase-5-testing.md` names the new tests.
 
 - [ ] **Step 1: Write the failing rule tests** (pass and fail for each rule), **implement**, **run, expect pass**.
