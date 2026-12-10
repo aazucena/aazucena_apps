@@ -1,0 +1,192 @@
+"""The reaction and confirm routes, through the real api_router with the store faked."""
+from unittest.mock import MagicMock
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from app.api import deps, reactions
+from app.api.router import api_router
+from app.core import reactions as rules
+
+KEY = "test-engine-key"
+SECRET = "unit-test-secret"
+TRAJ = "traj_abc123"
+
+
+class FakeStore:
+    def __init__(self, current=(), changes=0, tones=()):
+        self._current = tuple(current)
+        self._changes = changes
+        self._tones = tuple(tones)
+        self.applied = []
+        self.confirmed = []
+
+    async def current(self, trajectory_id, visitor_id):
+        return self._current
+
+    async def changes_last_hour(self, visitor_id):
+        return self._changes
+
+    async def apply(self, trajectory_id, visitor_id, result):
+        self.applied.append((trajectory_id, visitor_id, result))
+        self._current = result.emojis
+
+    async def confirm(self, trajectory_id, visitor_id, meaning, tone):
+        self.confirmed.append((trajectory_id, visitor_id, meaning, tone))
+        self._tones = (tone,)
+
+    async def tones(self, trajectory_id, visitor_id):
+        return self._tones
+
+    def untouched(self):
+        return not self.applied and not self.confirmed
+
+
+@pytest.fixture
+def env(monkeypatch):
+    monkeypatch.setenv("REACTION_SECRET", SECRET)
+    monkeypatch.setattr(deps, "_CONFIGURED_KEY", KEY)
+    agent = MagicMock()
+    monkeypatch.setattr(reactions, "rl_agent", agent)
+
+    def build(store):
+        monkeypatch.setattr(reactions, "store", store)
+        app = FastAPI()
+        app.include_router(api_router)
+        return TestClient(app, headers={"X-API-Key": KEY}), agent
+
+    return build
+
+
+def _change(**over):
+    body = {
+        "trajectory_id": TRAJ,
+        "reaction_token": rules.sign(TRAJ),
+        "visitor_id": "visitor-raw-id",
+        "emoji": "🔥",
+        "action": "add",
+    }
+    body.update(over)
+    return body
+
+
+def _confirm(**over):
+    body = {
+        "trajectory_id": TRAJ,
+        "reaction_token": rules.sign(TRAJ),
+        "visitor_id": "visitor-raw-id",
+        "meaning": "It answered my question",
+        "tone": "positive",
+    }
+    body.update(over)
+    return body
+
+
+def test_bad_token_records_nothing(env):
+    store = FakeStore()
+    client, agent = env(store)
+    for token in ("f" * 64, rules.sign("traj_other"), ""):
+        r = client.post("/brain/reaction", json=_change(reaction_token=token))
+        assert (r.status_code, r.json()["detail"]) == (403, "bad token")
+        r = client.post("/brain/reaction/confirm", json=_confirm(reaction_token=token))
+        assert (r.status_code, r.json()["detail"]) == (403, "bad token")
+    assert store.untouched()
+    agent._send_visitor_reaction.assert_not_called()
+    agent._send_step.assert_not_called()
+
+
+def test_change_adds_and_returns_the_set(env):
+    store = FakeStore()
+    client, _ = env(store)
+    r = client.post("/brain/reaction", json=_change())
+    assert r.status_code == 200
+    assert r.json() == {"emojis": ["🔥"], "visitor_score": None}
+    assert len(store.applied) == 1
+
+
+def test_bad_emoji_is_422(env):
+    store = FakeStore()
+    client, _ = env(store)
+    r = client.post("/brain/reaction", json=_change(emoji="abc"))
+    assert (r.status_code, r.json()["detail"]) == (422, "bad emoji")
+    assert store.untouched()
+
+
+def test_sixth_reaction_is_409(env):
+    store = FakeStore(current=("🔥", "🎉", "💡", "🚀", "❤️"))
+    client, agent = env(store)
+    r = client.post("/brain/reaction", json=_change(emoji="🌟"))
+    assert (r.status_code, r.json()["detail"]) == (409, "cap")
+    assert store.untouched()
+    agent._send_visitor_reaction.assert_not_called()
+
+
+def test_rate_limit_is_429(env):
+    store = FakeStore(changes=60)
+    client, _ = env(store)
+    r = client.post("/brain/reaction", json=_change())
+    assert (r.status_code, r.json()["detail"]) == (429, "too many changes")
+    assert store.untouched()
+
+
+def test_rate_limit_does_not_block_a_no_op(env):
+    store = FakeStore(current=("🔥",), changes=60)
+    client, agent = env(store)
+    r = client.post("/brain/reaction", json=_change())
+    assert r.status_code == 200
+    assert r.json()["emojis"] == ["🔥"]
+    assert store.untouched()
+    agent._send_visitor_reaction.assert_not_called()
+
+
+def test_change_sends_one_log_row_with_hashed_visitor(env):
+    store = FakeStore()
+    client, agent = env(store)
+    client.post("/brain/reaction", json=_change())
+    agent._send_visitor_reaction.assert_called_once()
+    call = agent._send_visitor_reaction.call_args
+    assert rules.hash_visitor("visitor-raw-id") in call.args or rules.hash_visitor("visitor-raw-id") in call.kwargs.values()
+    assert "visitor-raw-id" not in repr(call)
+
+
+def test_confirm_records_step_and_score(env):
+    store = FakeStore(current=("👍",))
+    client, agent = env(store)
+    r = client.post("/brain/reaction/confirm", json=_confirm())
+    assert r.status_code == 200
+    assert r.json() == {"emojis": ["👍"], "visitor_score": 1.0}
+    assert store.confirmed == [(TRAJ, "visitor-raw-id", "It answered my question", "positive")]
+    agent._send_visitor_reaction.assert_called_once()
+    agent._send_step.assert_called_once()
+    args = agent._send_step.call_args.args
+    assert args[0] == TRAJ and args[1] == 100
+    assert args[3] == "VISITOR_REACTION_CONFIRMED" and args[4] == 1.0
+    assert "visitor-raw-id" not in repr(agent.mock_calls)
+
+
+def test_confirm_rejects_multiline_meaning(env):
+    store = FakeStore()
+    client, _ = env(store)
+    r = client.post("/brain/reaction/confirm", json=_confirm(meaning="a\nb"))
+    assert r.status_code == 422
+    assert store.untouched()
+
+
+def test_reactions_off_without_secret(env, monkeypatch):
+    store = FakeStore()
+    client, _ = env(store)
+    monkeypatch.delenv("REACTION_SECRET")
+    for path, body in (("/brain/reaction", _change(reaction_token="x")), ("/brain/reaction/confirm", _confirm(reaction_token="x"))):
+        r = client.post(path, json=body)
+        assert (r.status_code, r.json()["detail"]) == (503, "reactions off")
+    assert store.untouched()
+
+
+def test_routes_need_the_api_key(env):
+    store = FakeStore()
+    client, _ = env(store)
+    for path, body in (("/brain/reaction", _change()), ("/brain/reaction/confirm", _confirm())):
+        r = client.post(path, json=body, headers={"X-API-Key": "wrong"})
+        assert r.status_code == 401
+    assert store.untouched()

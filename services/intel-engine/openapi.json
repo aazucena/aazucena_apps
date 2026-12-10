@@ -127,6 +127,120 @@
         "title": "KnowledgeSyncResponse",
         "type": "object"
       },
+      "ReactionChangeRequest": {
+        "properties": {
+          "action": {
+            "enum": [
+              "add",
+              "remove"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "emoji": {
+            "maxLength": 32,
+            "title": "Emoji",
+            "type": "string"
+          },
+          "reaction_token": {
+            "maxLength": 128,
+            "title": "Reaction Token",
+            "type": "string"
+          },
+          "trajectory_id": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_]+$",
+            "title": "Trajectory Id",
+            "type": "string"
+          },
+          "visitor_id": {
+            "maxLength": 64,
+            "title": "Visitor Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trajectory_id",
+          "reaction_token",
+          "visitor_id",
+          "emoji",
+          "action"
+        ],
+        "title": "ReactionChangeRequest",
+        "type": "object"
+      },
+      "ReactionConfirmRequest": {
+        "properties": {
+          "meaning": {
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\r\\n]+$",
+            "title": "Meaning",
+            "type": "string"
+          },
+          "reaction_token": {
+            "maxLength": 128,
+            "title": "Reaction Token",
+            "type": "string"
+          },
+          "tone": {
+            "enum": [
+              "positive",
+              "neutral",
+              "negative"
+            ],
+            "title": "Tone",
+            "type": "string"
+          },
+          "trajectory_id": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_]+$",
+            "title": "Trajectory Id",
+            "type": "string"
+          },
+          "visitor_id": {
+            "maxLength": 64,
+            "title": "Visitor Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trajectory_id",
+          "reaction_token",
+          "visitor_id",
+          "meaning",
+          "tone"
+        ],
+        "title": "ReactionConfirmRequest",
+        "type": "object"
+      },
+      "ReactionResponse": {
+        "properties": {
+          "emojis": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Emojis",
+            "type": "array"
+          },
+          "visitor_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Visitor Score"
+          }
+        },
+        "required": [
+          "emojis"
+        ],
+        "title": "ReactionResponse",
+        "type": "object"
+      },
       "SimulationRequest": {
         "properties": {
           "env": {
@@ -261,6 +375,100 @@
           }
         },
         "summary": "Root"
+      }
+    },
+    "/brain/reaction": {
+      "post": {
+        "description": "Add or remove one emoji reaction on an answer.",
+        "operationId": "change_reaction_brain_reaction_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactionChangeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReactionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Change Reaction",
+        "tags": [
+          "brain"
+        ]
+      }
+    },
+    "/brain/reaction/confirm": {
+      "post": {
+        "description": "Record what the visitor says the answer meant, and the tone of that reading.",
+        "operationId": "confirm_reading_brain_reaction_confirm_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReactionConfirmRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReactionResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "APIKeyHeader": []
+          }
+        ],
+        "summary": "Confirm Reading",
+        "tags": [
+          "brain"
+        ]
       }
     },
     "/brain/schema": {

@@ -159,5 +159,21 @@ class RLAgent:
         
         self._schedule(payload, "Trajectory Step", str(step))
 
+    def _send_visitor_reaction(self, trajectory_id: str, visitor_hash: str, emoji: str | None,
+                               action: str, meaning: str | None, tone: str | None,
+                               score: float | None):
+        """Log one visitor reaction or confirmation. Carries the hashed visitor id only."""
+        payload = {
+            "type": "visitor_reaction",
+            "trajectory_id": trajectory_id,
+            "visitor_hash": visitor_hash,
+            "emoji": emoji,
+            "action": action,
+            "meaning": meaning,
+            "tone": tone,
+            "score": score,
+        }
+        self._schedule(payload, "Visitor Reaction", action)
+
 # Global Instance
 rl_agent = RLAgent()

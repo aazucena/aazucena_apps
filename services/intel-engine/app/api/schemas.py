@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field, field_validator
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Literal
 
 # Characters of model input one request may carry. Equals the portfolio's
 # MAX_MESSAGE_CHARS (a test keeps them equal), so a valid visitor message is never refused.
@@ -49,3 +49,25 @@ class KnowledgeSyncResponse(BaseModel):
 class SimulationRequest(BaseModel):
     steps: int = Field(20, ge=1, le=100)
     env: Optional[str] = "GridWorld-Sim"
+
+
+# --- Reaction Schemas ---
+_TRAJECTORY_PATTERN = r"^[A-Za-z0-9_]+$"
+
+class ReactionChangeRequest(BaseModel):
+    trajectory_id: str = Field(..., max_length=64, pattern=_TRAJECTORY_PATTERN)
+    reaction_token: str = Field(..., max_length=128)
+    visitor_id: str = Field(..., max_length=64)
+    emoji: str = Field(..., max_length=32)
+    action: Literal["add", "remove"]
+
+class ReactionConfirmRequest(BaseModel):
+    trajectory_id: str = Field(..., max_length=64, pattern=_TRAJECTORY_PATTERN)
+    reaction_token: str = Field(..., max_length=128)
+    visitor_id: str = Field(..., max_length=64)
+    meaning: str = Field(..., min_length=1, max_length=100, pattern=r"^[^\r\n]+$")
+    tone: Literal["positive", "neutral", "negative"]
+
+class ReactionResponse(BaseModel):
+    emojis: List[str]
+    visitor_score: Optional[float] = None
