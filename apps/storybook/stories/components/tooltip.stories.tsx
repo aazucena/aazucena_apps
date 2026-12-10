@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@aazucena/ui';
-import { Button, Badge } from '@aazucena/ui';
+import { Button, Badge, ReactionChip } from '@aazucena/ui';
 import { Shield, Zap, Activity, Globe, Plus, InfoCircle as Info } from '@aazucena/icons';
 
 /**
@@ -192,5 +192,57 @@ export const InteractionTest: Story = {
     await waitFor(() => expect(tip).toBeVisible(), { timeout: 2000 });
     // Move away
     await userEvent.unhover(trigger);
+  },
+};
+
+/**
+ * Optional pointer: `arrow` draws a pointer filled like the box. The chip tooltips use it.
+ */
+export const WithArrow: Story = {
+  tags: ['!autodocs'],
+  render: () => (
+    <div className="p-16">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <ReactionChip emoji="👍" />
+        </TooltipTrigger>
+        <TooltipContent side="top" arrow>
+          Rates my answer. I won&apos;t ask about it.
+        </TooltipContent>
+      </Tooltip>
+    </div>
+  ),
+  play: async ({ canvasElement }: any) => {
+    const chip = within(canvasElement).getByRole('button', { name: '👍 reaction' });
+    await userEvent.tab();
+    await expect(chip).toHaveFocus();
+    const tip = await within(document.body).findByRole('tooltip');
+    await waitFor(() => expect(tip).toBeVisible(), { timeout: 2000 });
+    await waitFor(() =>
+      expect(document.body.querySelector('[data-slot="tooltip-arrow"]')).not.toBeNull(),
+    );
+  },
+};
+
+/**
+ * Without `arrow` the tooltip has no pointer (the default).
+ */
+export const WithoutArrow: Story = {
+  tags: ['!autodocs'],
+  render: () => (
+    <div className="p-16">
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <ReactionChip emoji="😂" />
+        </TooltipTrigger>
+        <TooltipContent side="top">I&apos;ll ask what you meant in my next reply.</TooltipContent>
+      </Tooltip>
+    </div>
+  ),
+  play: async ({ canvasElement }: any) => {
+    await userEvent.tab();
+    const tip = await within(document.body).findByRole('tooltip');
+    await waitFor(() => expect(tip).toBeVisible(), { timeout: 2000 });
+    await expect(document.body.querySelector('[data-slot="tooltip-arrow"]')).toBeNull();
   },
 };
