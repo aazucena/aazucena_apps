@@ -29,7 +29,7 @@ from app.core.keeper import (
 from app.services.relevance import RecordFacts, record_facts
 from app.core.rl_agent import rl_agent
 from app.core.reactions import check_token, is_valid_reaction, sign as sign_reaction
-from app.core.reaction_reading import parse_reading, reading_rules, streak_line
+from app.core.reaction_reading import RIN_REACTION_RULES, parse_reading, reading_rules, streak_line
 import regex
 from app.services.librarian import librarian
 from app.services.sage import sage
@@ -70,6 +70,8 @@ class AgentState(TypedDict):
     reaction_reading: Optional[str]  # the line code streams before the answer, or None
     reaction_meanings: List[Dict[str, str]]
     reading_shown: bool
+    rin_reaction: Optional[str]  # one emoji on the visitor's message, only once a reading is settled
+    emotion: Optional[str]  # Rin's face, one of RIN_EMOTIONS
 
 PROMPT_CACHE_TTL_S = 300
 READING_GAP = "\n\n"
@@ -459,6 +461,10 @@ class IntelBrain:
         rules = INTENT_FORMAT_RULES
         if reaction:
             rules += "\n\n" + reading_rules(list(reaction["emojis"]), reaction["answer_excerpt"], state.get("context", "worded"))
+        # Rin reacts only once the visitor has settled a reading, and never on a streak turn.
+        may_react = bool(state.get("reading_settled")) and not streak
+        if may_react:
+            rules += "\n\n" + RIN_REACTION_RULES
         # Use bound temperature if provided
         llm = self.llm.bind(temperature=state.get("temperature", self.config.temperature))
         messages = with_rules(template.invoke({
@@ -479,6 +485,7 @@ class IntelBrain:
         shown = bool(reaction) and not should_ask(stated, tuple(candidates)) and len(reading.meanings) >= 2
         meanings = [{"text": m.text, "tone": m.tone} for m in reading.meanings] if shown else []
         reading_text = reading.reading if shown and not streak else None
+        rin_reaction = reading.rin_reaction if may_react else None
         
         # RICH OBSERVATION: Intent Classification Details
         observation = json.dumps({
@@ -520,6 +527,8 @@ class IntelBrain:
             "reaction_reading": reading_text,
             "reaction_meanings": meanings,
             "reading_shown": shown,
+            "rin_reaction": rin_reaction,
+            "emotion": reading.emotion,
             "steps_count": steps,
         }
 
@@ -652,6 +661,7 @@ class IntelBrain:
             state.get("stated_purpose"),
             tuple(state.get("candidate_purposes", [])),
             reading=state.get("reaction_reading"),
+            settled=bool(state.get("reading_settled")),
         )
         messages = with_rules(template.invoke({
             "context": combined_context,
@@ -803,6 +813,7 @@ class IntelBrain:
             "stated_purpose": clean_purpose(stated_purpose), "candidate_purposes": [],
             "reaction": reaction, "context": context, "reading_settled": bool(reading_settled),
             "reaction_reading": None, "reaction_meanings": [], "reading_shown": False,
+            "rin_reaction": None, "emotion": None,
         }
         graph = await self.get_graph()
         TRACKED_NODES = ["analyze_intent", "expert_dispatcher", "retrieve_knowledge", "generate_response"]
@@ -836,8 +847,13 @@ class IntelBrain:
                                 "meanings": output.get("reaction_meanings") or [],
                             }),
                         }
+                    if output.get("emotion"):
+                        yield {"event": "emotion", "data": json.dumps({"emotion": output["emotion"]})}
+                    if output.get("rin_reaction"):
+                        yield {"event": "rin_reaction", "data": json.dumps({"emoji": output["rin_reaction"]})}
+                    if output.get("reading_shown") and reaction:
                         # Code writes the reading line, word for word, before the answer.
-                        for piece in text_pieces(reading_prefix(reading_text)):
+                        for piece in text_pieces(reading_prefix(output.get("reaction_reading"))):
                             yield {"event": "token", "data": json.dumps(piece)}
                 elif kind == "on_chain_end" and name == "streak_reply":
                     line = (event["data"].get("output") or {}).get("response") or ""

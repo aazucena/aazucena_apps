@@ -263,3 +263,51 @@ def test_think_route_passes_the_reaction_fields(monkeypatch):
     ]:
         assert client.post("/brain/think", json={"query": "q", "reaction": bad}).status_code == 422
     assert client.post("/brain/think", json={"query": "q", "context": "loud"}).status_code == 422
+
+
+async def test_rin_reacts_only_once_settled(stream_brain):
+    from app.core.reaction_reading import EMOJI_VOICE_RULE, RIN_REACTION_RULES
+
+    brain, _, _ = stream_brain
+    brain._llm.intent = intent_json(rin_reaction="💡")
+    events = await collect(brain, reading_settled=False)
+    assert "rin_reaction" not in names(events)
+    assert EMOJI_VOICE_RULE not in prompts(brain, "answer")[0]
+    assert RIN_REACTION_RULES not in prompts(brain, "intent")[0]
+
+    brain._llm.seen.clear()
+    events = await collect(brain, reading_settled=True)
+    assert of(events, "rin_reaction") == [{"emoji": "💡"}]
+    assert names(events).index("rin_reaction") < names(events).index("token")
+    assert EMOJI_VOICE_RULE in prompts(brain, "answer")[0]
+    assert RIN_REACTION_RULES in prompts(brain, "intent")[0]
+
+
+async def test_a_streak_never_reacts_even_when_settled(stream_brain):
+    brain, _, _ = stream_brain
+    brain._llm.intent = intent_json(rin_reaction="💡")
+    events = await collect(brain, query="😂", context="emoji_only", reading_settled=True)
+    assert "rin_reaction" not in names(events)
+    assert answer_text(events) == streak_line(["😂"])
+
+
+async def test_invalid_rin_reaction_is_dropped(stream_brain):
+    brain, _, _ = stream_brain
+    brain._llm.intent = intent_json(rin_reaction="ok")
+    events = await collect(brain, reading_settled=True)
+    assert "rin_reaction" not in names(events)
+    assert answer_text(events) == PINNED_ANSWER
+
+
+async def test_emotion_event_on_the_brain_path(stream_brain):
+    brain, _, _ = stream_brain
+    brain._llm.intent = intent_json(emotion="thinking")
+    events = await collect(brain)
+    assert of(events, "emotion") == [{"emotion": "thinking"}]
+    assert names(events).index("emotion") < names(events).index("token")
+    assert '"emotion"' in prompts(brain, "intent")[0]
+
+    brain._llm.intent = intent_json(emotion="furious")
+    events = await collect(brain)
+    assert "emotion" not in names(events)
+    assert events[-1] == {"event": "status", "data": "COMPLETED"}

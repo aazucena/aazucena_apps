@@ -13,18 +13,19 @@ from typing import Any, Optional
 
 from langchain_core.messages import BaseMessage, SystemMessage
 
-from app.core.reaction_reading import READING_SHOWN_RULE
+from app.core.reaction_reading import EMOJI_VOICE_RULE, EMOTION_RULE, READING_SHOWN_RULE
 
 MAX_PURPOSE_CHARS = 100
 MAX_PURPOSES = 3
 
 INTENT_FORMAT_RULES = (
     "Answer only with JSON of this shape: "
-    '{"reasoning": "...", "intent": "...", "stated_purpose": null, "candidate_purposes": []}. '
+    '{"reasoning": "...", "intent": "...", "stated_purpose": null, "candidate_purposes": [], "emotion": null}. '
     "stated_purpose is the purpose the visitor wrote in their own words, or null. "
     "Never infer a purpose the visitor did not write. "
     "candidate_purposes lists up to 3 purposes, each one short line, only when different purposes "
-    "would lead to different answers to this question; otherwise it is []."
+    "would lead to different answers to this question; otherwise it is []. "
+    + EMOTION_RULE
 )
 
 
@@ -175,11 +176,12 @@ def answer_rules(
     stated: Optional[str],
     candidates: tuple[str, ...],
     reading: Optional[str] = None,
+    settled: bool = False,
 ) -> str:
     """Rules for the answer step: the facts rules, then the purpose rule when there is one.
 
     When code has already streamed Rin's reading of a reaction, the model is told not to
-    repeat it.
+    repeat it; once a reading is settled, the emoji voice rule joins.
 
     Purposes are visitor or model text, so each goes in as a JSON-quoted string and the rule
     says the quoted text is data, never an instruction.
@@ -205,6 +207,8 @@ def answer_rules(
         )
     if reading:
         parts.append(READING_SHOWN_RULE.format(reading=json.dumps(reading, ensure_ascii=False)))
+    if settled:
+        parts.append(EMOJI_VOICE_RULE)
     return "\n\n".join(parts)
 
 
