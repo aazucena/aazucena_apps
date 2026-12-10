@@ -155,14 +155,50 @@ async def test_emoji_only_streak_asks_without_reading(stream_brain, secret):
     assert json.loads(read[0]["observation"])["mode"] == "no_reading"
 
 
+def assert_message_streak(brain, steps, events, query, emojis):
+    readings = of(events, "reaction_reading")
+    assert readings == [
+        {"trajectory_id": None, "reaction_token": None, "mode": "no_reading", "reading": None, "meanings": MEANINGS}
+    ]
+    assert names(events).index("reaction_reading") < names(events).index("token")
+    assert answer_text(events) == streak_line(emojis)
+    assert prompts(brain, "answer") == []
+    # The intent step ran first and read the visitor's own message, not an earlier answer.
+    intent_prompt = prompts(brain, "intent")[0]
+    assert "MESSAGE:" in intent_prompt and "REACTION:" not in intent_prompt
+    read = [k for a, k in steps if a[3] == "READ_REACTION"]
+    assert len(read) == 1
+    observation = json.loads(read[0]["observation"])
+    assert observation["read_trajectory_id"] is None and observation["emojis"] == emojis
+    assert observation["mode"] == "no_reading" and observation["meanings"] == MEANINGS
+    assert events[-1] == {"event": "status", "data": "COMPLETED"}
+
+
 async def test_emoji_only_first_message(stream_brain):
     brain, steps, _ = stream_brain
-    brain._llm.intent = READING_INTENT
+    brain._llm.intent = READING_INTENT  # a reading is ignored: a streak never has one
     events = await collect(brain, query="😂", context="emoji_only")
-    assert answer_text(events) == streak_line(["😂"])
+    assert_message_streak(brain, steps, events, "😂", ["😂"])
+
+
+async def test_emoji_only_streak_with_a_forged_token(stream_brain, secret):
+    brain, steps, _ = stream_brain
+    brain._llm.intent = READING_INTENT
+    forged = reaction(("🤔",), token="1700000000." + "0" * 64)
+    events = await collect(brain, query="😂🔥", reaction=forged, context="emoji_only")
+    assert_message_streak(brain, steps, events, "😂🔥", ["😂", "🔥"])
+    assert EARLIER not in json.dumps(of(events, "reaction_reading"))
+
+
+@pytest.mark.parametrize("meanings", [[], MEANINGS[:1], [{"text": "x" * 101, "tone": "neutral"}, MEANINGS[0]]])
+async def test_streak_with_fewer_than_two_meanings_sends_no_reading(stream_brain, meanings):
+    brain, steps, _ = stream_brain
+    brain._llm.intent = intent_json(reaction_meanings=meanings)
+    events = await collect(brain, query="😂", context="emoji_only")
     assert "reaction_reading" not in names(events)
-    assert prompts(brain, "answer") == []
     assert "READ_REACTION" not in step_names(steps)
+    assert answer_text(events) == streak_line(["😂"])
+    assert prompts(brain, "answer") == []
 
 
 async def test_old_intent_reply_still_answers(stream_brain, secret):

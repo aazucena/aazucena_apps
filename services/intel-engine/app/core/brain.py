@@ -461,6 +461,9 @@ class IntelBrain:
         rules = INTENT_FORMAT_RULES
         if reaction:
             rules += "\n\n" + reading_rules(list(reaction["emojis"]), reaction["answer_excerpt"], state.get("context", "worded"))
+        elif streak:
+            # A streak always gets meanings to choose from, read against the message itself.
+            rules += "\n\n" + reading_rules(message_emojis(state['query']), None, "emoji_only")
         # Rin reacts only once the visitor has settled a reading, and never on a streak turn.
         may_react = bool(state.get("reading_settled")) and not streak
         if may_react:
@@ -482,7 +485,7 @@ class IntelBrain:
         candidates = [] if streak else list(parsed.candidate_purposes)
         reading = parse_reading(parsed.data)
         # Purpose first: while Rin asks what the visitor wants, the reactions stay unread.
-        shown = bool(reaction) and not should_ask(stated, tuple(candidates)) and len(reading.meanings) >= 2
+        shown = (bool(reaction) or streak) and not should_ask(stated, tuple(candidates)) and len(reading.meanings) >= 2
         meanings = [{"text": m.text, "tone": m.tone} for m in reading.meanings] if shown else []
         reading_text = reading.reading if shown and not streak else None
         rin_reaction = reading.rin_reaction if may_react else None
@@ -505,16 +508,19 @@ class IntelBrain:
         except Exception as e:
             print(f"❌ [Brain] Intent Ingestion Failed: {e}")
         if shown:
+            # With no earlier answer (a first emoji-only message, or a dropped token) the step
+            # names no earlier trajectory: read_trajectory_id is null.
+            earlier_id = reaction["trajectory_id"] if reaction else None
             # Rin's reading is Rin's guess, recorded apart from the reaction and the confirmation.
             read_observation = json.dumps({
-                "read_trajectory_id": reaction["trajectory_id"],
-                "emojis": list(reaction["emojis"]),
+                "read_trajectory_id": earlier_id,
+                "emojis": list(reaction["emojis"]) if reaction else message_emojis(state['query']),
                 "mode": "reading" if reading_text else "no_reading",
                 "reading": reading_text,
                 "meanings": meanings,
             }, ensure_ascii=False)
             try:
-                rl_agent._send_step(state['trajectory_id'], steps, {"read_trajectory_id": reaction["trajectory_id"]}, "READ_REACTION", 0.0, state['session_id'], observation=read_observation)
+                rl_agent._send_step(state['trajectory_id'], steps, {"read_trajectory_id": earlier_id}, "READ_REACTION", 0.0, state['session_id'], observation=read_observation)
             except Exception as e:
                 print(f"❌ [Brain] Reading ingestion failed: {e}")
             steps += 1
@@ -835,13 +841,13 @@ class IntelBrain:
                             "event": "purposes",
                             "data": json.dumps({"question": query, "purposes": list(candidates)}),
                         }
-                    if output.get("reading_shown") and reaction:
+                    if output.get("reading_shown"):
                         reading_text = output.get("reaction_reading")
                         yield {
                             "event": "reaction_reading",
                             "data": json.dumps({
-                                "trajectory_id": reaction["trajectory_id"],
-                                "reaction_token": reaction["reaction_token"],
+                                "trajectory_id": reaction["trajectory_id"] if reaction else None,
+                                "reaction_token": reaction["reaction_token"] if reaction else None,
                                 "mode": "reading" if reading_text else "no_reading",
                                 "reading": reading_text,
                                 "meanings": output.get("reaction_meanings") or [],
@@ -851,7 +857,7 @@ class IntelBrain:
                         yield {"event": "emotion", "data": json.dumps({"emotion": output["emotion"]})}
                     if output.get("rin_reaction"):
                         yield {"event": "rin_reaction", "data": json.dumps({"emoji": output["rin_reaction"]})}
-                    if output.get("reading_shown") and reaction:
+                    if output.get("reading_shown"):
                         # Code writes the reading line, word for word, before the answer.
                         for piece in text_pieces(reading_prefix(output.get("reaction_reading"))):
                             yield {"event": "token", "data": json.dumps(piece)}
