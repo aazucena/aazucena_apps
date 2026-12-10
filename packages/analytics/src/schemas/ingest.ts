@@ -139,6 +139,36 @@ export const EasterEggCompletionPayloadSchema = BaseEventSchema.extend({
 });
 export type EasterEggCompletionPayload = z.infer<typeof EasterEggCompletionPayloadSchema>;
 
+// --- Visitor Reaction (for visitor_reactions_log) ---
+// Flat payload from intel-engine. A change carries emoji + add/remove with null meaning and tone;
+// a confirm carries meaning and tone with a null emoji. Nothing here is enriched (no IP, no geo).
+const codePoints = (value: string) => Array.from(value).length;
+export const VisitorReactionPayloadSchema = BaseEventSchema.extend({
+  type: z.literal('visitor_reaction').describe('Discriminator for visitor reaction events'),
+  trajectory_id: z.string().min(1).max(128).describe('Trajectory of the answer reacted to'),
+  visitor_hash: z
+    .string()
+    .regex(/^[0-9a-f]{16}$/)
+    .describe('Hashed visitor id, 16 hex characters'),
+  emoji: z
+    .string()
+    .refine((v) => codePoints(v) <= 32, 'emoji is at most 32 characters')
+    .nullish()
+    .describe('Reaction emoji; null on a confirm'),
+  action: z.enum(['add', 'remove', 'confirm']).describe('What the visitor did'),
+  meaning: z
+    .string()
+    .refine((v) => codePoints(v) <= 100, 'meaning is at most 100 characters')
+    .nullish()
+    .describe('What the visitor says the answer meant; null on a change'),
+  tone: z
+    .enum(['', 'positive', 'neutral', 'negative'])
+    .nullish()
+    .describe('Tone of that reading; null on a change'),
+  score: z.number().min(-1).max(1).nullish().describe('Visitor score after this change, or null'),
+});
+export type VisitorReactionPayload = z.infer<typeof VisitorReactionPayloadSchema>;
+
 // --- Main Ingestion Schema (Discriminated Union) ---
 // This allows the /api/ingest endpoint to accept different payload shapes
 // based on the 'type' field, routing them to the correct ClickHouse table.
@@ -150,5 +180,6 @@ export const IngestionPayloadSchema = z.discriminatedUnion('type', [
   AiTrajectoryPayloadSchema,
   FormSubmissionPayloadSchema,
   EasterEggCompletionPayloadSchema,
+  VisitorReactionPayloadSchema,
 ]);
 export type IngestionPayload = z.infer<typeof IngestionPayloadSchema>;

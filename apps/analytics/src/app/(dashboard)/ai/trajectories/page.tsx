@@ -23,9 +23,14 @@ interface Trajectory {
   agent: string;
   timestamp: string;
   totalReward: number;
+  visitorScore: number | null;
   length: number;
   steps: TrajectoryStep[];
 }
+
+/** `V +0.50`, `V -1.00`, `V +0.00`; `—` when no visitor has scored the answer. */
+const formatVisitorScore = (score: number | null | undefined) =>
+  typeof score === 'number' ? `${score >= 0 ? '+' : ''}${score.toFixed(2)}` : '—';
 
 // --- COMPONENTS ---
 
@@ -291,6 +296,7 @@ export default function TrajectoryLabsPage() {
                         >
                           R {t.totalReward > 0 ? '+' : ''}
                           {t.totalReward.toFixed(2)}
+                          {' · '}V {formatVisitorScore(t.visitorScore)}
                         </span>
                       </div>
                       <p className="mt-1 truncate text-xs">

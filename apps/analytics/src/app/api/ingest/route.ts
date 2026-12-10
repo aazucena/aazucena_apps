@@ -10,6 +10,7 @@ import {
   AiTrajectoryPayload,
   FormSubmissionPayload,
   EasterEggCompletionPayload,
+  VisitorReactionPayload,
 } from '@/lib/schemas';
 import { reportBroadcastFailure, reportBroadcastResponse } from '@/lib/ws-broadcast';
 import { ingestClickhouseClient, calculateAiCost, calculateHypotheticalCost } from '@/lib/services'; // Adjust path if needed
@@ -265,6 +266,27 @@ export async function POST(req: NextRequest) {
               completion_time_ms: eggPayload.completion_time_ms || 0,
               attempt_count: eggPayload.attempt_count || 1,
               metadata: JSON.stringify(eggPayload.metadata || {}),
+            },
+          ],
+          format: 'JSONEachRow',
+        });
+        break;
+      }
+
+      case 'visitor_reaction': {
+        // Only the log's own columns: enrichedData (IP, geo, user agent) is left out on purpose.
+        const reaction: VisitorReactionPayload = payload;
+        await ingestClickhouseClient.insert({
+          table: 'analytics.visitor_reactions_log',
+          values: [
+            {
+              trajectory_id: reaction.trajectory_id,
+              visitor_hash: reaction.visitor_hash,
+              emoji: reaction.emoji ?? '',
+              action: reaction.action,
+              meaning: reaction.meaning ?? '',
+              tone: reaction.tone ?? '',
+              score: reaction.score ?? null,
             },
           ],
           format: 'JSONEachRow',

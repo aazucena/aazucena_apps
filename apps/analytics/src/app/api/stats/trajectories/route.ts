@@ -4,17 +4,36 @@ import { mainClickhouseClient } from '@/lib/services';
 export async function GET(req: Request) {
   try {
     // 1. Get List of trajectories (Unique sessions/ids)
+    // visitorScore: the newest non-null score the visitor reaction log holds per trajectory.
+    // join_use_nulls makes a trajectory with no reactions NULL instead of 0.
     const listQuery = `
       SELECT
-        trajectory_id AS id,
-        any(timestamp) AS timestamp,
-        sum(reward) AS totalReward,
-        max(step_index) + 1 AS length,
-        if(startsWith(trajectory_id, 'brain_'), 'Intel_Brain_v1', 'RL_Simulation_Node') AS agent
-      FROM analytics.ai_trajectories
-      GROUP BY id
+        t.id AS id,
+        t.timestamp AS timestamp,
+        t.totalReward AS totalReward,
+        t.length AS length,
+        t.agent AS agent,
+        v.visitorScore AS visitorScore
+      FROM (
+        SELECT
+          trajectory_id AS id,
+          any(timestamp) AS timestamp,
+          sum(reward) AS totalReward,
+          max(step_index) + 1 AS length,
+          if(startsWith(trajectory_id, 'brain_'), 'Intel_Brain_v1', 'RL_Simulation_Node') AS agent
+        FROM analytics.ai_trajectories
+        GROUP BY id
+        ORDER BY timestamp DESC
+        LIMIT 20
+      ) AS t
+      LEFT JOIN (
+        SELECT trajectory_id, argMax(score, at) AS visitorScore
+        FROM analytics.visitor_reactions_log
+        WHERE score IS NOT NULL
+        GROUP BY trajectory_id
+      ) AS v ON t.id = v.trajectory_id
       ORDER BY timestamp DESC
-      LIMIT 20
+      SETTINGS join_use_nulls = 1
     `;
 
     // 2. Get All Steps for these trajectories (Using argMax to handle duplicates/updates)
@@ -57,6 +76,7 @@ export async function GET(req: Request) {
     // 3. Map steps to trajectories
     const trajectories = list.map((t) => ({
       ...t,
+      visitorScore: typeof t.visitorScore === 'number' ? t.visitorScore : null,
       steps: allSteps
         .filter((s) => s.trajectory_id === t.id)
         .map((s) => {
