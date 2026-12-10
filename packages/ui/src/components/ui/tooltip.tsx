@@ -18,7 +18,7 @@ const tooltipContentVariants = cva(
   {
     variants: {
       variant: {
-        default: 'bg-primary text-primary-foreground',
+        default: 'bg-panel-raised text-foreground border border-rule',
         glass: 'glass text-foreground',
         cyber:
           'glass bg-signal-faint border-signal/40 text-foreground dark:bg-panel dark:text-signal',
@@ -33,15 +33,38 @@ const tooltipContentVariants = cva(
 const TooltipContent = React.forwardRef<
   React.ElementRef<typeof TooltipPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof TooltipPrimitive.Content> &
-    VariantProps<typeof tooltipContentVariants>
->(({ className, sideOffset = 4, variant, ...props }, ref) => (
+    VariantProps<typeof tooltipContentVariants> & {
+      /** Draws a pointer toward the trigger, filled like the box. */
+      arrow?: boolean;
+    }
+>(({ className, sideOffset = 4, variant, arrow = false, children, ...props }, ref) => (
   <TooltipPrimitive.Portal>
     <TooltipPrimitive.Content
       ref={ref}
       sideOffset={sideOffset}
-      className={cn(tooltipContentVariants({ variant }), className)}
+      // The pointer sits outside the box, so it must not be clipped
+      className={cn(tooltipContentVariants({ variant }), arrow && 'overflow-visible', className)}
       {...props}
-    />
+    >
+      {children}
+      {arrow ? (
+        <TooltipPrimitive.Arrow asChild>
+          {/* Filled like the box; the rule colour is on the two slanted edges only,
+              so the box border shows no seam under the pointer. */}
+          <svg
+            data-slot="tooltip-arrow"
+            width="12"
+            height="6"
+            viewBox="0 0 12 6"
+            aria-hidden="true"
+            className="-mt-px"
+          >
+            <path d="M0 0 L6 6 L12 0 Z" className="fill-panel-raised" />
+            <path d="M0 0 L6 6 L12 0" fill="none" className="stroke-rule" strokeWidth="1" />
+          </svg>
+        </TooltipPrimitive.Arrow>
+      ) : null}
+    </TooltipPrimitive.Content>
   </TooltipPrimitive.Portal>
 ));
 TooltipContent.displayName = TooltipPrimitive.Content.displayName;
