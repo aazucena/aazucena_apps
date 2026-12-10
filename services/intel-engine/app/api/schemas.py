@@ -1,3 +1,5 @@
+import unicodedata
+
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Dict, Any, Literal
 
@@ -53,20 +55,49 @@ class SimulationRequest(BaseModel):
 
 # --- Reaction Schemas ---
 _TRAJECTORY_PATTERN = r"^[A-Za-z0-9_]+$"
+_VISITOR_PATTERN = r"^[A-Za-z0-9_-]+$"
+_BAD_CATEGORIES = ("Cc", "Cf", "Zl", "Zp")
+
+
+def _has_hidden_characters(value: str) -> bool:
+    return any(unicodedata.category(c) in _BAD_CATEGORIES for c in value)
+
 
 class ReactionChangeRequest(BaseModel):
     trajectory_id: str = Field(..., max_length=64, pattern=_TRAJECTORY_PATTERN)
     reaction_token: str = Field(..., max_length=128)
-    visitor_id: str = Field(..., max_length=64)
+
+    @field_validator("reaction_token")
+    @classmethod
+    def _token_is_plain(cls, v: str) -> str:
+        if _has_hidden_characters(v):
+            raise ValueError("control characters are not allowed")
+        return v
+    visitor_id: str = Field(..., min_length=1, max_length=64, pattern=_VISITOR_PATTERN)
     emoji: str = Field(..., max_length=32)
     action: Literal["add", "remove"]
 
 class ReactionConfirmRequest(BaseModel):
     trajectory_id: str = Field(..., max_length=64, pattern=_TRAJECTORY_PATTERN)
     reaction_token: str = Field(..., max_length=128)
-    visitor_id: str = Field(..., max_length=64)
-    meaning: str = Field(..., min_length=1, max_length=100, pattern=r"^[^\r\n]+$")
+
+    @field_validator("reaction_token")
+    @classmethod
+    def _token_is_plain(cls, v: str) -> str:
+        if _has_hidden_characters(v):
+            raise ValueError("control characters are not allowed")
+        return v
+    visitor_id: str = Field(..., min_length=1, max_length=64, pattern=_VISITOR_PATTERN)
+    meaning: str = Field(..., min_length=1, max_length=100)
     tone: Literal["positive", "neutral", "negative"]
+
+    @field_validator("meaning")
+    @classmethod
+    def _meaning_is_one_plain_line(cls, v: str) -> str:
+        v = v.strip()
+        if not v or len(v.splitlines()) != 1 or _has_hidden_characters(v):
+            raise ValueError("meaning must be one plain line")
+        return v
 
 class ReactionResponse(BaseModel):
     emojis: List[str]

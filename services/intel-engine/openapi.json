@@ -155,6 +155,8 @@
           },
           "visitor_id": {
             "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
             "title": "Visitor Id",
             "type": "string"
           }
@@ -174,7 +176,6 @@
           "meaning": {
             "maxLength": 100,
             "minLength": 1,
-            "pattern": "^[^\\r\\n]+$",
             "title": "Meaning",
             "type": "string"
           },
@@ -200,6 +201,8 @@
           },
           "visitor_id": {
             "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_-]+$",
             "title": "Visitor Id",
             "type": "string"
           }
