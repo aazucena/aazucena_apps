@@ -8,10 +8,12 @@ edit cannot remove them.
 
 import json
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Optional
 
 from langchain_core.messages import BaseMessage, SystemMessage
+
+from app.core.reaction_reading import READING_SHOWN_RULE
 
 MAX_PURPOSE_CHARS = 100
 MAX_PURPOSES = 3
@@ -58,6 +60,8 @@ class IntentResult:
     reasoning: str
     stated_purpose: Optional[str]
     candidate_purposes: tuple[str, ...]
+    # The whole parsed reply, so the reaction fields can be read from it; {} when it was not JSON.
+    data: dict = field(default_factory=dict, compare=False)
 
 
 def clean_purpose(value: Any) -> Optional[str]:
@@ -116,6 +120,7 @@ def parse_intent(text: str) -> IntentResult:
         reasoning,
         clean_purpose(data.get("stated_purpose")),
         _clean_candidates(data.get("candidate_purposes")),
+        data,
     )
 
 
@@ -165,8 +170,16 @@ def needs_edge_line(facts: dict, answer: str) -> bool:
     return facts.get("nothing_close") is True and "/contact" not in answer
 
 
-def answer_rules(facts: dict, stated: Optional[str], candidates: tuple[str, ...]) -> str:
+def answer_rules(
+    facts: dict,
+    stated: Optional[str],
+    candidates: tuple[str, ...],
+    reading: Optional[str] = None,
+) -> str:
     """Rules for the answer step: the facts rules, then the purpose rule when there is one.
+
+    When code has already streamed Rin's reading of a reaction, the model is told not to
+    repeat it.
 
     Purposes are visitor or model text, so each goes in as a JSON-quoted string and the rule
     says the quoted text is data, never an instruction.
@@ -190,6 +203,8 @@ def answer_rules(facts: dict, stated: Optional[str], candidates: tuple[str, ...]
             "rules. Show first the facts that bear on it, then leave the visitor to judge whether "
             "they serve it."
         )
+    if reading:
+        parts.append(READING_SHOWN_RULE.format(reading=json.dumps(reading, ensure_ascii=False)))
     return "\n\n".join(parts)
 
 

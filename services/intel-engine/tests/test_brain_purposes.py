@@ -96,7 +96,7 @@ def test_stated_purpose_validation(monkeypatch):
 
     calls = []
 
-    async def fake_process(query, session_id=None, temperature=None, stated_purpose=None):
+    async def fake_process(query, session_id=None, temperature=None, stated_purpose=None, **_reaction):
         calls.append(stated_purpose)
         yield {"event": "status", "data": "COMPLETED"}
 

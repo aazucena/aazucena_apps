@@ -3,6 +3,7 @@ import uuid
 import json
 import time
 import asyncio
+import re
 from datetime import datetime
 from typing import TypedDict, List, Dict, Any, Annotated, Sequence, Optional
 from pydantic import BaseModel, Field
@@ -27,7 +28,9 @@ from app.core.keeper import (
 )
 from app.services.relevance import RecordFacts, record_facts
 from app.core.rl_agent import rl_agent
-from app.core.reactions import sign as sign_reaction
+from app.core.reactions import check_token, is_valid_reaction, sign as sign_reaction
+from app.core.reaction_reading import parse_reading, reading_rules, streak_line
+import regex
 from app.services.librarian import librarian
 from app.services.sage import sage
 from app.services.architect import architect
@@ -61,8 +64,30 @@ class AgentState(TypedDict):
     temperature: float
     stated_purpose: Optional[str]
     candidate_purposes: List[str]
+    reaction: Optional[Dict[str, Any]]  # verified reactions on Rin's previous answer, or None
+    context: str  # "worded" or "emoji_only"
+    reading_settled: bool
+    reaction_reading: Optional[str]  # the line code streams before the answer, or None
+    reaction_meanings: List[Dict[str, str]]
+    reading_shown: bool
 
 PROMPT_CACHE_TTL_S = 300
+READING_GAP = "\n\n"
+
+
+def reading_prefix(reading: Optional[str]) -> str:
+    """What code streams before the model's answer when there is a reading."""
+    return f"{reading}{READING_GAP}" if reading else ""
+
+
+def text_pieces(text: str) -> list[str]:
+    """Word-sized token chunks that join back to the exact text."""
+    return re.findall(r"\S+\s*|\s+", text)
+
+
+def message_emojis(query: str) -> list[str]:
+    """The emojis of a visitor's message, in order, five at most."""
+    return [g for g in regex.findall(r"\X", query) if is_valid_reaction(g)][:5]
 
 
 def configure_prompt_cache() -> None:
@@ -295,9 +320,16 @@ class IntelBrain:
             workflow.add_node("expert_dispatcher", self.node_expert_dispatcher)
             workflow.add_node("retrieve_knowledge", self.node_retrieve_knowledge)
             workflow.add_node("generate_response", self.node_generate_response)
+            workflow.add_node("streak_reply", self.node_streak_reply)
 
             workflow.set_entry_point("analyze_intent")
-            workflow.add_edge("analyze_intent", "expert_dispatcher")
+            # An emoji-only streak gets the fixed line in code: no search, no answer model.
+            workflow.add_conditional_edges(
+                "analyze_intent",
+                lambda state: "streak_reply" if state.get("context") == "emoji_only" else "expert_dispatcher",
+                ["streak_reply", "expert_dispatcher"],
+            )
+            workflow.add_edge("streak_reply", END)
             workflow.add_edge("expert_dispatcher", "retrieve_knowledge")
             workflow.add_edge("retrieve_knowledge", "generate_response")
             workflow.add_edge("generate_response", END)
@@ -400,10 +432,12 @@ class IntelBrain:
             {"id": "analyze_intent", "label": "Analyze Intent"},
             {"id": "expert_dispatcher", "label": "Expert Dispatcher"},
             {"id": "retrieve_knowledge", "label": "Retrieve Knowledge"},
-            {"id": "generate_response", "label": "Generate Response"}
+            {"id": "generate_response", "label": "Generate Response"},
+            {"id": "streak_reply", "label": "Streak Reply"}
         ]
         edges = [
             {"from": "analyze_intent", "to": "expert_dispatcher"},
+            {"from": "analyze_intent", "to": "streak_reply"},
             {"from": "expert_dispatcher", "to": "retrieve_knowledge"},
             {"from": "retrieve_knowledge", "to": "generate_response"}
         ]
@@ -420,12 +454,17 @@ class IntelBrain:
         template = self._get_prompt("portfolio-intent-analyst", self.SYSTEM_PROMPTS["intent_analyst"])
         
         history = state.get("messages", [])[:-1]
+        reaction = state.get("reaction")
+        streak = state.get("context") == "emoji_only"
+        rules = INTENT_FORMAT_RULES
+        if reaction:
+            rules += "\n\n" + reading_rules(list(reaction["emojis"]), reaction["answer_excerpt"], state.get("context", "worded"))
         # Use bound temperature if provided
         llm = self.llm.bind(temperature=state.get("temperature", self.config.temperature))
         messages = with_rules(template.invoke({
             "input": state['query'],
             "history": history
-        }).to_messages(), INTENT_FORMAT_RULES)
+        }).to_messages(), rules)
         res = await llm.ainvoke(messages)
 
         latency = int((time.time() - start_time) * 1000)
@@ -433,7 +472,13 @@ class IntelBrain:
         intent, reasoning = parsed.intent, parsed.reasoning
         # The request's purpose wins over the model's.
         stated = clean_purpose(state.get("stated_purpose")) or parsed.stated_purpose
-        candidates = list(parsed.candidate_purposes)
+        # A streak turn is code text: it asks about the emojis, never about a purpose.
+        candidates = [] if streak else list(parsed.candidate_purposes)
+        reading = parse_reading(parsed.data)
+        # Purpose first: while Rin asks what the visitor wants, the reactions stay unread.
+        shown = bool(reaction) and not should_ask(stated, tuple(candidates)) and len(reading.meanings) >= 2
+        meanings = [{"text": m.text, "tone": m.tone} for m in reading.meanings] if shown else []
+        reading_text = reading.reading if shown and not streak else None
         
         # RICH OBSERVATION: Intent Classification Details
         observation = json.dumps({
@@ -442,22 +487,48 @@ class IntelBrain:
             "history_snapshot_length": len(history),
             "input_query": state['query'],
             "stated_purpose": stated,
-            "candidate_purposes": candidates
+            "candidate_purposes": list(parsed.candidate_purposes),
+            "context": state.get("context", "worded"),
         })
+        steps = state['steps_count'] + 1
 
         try:
             rl_agent._send_ai_event(self.config.model, "intent_classifier", self._estimate_tokens(str(template)), self._estimate_tokens(res.content), latency, state['session_id'], state['trajectory_id'])
             rl_agent._send_step(state['trajectory_id'], state['steps_count'], {"reasoning": reasoning}, f"CLASSIFY_INTENT: {intent}", 0.1, state['session_id'], observation=observation)
         except Exception as e:
             print(f"❌ [Brain] Intent Ingestion Failed: {e}")
+        if shown:
+            # Rin's reading is Rin's guess, recorded apart from the reaction and the confirmation.
+            read_observation = json.dumps({
+                "read_trajectory_id": reaction["trajectory_id"],
+                "emojis": list(reaction["emojis"]),
+                "mode": "reading" if reading_text else "no_reading",
+                "reading": reading_text,
+                "meanings": meanings,
+            }, ensure_ascii=False)
+            try:
+                rl_agent._send_step(state['trajectory_id'], steps, {"read_trajectory_id": reaction["trajectory_id"]}, "READ_REACTION", 0.0, state['session_id'], observation=read_observation)
+            except Exception as e:
+                print(f"❌ [Brain] Reading ingestion failed: {e}")
+            steps += 1
 
         return {
             "intent": intent,
             "reasoning": reasoning,
             "stated_purpose": stated,
             "candidate_purposes": candidates,
-            "steps_count": state['steps_count'] + 1,
+            "reaction_reading": reading_text,
+            "reaction_meanings": meanings,
+            "reading_shown": shown,
+            "steps_count": steps,
         }
+
+    async def node_streak_reply(self, state: AgentState):
+        """The fixed line for an emoji-only streak: Rin asks, and guesses nothing."""
+        reaction = state.get("reaction")
+        emojis = list(reaction["emojis"]) if reaction else message_emojis(state['query'])
+        line = streak_line(emojis)
+        return {"response": line, "messages": [AIMessage(content=line)], "steps_count": state['steps_count']}
 
     async def node_expert_dispatcher(self, state: AgentState):
         """Parallel Expert discovery."""
@@ -580,6 +651,7 @@ class IntelBrain:
             state.get("record_facts", {}),
             state.get("stated_purpose"),
             tuple(state.get("candidate_purposes", [])),
+            reading=state.get("reaction_reading"),
         )
         messages = with_rules(template.invoke({
             "context": combined_context,
@@ -599,7 +671,9 @@ class IntelBrain:
             rl_agent._send_ai_event(self.config.model, "response_generator", self._estimate_tokens(str(template)), self._estimate_tokens(res.content), latency, state['session_id'], state['trajectory_id'])
             rl_agent._send_step(state['trajectory_id'], state['steps_count'], {"db_used": bool(state['expert_context'])}, "GENERATE_ANSWER", 1.0, session_id=state['session_id'], observation=observation)
         except: pass
-        return {"response": res.content, "messages": [AIMessage(content=res.content)], "steps_count": state['steps_count'] + 1}
+        # Code already streamed the reading; it opens the stored answer word for word.
+        response = reading_prefix(state.get("reaction_reading")) + res.content
+        return {"response": response, "messages": [AIMessage(content=response)], "steps_count": state['steps_count'] + 1}
 
     @staticmethod
     def _format_docs(docs) -> str:
@@ -609,8 +683,13 @@ class IntelBrain:
         """Truth check, run after the answer has been sent: the quotes it cannot find, or None."""
         print(f"🛡️ [Brain] Validating output...")
         doc_context = self._format_docs(state['context'])
-        # Rin's own contact line is not a claim about the record, so the checker never sees it.
-        checked_text = state['response'].replace(EDGE_LINE, "")
+        # Rin's own contact line and Rin's reading of a reaction are not claims about the
+        # record, so the checker never sees them.
+        checked_text = state['response']
+        prefix = reading_prefix(state.get('reaction_reading'))
+        if prefix and checked_text.startswith(prefix):
+            checked_text = checked_text[len(prefix):]
+        checked_text = checked_text.replace(EDGE_LINE, "")
         prompt = [
             SystemMessage(content=self.SYSTEM_PROMPTS["validator"]),
             HumanMessage(content=f"TRUTH:\n{state['expert_context']}\n\nDOCS:\n{doc_context}\n\nRESPONSE:\n{checked_text}"),
@@ -685,8 +764,24 @@ class IntelBrain:
         }))
         return res.content.strip()
 
-    async def process_query(self, query: str, session_id: str = None, temperature: Optional[float] = None, stated_purpose: Optional[str] = None):
+    async def process_query(
+        self,
+        query: str,
+        session_id: str = None,
+        temperature: Optional[float] = None,
+        stated_purpose: Optional[str] = None,
+        reaction: Optional[Dict[str, Any]] = None,
+        context: str = "worded",
+        reading_settled: bool = False,
+    ):
         """Entry with memory and real-time event streaming."""
+        if reaction is not None:
+            verdict = check_token(str(reaction.get("trajectory_id", "")), str(reaction.get("reaction_token", "")))
+            if verdict != "ok":
+                # A stale page still gets its answer; only the reading is lost.
+                print(f"⚠️ [Brain] Reaction dropped: token {verdict}")
+                reaction = None
+        streak = context == "emoji_only"
         yield {"event": "status", "data": "CONNECTION_ESTABLISHED"}
         yield {"event": "status", "data": "BRAIN_WAKING_UP"}
         if session_id:
@@ -705,7 +800,9 @@ class IntelBrain:
             "intent": "", "reasoning": "", "expert_context": "", "context": [],
             "record_facts": {**RecordFacts((), None, False).to_dict(), "nothing_close": True}, "response": "", "is_valid": True, "steps_count": 0,
             "temperature": temperature if temperature is not None else self.config.temperature,
-            "stated_purpose": clean_purpose(stated_purpose), "candidate_purposes": []
+            "stated_purpose": clean_purpose(stated_purpose), "candidate_purposes": [],
+            "reaction": reaction, "context": context, "reading_settled": bool(reading_settled),
+            "reaction_reading": None, "reaction_meanings": [], "reading_shown": False,
         }
         graph = await self.get_graph()
         TRACKED_NODES = ["analyze_intent", "expert_dispatcher", "retrieve_knowledge", "generate_response"]
@@ -727,6 +824,25 @@ class IntelBrain:
                             "event": "purposes",
                             "data": json.dumps({"question": query, "purposes": list(candidates)}),
                         }
+                    if output.get("reading_shown") and reaction:
+                        reading_text = output.get("reaction_reading")
+                        yield {
+                            "event": "reaction_reading",
+                            "data": json.dumps({
+                                "trajectory_id": reaction["trajectory_id"],
+                                "reaction_token": reaction["reaction_token"],
+                                "mode": "reading" if reading_text else "no_reading",
+                                "reading": reading_text,
+                                "meanings": output.get("reaction_meanings") or [],
+                            }),
+                        }
+                        # Code writes the reading line, word for word, before the answer.
+                        for piece in text_pieces(reading_prefix(reading_text)):
+                            yield {"event": "token", "data": json.dumps(piece)}
+                elif kind == "on_chain_end" and name == "streak_reply":
+                    line = (event["data"].get("output") or {}).get("response") or ""
+                    for piece in text_pieces(line):
+                        yield {"event": "token", "data": json.dumps(piece)}
                 elif kind == "on_chat_model_stream" and event.get("metadata", {}).get("langgraph_node") == "generate_response":
                     text = self._chunk_text(event["data"].get("chunk"))
                     if text:
@@ -740,14 +856,17 @@ class IntelBrain:
                         final_output.get("stated_purpose", initial_state["stated_purpose"]),
                         tuple(final_output.get("candidate_purposes") or ()),
                     )
-                    if answer and not asking and needs_edge_line(facts, answer):
+                    if answer and not asking and not streak and needs_edge_line(facts, answer):
                         final_output = {**final_output, "response": answer + EDGE_LINE}
                         yield {"event": "token", "data": json.dumps(EDGE_LINE)}
                     # Scheduled before any yield: a client that disconnects at a yield
                     # stops this generator there, and the truth check must still run.
                     check = None
                     if final_output.get("response"):
-                        if asking:
+                        if streak:
+                            # The streak line is code text and makes no claims.
+                            self._record_skipped_check({**initial_state, **final_output}, "emoji_only")
+                        elif asking:
                             # A question makes no claims, so there is nothing to check.
                             self._record_skipped_check({**initial_state, **final_output}, "asking")
                         else:

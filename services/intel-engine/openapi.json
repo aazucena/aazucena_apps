@@ -3,11 +3,35 @@
     "schemas": {
       "BrainQueryRequest": {
         "properties": {
+          "context": {
+            "default": "worded",
+            "enum": [
+              "worded",
+              "emoji_only"
+            ],
+            "title": "Context",
+            "type": "string"
+          },
           "query": {
             "example": "What is the monorepo stack?",
             "maxLength": 8000,
             "title": "Query",
             "type": "string"
+          },
+          "reaction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReactionContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reading_settled": {
+            "default": false,
+            "title": "Reading Settled",
+            "type": "boolean"
           },
           "session_id": {
             "anyOf": [
@@ -235,6 +259,44 @@
           "tone"
         ],
         "title": "ReactionConfirmRequest",
+        "type": "object"
+      },
+      "ReactionContext": {
+        "description": "The visitor's unread reactions on Rin's previous answer, for Rin to read back.",
+        "properties": {
+          "answer_excerpt": {
+            "maxLength": 500,
+            "title": "Answer Excerpt",
+            "type": "string"
+          },
+          "emojis": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "minItems": 1,
+            "title": "Emojis",
+            "type": "array"
+          },
+          "reaction_token": {
+            "maxLength": 128,
+            "title": "Reaction Token",
+            "type": "string"
+          },
+          "trajectory_id": {
+            "maxLength": 64,
+            "pattern": "^[A-Za-z0-9_]+$",
+            "title": "Trajectory Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "trajectory_id",
+          "reaction_token",
+          "emojis",
+          "answer_excerpt"
+        ],
+        "title": "ReactionContext",
         "type": "object"
       },
       "ReactionError": {

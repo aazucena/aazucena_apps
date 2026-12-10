@@ -1,20 +1,56 @@
-import unicodedata
 from enum import Enum
 
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Dict, Any, Literal
+
+from app.core.reaction_reading import clean_meaning, has_hidden_characters
+from app.core.reactions import is_valid_reaction
 
 # Characters of model input one request may carry. Equals the portfolio's
 # MAX_MESSAGE_CHARS (a test keeps them equal), so a valid visitor message is never refused.
 MAX_QUERY_CHARS = 8_000
 MAX_SCOPE_CHARS = 200
 
+_TRAJECTORY_PATTERN = r"^[A-Za-z0-9_]+$"
+_VISITOR_PATTERN = r"^[A-Za-z0-9_-]+$"
+_has_hidden_characters = has_hidden_characters
+
+
 # --- Brain Schemas ---
+MAX_EXCERPT_CHARS = 500
+
+
+class ReactionContext(BaseModel):
+    """The visitor's unread reactions on Rin's previous answer, for Rin to read back."""
+
+    trajectory_id: str = Field(..., max_length=64, pattern=_TRAJECTORY_PATTERN)
+    reaction_token: str = Field(..., max_length=128)
+    emojis: List[str] = Field(..., min_length=1, max_length=5)
+    answer_excerpt: str = Field(..., max_length=MAX_EXCERPT_CHARS)
+
+    @field_validator("reaction_token")
+    @classmethod
+    def _token_is_plain(cls, v: str) -> str:
+        if _has_hidden_characters(v):
+            raise ValueError("control characters are not allowed")
+        return v
+
+    @field_validator("emojis")
+    @classmethod
+    def _each_is_a_reaction(cls, v: List[str]) -> List[str]:
+        if not all(is_valid_reaction(e) for e in v):
+            raise ValueError("each item must be one emoji")
+        return v
+
+
 class BrainQueryRequest(BaseModel):
     query: str = Field(..., max_length=MAX_QUERY_CHARS, example="What is the monorepo stack?")
     session_id: Optional[str] = Field(None, example="user-session-123")
     temperature: Optional[float] = Field(None, ge=0, le=2.0)
     stated_purpose: Optional[str] = Field(None, max_length=100)
+    reaction: Optional[ReactionContext] = None
+    context: Literal["worded", "emoji_only"] = "worded"
+    reading_settled: bool = False
 
     @field_validator("stated_purpose")
     @classmethod
@@ -55,13 +91,6 @@ class SimulationRequest(BaseModel):
 
 
 # --- Reaction Schemas ---
-_TRAJECTORY_PATTERN = r"^[A-Za-z0-9_]+$"
-_VISITOR_PATTERN = r"^[A-Za-z0-9_-]+$"
-_BAD_CATEGORIES = ("Cc", "Cf", "Zl", "Zp")
-
-
-def _has_hidden_characters(value: str) -> bool:
-    return any(unicodedata.category(c) in _BAD_CATEGORIES for c in value)
 
 
 class ReactionChangeRequest(BaseModel):
@@ -95,10 +124,10 @@ class ReactionConfirmRequest(BaseModel):
     @field_validator("meaning")
     @classmethod
     def _meaning_is_one_plain_line(cls, v: str) -> str:
-        v = v.strip()
-        if not v or len(v.splitlines()) != 1 or _has_hidden_characters(v):
+        cleaned = clean_meaning(v)
+        if cleaned is None:
             raise ValueError("meaning must be one plain line")
-        return v
+        return cleaned
 
 class ReactionResponse(BaseModel):
     emojis: List[str]
