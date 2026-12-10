@@ -822,7 +822,7 @@ class IntelBrain:
             "rin_reaction": None, "emotion": None,
         }
         graph = await self.get_graph()
-        TRACKED_NODES = ["analyze_intent", "expert_dispatcher", "retrieve_knowledge", "generate_response"]
+        TRACKED_NODES = ["analyze_intent", "expert_dispatcher", "retrieve_knowledge", "generate_response", "streak_reply"]
         print("⚡ [Brain-Stream] Starting astream_events loop...")
         yield {"event": "status", "data": "BRAIN_INITIALIZED"}
         try:

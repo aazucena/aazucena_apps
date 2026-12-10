@@ -368,3 +368,10 @@ async def test_docs_context_and_message_context_stay_apart(stream_brain, secret)
     assert len(seen) == 1
     assert isinstance(seen[0]["context"], list) and seen[0]["context"]  # the retrieved docs
     assert seen[0]["message_context"] == "worded"
+
+
+async def test_a_streak_turn_reports_its_reply_node(stream_brain):
+    brain, _, _ = stream_brain
+    events = await collect(brain, query="😂", message_context="emoji_only")
+    nodes = [e["data"] for e in events if e["event"] == "node_start"]
+    assert nodes == ["ANALYZE INTENT", "STREAK REPLY"]
