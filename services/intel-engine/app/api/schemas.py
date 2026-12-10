@@ -1,4 +1,5 @@
 import unicodedata
+from enum import Enum
 
 from pydantic import BaseModel, Field, field_validator
 from typing import Optional, List, Dict, Any, Literal
@@ -104,8 +105,26 @@ class ReactionResponse(BaseModel):
     visitor_score: Optional[float] = None
 
 
+class ReactionCode(str, Enum):
+    """The public error codes of the reaction routes; the one place they are defined."""
+
+    BAD_KEY = "BAD_KEY"
+    BAD_TOKEN = "BAD_TOKEN"
+    ANSWER_CLOSED = "ANSWER_CLOSED"
+    TOO_LARGE = "TOO_LARGE"
+    NOT_JSON = "NOT_JSON"
+    BAD_INPUT = "BAD_INPUT"
+    CAP = "CAP"
+    TOO_MANY_CHANGES = "TOO_MANY_CHANGES"
+    OVERLOADED = "OVERLOADED"
+    REACTIONS_OFF = "REACTIONS_OFF"
+    STORE_UNAVAILABLE = "STORE_UNAVAILABLE"
+    STORE_BUSY = "STORE_BUSY"
+    INTERNAL = "INTERNAL"
+
+
 class ReactionError(BaseModel):
     """The one body every reaction-route error has; `error` is a stable code."""
 
-    error: str
+    error: ReactionCode
     detail: str

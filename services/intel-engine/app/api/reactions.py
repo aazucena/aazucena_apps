@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from fastapi.routing import APIRoute, APIRouter
 
 from app.api import deps
-from app.api.schemas import ReactionChangeRequest, ReactionConfirmRequest, ReactionResponse
+from app.api.schemas import ReactionChangeRequest, ReactionCode, ReactionConfirmRequest, ReactionResponse
 from app.api.schemas import ReactionError as ReactionErrorBody
 from app.core import reactions as rules
 from app.core.rl_agent import rl_agent
@@ -18,20 +18,20 @@ MAX_BODY_BYTES = 2048
 CONFIRM_STEP_INDEX = 100  # keeps the confirm apart from the answer's own steps
 
 # error code -> (status, fixed detail, fixed headers). Nothing the visitor sent is echoed.
-ERRORS: dict[str, tuple[int, str, dict[str, str]]] = {
-    "bad_key": (401, "missing or wrong API key", {}),
-    "bad_token": (403, "token does not match this answer", {}),
-    "answer_closed": (410, "answer closed to reactions", {}),
-    "too_large": (413, "request body too large", {}),
-    "not_json": (415, "content type must be application/json", {}),
-    "bad_input": (422, "request not valid", {}),
-    "cap": (409, "reaction limit for this answer reached", {}),
-    "too_many_changes": (429, "too many changes, try later", {}),
-    "overloaded": (503, "reactions busy, try later", {"Retry-After": "60"}),
-    "reactions_off": (503, "reactions are off", {}),
-    "store_unavailable": (503, "store unavailable, try later", {"Retry-After": "30"}),
-    "store_busy": (503, "store busy, try again", {"Retry-After": "2"}),
-    "internal": (500, "internal error", {}),
+ERRORS: dict[ReactionCode, tuple[int, str, dict[str, str]]] = {
+    ReactionCode.BAD_KEY: (401, "missing or wrong API key", {}),
+    ReactionCode.BAD_TOKEN: (403, "token does not match this answer", {}),
+    ReactionCode.ANSWER_CLOSED: (410, "answer closed to reactions", {}),
+    ReactionCode.TOO_LARGE: (413, "request body too large", {}),
+    ReactionCode.NOT_JSON: (415, "content type must be application/json", {}),
+    ReactionCode.BAD_INPUT: (422, "request not valid", {}),
+    ReactionCode.CAP: (409, "reaction limit for this answer reached", {}),
+    ReactionCode.TOO_MANY_CHANGES: (429, "too many changes, try later", {}),
+    ReactionCode.OVERLOADED: (503, "reactions busy, try later", {"Retry-After": "60"}),
+    ReactionCode.REACTIONS_OFF: (503, "reactions are off", {}),
+    ReactionCode.STORE_UNAVAILABLE: (503, "store unavailable, try later", {"Retry-After": "30"}),
+    ReactionCode.STORE_BUSY: (503, "store busy, try again", {"Retry-After": "2"}),
+    ReactionCode.INTERNAL: (500, "internal error", {}),
 }
 
 
@@ -42,33 +42,33 @@ ERROR_RESPONSES = {
 
 
 class ReactionError(Exception):
-    def __init__(self, code: str, retry_after: int | None = None):
+    def __init__(self, code: ReactionCode, retry_after: int | None = None):
         super().__init__(code)
         self.code = code
         self.retry_after = retry_after
 
 
-def _error_response(code: str, retry_after: int | None = None) -> JSONResponse:
+def _error_response(code: ReactionCode, retry_after: int | None = None) -> JSONResponse:
     status, detail, headers = ERRORS[code]
     headers = dict(headers)
     if retry_after is not None:
         headers["Retry-After"] = str(retry_after)
-    return JSONResponse({"error": code, "detail": detail}, status_code=status, headers=headers)
+    return JSONResponse({"error": code.value, "detail": detail}, status_code=status, headers=headers)
 
 
 async def _read_capped(request: Request) -> None:
     """413/415 before any parsing; the body is read with a cap and cached for FastAPI."""
     content_type = request.headers.get("content-type", "").split(";")[0].strip().lower()
     if content_type != "application/json":
-        raise ReactionError("not_json")
+        raise ReactionError(ReactionCode.NOT_JSON)
     declared = request.headers.get("content-length", "")
     if declared.isdigit() and int(declared) > MAX_BODY_BYTES:
-        raise ReactionError("too_large")
+        raise ReactionError(ReactionCode.TOO_LARGE)
     body = bytearray()
     async for chunk in request.stream():
         body.extend(chunk)
         if len(body) > MAX_BODY_BYTES:
-            raise ReactionError("too_large")
+            raise ReactionError(ReactionCode.TOO_LARGE)
     request._body = bytes(body)
 
 
@@ -82,23 +82,25 @@ class ReactionRoute(APIRoute):
             try:
                 await _read_capped(request)
                 if not deps.api_key_ok(request.headers.get("x-api-key")):
-                    raise ReactionError("bad_key")
+                    raise ReactionError(ReactionCode.BAD_KEY)
                 if rules.reaction_secret() is None:
-                    raise ReactionError("reactions_off")
+                    raise ReactionError(ReactionCode.REACTIONS_OFF)
                 return await original(request)
             except ReactionError as exc:
                 return _error_response(exc.code, exc.retry_after)
             except RequestValidationError:
-                return _error_response("bad_input")
+                return _error_response(ReactionCode.BAD_INPUT)
             except StoreBusy:
-                return _error_response("store_busy")
+                return _error_response(ReactionCode.STORE_BUSY)
             except StoreUnavailable:
-                return _error_response("store_unavailable")
+                return _error_response(ReactionCode.STORE_UNAVAILABLE)
             except HTTPException as exc:
-                return _error_response("bad_key" if exc.status_code == 401 else "internal")
+                return _error_response(
+                    ReactionCode.BAD_KEY if exc.status_code == 401 else ReactionCode.INTERNAL
+                )
             except Exception as exc:  # exception text can carry visitor ids: log the type only
                 logger.error("reaction route failed: %s", type(exc).__name__)
-                return _error_response("internal")
+                return _error_response(ReactionCode.INTERNAL)
 
         return handler
 
@@ -109,25 +111,25 @@ router = APIRouter(route_class=ReactionRoute)
 def _check_token(trajectory_id: str, token: str) -> None:
     state = rules.check_token(trajectory_id, token)
     if state == "bad":
-        raise ReactionError("bad_token")
+        raise ReactionError(ReactionCode.BAD_TOKEN)
     if state == "expired":
-        raise ReactionError("answer_closed")
+        raise ReactionError(ReactionCode.ANSWER_CLOSED)
 
 
 def _refuse(error: str | None, retry_after: int | None) -> None:
     if error == "limit":
-        raise ReactionError("too_many_changes", retry_after)
+        raise ReactionError(ReactionCode.TOO_MANY_CHANGES, retry_after)
     if error == "overloaded":
-        raise ReactionError("overloaded")
+        raise ReactionError(ReactionCode.OVERLOADED)
     if error == "cap":
-        raise ReactionError("cap")
+        raise ReactionError(ReactionCode.CAP)
 
 
 @router.post("/reaction", response_model=ReactionResponse, responses=ERROR_RESPONSES)
 async def change_reaction(request: ReactionChangeRequest):
     """Add or remove one emoji reaction on an answer."""
     if not rules.is_valid_reaction(request.emoji):
-        raise ReactionError("bad_input")
+        raise ReactionError(ReactionCode.BAD_INPUT)
     _check_token(request.trajectory_id, request.reaction_token)
 
     outcome = await store.change(

@@ -103,9 +103,9 @@ def test_bad_token_records_nothing(env):
     client, agent = env(store)
     for token in ("f" * 64, rules.sign("traj_other"), ""):
         r = client.post("/brain/reaction", json=_change(reaction_token=token))
-        assert (r.status_code, r.json()["error"]) == (403, "bad_token")
+        assert (r.status_code, r.json()["error"]) == (403, "BAD_TOKEN")
         r = client.post("/brain/reaction/confirm", json=_confirm(reaction_token=token))
-        assert (r.status_code, r.json()["error"]) == (403, "bad_token")
+        assert (r.status_code, r.json()["error"]) == (403, "BAD_TOKEN")
     assert store.untouched()
     agent._send_visitor_reaction.assert_not_called()
     agent._send_step.assert_not_called()
@@ -124,7 +124,7 @@ def test_bad_emoji_is_422(env):
     store = FakeStore()
     client, _ = env(store)
     r = client.post("/brain/reaction", json=_change(emoji="abc"))
-    assert (r.status_code, r.json()["error"]) == (422, "bad_input")
+    assert (r.status_code, r.json()["error"]) == (422, "BAD_INPUT")
     assert store.untouched()
 
 
@@ -132,14 +132,14 @@ def test_hourly_limit_wins_over_the_cap(env):
     store = FakeStore(current=("🔥", "🎉", "💡", "🚀", "❤️"), changes=60)
     client, _ = env(store)
     r = client.post("/brain/reaction", json=_change(emoji="🌟"))
-    assert (r.status_code, r.json()["error"]) == (429, "too_many_changes")
+    assert (r.status_code, r.json()["error"]) == (429, "TOO_MANY_CHANGES")
 
 
 def test_sixth_reaction_is_409(env):
     store = FakeStore(current=("🔥", "🎉", "💡", "🚀", "❤️"))
     client, agent = env(store)
     r = client.post("/brain/reaction", json=_change(emoji="🌟"))
-    assert (r.status_code, r.json()["error"]) == (409, "cap")
+    assert (r.status_code, r.json()["error"]) == (409, "CAP")
     assert store.untouched()
     agent._send_visitor_reaction.assert_not_called()
 
@@ -148,7 +148,7 @@ def test_rate_limit_is_429(env):
     store = FakeStore(changes=60)
     client, _ = env(store)
     r = client.post("/brain/reaction", json=_change())
-    assert (r.status_code, r.json()["error"]) == (429, "too_many_changes")
+    assert (r.status_code, r.json()["error"]) == (429, "TOO_MANY_CHANGES")
     assert store.untouched()
 
 
@@ -201,7 +201,7 @@ def test_reactions_off_without_secret(env, monkeypatch):
     monkeypatch.delenv("REACTION_SECRET")
     for path, body in (("/brain/reaction", _change(reaction_token="x")), ("/brain/reaction/confirm", _confirm(reaction_token="x"))):
         r = client.post(path, json=body)
-        assert (r.status_code, r.json()["error"]) == (503, "reactions_off")
+        assert (r.status_code, r.json()["error"]) == (503, "REACTIONS_OFF")
     assert store.untouched()
 
 
@@ -218,7 +218,7 @@ def test_confirm_rate_limit_is_429(env):
     store = FakeStore(changes=60)
     client, agent = env(store)
     r = client.post("/brain/reaction/confirm", json=_confirm())
-    assert (r.status_code, r.json()["error"]) == (429, "too_many_changes")
+    assert (r.status_code, r.json()["error"]) == (429, "TOO_MANY_CHANGES")
     assert store.untouched()
     agent._send_visitor_reaction.assert_not_called()
     agent._send_step.assert_not_called()
@@ -259,4 +259,4 @@ def test_reactions_off_before_bad_token(env, monkeypatch):
     client, _ = env(store)
     monkeypatch.delenv("REACTION_SECRET")
     r = client.post("/brain/reaction", json=_change(reaction_token="f" * 64))
-    assert (r.status_code, r.json()["error"]) == (503, "reactions_off")
+    assert (r.status_code, r.json()["error"]) == (503, "REACTIONS_OFF")

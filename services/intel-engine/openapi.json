@@ -171,6 +171,26 @@
         "title": "ReactionChangeRequest",
         "type": "object"
       },
+      "ReactionCode": {
+        "description": "The public error codes of the reaction routes; the one place they are defined.",
+        "enum": [
+          "BAD_KEY",
+          "BAD_TOKEN",
+          "ANSWER_CLOSED",
+          "TOO_LARGE",
+          "NOT_JSON",
+          "BAD_INPUT",
+          "CAP",
+          "TOO_MANY_CHANGES",
+          "OVERLOADED",
+          "REACTIONS_OFF",
+          "STORE_UNAVAILABLE",
+          "STORE_BUSY",
+          "INTERNAL"
+        ],
+        "title": "ReactionCode",
+        "type": "string"
+      },
       "ReactionConfirmRequest": {
         "properties": {
           "meaning": {
@@ -225,8 +245,7 @@
             "type": "string"
           },
           "error": {
-            "title": "Error",
-            "type": "string"
+            "$ref": "#/components/schemas/ReactionCode"
           }
         },
         "required": [

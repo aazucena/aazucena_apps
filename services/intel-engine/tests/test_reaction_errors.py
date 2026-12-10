@@ -272,8 +272,8 @@ def test_bad_key_is_401(env):
     store = FakeStore()
     client, _ = env(store)
     for path, make in PATHS:
-        _assert_error(client.post(path, json=make(), headers={"X-API-Key": "wrong"}), 401, "bad_key")
-        _assert_error(client.post(path, json=make(), headers={"X-API-Key": ""}), 401, "bad_key")
+        _assert_error(client.post(path, json=make(), headers={"X-API-Key": "wrong"}), 401, "BAD_KEY")
+        _assert_error(client.post(path, json=make(), headers={"X-API-Key": ""}), 401, "BAD_KEY")
     assert store.untouched()
 
 
@@ -289,7 +289,7 @@ def test_bad_token_is_403(env):
     client, _ = env(store)
     for path, make in PATHS:
         for token in ("", "f" * 64, rules.sign("traj_other"), "1.xyz", "x" * 75):
-            _assert_error(client.post(path, json=make(reaction_token=token)), 403, "bad_token")
+            _assert_error(client.post(path, json=make(reaction_token=token)), 403, "BAD_TOKEN")
     assert store.untouched()
 
 
@@ -301,8 +301,8 @@ def test_expired_token_is_410_and_future_token_is_403(env):
     edge = rules.sign(TRAJ, now=now - rules.REACTION_WINDOW_S + 30)
     future = rules.sign(TRAJ, now=now + 120)
     for path, make in PATHS:
-        _assert_error(client.post(path, json=make(reaction_token=old)), 410, "answer_closed")
-        _assert_error(client.post(path, json=make(reaction_token=future)), 403, "bad_token")
+        _assert_error(client.post(path, json=make(reaction_token=old)), 410, "ANSWER_CLOSED")
+        _assert_error(client.post(path, json=make(reaction_token=future)), 403, "BAD_TOKEN")
         assert client.post(path, json=make(reaction_token=edge)).status_code == 200
     assert len(store.applied) == 1 and len(store.confirmed) == 1
 
@@ -312,13 +312,13 @@ def test_too_large_by_header_and_by_bytes(env):
     client, _ = env(store)
     for path, make in PATHS:
         r = client.post(path, json=make(emoji="🔥", visitor_id="v" * 5000) if make is _change else make(meaning="m" * 5000))
-        _assert_error(r, 413, "too_large")
+        _assert_error(r, 413, "TOO_LARGE")
         # no honest Content-Length: the bytes actually read are capped
         def chunks():
             for _ in range(10):
                 yield b" " * 500
         r = client.post(path, content=chunks(), headers={"Content-Type": "application/json"})
-        _assert_error(r, 413, "too_large")
+        _assert_error(r, 413, "TOO_LARGE")
     assert store.untouched()
 
 
@@ -327,9 +327,9 @@ def test_not_json_is_415(env):
     client, _ = env(store)
     for path, make in PATHS:
         r = client.post(path, content=b'{"a":1}', headers={"Content-Type": "text/plain"})
-        _assert_error(r, 415, "not_json")
+        _assert_error(r, 415, "NOT_JSON")
         r = client.post(path, content=b"x", headers={"Content-Type": ""})
-        _assert_error(r, 415, "not_json")
+        _assert_error(r, 415, "NOT_JSON")
         ok = client.post(path, content=_dump(make()), headers={"Content-Type": "application/json; charset=utf-8"})
         assert ok.status_code == 200
     assert len(store.applied) == 1
@@ -346,11 +346,11 @@ def test_bad_input_is_422_for_schema_emoji_and_broken_json(env):
     client, _ = env(store)
     h = {"Content-Type": "application/json"}
     for path, make in PATHS:
-        _assert_error(client.post(path, content=b"{not json", headers=h), 422, "bad_input")
-        _assert_error(client.post(path, content=b"[]", headers=h), 422, "bad_input")
-        _assert_error(client.post(path, content=b"", headers=h), 422, "bad_input")
-        _assert_error(client.post(path, json=make(visitor_id="a b")), 422, "bad_input")
-    _assert_error(client.post("/brain/reaction", json=_change(emoji="abc")), 422, "bad_input")
+        _assert_error(client.post(path, content=b"{not json", headers=h), 422, "BAD_INPUT")
+        _assert_error(client.post(path, content=b"[]", headers=h), 422, "BAD_INPUT")
+        _assert_error(client.post(path, content=b"", headers=h), 422, "BAD_INPUT")
+        _assert_error(client.post(path, json=make(visitor_id="a b")), 422, "BAD_INPUT")
+    _assert_error(client.post("/brain/reaction", json=_change(emoji="abc")), 422, "BAD_INPUT")
     assert store.untouched()
 
 
@@ -358,7 +358,7 @@ def test_error_bodies_never_echo_input(env):
     store = FakeStore()
     client, _ = env(store)
     r = client.post("/brain/reaction/confirm", json=_confirm(meaning="<script>alert(1)</script>\nx"))
-    _assert_error(r, 422, "bad_input")
+    _assert_error(r, 422, "BAD_INPUT")
     assert "<script>" not in r.text and "alert" not in r.text
     r = client.post("/brain/reaction", json=_change(visitor_id="secret visitor"))
     assert "secret" not in r.text
@@ -367,7 +367,7 @@ def test_error_bodies_never_echo_input(env):
 def test_cap_is_409(env):
     store = FakeStore(current=("🔥", "🎉", "💡", "🚀", "❤️"))
     client, _ = env(store)
-    _assert_error(client.post("/brain/reaction", json=_change(emoji="🌟")), 409, "cap")
+    _assert_error(client.post("/brain/reaction", json=_change(emoji="🌟")), 409, "CAP")
     assert store.untouched()
 
 
@@ -376,8 +376,8 @@ def test_too_many_changes_is_429_with_retry_after(env):
         change=ChangeOutcome((), False, "limit", 123), confirm=ConfirmOutcome(False, "limit", 45)
     )
     client, agent = env(store)
-    _assert_error(client.post("/brain/reaction", json=_change()), 429, "too_many_changes", "123")
-    _assert_error(client.post("/brain/reaction/confirm", json=_confirm()), 429, "too_many_changes", "45")
+    _assert_error(client.post("/brain/reaction", json=_change()), 429, "TOO_MANY_CHANGES", "123")
+    _assert_error(client.post("/brain/reaction/confirm", json=_confirm()), 429, "TOO_MANY_CHANGES", "45")
     _nothing_recorded(store, agent)
 
 
@@ -387,7 +387,7 @@ def test_overloaded_is_503_with_retry_after_60(env):
     )
     client, agent = env(store)
     for path, make in PATHS:
-        _assert_error(client.post(path, json=make()), 503, "overloaded", "60")
+        _assert_error(client.post(path, json=make()), 503, "OVERLOADED", "60")
     _nothing_recorded(store, agent)
 
 
@@ -396,7 +396,7 @@ def test_reactions_off_is_503(env, monkeypatch):
     client, _ = env(store)
     monkeypatch.delenv("REACTION_SECRET")
     for path, make in PATHS:
-        _assert_error(client.post(path, json=make(reaction_token="x")), 503, "reactions_off")
+        _assert_error(client.post(path, json=make(reaction_token="x")), 503, "REACTIONS_OFF")
     assert store.untouched()
 
 
@@ -404,7 +404,7 @@ def test_store_unavailable_is_503_with_retry_after_30(env):
     store = ForcedStore(change=StoreUnavailable(), confirm=StoreUnavailable())
     client, agent = env(store)
     for path, make in PATHS:
-        _assert_error(client.post(path, json=make()), 503, "store_unavailable", "30")
+        _assert_error(client.post(path, json=make()), 503, "STORE_UNAVAILABLE", "30")
     _nothing_recorded(store, agent)
 
 
@@ -412,7 +412,7 @@ def test_store_busy_is_503_with_retry_after_2(env):
     store = ForcedStore(change=StoreBusy(), confirm=StoreBusy())
     client, agent = env(store)
     for path, make in PATHS:
-        _assert_error(client.post(path, json=make()), 503, "store_busy", "2")
+        _assert_error(client.post(path, json=make()), 503, "STORE_BUSY", "2")
     _nothing_recorded(store, agent)
 
 
@@ -420,7 +420,7 @@ def test_anything_else_is_500_internal_and_hides_the_text(env, caplog):
     store = ForcedStore(change=RuntimeError("visitor-raw-id exploded"), confirm=RuntimeError("boom"))
     client, agent = env(store)
     r = client.post("/brain/reaction", json=_change())
-    _assert_error(r, 500, "internal")
+    _assert_error(r, 500, "INTERNAL")
     assert "exploded" not in r.text and "visitor-raw-id" not in caplog.text
     _nothing_recorded(store, agent)
 
@@ -431,17 +431,17 @@ def test_check_order(env, monkeypatch):
     bad = {"X-API-Key": "wrong"}
     # 415 before 401
     r = client.post("/brain/reaction", content=b"x", headers={**bad, "Content-Type": "text/plain"})
-    _assert_error(r, 415, "not_json")
+    _assert_error(r, 415, "NOT_JSON")
     # 401 before 422
-    _assert_error(client.post("/brain/reaction", content=b"{", headers={**bad, "Content-Type": "application/json"}), 401, "bad_key")
+    _assert_error(client.post("/brain/reaction", content=b"{", headers={**bad, "Content-Type": "application/json"}), 401, "BAD_KEY")
     # reactions_off before 422 and 403
     monkeypatch.delenv("REACTION_SECRET")
-    _assert_error(client.post("/brain/reaction", json={"emoji": 1}), 503, "reactions_off")
+    _assert_error(client.post("/brain/reaction", json={"emoji": 1}), 503, "REACTIONS_OFF")
     monkeypatch.setenv("REACTION_SECRET", SECRET)
     # 422 before 403; empty token is well formed, so 403
-    _assert_error(client.post("/brain/reaction", json=_change(emoji="abc", reaction_token="")), 422, "bad_input")
-    _assert_error(client.post("/brain/reaction", json=_change(reaction_token="")), 403, "bad_token")
+    _assert_error(client.post("/brain/reaction", json=_change(emoji="abc", reaction_token="")), 422, "BAD_INPUT")
+    _assert_error(client.post("/brain/reaction", json=_change(reaction_token="")), 403, "BAD_TOKEN")
     # 410 before the store is asked (so before 503/429/409)
     old = rules.sign(TRAJ, now=time.time() - rules.REACTION_WINDOW_S - 5)
-    _assert_error(client.post("/brain/reaction", json=_change(reaction_token=old)), 410, "answer_closed")
+    _assert_error(client.post("/brain/reaction", json=_change(reaction_token=old)), 410, "ANSWER_CLOSED")
     assert store.untouched()
