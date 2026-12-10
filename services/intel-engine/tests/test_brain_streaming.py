@@ -108,8 +108,10 @@ async def test_final_response_carries_reaction_token(stream_brain, monkeypatch):
     monkeypatch.setenv("REACTION_SECRET", "s")
     events = await run(brain)
     final = json.loads(next(e["data"] for e in events if e["event"] == "final_response"))
-    assert len(final["reaction_token"]) == 64
-    int(final["reaction_token"], 16)
+    issued, mac = final["reaction_token"].split(".")
+    assert issued.isdigit() and len(issued) == 10
+    assert len(mac) == 64
+    int(mac, 16)
 
     monkeypatch.delenv("REACTION_SECRET")
     events = await run(brain)

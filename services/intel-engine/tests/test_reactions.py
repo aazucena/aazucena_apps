@@ -88,3 +88,23 @@ def test_shared_cases(case):
         assert result.error == "cap" and result.emojis == tuple(case["current"])
     else:
         assert result.error is None and result.emojis == tuple(case["expect"])
+
+
+def test_token_v2_shape_and_check(monkeypatch):
+    from app.core.reactions import check_token
+
+    monkeypatch.setenv("REACTION_SECRET", "s")
+    token = sign("abc")
+    issued, mac = token.split(".")
+    assert issued.isdigit() and len(mac) == 64
+    now = int(issued)
+    assert check_token("abc", token, now=now) == "ok"
+    assert check_token("abc", token, now=now + 86_400) == "ok"
+    assert check_token("abc", token, now=now + 86_401) == "expired"
+    assert check_token("abc", token, now=now - 60) == "ok"
+    assert check_token("abc", token, now=now - 61) == "bad"
+    assert check_token("other", token, now=now) == "bad"
+    for junk in ("", "x", "1." + "a" * 64, "abc." + mac, token + "0", "." + mac, issued + "."):
+        assert check_token("abc", junk, now=now) == "bad", junk
+    monkeypatch.delenv("REACTION_SECRET")
+    assert check_token("abc", token, now=now) == "bad"

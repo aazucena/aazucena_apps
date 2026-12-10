@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import os
+import time
 from dataclasses import dataclass
 from typing import Literal
 
@@ -73,20 +74,49 @@ def reaction_secret() -> str | None:
     return os.environ.get("REACTION_SECRET") or None
 
 
-def sign(trajectory_id: str) -> str | None:
-    """Hex HMAC-SHA256 of the trajectory id, or None without a secret."""
+REACTION_WINDOW_S = 86_400
+_CLOCK_SKEW_S = 60
+
+
+def _mac(secret: str, trajectory_id: str, issued_at: str) -> str:
+    message = f"{trajectory_id}.{issued_at}".encode()
+    return hmac.new(secret.encode(), message, hashlib.sha256).hexdigest()
+
+
+def sign(trajectory_id: str, now: float | None = None) -> str | None:
+    """Token `<issued_at_unix>.<hex HMAC>`, or None without a secret."""
     secret = reaction_secret()
     if secret is None:
         return None
-    return hmac.new(secret.encode(), trajectory_id.encode(), hashlib.sha256).hexdigest()
+    issued_at = str(int(time.time() if now is None else now))
+    return f"{issued_at}.{_mac(secret, trajectory_id, issued_at)}"
+
+
+def check_token(
+    trajectory_id: str, token: str, now: float | None = None
+) -> Literal["ok", "bad", "expired"]:
+    """"ok" for a genuine token inside its window, "expired" for a genuine old one."""
+    secret = reaction_secret()
+    if secret is None or not token:
+        return "bad"
+    issued_at, dot, mac = token.partition(".")
+    if not dot or not (issued_at.isascii() and issued_at.isdigit()) or len(issued_at) > 12:
+        return "bad"
+    expected = _mac(secret, trajectory_id, issued_at)
+    if not hmac.compare_digest(expected.encode(), mac.encode()):
+        return "bad"
+    current = time.time() if now is None else now
+    age = current - int(issued_at)
+    if age < -_CLOCK_SKEW_S:
+        return "bad"
+    if age > REACTION_WINDOW_S:
+        return "expired"
+    return "ok"
 
 
 def verify(trajectory_id: str, token: str) -> bool:
-    """True when the token matches the trajectory id; False without a secret."""
-    expected = sign(trajectory_id)
-    if expected is None or not token:
-        return False
-    return hmac.compare_digest(expected.encode(), token.encode())
+    """True when the token is genuine and inside its window; False without a secret."""
+    return check_token(trajectory_id, token) == "ok"
 
 
 def hash_visitor(visitor_id: str) -> str:
