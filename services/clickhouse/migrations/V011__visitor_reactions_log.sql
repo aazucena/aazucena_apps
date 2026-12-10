@@ -13,6 +13,7 @@ CREATE TABLE IF NOT EXISTS analytics.visitor_reactions_log
     `score`         Nullable(Float32)
 )
 ENGINE = MergeTree
-ORDER BY (trajectory_id, at);
+ORDER BY (trajectory_id, at)
+TTL toDateTime(at) + INTERVAL 90 DAY;
 
 GRANT INSERT ON analytics.visitor_reactions_log TO telemetry_ingest;

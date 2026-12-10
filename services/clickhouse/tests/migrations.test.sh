@@ -72,6 +72,8 @@ as_user telemetry_ingest "$CH_INGEST_PASSWORD" \
 # V011: the reaction log exists with the planned columns; ingest can write it but not read it.
 [ "$(ch_query "SELECT arrayStringConcat(groupArray(name || ' ' || type), ', ') FROM (SELECT name, type FROM system.columns WHERE database = 'analytics' AND table = 'visitor_reactions_log' ORDER BY position)")" = "at DateTime64(3), trajectory_id String, visitor_hash String, emoji String, action LowCardinality(String), meaning String, tone LowCardinality(String), score Nullable(Float32)" ] \
   || fail "analytics.visitor_reactions_log columns are not the planned ones"
+ch_query "SELECT engine_full FROM system.tables WHERE database = 'analytics' AND name = 'visitor_reactions_log'" | grep -q 'TTL toDateTime(at) + toIntervalDay(90)' \
+  || fail "analytics.visitor_reactions_log has no 90-day TTL: $(ch_query "SELECT engine_full FROM system.tables WHERE database = 'analytics' AND name = 'visitor_reactions_log'")"
 as_user telemetry_ingest "$CH_INGEST_PASSWORD" \
   "INSERT INTO analytics.visitor_reactions_log (trajectory_id, visitor_hash, emoji, action, meaning, tone, score) VALUES ('t1', '0123456789abcdef', '', 'confirm', 'ok', 'positive', NULL)" \
   || fail "telemetry_ingest cannot insert into analytics.visitor_reactions_log"
