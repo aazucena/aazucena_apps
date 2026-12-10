@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from app.api import deps, reactions
 from app.api.router import api_router
 from app.core import reactions as rules
+from app.services.reaction_store import ChangeOutcome, ConfirmOutcome
 
 KEY = "test-engine-key"
 SECRET = "unit-test-secret"
@@ -15,26 +16,38 @@ TRAJ = "traj_abc123"
 
 
 class FakeStore:
+    """Same contract as ReactionStore, in memory; `changes` is the visitor's hourly count."""
+
     def __init__(self, current=(), changes=0, tones=()):
         self._current = tuple(current)
         self._changes = changes
         self._tones = tuple(tones)
+        self._confirmation = None
         self.applied = []
         self.confirmed = []
+
+    async def change(self, trajectory_id, visitor_id, emoji, action):
+        result = rules.apply_change(self._current, emoji, action)
+        if result.error is not None or not result.changed:
+            return ChangeOutcome(result.emojis, False, result.error)
+        if self._changes >= rules.MAX_CHANGES_PER_HOUR:
+            return ChangeOutcome(self._current, False, "limit")
+        self.applied.append((trajectory_id, visitor_id, result))
+        self._current = result.emojis
+        return ChangeOutcome(result.emojis, True, None)
 
     async def current(self, trajectory_id, visitor_id):
         return self._current
 
-    async def changes_last_hour(self, visitor_id):
-        return self._changes
-
-    async def apply(self, trajectory_id, visitor_id, result):
-        self.applied.append((trajectory_id, visitor_id, result))
-        self._current = result.emojis
-
     async def confirm(self, trajectory_id, visitor_id, meaning, tone):
+        if self._confirmation == (meaning, tone):
+            return ConfirmOutcome(False, None)
+        if self._changes >= rules.MAX_CHANGES_PER_HOUR:
+            return ConfirmOutcome(False, "limit")
+        self._confirmation = (meaning, tone)
         self.confirmed.append((trajectory_id, visitor_id, meaning, tone))
         self._tones = (tone,)
+        return ConfirmOutcome(True, None)
 
     async def tones(self, trajectory_id, visitor_id):
         return self._tones
@@ -190,3 +203,51 @@ def test_routes_need_the_api_key(env):
         r = client.post(path, json=body, headers={"X-API-Key": "wrong"})
         assert r.status_code == 401
     assert store.untouched()
+
+
+def test_confirm_rate_limit_is_429(env):
+    store = FakeStore(changes=60)
+    client, agent = env(store)
+    r = client.post("/brain/reaction/confirm", json=_confirm())
+    assert (r.status_code, r.json()["detail"]) == (429, "too many changes")
+    assert store.untouched()
+    agent._send_visitor_reaction.assert_not_called()
+    agent._send_step.assert_not_called()
+
+
+def test_repeat_confirm_sends_nothing(env):
+    store = FakeStore()
+    client, agent = env(store)
+    assert client.post("/brain/reaction/confirm", json=_confirm()).status_code == 200
+    agent.reset_mock()
+    r = client.post("/brain/reaction/confirm", json=_confirm())
+    assert r.status_code == 200
+    assert len(store.confirmed) == 1
+    agent._send_visitor_reaction.assert_not_called()
+    agent._send_step.assert_not_called()
+
+
+def test_meaning_rejects_line_separators_and_controls(env):
+    store = FakeStore()
+    client, _ = env(store)
+    for bad in ("a\u2028b", "a\u2029b", "a\u0085b", "a\x0bb", "a\x00b", "   "):
+        r = client.post("/brain/reaction/confirm", json=_confirm(meaning=bad))
+        assert r.status_code == 422, repr(bad)
+    assert store.untouched()
+
+
+def test_visitor_id_shape(env):
+    store = FakeStore()
+    client, _ = env(store)
+    for bad in ("", "a b", "a\x00"):
+        assert client.post("/brain/reaction", json=_change(visitor_id=bad)).status_code == 422, repr(bad)
+        assert client.post("/brain/reaction/confirm", json=_confirm(visitor_id=bad)).status_code == 422, repr(bad)
+    assert store.untouched()
+
+
+def test_reactions_off_before_bad_token(env, monkeypatch):
+    store = FakeStore()
+    client, _ = env(store)
+    monkeypatch.delenv("REACTION_SECRET")
+    r = client.post("/brain/reaction", json=_change(reaction_token="f" * 64))
+    assert (r.status_code, r.json()["detail"]) == (503, "reactions off")
