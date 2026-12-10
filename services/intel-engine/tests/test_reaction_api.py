@@ -28,10 +28,12 @@ class FakeStore:
 
     async def change(self, trajectory_id, visitor_id, emoji, action):
         result = rules.apply_change(self._current, emoji, action)
-        if result.error is not None or not result.changed:
+        if result.error is None and not result.changed:
+            return ChangeOutcome(result.emojis, False, None)
+        if self._changes >= rules.MAX_CHANGES_PER_HOUR:  # the hourly limit comes before the cap
+            return ChangeOutcome(self._current, False, "limit", 60)
+        if result.error is not None:
             return ChangeOutcome(result.emojis, False, result.error)
-        if self._changes >= rules.MAX_CHANGES_PER_HOUR:
-            return ChangeOutcome(self._current, False, "limit")
         self.applied.append((trajectory_id, visitor_id, result))
         self._current = result.emojis
         return ChangeOutcome(result.emojis, True, None)
@@ -124,6 +126,13 @@ def test_bad_emoji_is_422(env):
     r = client.post("/brain/reaction", json=_change(emoji="abc"))
     assert (r.status_code, r.json()["error"]) == (422, "bad_input")
     assert store.untouched()
+
+
+def test_hourly_limit_wins_over_the_cap(env):
+    store = FakeStore(current=("🔥", "🎉", "💡", "🚀", "❤️"), changes=60)
+    client, _ = env(store)
+    r = client.post("/brain/reaction", json=_change(emoji="🌟"))
+    assert (r.status_code, r.json()["error"]) == (429, "too_many_changes")
 
 
 def test_sixth_reaction_is_409(env):

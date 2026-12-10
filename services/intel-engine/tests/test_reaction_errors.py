@@ -39,13 +39,61 @@ async def _fill_changes(db, n, interval="1 second", visitor_prefix="bulk"):
 
 @db_test
 async def test_overloaded_counts_all_visitors(store, db):
-    await _fill_changes(db, 600)
+    await _fill_changes(db, 601)  # spread over 601 answers, so no per-answer cap fires
     out = await store.change("t1", "fresh", "🔥", "add")
-    assert (out.changed, out.error) == (True, None)  # the 601st row is allowed to exist
-    out = await store.change("t1", "fresh", "🎉", "add")
     assert (out.changed, out.error) == (False, "overloaded")
     assert (await store.confirm("t1", "other", "m", "positive")).error == "overloaded"
-    assert await store.current("t1", "fresh") == ("🔥",)
+    assert await store.current("t1", "fresh") == ()
+
+
+@db_test
+async def test_global_ceiling_is_the_most_allowed(store, db):
+    await _fill_changes(db, 599)
+    assert (await store.change("t1", "fresh", "🔥", "add")).changed  # the 600th is allowed
+    out = await store.change("t1", "fresh", "🎉", "add")
+    assert (out.changed, out.error) == (False, "overloaded")
+
+
+async def _hour_rows(db, visitor, n):
+    async with db.begin() as conn:
+        await conn.execute(text(
+            "INSERT INTO visitor_reaction_changes (visitor_id, trajectory_id, at) "
+            "SELECT :v, 'old' || g, now() - interval '10 minutes' FROM generate_series(1, :n) g"
+        ), {"v": visitor, "n": n})
+
+
+@db_test
+async def test_limit_order_answer_before_global(store, db):
+    await _fill_changes(db, 600)
+    async with db.begin() as conn:
+        await conn.execute(text(
+            "INSERT INTO visitor_reaction_changes (visitor_id, trajectory_id) "
+            "SELECT 'rot' || g, 't1' FROM generate_series(1, 30) g"
+        ))
+    out = await store.change("t1", "fresh", "🔥", "add")
+    assert (out.changed, out.error) == (False, "limit") and out.retry_after
+    assert (await store.confirm("t1", "fresh", "m", "positive")).error == "limit"
+    assert await store.current("t1", "fresh") == () and await store.tones("t1", "fresh") == ()
+
+
+@db_test
+async def test_limit_order_global_before_hourly(store, db):
+    await _fill_changes(db, 600)
+    await _hour_rows(db, "fresh", 60)
+    out = await store.change("t1", "fresh", "🔥", "add")
+    assert (out.changed, out.error) == (False, "overloaded")
+    assert (await store.confirm("t1", "fresh", "m", "positive")).error == "overloaded"
+    assert await store.current("t1", "fresh") == ()
+
+
+@db_test
+async def test_limit_order_hourly_before_cap(store, db):
+    for emoji in ("🔥", "🎉", "💡", "🚀", "❤️"):
+        assert (await store.change("t1", "fresh", emoji, "add")).changed
+    await _hour_rows(db, "fresh", 55)  # 5 real changes + 55 = 60
+    out = await store.change("t1", "fresh", "🌟", "add")
+    assert (out.changed, out.error) == (False, "limit") and out.retry_after
+    assert len(await store.current("t1", "fresh")) == 5
 
 
 @db_test
@@ -66,13 +114,15 @@ async def test_answer_cap_is_429_with_retry_after(store, db):
 
 
 @db_test
-async def test_thirty_changes_on_one_answer_are_allowed(store, db):
+async def test_answer_cap_is_the_most_allowed(store, db):
     async with db.begin() as conn:
         await conn.execute(text(
             "INSERT INTO visitor_reaction_changes (visitor_id, trajectory_id) "
-            "SELECT 'rot' || g, 't1' FROM generate_series(1, 30) g"
+            "SELECT 'rot' || g, 't1' FROM generate_series(1, 29) g"
         ))
-    assert (await store.change("t1", "fresh", "🔥", "add")).changed
+    assert (await store.change("t1", "fresh", "🔥", "add")).changed  # the 30th is allowed
+    out = await store.change("t1", "fresh", "🎉", "add")
+    assert (out.changed, out.error) == (False, "limit")
 
 
 @db_test
@@ -119,6 +169,49 @@ async def test_store_busy_on_lock_timeout(store, db):
     assert (await store.change("t1", "v1", "🔥", "add")).changed
 
 
+async def test_pool_timeout_and_missing_table_are_store_unavailable(monkeypatch):
+    from sqlalchemy.exc import ProgrammingError, TimeoutError as PoolTimeout
+
+    from app.services import reaction_store
+
+    class Missing(Exception):
+        sqlstate = "42P01"
+
+    class Other(Exception):
+        sqlstate = "42703"
+
+    def broken(exc):
+        class Broken:
+            def begin(self):
+                raise exc
+
+            connect = begin
+
+        return Broken()
+
+    for exc in (PoolTimeout("pool exhausted"), ProgrammingError("select 1", {}, Missing())):
+        monkeypatch.setattr(reaction_store, "engine", broken(exc))
+        with pytest.raises(reaction_store.StoreUnavailable):
+            await reaction_store.ReactionStore().change("t1", "v1", "🔥", "add")
+    monkeypatch.setattr(reaction_store, "engine", broken(ProgrammingError("select 1", {}, Other())))
+    with pytest.raises(ProgrammingError):  # any other query bug stays a 500
+        await reaction_store.ReactionStore().change("t1", "v1", "🔥", "add")
+
+
+async def test_store_errors_are_logged_by_class_only(monkeypatch, caplog):
+    from app.services import reaction_store
+
+    class Broken:
+        def begin(self):
+            raise OperationalError("select 1", {"v": "visitor-raw-id"}, Exception("refused"))
+
+    monkeypatch.setattr(reaction_store, "engine", Broken())
+    with caplog.at_level("WARNING"), pytest.raises(StoreUnavailable):
+        await reaction_store.ReactionStore().change("t1", "visitor-raw-id", "🔥", "add")
+    assert "OperationalError" in caplog.text
+    assert "visitor-raw-id" not in caplog.text and "refused" not in caplog.text
+
+
 async def test_store_unavailable_when_db_down(monkeypatch):
     from app.services import reaction_store
 
@@ -158,6 +251,12 @@ class ForcedStore(FakeStore):
         if isinstance(forced, Exception):
             raise forced
         return forced or await super().confirm(*a)
+
+
+def _nothing_recorded(store, agent):
+    assert store.untouched()
+    agent._send_visitor_reaction.assert_not_called()
+    agent._send_step.assert_not_called()
 
 
 def _assert_error(r, status, code, retry_after=None):
@@ -276,18 +375,20 @@ def test_too_many_changes_is_429_with_retry_after(env):
     store = ForcedStore(
         change=ChangeOutcome((), False, "limit", 123), confirm=ConfirmOutcome(False, "limit", 45)
     )
-    client, _ = env(store)
+    client, agent = env(store)
     _assert_error(client.post("/brain/reaction", json=_change()), 429, "too_many_changes", "123")
     _assert_error(client.post("/brain/reaction/confirm", json=_confirm()), 429, "too_many_changes", "45")
+    _nothing_recorded(store, agent)
 
 
 def test_overloaded_is_503_with_retry_after_60(env):
     store = ForcedStore(
         change=ChangeOutcome((), False, "overloaded"), confirm=ConfirmOutcome(False, "overloaded")
     )
-    client, _ = env(store)
+    client, agent = env(store)
     for path, make in PATHS:
         _assert_error(client.post(path, json=make()), 503, "overloaded", "60")
+    _nothing_recorded(store, agent)
 
 
 def test_reactions_off_is_503(env, monkeypatch):
@@ -301,24 +402,27 @@ def test_reactions_off_is_503(env, monkeypatch):
 
 def test_store_unavailable_is_503_with_retry_after_30(env):
     store = ForcedStore(change=StoreUnavailable(), confirm=StoreUnavailable())
-    client, _ = env(store)
+    client, agent = env(store)
     for path, make in PATHS:
         _assert_error(client.post(path, json=make()), 503, "store_unavailable", "30")
+    _nothing_recorded(store, agent)
 
 
 def test_store_busy_is_503_with_retry_after_2(env):
     store = ForcedStore(change=StoreBusy(), confirm=StoreBusy())
-    client, _ = env(store)
+    client, agent = env(store)
     for path, make in PATHS:
         _assert_error(client.post(path, json=make()), 503, "store_busy", "2")
+    _nothing_recorded(store, agent)
 
 
 def test_anything_else_is_500_internal_and_hides_the_text(env, caplog):
     store = ForcedStore(change=RuntimeError("visitor-raw-id exploded"), confirm=RuntimeError("boom"))
-    client, _ = env(store)
+    client, agent = env(store)
     r = client.post("/brain/reaction", json=_change())
     _assert_error(r, 500, "internal")
     assert "exploded" not in r.text and "visitor-raw-id" not in caplog.text
+    _nothing_recorded(store, agent)
 
 
 def test_check_order(env, monkeypatch):
