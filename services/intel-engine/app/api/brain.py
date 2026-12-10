@@ -37,7 +37,7 @@ async def query_brain(request: BrainQueryRequest, req: Request):
         request.temperature,
         request.stated_purpose,
         reaction=request.reaction.model_dump() if request.reaction else None,
-        context=request.context,
+        message_context=request.context,
         reading_settled=request.reading_settled,
     )
 

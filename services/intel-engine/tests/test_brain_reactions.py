@@ -141,7 +141,7 @@ async def test_emoji_only_streak_asks_without_reading(stream_brain, secret):
     brain, steps, _ = stream_brain
     # The model ignores the null rule; code still offers no reading.
     brain._llm.intent = READING_INTENT
-    events = await collect(brain, query="🤔😂", reaction=reaction(("🤔", "😂")), context="emoji_only")
+    events = await collect(brain, query="🤔😂", reaction=reaction(("🤔", "😂")), message_context="emoji_only")
     readings = of(events, "reaction_reading")
     assert len(readings) == 1
     assert readings[0]["mode"] == "no_reading" and readings[0]["reading"] is None
@@ -177,7 +177,7 @@ def assert_message_streak(brain, steps, events, query, emojis):
 async def test_emoji_only_first_message(stream_brain):
     brain, steps, _ = stream_brain
     brain._llm.intent = READING_INTENT  # a reading is ignored: a streak never has one
-    events = await collect(brain, query="😂", context="emoji_only")
+    events = await collect(brain, query="😂", message_context="emoji_only")
     assert_message_streak(brain, steps, events, "😂", ["😂"])
 
 
@@ -185,7 +185,7 @@ async def test_emoji_only_streak_with_a_forged_token(stream_brain, secret):
     brain, steps, _ = stream_brain
     brain._llm.intent = READING_INTENT
     forged = reaction(("🤔",), token="1700000000." + "0" * 64)
-    events = await collect(brain, query="😂🔥", reaction=forged, context="emoji_only")
+    events = await collect(brain, query="😂🔥", reaction=forged, message_context="emoji_only")
     assert_message_streak(brain, steps, events, "😂🔥", ["😂", "🔥"])
     assert EARLIER not in json.dumps(of(events, "reaction_reading"))
 
@@ -194,7 +194,7 @@ async def test_emoji_only_streak_with_a_forged_token(stream_brain, secret):
 async def test_streak_with_fewer_than_two_meanings_sends_no_reading(stream_brain, meanings):
     brain, steps, _ = stream_brain
     brain._llm.intent = intent_json(reaction_meanings=meanings)
-    events = await collect(brain, query="😂", context="emoji_only")
+    events = await collect(brain, query="😂", message_context="emoji_only")
     assert "reaction_reading" not in names(events)
     assert "READ_REACTION" not in step_names(steps)
     assert answer_text(events) == streak_line(["😂"])
@@ -253,7 +253,7 @@ async def test_streak_turn_skips_edge_line_purposes_and_check(stream_brain, secr
     brain._llm.intent = intent_json(
         reaction_meanings=MEANINGS, candidate_purposes=["learn from it", "hire Aldrin"]
     )
-    events = await collect(brain, query="🤔", reaction=reaction(), context="emoji_only")
+    events = await collect(brain, query="🤔", reaction=reaction(), message_context="emoji_only")
     assert "purposes" not in names(events)
     assert EDGE_LINE not in answer_text(events)
     assert answer_text(events) == streak_line(["🤔"])
@@ -286,9 +286,9 @@ def test_think_route_passes_the_reaction_fields(monkeypatch):
     body = {"trajectory_id": EARLIER, "reaction_token": "1.ab", "emojis": ["🤔"], "answer_excerpt": "x"}
     ok = client.post("/brain/think", json={"query": "q", "reaction": body, "context": "emoji_only", "reading_settled": True})
     assert ok.status_code == 200
-    assert calls == [{"reaction": body, "context": "emoji_only", "reading_settled": True}]
+    assert calls == [{"reaction": body, "message_context": "emoji_only", "reading_settled": True}]
     assert client.post("/brain/think", json={"query": "q"}).status_code == 200
-    assert calls[-1] == {"reaction": None, "context": "worded", "reading_settled": False}
+    assert calls[-1] == {"reaction": None, "message_context": "worded", "reading_settled": False}
     for bad in [
         {**body, "emojis": []},
         {**body, "emojis": ["ok"]},
@@ -322,7 +322,7 @@ async def test_rin_reacts_only_once_settled(stream_brain):
 async def test_a_streak_never_reacts_even_when_settled(stream_brain):
     brain, _, _ = stream_brain
     brain._llm.intent = intent_json(rin_reaction="💡")
-    events = await collect(brain, query="😂", context="emoji_only", reading_settled=True)
+    events = await collect(brain, query="😂", message_context="emoji_only", reading_settled=True)
     assert "rin_reaction" not in names(events)
     assert answer_text(events) == streak_line(["😂"])
 
@@ -347,3 +347,24 @@ async def test_emotion_event_on_the_brain_path(stream_brain):
     events = await collect(brain)
     assert "emotion" not in names(events)
     assert events[-1] == {"event": "status", "data": "COMPLETED"}
+
+
+async def test_docs_context_and_message_context_stay_apart(stream_brain, secret):
+    brain, _, rl_agent = stream_brain
+    brain._llm.intent = READING_INTENT
+    seen = []
+    original = brain.run_validator
+
+    async def spy(state):
+        seen.append(state)
+        return await original(state)
+
+    brain.run_validator = spy
+    try:
+        await collect(brain, reaction=reaction())
+        await rl_agent.drain()
+    finally:
+        del brain.run_validator
+    assert len(seen) == 1
+    assert isinstance(seen[0]["context"], list) and seen[0]["context"]  # the retrieved docs
+    assert seen[0]["message_context"] == "worded"

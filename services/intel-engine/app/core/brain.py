@@ -65,7 +65,7 @@ class AgentState(TypedDict):
     stated_purpose: Optional[str]
     candidate_purposes: List[str]
     reaction: Optional[Dict[str, Any]]  # verified reactions on Rin's previous answer, or None
-    context: str  # "worded" or "emoji_only"
+    message_context: str  # the request's "worded" or "emoji_only"; `context` holds the docs
     reading_settled: bool
     reaction_reading: Optional[str]  # the line code streams before the answer, or None
     reaction_meanings: List[Dict[str, str]]
@@ -328,7 +328,7 @@ class IntelBrain:
             # An emoji-only streak gets the fixed line in code: no search, no answer model.
             workflow.add_conditional_edges(
                 "analyze_intent",
-                lambda state: "streak_reply" if state.get("context") == "emoji_only" else "expert_dispatcher",
+                lambda state: "streak_reply" if state.get("message_context") == "emoji_only" else "expert_dispatcher",
                 ["streak_reply", "expert_dispatcher"],
             )
             workflow.add_edge("streak_reply", END)
@@ -457,10 +457,10 @@ class IntelBrain:
         
         history = state.get("messages", [])[:-1]
         reaction = state.get("reaction")
-        streak = state.get("context") == "emoji_only"
+        streak = state.get("message_context") == "emoji_only"
         rules = INTENT_FORMAT_RULES
         if reaction:
-            rules += "\n\n" + reading_rules(list(reaction["emojis"]), reaction["answer_excerpt"], state.get("context", "worded"))
+            rules += "\n\n" + reading_rules(list(reaction["emojis"]), reaction["answer_excerpt"], state.get("message_context", "worded"))
         elif streak:
             # A streak always gets meanings to choose from, read against the message itself.
             rules += "\n\n" + reading_rules(message_emojis(state['query']), None, "emoji_only")
@@ -498,7 +498,7 @@ class IntelBrain:
             "input_query": state['query'],
             "stated_purpose": stated,
             "candidate_purposes": list(parsed.candidate_purposes),
-            "context": state.get("context", "worded"),
+            "message_context": state.get("message_context", "worded"),
         })
         steps = state['steps_count'] + 1
 
@@ -787,7 +787,7 @@ class IntelBrain:
         temperature: Optional[float] = None,
         stated_purpose: Optional[str] = None,
         reaction: Optional[Dict[str, Any]] = None,
-        context: str = "worded",
+        message_context: str = "worded",
         reading_settled: bool = False,
     ):
         """Entry with memory and real-time event streaming."""
@@ -797,7 +797,7 @@ class IntelBrain:
                 # A stale page still gets its answer; only the reading is lost.
                 print(f"⚠️ [Brain] Reaction dropped: token {verdict}")
                 reaction = None
-        streak = context == "emoji_only"
+        streak = message_context == "emoji_only"
         yield {"event": "status", "data": "CONNECTION_ESTABLISHED"}
         yield {"event": "status", "data": "BRAIN_WAKING_UP"}
         if session_id:
@@ -817,7 +817,7 @@ class IntelBrain:
             "record_facts": {**RecordFacts((), None, False).to_dict(), "nothing_close": True}, "response": "", "is_valid": True, "steps_count": 0,
             "temperature": temperature if temperature is not None else self.config.temperature,
             "stated_purpose": clean_purpose(stated_purpose), "candidate_purposes": [],
-            "reaction": reaction, "context": context, "reading_settled": bool(reading_settled),
+            "reaction": reaction, "message_context": message_context, "reading_settled": bool(reading_settled),
             "reaction_reading": None, "reaction_meanings": [], "reading_shown": False,
             "rin_reaction": None, "emotion": None,
         }
