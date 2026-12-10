@@ -5,7 +5,7 @@ import { cva, type VariantProps } from 'class-variance-authority';
 import { cn } from '@aazucena/utils';
 
 const reactionChipVariants = cva(
-  'inline-flex shrink-0 items-center justify-center rounded-badge border leading-none transition-[background-color,border-color] duration-(--motion-base) outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-signal disabled:pointer-events-none',
+  'inline-flex shrink-0 items-center justify-center rounded-badge border leading-none transition-[background-color,border-color] duration-(--motion-base) outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-signal disabled:pointer-events-none disabled:border-dashed disabled:text-muted-foreground',
   {
     variants: {
       selected: {

@@ -74,3 +74,11 @@ export const PressedState: Story = {
     ).toHaveAttribute('aria-pressed', 'true');
   },
 };
+
+/** Disabled: dashed border and muted text, and it takes no input. */
+export const Disabled: Story = {
+  args: { disabled: true },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).getByRole('button', { name: '👍 reaction' })).toBeDisabled();
+  },
+};
