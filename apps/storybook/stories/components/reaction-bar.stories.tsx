@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ReactionBar } from '@aazucena/ui';
 
 const QUICK = ['👍', '👎', '😂', '😮', '❤️'];
@@ -18,7 +18,21 @@ const meta = {
   component: ReactionBar,
   parameters: { layout: 'centered' },
   tags: ['autodocs', 'interaction-test'],
-  args: { quick: QUICK, reactions: [], onToggle: fn() },
+  args: {
+    quick: QUICK,
+    reactions: [],
+    onToggle: fn(),
+    renderPicker: ({ onSelect, close }) => (
+      <div className="flex gap-2">
+        <button type="button" onClick={() => onSelect('🎉')}>
+          Pick party
+        </button>
+        <button type="button" onClick={close}>
+          Close picker
+        </button>
+      </div>
+    ),
+  },
   argTypes: {
     variant: {
       control: 'select',
@@ -110,4 +124,29 @@ export const BubbleEnd: Story = {
       </div>
     ),
   ],
+};
+
+/** The add button opens the picker; a pick calls `onToggle` and closes; `close` closes. */
+export const PickerOpens: Story = {
+  tags: ['!autodocs'],
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const body = within(document.body);
+    await userEvent.click(canvas.getByRole('button', { name: 'Add reaction' }));
+    await userEvent.click(await body.findByRole('button', { name: 'Pick party' }));
+    await expect(args.onToggle).toHaveBeenCalledWith('🎉');
+    await waitFor(() => expect(body.queryByRole('button', { name: 'Pick party' })).toBeNull());
+    await userEvent.click(canvas.getByRole('button', { name: 'Add reaction' }));
+    await userEvent.click(await body.findByRole('button', { name: 'Close picker' }));
+    await waitFor(() => expect(body.queryByRole('button', { name: 'Close picker' })).toBeNull());
+  },
+};
+
+/** Without a picker there is no add button. */
+export const NoPicker: Story = {
+  tags: ['!autodocs'],
+  args: { renderPicker: undefined },
+  play: async ({ canvasElement }) => {
+    await expect(within(canvasElement).queryByRole('button', { name: 'Add reaction' })).toBeNull();
+  },
 };

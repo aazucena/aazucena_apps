@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Plus, Smile } from '@aazucena/icons';
 import { cn } from '@aazucena/utils';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
-import { ReactionChip } from './reaction-chip';
+import { ReactionChip, reactionChipVariants } from './reaction-chip';
 
 export interface ReactionAddProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
@@ -105,10 +105,7 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
               key={r.emoji}
               role="img"
               aria-label={`${r.emoji} reaction`}
-              className={cn(
-                'inline-flex items-center justify-center rounded-badge border border-signal-line bg-signal-faint leading-none',
-                size === 'sm' ? 'h-6 min-w-6 px-1.5 text-sm' : 'h-8 min-w-8 px-2 text-base',
-              )}
+              className={cn(reactionChipVariants({ selected: true, size }), 'cursor-default')}
             >
               <span aria-hidden="true">{r.emoji}</span>
             </span>
@@ -132,7 +129,7 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
           quickLeft.map((emoji) => (
             <ReactionChip key={emoji} emoji={emoji} size={size} onToggle={onToggle} />
           ))}
-        {atCap ? (
+        {!renderPicker ? null : atCap ? (
           <ReactionAdd
             disabled
             size={size}
@@ -144,17 +141,13 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
               <ReactionAdd size={size} />
             </PopoverTrigger>
             <PopoverContent side="top" className="w-auto p-2">
-              {renderPicker ? (
-                renderPicker({
-                  onSelect: (emoji) => {
-                    onToggle(emoji);
-                    setOpen(false);
-                  },
-                  close: () => setOpen(false),
-                })
-              ) : (
-                <span className="micro-label text-muted-foreground">NO PICKER</span>
-              )}
+              {renderPicker({
+                onSelect: (emoji) => {
+                  onToggle(emoji);
+                  setOpen(false);
+                },
+                close: () => setOpen(false),
+              })}
             </PopoverContent>
           </Popover>
         )}
