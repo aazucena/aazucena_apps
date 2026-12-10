@@ -11,6 +11,7 @@ from app.services.indexer import indexer
 from app.services.strapi_source import index_strapi
 from app.core.brain import brain
 from app.core.rl_agent import rl_agent
+from app.services.reaction_store import ensure_reaction_tables
 from app.api.router import api_router
 
 INTEL_BRIDGE_URL = os.getenv("INTEL_BRIDGE_URL", "")
@@ -90,6 +91,12 @@ async def lifespan(app: FastAPI):
         # 1. Initialize DB and pgVector extension
         print("🔗 [Database] Connecting to Postgres and ensuring pgvector...")
         await indexer.init_vector_store()
+
+        # 1b. Reaction tables (visitor reactions and reading confirmations)
+        try:
+            await ensure_reaction_tables()
+        except Exception as e:
+            print(f"⚠️ [Reactions] Table setup failed: {e}")
 
         # 2. Reflect Strapi Schema for Librarian
         await reflect_db()
