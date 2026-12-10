@@ -39,14 +39,15 @@ Nothing runs at startup. The owner runs the runner inside the container (Railway
 
 The migrations:
 
-| File          | What it does                                                                                 |
-| ------------- | -------------------------------------------------------------------------------------------- |
-| `V001`–`V005` | Baseline: the schema the old init scripts 01, 02, 04, 05 and 07 made                         |
-| `V006`        | Materialized views switch to `SQL SECURITY DEFINER` as `mv_definer`                          |
-| `V007`        | `telemetry_ingest` gets INSERT on `telemetry_events`                                         |
-| `V008`        | Session skip index on the 90-day telemetry table; waits for the build (`mutations_sync = 2`) |
-| `V009`        | `content` table and the `content_writer` user (INSERT on `analytics.content` only)           |
-| `V010`        | Drops the Buffer table; refuses while it holds rows or was written in the last 10 minutes    |
+| File          | What it does                                                                                       |
+| ------------- | -------------------------------------------------------------------------------------------------- |
+| `V001`–`V005` | Baseline: the schema the old init scripts 01, 02, 04, 05 and 07 made                               |
+| `V006`        | Materialized views switch to `SQL SECURITY DEFINER` as `mv_definer`                                |
+| `V007`        | `telemetry_ingest` gets INSERT on `telemetry_events`                                               |
+| `V008`        | Session skip index on the 90-day telemetry table; waits for the build (`mutations_sync = 2`)       |
+| `V009`        | `content` table and the `content_writer` user (INSERT on `analytics.content` only)                 |
+| `V010`        | Drops the Buffer table; refuses while it holds rows or was written in the last 10 minutes          |
+| `V011`        | `visitor_reactions_log` table (visitor reactions to Rin's answers); `telemetry_ingest` gets INSERT |
 
 To add one, create `Vnnn__name.sql` and run `apply`. Never edit an applied file; `apply` refuses on a changed checksum.
 

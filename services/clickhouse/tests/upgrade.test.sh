@@ -16,12 +16,12 @@ LEGACY_IMAGE=clickhouse/clickhouse-server:24.12-alpine
 fail() { echo "FAIL: $*"; exit 1; }
 trap ch_down EXIT
 
-tables() { ch_query "SELECT name, engine FROM system.tables WHERE database = 'analytics' AND name NOT IN ('schema_migrations', 'content') ORDER BY name FORMAT TSV"; }
+tables() { ch_query "SELECT name, engine FROM system.tables WHERE database = 'analytics' AND name NOT IN ('schema_migrations', 'content', 'visitor_reactions_log') ORDER BY name FORMAT TSV"; }
 counts() {
   local t
   # Not the Buffer table: it mirrors telemetry_events and V010 drops it.
   # Nor content: V009 adds it after the legacy volume was made.
-  for t in $(ch_query "SELECT name FROM system.tables WHERE database = 'analytics' AND engine NOT IN ('MaterializedView', 'Buffer') AND name NOT IN ('schema_migrations', 'content') ORDER BY name"); do
+  for t in $(ch_query "SELECT name FROM system.tables WHERE database = 'analytics' AND engine NOT IN ('MaterializedView', 'Buffer') AND name NOT IN ('schema_migrations', 'content', 'visitor_reactions_log') ORDER BY name"); do
     printf '%s\t%s\n' "$t" "$(ch_query "SELECT count() FROM analytics.$t")"
   done
 }
@@ -145,8 +145,8 @@ out="$(ch_migrate apply --to V009 2>&1)"; rc=$?
 echo "$out" | grep -q '^still pending V010 ' || fail "apply --to V009 does not list V010 as still pending: $out"
 out="$(ch_migrate status 2>&1)"; rc=$?
 [ "$rc" = 2 ] || fail "status after apply --to V009 exited $rc, want 2: $out"
-[ "$(echo "$out" | grep -E '^(pending|changed|missing) ')" = "pending V010 drop_telemetry_buffer" ] \
-  || fail "status after apply --to V009 should list only V010 as pending: $out"
+[ "$(echo "$out" | grep -E '^(pending|changed|missing) ')" = "$(printf 'pending V010 drop_telemetry_buffer\npending V011 visitor_reactions_log')" ] \
+  || fail "status after apply --to V009 should list only V010 and V011 as pending: $out"
 [ "$(counts)" = "$after_adopt_counts" ] || fail "apply --to V009 changed row counts"
 [ "$(ch_query "EXISTS TABLE analytics.content")" = 1 ] || fail "analytics.content missing after apply --to V009 (the journeys route joins it)"
 [ "$(ch_query "EXISTS TABLE analytics.telemetry_events_buffer")" = 1 ] || fail "apply --to V009 dropped the buffer"

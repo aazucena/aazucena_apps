@@ -61,20 +61,29 @@ out="$(ch_migrate apply 2>&1)"; rc=$?
 echo "$out" | grep -q 'still pending' && fail "a full apply left files pending: $out"
 ch_migrate status >/dev/null 2>&1; rc=$?
 [ "$rc" = 0 ] || fail "status after apply exited $rc"
-[ "$(rows analytics.schema_migrations)" = 10 ] || fail "schema_migrations has $(rows analytics.schema_migrations) rows, want 10"
-[ "$(recorded)" = "V001 V002 V003 V004 V005 V006 V007 V008 V009 V010" ] || fail "recorded versions: $(recorded)"
+[ "$(rows analytics.schema_migrations)" = 11 ] || fail "schema_migrations has $(rows analytics.schema_migrations) rows, want 11"
+[ "$(recorded)" = "V001 V002 V003 V004 V005 V006 V007 V008 V009 V010 V011" ] || fail "recorded versions: $(recorded)"
 for t in telemetry_events form_submissions raw_ingest; do
   exists "$t" || fail "analytics.$t missing after apply"
 done
 as_user telemetry_ingest "$CH_INGEST_PASSWORD" \
   "INSERT INTO analytics.system_integrity (service, status, latency_ms) VALUES ('test', 'ok', 1)" \
   || fail "telemetry_ingest cannot insert into analytics.system_integrity"
+# V011: the reaction log exists with the planned columns; ingest can write it but not read it.
+[ "$(ch_query "SELECT arrayStringConcat(groupArray(name || ' ' || type), ', ') FROM (SELECT name, type FROM system.columns WHERE database = 'analytics' AND table = 'visitor_reactions_log' ORDER BY position)")" = "at DateTime64(3), trajectory_id String, visitor_hash String, emoji String, action LowCardinality(String), meaning String, tone LowCardinality(String), score Nullable(Float32)" ] \
+  || fail "analytics.visitor_reactions_log columns are not the planned ones"
+as_user telemetry_ingest "$CH_INGEST_PASSWORD" \
+  "INSERT INTO analytics.visitor_reactions_log (trajectory_id, visitor_hash, emoji, action, meaning, tone, score) VALUES ('t1', '0123456789abcdef', '', 'confirm', 'ok', 'positive', NULL)" \
+  || fail "telemetry_ingest cannot insert into analytics.visitor_reactions_log"
+as_user telemetry_ingest "$CH_INGEST_PASSWORD" "SELECT count() FROM analytics.visitor_reactions_log" >/dev/null 2>&1 \
+  && fail "telemetry_ingest can read analytics.visitor_reactions_log"
+[ "$(ch_query "SELECT count() FROM analytics.visitor_reactions_log")" = 1 ] || fail "the reaction row is missing"
 echo "ok: apply after --to"
 
 # The committed column baseline equals a fresh generation.
-fresh="$(ch_query "SELECT table, name, type FROM system.columns WHERE database = 'analytics' AND table NOT IN ('schema_migrations', 'content') ORDER BY table, position FORMAT TSV")"
+fresh="$(ch_query "SELECT table, name, type FROM system.columns WHERE database = 'analytics' AND table NOT IN ('schema_migrations', 'content', 'visitor_reactions_log') ORDER BY table, position FORMAT TSV")"
 # V010 drops telemetry_events_buffer, which the baseline (V001) still creates.
-# content (V009) is newer than the baseline.
+# content (V009) and visitor_reactions_log (V011) are newer than the baseline.
 baseline="$(grep -v '^telemetry_events_buffer	' "$root/migrations/baseline-columns.tsv")"
 if [ "$fresh" != "$baseline" ]; then
   diff <(echo "$fresh") <(echo "$baseline")
@@ -118,14 +127,14 @@ for cmd in status apply adopt; do
   [ "$rc" = 1 ] || fail "$cmd with failing queries exited $rc, want 1: $out"
   echo "$out" | grep -qE '^(pending|applied|adopted) ' && fail "$cmd with failing queries reported migrations: $out"
 done
-[ "$(rows analytics.schema_migrations)" = 10 ] || fail "a failed connection changed schema_migrations"
+[ "$(rows analytics.schema_migrations)" = 11 ] || fail "a failed connection changed schema_migrations"
 echo "ok: lost connection exits 1"
 
 # ── apply twice ──────────────────────────────────────────────────────────────
 out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "second apply exited $rc: $out"
 echo "$out" | grep -q '^applied V' && fail "second apply applied something: $out"
-[ "$(rows analytics.schema_migrations)" = 10 ] || fail "second apply changed schema_migrations"
+[ "$(rows analytics.schema_migrations)" = 11 ] || fail "second apply changed schema_migrations"
 echo "ok: apply twice"
 
 # ── badly named migration files ──────────────────────────────────────────────
@@ -143,7 +152,7 @@ for bad in V11__short.sql V011_one_underscore.sql v011__lower.sql V011__Upper_Ca
   echo "$out" | grep -q '^applying ' && fail "apply with $bad applied something: $out"
   docker exec "$CH_NAME" rm -f "$mdir/$bad"
 done
-[ "$(rows analytics.schema_migrations)" = 10 ] || fail "a badly named file changed schema_migrations"
+[ "$(rows analytics.schema_migrations)" = 11 ] || fail "a badly named file changed schema_migrations"
 ch_migrate status >/dev/null 2>&1 || fail "status after removing the bad files is not 0"
 echo "ok: badly named migration files fail loudly"
 
@@ -183,14 +192,14 @@ out="$(ch_migrate adopt 2>&1)"; rc=$?
 echo "$out" | grep -q 'legacy shape kept: daily_performance_vitals' \
   || fail "adopt did not report the legacy daily_performance_vitals: $out"
 ch_migrate status >/dev/null 2>&1; rc=$?
-[ "$rc" = 2 ] || fail "status with V004..V010 pending exited $rc, want 2"
+[ "$rc" = 2 ] || fail "status with V004..V011 pending exited $rc, want 2"
 
 out="$(ch_migrate apply 2>&1)"; rc=$?
 [ "$rc" = 0 ] || fail "apply after adopt exited $rc: $out"
 for t in form_submissions easter_egg_completions daily_egg_summary raw_ingest; do
   exists "$t" || fail "analytics.$t missing after adopt + apply"
 done
-[ "$(recorded)" = "V001 V002 V003 V004 V005 V006 V007 V008 V009 V010" ] || fail "after apply: $(recorded)"
+[ "$(recorded)" = "V001 V002 V003 V004 V005 V006 V007 V008 V009 V010 V011" ] || fail "after apply: $(recorded)"
 [ "$(ch_query "SELECT count() FROM analytics.telemetry_events WHERE sessionId = 'adopt-row'")" = 1 ] \
   || fail "the row inserted before adopt is gone"
 as_user telemetry_ingest "$CH_INGEST_PASSWORD" "INSERT INTO analytics.raw_ingest (event_type, raw_payload) VALUES ('test', '{}')" \

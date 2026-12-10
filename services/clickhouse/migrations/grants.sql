@@ -16,6 +16,7 @@ GRANT INSERT ON analytics.ai_trajectories TO telemetry_ingest;
 GRANT INSERT ON analytics.form_submissions TO telemetry_ingest;
 GRANT INSERT ON analytics.easter_egg_completions TO telemetry_ingest;
 GRANT INSERT ON analytics.raw_ingest TO telemetry_ingest;
+GRANT INSERT ON analytics.visitor_reactions_log TO telemetry_ingest;
 
 -- Content writer user: INSERT-only on the content dimension (the CMS extractor).
 GRANT INSERT ON analytics.content TO content_writer;
