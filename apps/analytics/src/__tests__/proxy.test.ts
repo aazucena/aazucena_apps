@@ -54,4 +54,19 @@ describe('proxy', () => {
     vi.stubEnv('ADMIN_SECRET', SECRET);
     expect(proxy(request('/api/brain/think')).status).toBe(200);
   });
+
+  it('serves the top reactions list without a session', () => {
+    vi.stubEnv('ADMIN_SECRET', SECRET);
+    expect(proxy(request('/api/stats/reactions/top')).status).toBe(200);
+  });
+
+  it.each([
+    '/api/stats/trajectories',
+    '/api/stats/reactions',
+    '/api/stats/reactions/top-secret',
+    '/api/stats/reactions/top/extra',
+  ])('still refuses %s without a session', (path) => {
+    vi.stubEnv('ADMIN_SECRET', SECRET);
+    expect(proxy(request(path)).status).toBe(401);
+  });
 });

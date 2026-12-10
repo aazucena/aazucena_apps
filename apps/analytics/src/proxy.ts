@@ -11,10 +11,13 @@ const ALWAYS_PUBLIC = [
   '/status',
 ];
 
+// Matched exactly, not by prefix: a prefix would also open its siblings.
+const PUBLIC_EXACT = ['/api/stats/reactions/top'];
+
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  if (ALWAYS_PUBLIC.some((p) => pathname.startsWith(p))) {
+  if (PUBLIC_EXACT.includes(pathname) || ALWAYS_PUBLIC.some((p) => pathname.startsWith(p))) {
     return NextResponse.next();
   }
 
