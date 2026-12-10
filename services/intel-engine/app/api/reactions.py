@@ -7,6 +7,7 @@ from fastapi.routing import APIRoute, APIRouter
 
 from app.api import deps
 from app.api.schemas import ReactionChangeRequest, ReactionConfirmRequest, ReactionResponse
+from app.api.schemas import ReactionError as ReactionErrorBody
 from app.core import reactions as rules
 from app.core.rl_agent import rl_agent
 from app.services.reaction_store import StoreBusy, StoreUnavailable, store
@@ -31,6 +32,12 @@ ERRORS: dict[str, tuple[int, str, dict[str, str]]] = {
     "store_unavailable": (503, "store unavailable, try later", {"Retry-After": "30"}),
     "store_busy": (503, "store busy, try again", {"Retry-After": "2"}),
     "internal": (500, "internal error", {}),
+}
+
+
+ERROR_RESPONSES = {
+    status: {"model": ReactionErrorBody}
+    for status in (401, 403, 409, 410, 413, 415, 422, 429, 500, 503)
 }
 
 
@@ -116,7 +123,7 @@ def _refuse(error: str | None, retry_after: int | None) -> None:
         raise ReactionError("cap")
 
 
-@router.post("/reaction", response_model=ReactionResponse)
+@router.post("/reaction", response_model=ReactionResponse, responses=ERROR_RESPONSES)
 async def change_reaction(request: ReactionChangeRequest):
     """Add or remove one emoji reaction on an answer."""
     if not rules.is_valid_reaction(request.emoji):
@@ -137,7 +144,7 @@ async def change_reaction(request: ReactionChangeRequest):
     return {"emojis": list(outcome.emojis), "visitor_score": score}
 
 
-@router.post("/reaction/confirm", response_model=ReactionResponse)
+@router.post("/reaction/confirm", response_model=ReactionResponse, responses=ERROR_RESPONSES)
 async def confirm_reading(request: ReactionConfirmRequest):
     """Record what the visitor says the answer meant, and the tone of that reading."""
     _check_token(request.trajectory_id, request.reaction_token)

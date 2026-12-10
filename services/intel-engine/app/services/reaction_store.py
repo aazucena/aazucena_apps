@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from typing import Literal
 
 from sqlalchemy import text
-from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError
+from sqlalchemy.exc import DBAPIError, InterfaceError, OperationalError, ProgrammingError
+from sqlalchemy.exc import TimeoutError as PoolTimeout
 
 from app.core.database import engine
 from app.core.reactions import MAX_CHANGES_PER_HOUR, apply_change
@@ -17,6 +18,7 @@ GLOBAL_CHANGES_PER_MINUTE = 600
 ANSWER_CHANGES_PER_MINUTE = 30
 LOCK_TIMEOUT_MS = 2000
 _LOCK_NOT_AVAILABLE = "55P03"
+_UNDEFINED_TABLE = "42P01"
 
 
 class StoreBusy(Exception):
@@ -29,18 +31,27 @@ class StoreUnavailable(Exception):
 
 @asynccontextmanager
 async def _guarded():
-    """Map database failures to StoreBusy and StoreUnavailable; others pass through."""
+    """Map database failures to StoreBusy and StoreUnavailable; others pass through.
+
+    Both are logged by class name only: exception text can carry visitor ids.
+    """
     try:
         yield
     except (StoreBusy, StoreUnavailable):
         raise
     except DBAPIError as exc:
-        if getattr(exc.orig, "sqlstate", None) == _LOCK_NOT_AVAILABLE:
+        sqlstate = getattr(exc.orig, "sqlstate", None)
+        if sqlstate == _LOCK_NOT_AVAILABLE:
+            logger.warning("reaction store busy: %s", type(exc).__name__)
             raise StoreBusy from None
-        if isinstance(exc, (OperationalError, InterfaceError)) or exc.connection_invalidated:
+        unreachable = isinstance(exc, (OperationalError, InterfaceError)) or exc.connection_invalidated
+        missing_table = isinstance(exc, ProgrammingError) and sqlstate == _UNDEFINED_TABLE
+        if unreachable or missing_table:
+            logger.warning("reaction store unavailable: %s", type(exc).__name__)
             raise StoreUnavailable from None
         raise
-    except OSError:
+    except (OSError, PoolTimeout) as exc:
+        logger.warning("reaction store unavailable: %s", type(exc).__name__)
         raise StoreUnavailable from None
 
 
@@ -55,7 +66,7 @@ async def _overloaded(conn) -> bool:
     count = await conn.execute(
         text("SELECT count(*) FROM visitor_reaction_changes WHERE at > now() - interval '60 seconds'")
     )
-    return int(count.scalar_one()) > GLOBAL_CHANGES_PER_MINUTE
+    return int(count.scalar_one()) >= GLOBAL_CHANGES_PER_MINUTE
 
 
 async def _answer_limit(conn, trajectory_id: str) -> int | None:
@@ -70,7 +81,7 @@ async def _answer_limit(conn, trajectory_id: str) -> int | None:
         {"t": trajectory_id},
     )
     count, wait = rows.one()
-    if int(count) > ANSWER_CHANGES_PER_MINUTE:
+    if int(count) >= ANSWER_CHANGES_PER_MINUTE:
         return int(wait)
     return None
 

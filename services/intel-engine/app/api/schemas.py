@@ -102,3 +102,10 @@ class ReactionConfirmRequest(BaseModel):
 class ReactionResponse(BaseModel):
     emojis: List[str]
     visitor_score: Optional[float] = None
+
+
+class ReactionError(BaseModel):
+    """The one body every reaction-route error has; `error` is a stable code."""
+
+    error: str
+    detail: str
