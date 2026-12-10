@@ -375,3 +375,28 @@ async def test_a_streak_turn_reports_its_reply_node(stream_brain):
     events = await collect(brain, query="😂", message_context="emoji_only")
     nodes = [e["data"] for e in events if e["event"] == "node_start"]
     assert nodes == ["ANALYZE INTENT", "STREAK REPLY"]
+
+
+@pytest.mark.parametrize("bad_reading", [None, "", "line one\nline two", "hidden‮ text?"])
+async def test_worded_turn_without_a_reading_still_offers_meanings(stream_brain, secret, bad_reading):
+    brain, steps, _ = stream_brain
+    brain._llm.intent = intent_json(reaction_reading=bad_reading, reaction_meanings=MEANINGS)
+    attached = reaction()
+    events = await collect(brain, reaction=attached)
+    assert of(events, "reaction_reading") == [
+        {
+            "trajectory_id": EARLIER,
+            "reaction_token": attached["reaction_token"],
+            "mode": "no_reading",
+            "reading": None,
+            "meanings": MEANINGS,
+        }
+    ]
+    # No prefix at all: the first token is the answer's, with no empty line before it.
+    tokens = of(events, "token")
+    assert answer_text(events) == PINNED_ANSWER
+    assert tokens[0].strip() and not tokens[0].startswith("\n")
+    assert of(events, "final_response")[0]["response"] == PINNED_ANSWER
+    assert "Do not repeat it" not in prompts(brain, "answer")[0]
+    read = [k for a, k in steps if a[3] == "READ_REACTION"]
+    assert json.loads(read[0]["observation"])["mode"] == "no_reading"
