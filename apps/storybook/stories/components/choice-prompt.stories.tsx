@@ -69,6 +69,8 @@ export const Chosen: Story = {
       'true',
     );
     await expect(canvas.getByRole('button', { name: 'The design' })).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: 'The build' })).toBeDisabled();
+    await userEvent.keyboard('{Enter}');
     await expect(args.onChoose).not.toHaveBeenCalled();
   },
 };

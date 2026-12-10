@@ -42,13 +42,13 @@ const ChoicePrompt = React.forwardRef<HTMLDivElement, ChoicePromptProps>(
               key={c.id}
               type="button"
               aria-pressed={chosen}
-              disabled={locked && !chosen}
+              disabled={locked}
               onClick={() => onChoose(c.id)}
               className={cn(
-                'inline-flex h-control items-center rounded-control border px-3 text-sm transition-[background-color,border-color] duration-(--motion-base) outline-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid disabled:pointer-events-none disabled:text-muted-foreground',
+                'inline-flex h-control items-center rounded-control border px-3 text-sm transition-[background-color,border-color] duration-(--motion-base) outline-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid disabled:pointer-events-none',
                 chosen
                   ? 'border-signal-line bg-signal-faint text-foreground'
-                  : 'border-rule hover:bg-state',
+                  : 'border-rule hover:bg-state disabled:text-muted-foreground',
               )}
             >
               {c.label}
