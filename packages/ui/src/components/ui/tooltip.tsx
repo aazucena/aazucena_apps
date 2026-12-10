@@ -53,11 +53,11 @@ const TooltipContent = React.forwardRef<
               so the box border shows no seam under the pointer. */}
           <svg
             data-slot="tooltip-arrow"
-            width="12"
-            height="6"
-            viewBox="0 0 12 6"
+            width="14"
+            height="8"
+            viewBox="-1 -1 14 8"
             aria-hidden="true"
-            className="-mt-px"
+            className="-mt-[2px]"
           >
             <path d="M0 0 L6 6 L12 0 Z" className="fill-panel-raised" />
             <path d="M0 0 L6 6 L12 0" fill="none" className="stroke-rule" strokeWidth="1" />

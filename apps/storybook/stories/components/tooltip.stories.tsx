@@ -195,18 +195,15 @@ export const InteractionTest: Story = {
   },
 };
 
-/**
- * Optional pointer: `arrow` draws a pointer filled like the box. The chip tooltips use it.
- */
-export const WithArrow: Story = {
+const arrowStory = (side: 'top' | 'bottom'): Story => ({
   tags: ['!autodocs'],
   render: () => (
-    <div className="p-16">
+    <div className="px-40 py-32">
       <Tooltip>
         <TooltipTrigger asChild>
           <ReactionChip emoji="👍" />
         </TooltipTrigger>
-        <TooltipContent side="top" arrow>
+        <TooltipContent side={side} arrow>
           Rates my answer. I won&apos;t ask about it.
         </TooltipContent>
       </Tooltip>
@@ -218,11 +215,39 @@ export const WithArrow: Story = {
     await expect(chip).toHaveFocus();
     const tip = await within(document.body).findByRole('tooltip');
     await waitFor(() => expect(tip).toBeVisible(), { timeout: 2000 });
-    await waitFor(() =>
-      expect(document.body.querySelector('[data-slot="tooltip-arrow"]')).not.toBeNull(),
-    );
+    const content = document.body.querySelector('[data-side]') as HTMLElement;
+    await waitFor(() => expect(content.getAttribute('data-side')).toBe(side));
+    const arrow = document.body.querySelector('[data-slot="tooltip-arrow"]') as SVGElement;
+    await expect(arrow).not.toBeNull();
+    // Let the enter animation settle before measuring
+    await new Promise((r) => setTimeout(r, 400));
+    const c = chip.getBoundingClientRect();
+    const b = content.getBoundingClientRect();
+    const a = arrow.getBoundingClientRect();
+    const mid = a.left + a.width / 2;
+    await expect(mid).toBeGreaterThanOrEqual(c.left);
+    await expect(mid).toBeLessThanOrEqual(c.right);
+    if (side === 'top') {
+      await expect(b.bottom).toBeLessThanOrEqual(c.top);
+      await expect(a.bottom).toBeLessThanOrEqual(c.top + 1);
+      await expect(a.top).toBeGreaterThanOrEqual(b.bottom - 2);
+    } else {
+      await expect(b.top).toBeGreaterThanOrEqual(c.bottom);
+      await expect(a.top).toBeGreaterThanOrEqual(c.bottom - 1);
+      await expect(a.bottom).toBeLessThanOrEqual(b.top + 2);
+    }
   },
-};
+});
+
+/**
+ * Optional pointer above the trigger: `arrow` draws a pointer filled like the box. The chip tooltips use it.
+ */
+export const WithArrow: Story = arrowStory('top');
+
+/**
+ * The mirror case: the box below the trigger, the pointer on its top edge.
+ */
+export const WithArrowBottom: Story = arrowStory('bottom');
 
 /**
  * Without `arrow` the tooltip has no pointer (the default).
