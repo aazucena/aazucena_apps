@@ -151,6 +151,7 @@ export * from './poll';
 export * from './popover';
 export * from './reaction-chip';
 export * from './reaction-bar';
+export * from './emoji-picker';
 export * from './choice-prompt';
 export * from './preloader-overlay';
 export * from './preloader-step';

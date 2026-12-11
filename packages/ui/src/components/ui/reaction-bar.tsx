@@ -168,7 +168,7 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
             <PopoverTrigger asChild>
               <ReactionAdd size={size} />
             </PopoverTrigger>
-            <PopoverContent side="top" className="w-auto p-2">
+            <PopoverContent side="top" aria-label="Add a reaction" className="w-auto p-2">
               {renderPicker({
                 onSelect: (emoji) => {
                   onToggle(emoji);

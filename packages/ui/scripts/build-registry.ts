@@ -41,7 +41,8 @@ function getDependencies(content: string) {
       importPath === 'cmdk' ||
       importPath === 'vaul' ||
       importPath === 'embla-carousel-react' ||
-      importPath === 'input-otp'
+      importPath === 'input-otp' ||
+      importPath === 'frimousse'
     ) {
       dependencies.add(importPath);
     } else if (importPath.startsWith('@/components/ui/')) {

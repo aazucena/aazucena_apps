@@ -85,6 +85,8 @@ export const chatBubbleVariants = cva(
         muted: 'bg-panel text-foreground border-rule',
         glass: 'glass text-foreground',
         cyber: 'bg-background/80 dark:bg-panel border-signal/30 text-foreground',
+        /** One big emoji: no fill, border or padding. Name it with `aria-label`. */
+        emoji: 'border-0 bg-transparent p-0 text-5xl leading-tight',
       },
       role: {
         user: 'rounded-tr-none',
