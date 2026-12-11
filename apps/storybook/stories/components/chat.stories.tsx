@@ -21,7 +21,9 @@ import {
   ChatHeader,
   ChatActions,
 } from '@aazucena/ui';
-import { Badge, Button } from '@aazucena/ui';
+import { Badge, Button, EmojiPicker, ReactionBar, reactionChipVariants } from '@aazucena/ui';
+import { expect, fn, userEvent, within } from 'storybook/test';
+import { FIXTURE_URL, stubEmojiFetch } from '../fixtures/emoji-fetch';
 import { Trash, Message, Copy, Refresh, Sparkles } from '@aazucena/icons';
 
 /**
@@ -250,4 +252,102 @@ export const ThreadList: Story = {
       </ChatThread>
     </div>
   ),
+};
+
+/**
+ * A visitor message of exactly one emoji shows as the big emoji (`variant="emoji"`, no
+ * bubble), named with `aria-label`. Rin's reaction sits under it, right-aligned.
+ */
+export const BigEmoji: Story = {
+  tags: ['interaction-test'],
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="mx-auto max-w-sm p-6">
+      <ChatMessage role="user">
+        <ChatContent role="user">
+          <ChatBubble variant="emoji" role="user">
+            <span role="img" aria-label="Sent 😂">
+              😂
+            </span>
+          </ChatBubble>
+          <div className="mt-1 flex items-center justify-end gap-2">
+            <span className="text-xs text-muted-foreground">Rin reacted</span>
+            <span
+              role="img"
+              aria-label="Rin reacted 👍"
+              className={reactionChipVariants({ selected: false, size: 'sm' })}
+            >
+              <span aria-hidden="true">👍</span>
+            </span>
+          </div>
+        </ChatContent>
+      </ChatMessage>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByLabelText('Sent 😂')).toBeVisible();
+    await expect(canvas.getByText('Rin reacted')).toBeVisible();
+  },
+};
+
+/** Two emojis stay in a normal visitor bubble; only a single emoji expands. */
+export const TwoEmojis: Story = {
+  tags: ['interaction-test'],
+  parameters: { layout: 'padded' },
+  render: () => (
+    <div className="mx-auto max-w-sm p-6">
+      <ChatMessage role="user">
+        <ChatContent role="user">
+          <ChatBubble variant="default" role="user">
+            🤔😂
+          </ChatBubble>
+        </ChatContent>
+      </ChatMessage>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const bubble = within(canvasElement).getByText('🤔😂');
+    await expect(bubble).toBeVisible();
+    await expect(bubble.className).toContain('border');
+  },
+};
+
+/**
+ * Rin's answer with the visitor's reactions under it. The add button opens the compact
+ * picker upward; the canvas leaves room above for it.
+ */
+export const AIMessageWithReactions: Story = {
+  tags: ['interaction-test'],
+  parameters: { layout: 'padded' },
+  beforeEach: stubEmojiFetch,
+  render: () => (
+    <div className="mx-auto flex min-h-[680px] max-w-sm flex-col justify-end p-6">
+      <ChatMessage role="assistant">
+        <ChatAvatar variant="ai" />
+        <ChatContent role="assistant">
+          <ChatBubble variant="default" role="assistant">
+            I built this with Astro and React. Ask me about any part of it.
+          </ChatBubble>
+          <ReactionBar
+            variant="bubble"
+            align="end"
+            quick={['👍', '👎', '😂', '😮', '❤️']}
+            reactions={[{ emoji: '😂', selected: true }]}
+            onToggle={fn()}
+            renderPicker={({ onSelect }) => (
+              <EmojiPicker variant="bubble" emojibaseUrl={FIXTURE_URL} onSelect={onSelect} />
+            )}
+          />
+        </ChatContent>
+      </ChatMessage>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole('button', { name: 'Add reaction' }));
+    const body = within(document.body);
+    await expect(await body.findByText('Smileys & emotion')).toBeVisible();
+    await expect(body.getByText('Activities')).toBeInTheDocument();
+  },
 };

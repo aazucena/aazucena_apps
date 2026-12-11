@@ -47,6 +47,8 @@ export const INTERACTION_TEST_STORIES = [
   'stories/components/tooltip.stories.tsx',
   'stories/components/reaction-chip.stories.tsx',
   'stories/components/reaction-bar.stories.tsx',
+  'stories/components/emoji-picker.stories.tsx',
+  'stories/components/chat.stories.tsx',
   'stories/components/choice-prompt.stories.tsx',
   'stories/components/data-table.stories.tsx',
   'stories/components/mega-menu.stories.tsx',

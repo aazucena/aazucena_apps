@@ -1,0 +1,1009 @@
+{
+  "data": [
+    {
+      "emoji": "😀",
+      "hexcode": "F0",
+      "label": "grinning face",
+      "group": 0,
+      "order": 1,
+      "version": 1,
+      "tags": ["happy", "smile"]
+    },
+    {
+      "emoji": "😃",
+      "hexcode": "F1",
+      "label": "grinning face with big eyes",
+      "group": 0,
+      "order": 2,
+      "version": 1,
+      "tags": ["happy"]
+    },
+    {
+      "emoji": "😄",
+      "hexcode": "F2",
+      "label": "grinning face with smiling eyes",
+      "group": 0,
+      "order": 3,
+      "version": 1,
+      "tags": ["happy"]
+    },
+    {
+      "emoji": "😁",
+      "hexcode": "F3",
+      "label": "beaming face with smiling eyes",
+      "group": 0,
+      "order": 4,
+      "version": 1,
+      "tags": ["grin"]
+    },
+    {
+      "emoji": "😆",
+      "hexcode": "F4",
+      "label": "grinning squinting face",
+      "group": 0,
+      "order": 5,
+      "version": 1,
+      "tags": ["laugh"]
+    },
+    {
+      "emoji": "😅",
+      "hexcode": "F5",
+      "label": "grinning face with sweat",
+      "group": 0,
+      "order": 6,
+      "version": 1,
+      "tags": ["relief"]
+    },
+    {
+      "emoji": "😂",
+      "hexcode": "F6",
+      "label": "face with tears of joy",
+      "group": 0,
+      "order": 7,
+      "version": 1,
+      "tags": ["lol", "laugh"]
+    },
+    {
+      "emoji": "🙂",
+      "hexcode": "F7",
+      "label": "slightly smiling face",
+      "group": 0,
+      "order": 8,
+      "version": 1,
+      "tags": ["smile"]
+    },
+    {
+      "emoji": "😉",
+      "hexcode": "F8",
+      "label": "winking face",
+      "group": 0,
+      "order": 9,
+      "version": 1,
+      "tags": ["wink"]
+    },
+    {
+      "emoji": "😊",
+      "hexcode": "F9",
+      "label": "smiling face with smiling eyes",
+      "group": 0,
+      "order": 10,
+      "version": 1,
+      "tags": ["blush"]
+    },
+    {
+      "emoji": "😍",
+      "hexcode": "F10",
+      "label": "smiling face with heart-eyes",
+      "group": 0,
+      "order": 11,
+      "version": 1,
+      "tags": ["love"]
+    },
+    {
+      "emoji": "😘",
+      "hexcode": "F11",
+      "label": "face blowing a kiss",
+      "group": 0,
+      "order": 12,
+      "version": 1,
+      "tags": ["kiss"]
+    },
+    {
+      "emoji": "🤔",
+      "hexcode": "F12",
+      "label": "thinking face",
+      "group": 0,
+      "order": 13,
+      "version": 1,
+      "tags": ["hmm"]
+    },
+    {
+      "emoji": "😮",
+      "hexcode": "F13",
+      "label": "face with open mouth",
+      "group": 0,
+      "order": 14,
+      "version": 1,
+      "tags": ["wow", "surprised"]
+    },
+    {
+      "emoji": "😢",
+      "hexcode": "F14",
+      "label": "crying face",
+      "group": 0,
+      "order": 15,
+      "version": 1,
+      "tags": ["sad", "tear"]
+    },
+    {
+      "emoji": "😡",
+      "hexcode": "F15",
+      "label": "enraged face",
+      "group": 0,
+      "order": 16,
+      "version": 1,
+      "tags": ["angry"]
+    },
+    {
+      "emoji": "👍",
+      "hexcode": "F16",
+      "label": "thumbs up",
+      "group": 1,
+      "order": 17,
+      "version": 1,
+      "tags": ["like", "yes"],
+      "skins": [
+        {
+          "emoji": "👍🏻",
+          "hexcode": "F17-0",
+          "label": "thumbs up: light skin tone",
+          "order": 17,
+          "tone": 1,
+          "version": 1
+        },
+        {
+          "emoji": "👍🏼",
+          "hexcode": "F17-1",
+          "label": "thumbs up: medium-light skin tone",
+          "order": 17,
+          "tone": 2,
+          "version": 1
+        },
+        {
+          "emoji": "👍🏽",
+          "hexcode": "F17-2",
+          "label": "thumbs up: medium skin tone",
+          "order": 17,
+          "tone": 3,
+          "version": 1
+        },
+        {
+          "emoji": "👍🏾",
+          "hexcode": "F17-3",
+          "label": "thumbs up: medium-dark skin tone",
+          "order": 17,
+          "tone": 4,
+          "version": 1
+        },
+        {
+          "emoji": "👍🏿",
+          "hexcode": "F17-4",
+          "label": "thumbs up: dark skin tone",
+          "order": 17,
+          "tone": 5,
+          "version": 1
+        }
+      ]
+    },
+    {
+      "emoji": "👎",
+      "hexcode": "F17",
+      "label": "thumbs down",
+      "group": 1,
+      "order": 18,
+      "version": 1,
+      "tags": ["dislike", "no"],
+      "skins": [
+        {
+          "emoji": "👎🏻",
+          "hexcode": "F18-0",
+          "label": "thumbs down: light skin tone",
+          "order": 18,
+          "tone": 1,
+          "version": 1
+        },
+        {
+          "emoji": "👎🏼",
+          "hexcode": "F18-1",
+          "label": "thumbs down: medium-light skin tone",
+          "order": 18,
+          "tone": 2,
+          "version": 1
+        },
+        {
+          "emoji": "👎🏽",
+          "hexcode": "F18-2",
+          "label": "thumbs down: medium skin tone",
+          "order": 18,
+          "tone": 3,
+          "version": 1
+        },
+        {
+          "emoji": "👎🏾",
+          "hexcode": "F18-3",
+          "label": "thumbs down: medium-dark skin tone",
+          "order": 18,
+          "tone": 4,
+          "version": 1
+        },
+        {
+          "emoji": "👎🏿",
+          "hexcode": "F18-4",
+          "label": "thumbs down: dark skin tone",
+          "order": 18,
+          "tone": 5,
+          "version": 1
+        }
+      ]
+    },
+    {
+      "emoji": "👏",
+      "hexcode": "F18",
+      "label": "clapping hands",
+      "group": 1,
+      "order": 19,
+      "version": 1,
+      "tags": ["applause"],
+      "skins": [
+        {
+          "emoji": "👏🏻",
+          "hexcode": "F19-0",
+          "label": "clapping hands: light skin tone",
+          "order": 19,
+          "tone": 1,
+          "version": 1
+        },
+        {
+          "emoji": "👏🏼",
+          "hexcode": "F19-1",
+          "label": "clapping hands: medium-light skin tone",
+          "order": 19,
+          "tone": 2,
+          "version": 1
+        },
+        {
+          "emoji": "👏🏽",
+          "hexcode": "F19-2",
+          "label": "clapping hands: medium skin tone",
+          "order": 19,
+          "tone": 3,
+          "version": 1
+        },
+        {
+          "emoji": "👏🏾",
+          "hexcode": "F19-3",
+          "label": "clapping hands: medium-dark skin tone",
+          "order": 19,
+          "tone": 4,
+          "version": 1
+        },
+        {
+          "emoji": "👏🏿",
+          "hexcode": "F19-4",
+          "label": "clapping hands: dark skin tone",
+          "order": 19,
+          "tone": 5,
+          "version": 1
+        }
+      ]
+    },
+    {
+      "emoji": "🙌",
+      "hexcode": "F19",
+      "label": "raising hands",
+      "group": 1,
+      "order": 20,
+      "version": 1,
+      "tags": ["celebrate"],
+      "skins": [
+        {
+          "emoji": "🙌🏻",
+          "hexcode": "F20-0",
+          "label": "raising hands: light skin tone",
+          "order": 20,
+          "tone": 1,
+          "version": 1
+        },
+        {
+          "emoji": "🙌🏼",
+          "hexcode": "F20-1",
+          "label": "raising hands: medium-light skin tone",
+          "order": 20,
+          "tone": 2,
+          "version": 1
+        },
+        {
+          "emoji": "🙌🏽",
+          "hexcode": "F20-2",
+          "label": "raising hands: medium skin tone",
+          "order": 20,
+          "tone": 3,
+          "version": 1
+        },
+        {
+          "emoji": "🙌🏾",
+          "hexcode": "F20-3",
+          "label": "raising hands: medium-dark skin tone",
+          "order": 20,
+          "tone": 4,
+          "version": 1
+        },
+        {
+          "emoji": "🙌🏿",
+          "hexcode": "F20-4",
+          "label": "raising hands: dark skin tone",
+          "order": 20,
+          "tone": 5,
+          "version": 1
+        }
+      ]
+    },
+    {
+      "emoji": "🙏",
+      "hexcode": "F20",
+      "label": "folded hands",
+      "group": 1,
+      "order": 21,
+      "version": 1,
+      "tags": ["thanks", "please"],
+      "skins": [
+        {
+          "emoji": "🙏🏻",
+          "hexcode": "F21-0",
+          "label": "folded hands: light skin tone",
+          "order": 21,
+          "tone": 1,
+          "version": 1
+        },
+        {
+          "emoji": "🙏🏼",
+          "hexcode": "F21-1",
+          "label": "folded hands: medium-light skin tone",
+          "order": 21,
+          "tone": 2,
+          "version": 1
+        },
+        {
+          "emoji": "🙏🏽",
+          "hexcode": "F21-2",
+          "label": "folded hands: medium skin tone",
+          "order": 21,
+          "tone": 3,
+          "version": 1
+        },
+        {
+          "emoji": "🙏🏾",
+          "hexcode": "F21-3",
+          "label": "folded hands: medium-dark skin tone",
+          "order": 21,
+          "tone": 4,
+          "version": 1
+        },
+        {
+          "emoji": "🙏🏿",
+          "hexcode": "F21-4",
+          "label": "folded hands: dark skin tone",
+          "order": 21,
+          "tone": 5,
+          "version": 1
+        }
+      ]
+    },
+    {
+      "emoji": "👋",
+      "hexcode": "F21",
+      "label": "waving hand",
+      "group": 1,
+      "order": 22,
+      "version": 1,
+      "tags": ["hello"],
+      "skins": [
+        {
+          "emoji": "👋🏻",
+          "hexcode": "F22-0",
+          "label": "waving hand: light skin tone",
+          "order": 22,
+          "tone": 1,
+          "version": 1
+        },
+        {
+          "emoji": "👋🏼",
+          "hexcode": "F22-1",
+          "label": "waving hand: medium-light skin tone",
+          "order": 22,
+          "tone": 2,
+          "version": 1
+        },
+        {
+          "emoji": "👋🏽",
+          "hexcode": "F22-2",
+          "label": "waving hand: medium skin tone",
+          "order": 22,
+          "tone": 3,
+          "version": 1
+        },
+        {
+          "emoji": "👋🏾",
+          "hexcode": "F22-3",
+          "label": "waving hand: medium-dark skin tone",
+          "order": 22,
+          "tone": 4,
+          "version": 1
+        },
+        {
+          "emoji": "👋🏿",
+          "hexcode": "F22-4",
+          "label": "waving hand: dark skin tone",
+          "order": 22,
+          "tone": 5,
+          "version": 1
+        }
+      ]
+    },
+    {
+      "emoji": "👌",
+      "hexcode": "F22",
+      "label": "OK hand",
+      "group": 1,
+      "order": 23,
+      "version": 1,
+      "tags": ["ok"],
+      "skins": [
+        {
+          "emoji": "👌🏻",
+          "hexcode": "F23-0",
+          "label": "OK hand: light skin tone",
+          "order": 23,
+          "tone": 1,
+          "version": 1
+        },
+        {
+          "emoji": "👌🏼",
+          "hexcode": "F23-1",
+          "label": "OK hand: medium-light skin tone",
+          "order": 23,
+          "tone": 2,
+          "version": 1
+        },
+        {
+          "emoji": "👌🏽",
+          "hexcode": "F23-2",
+          "label": "OK hand: medium skin tone",
+          "order": 23,
+          "tone": 3,
+          "version": 1
+        },
+        {
+          "emoji": "👌🏾",
+          "hexcode": "F23-3",
+          "label": "OK hand: medium-dark skin tone",
+          "order": 23,
+          "tone": 4,
+          "version": 1
+        },
+        {
+          "emoji": "👌🏿",
+          "hexcode": "F23-4",
+          "label": "OK hand: dark skin tone",
+          "order": 23,
+          "tone": 5,
+          "version": 1
+        }
+      ]
+    },
+    {
+      "emoji": "✌️",
+      "hexcode": "F23",
+      "label": "victory hand",
+      "group": 1,
+      "order": 24,
+      "version": 1,
+      "tags": ["peace"],
+      "skins": [
+        {
+          "emoji": "✌️🏻",
+          "hexcode": "F24-0",
+          "label": "victory hand: light skin tone",
+          "order": 24,
+          "tone": 1,
+          "version": 1
+        },
+        {
+          "emoji": "✌️🏼",
+          "hexcode": "F24-1",
+          "label": "victory hand: medium-light skin tone",
+          "order": 24,
+          "tone": 2,
+          "version": 1
+        },
+        {
+          "emoji": "✌️🏽",
+          "hexcode": "F24-2",
+          "label": "victory hand: medium skin tone",
+          "order": 24,
+          "tone": 3,
+          "version": 1
+        },
+        {
+          "emoji": "✌️🏾",
+          "hexcode": "F24-3",
+          "label": "victory hand: medium-dark skin tone",
+          "order": 24,
+          "tone": 4,
+          "version": 1
+        },
+        {
+          "emoji": "✌️🏿",
+          "hexcode": "F24-4",
+          "label": "victory hand: dark skin tone",
+          "order": 24,
+          "tone": 5,
+          "version": 1
+        }
+      ]
+    },
+    {
+      "emoji": "🤝",
+      "hexcode": "F24",
+      "label": "handshake",
+      "group": 1,
+      "order": 25,
+      "version": 1,
+      "tags": ["deal"]
+    },
+    {
+      "emoji": "💪",
+      "hexcode": "F25",
+      "label": "flexed biceps",
+      "group": 1,
+      "order": 26,
+      "version": 1,
+      "tags": ["strong"],
+      "skins": [
+        {
+          "emoji": "💪🏻",
+          "hexcode": "F26-0",
+          "label": "flexed biceps: light skin tone",
+          "order": 26,
+          "tone": 1,
+          "version": 1
+        },
+        {
+          "emoji": "💪🏼",
+          "hexcode": "F26-1",
+          "label": "flexed biceps: medium-light skin tone",
+          "order": 26,
+          "tone": 2,
+          "version": 1
+        },
+        {
+          "emoji": "💪🏽",
+          "hexcode": "F26-2",
+          "label": "flexed biceps: medium skin tone",
+          "order": 26,
+          "tone": 3,
+          "version": 1
+        },
+        {
+          "emoji": "💪🏾",
+          "hexcode": "F26-3",
+          "label": "flexed biceps: medium-dark skin tone",
+          "order": 26,
+          "tone": 4,
+          "version": 1
+        },
+        {
+          "emoji": "💪🏿",
+          "hexcode": "F26-4",
+          "label": "flexed biceps: dark skin tone",
+          "order": 26,
+          "tone": 5,
+          "version": 1
+        }
+      ]
+    },
+    {
+      "emoji": "👀",
+      "hexcode": "F26",
+      "label": "eyes",
+      "group": 1,
+      "order": 27,
+      "version": 1,
+      "tags": ["look"]
+    },
+    {
+      "emoji": "🧠",
+      "hexcode": "F27",
+      "label": "brain",
+      "group": 1,
+      "order": 28,
+      "version": 1,
+      "tags": ["think"]
+    },
+    {
+      "emoji": "🐶",
+      "hexcode": "F28",
+      "label": "dog face",
+      "group": 3,
+      "order": 29,
+      "version": 1,
+      "tags": ["pet"]
+    },
+    {
+      "emoji": "🐱",
+      "hexcode": "F29",
+      "label": "cat face",
+      "group": 3,
+      "order": 30,
+      "version": 1,
+      "tags": ["pet"]
+    },
+    {
+      "emoji": "🦊",
+      "hexcode": "F30",
+      "label": "fox",
+      "group": 3,
+      "order": 31,
+      "version": 1,
+      "tags": ["animal"]
+    },
+    {
+      "emoji": "🐼",
+      "hexcode": "F31",
+      "label": "panda",
+      "group": 3,
+      "order": 32,
+      "version": 1,
+      "tags": ["animal"]
+    },
+    {
+      "emoji": "🌱",
+      "hexcode": "F32",
+      "label": "seedling",
+      "group": 3,
+      "order": 33,
+      "version": 1,
+      "tags": ["plant"]
+    },
+    {
+      "emoji": "🌸",
+      "hexcode": "F33",
+      "label": "cherry blossom",
+      "group": 3,
+      "order": 34,
+      "version": 1,
+      "tags": ["flower"]
+    },
+    {
+      "emoji": "🎉",
+      "hexcode": "F34",
+      "label": "party popper",
+      "group": 6,
+      "order": 35,
+      "version": 1,
+      "tags": ["celebrate", "party"]
+    },
+    {
+      "emoji": "🎊",
+      "hexcode": "F35",
+      "label": "confetti ball",
+      "group": 6,
+      "order": 36,
+      "version": 1,
+      "tags": ["celebrate"]
+    },
+    {
+      "emoji": "🎈",
+      "hexcode": "F36",
+      "label": "balloon",
+      "group": 6,
+      "order": 37,
+      "version": 1,
+      "tags": ["party"]
+    },
+    {
+      "emoji": "🎮",
+      "hexcode": "F37",
+      "label": "video game",
+      "group": 6,
+      "order": 38,
+      "version": 1,
+      "tags": ["play"]
+    },
+    {
+      "emoji": "🎯",
+      "hexcode": "F38",
+      "label": "bullseye",
+      "group": 6,
+      "order": 39,
+      "version": 1,
+      "tags": ["goal", "target"]
+    },
+    {
+      "emoji": "🏆",
+      "hexcode": "F39",
+      "label": "trophy",
+      "group": 6,
+      "order": 40,
+      "version": 1,
+      "tags": ["win"]
+    },
+    {
+      "emoji": "⚽",
+      "hexcode": "F40",
+      "label": "soccer ball",
+      "group": 6,
+      "order": 41,
+      "version": 1,
+      "tags": ["sport"]
+    },
+    {
+      "emoji": "🎸",
+      "hexcode": "F41",
+      "label": "guitar",
+      "group": 6,
+      "order": 42,
+      "version": 1,
+      "tags": ["music"]
+    },
+    {
+      "emoji": "🎧",
+      "hexcode": "F42",
+      "label": "headphone",
+      "group": 6,
+      "order": 43,
+      "version": 1,
+      "tags": ["music"]
+    },
+    {
+      "emoji": "🎨",
+      "hexcode": "F43",
+      "label": "artist palette",
+      "group": 6,
+      "order": 44,
+      "version": 1,
+      "tags": ["art"]
+    },
+    {
+      "emoji": "🎲",
+      "hexcode": "F44",
+      "label": "game die",
+      "group": 6,
+      "order": 45,
+      "version": 1,
+      "tags": ["play"]
+    },
+    {
+      "emoji": "🧩",
+      "hexcode": "F45",
+      "label": "puzzle piece",
+      "group": 6,
+      "order": 46,
+      "version": 1,
+      "tags": ["game"]
+    },
+    {
+      "emoji": "❤️",
+      "hexcode": "F46",
+      "label": "red heart",
+      "group": 8,
+      "order": 47,
+      "version": 1,
+      "tags": ["love"]
+    },
+    {
+      "emoji": "🧡",
+      "hexcode": "F47",
+      "label": "orange heart",
+      "group": 8,
+      "order": 48,
+      "version": 1,
+      "tags": ["love"]
+    },
+    {
+      "emoji": "💛",
+      "hexcode": "F48",
+      "label": "yellow heart",
+      "group": 8,
+      "order": 49,
+      "version": 1,
+      "tags": ["love"]
+    },
+    {
+      "emoji": "💚",
+      "hexcode": "F49",
+      "label": "green heart",
+      "group": 8,
+      "order": 50,
+      "version": 1,
+      "tags": ["love"]
+    },
+    {
+      "emoji": "💙",
+      "hexcode": "F50",
+      "label": "blue heart",
+      "group": 8,
+      "order": 51,
+      "version": 1,
+      "tags": ["love"]
+    },
+    {
+      "emoji": "💜",
+      "hexcode": "F51",
+      "label": "purple heart",
+      "group": 8,
+      "order": 52,
+      "version": 1,
+      "tags": ["love"]
+    },
+    {
+      "emoji": "🔥",
+      "hexcode": "F52",
+      "label": "fire",
+      "group": 8,
+      "order": 53,
+      "version": 1,
+      "tags": ["hot", "lit"]
+    },
+    {
+      "emoji": "✨",
+      "hexcode": "F53",
+      "label": "sparkles",
+      "group": 8,
+      "order": 54,
+      "version": 1,
+      "tags": ["magic"]
+    },
+    {
+      "emoji": "💯",
+      "hexcode": "F54",
+      "label": "hundred points",
+      "group": 8,
+      "order": 55,
+      "version": 1,
+      "tags": ["perfect"]
+    },
+    {
+      "emoji": "✅",
+      "hexcode": "F55",
+      "label": "check mark button",
+      "group": 8,
+      "order": 56,
+      "version": 1,
+      "tags": ["done"]
+    },
+    {
+      "emoji": "❌",
+      "hexcode": "F56",
+      "label": "cross mark",
+      "group": 8,
+      "order": 57,
+      "version": 1,
+      "tags": ["no"]
+    },
+    {
+      "emoji": "⚡",
+      "hexcode": "F57",
+      "label": "high voltage",
+      "group": 8,
+      "order": 58,
+      "version": 1,
+      "tags": ["fast"]
+    },
+    {
+      "emoji": "⭐",
+      "hexcode": "F58",
+      "label": "star",
+      "group": 8,
+      "order": 59,
+      "version": 1,
+      "tags": ["favorite"]
+    },
+    {
+      "emoji": "❓",
+      "hexcode": "F59",
+      "label": "red question mark",
+      "group": 8,
+      "order": 60,
+      "version": 1,
+      "tags": ["question"]
+    }
+  ],
+  "messages": {
+    "groups": [
+      {
+        "key": "smileys-emotion",
+        "message": "smileys & emotion",
+        "order": 0
+      },
+      {
+        "key": "people-body",
+        "message": "people & body",
+        "order": 1
+      },
+      {
+        "key": "component",
+        "message": "component",
+        "order": 2
+      },
+      {
+        "key": "animals-nature",
+        "message": "animals & nature",
+        "order": 3
+      },
+      {
+        "key": "food-drink",
+        "message": "food & drink",
+        "order": 4
+      },
+      {
+        "key": "travel-places",
+        "message": "travel & places",
+        "order": 5
+      },
+      {
+        "key": "activities",
+        "message": "activities",
+        "order": 6
+      },
+      {
+        "key": "objects",
+        "message": "objects",
+        "order": 7
+      },
+      {
+        "key": "symbols",
+        "message": "symbols",
+        "order": 8
+      },
+      {
+        "key": "flags",
+        "message": "flags",
+        "order": 9
+      }
+    ],
+    "subgroups": [
+      {
+        "key": "country-flag",
+        "message": "country-flag",
+        "order": 99
+      }
+    ],
+    "skinTones": [
+      {
+        "key": "none",
+        "message": "none"
+      },
+      {
+        "key": "light",
+        "message": "light skin tone"
+      },
+      {
+        "key": "medium-light",
+        "message": "medium-light skin tone"
+      },
+      {
+        "key": "medium",
+        "message": "medium skin tone"
+      },
+      {
+        "key": "medium-dark",
+        "message": "medium-dark skin tone"
+      },
+      {
+        "key": "dark",
+        "message": "dark skin tone"
+      }
+    ]
+  }
+}

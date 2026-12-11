@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { ReactionAdd, ReactionBar } from '@aazucena/ui';
+import { EmojiPicker, ReactionAdd, ReactionBar } from '@aazucena/ui';
+import { FIXTURE_URL, stubEmojiFetch } from '../fixtures/emoji-fetch';
 
 const QUICK = ['👍', '👎', '😂', '😮', '❤️'];
 
@@ -22,17 +23,11 @@ const meta = {
     quick: QUICK,
     reactions: [],
     onToggle: fn(),
-    renderPicker: ({ onSelect, close }) => (
-      <div className="flex gap-2">
-        <button type="button" onClick={() => onSelect('🎉')}>
-          Pick party
-        </button>
-        <button type="button" onClick={close}>
-          Close picker
-        </button>
-      </div>
+    renderPicker: ({ onSelect }) => (
+      <EmojiPicker variant="bubble" emojibaseUrl={FIXTURE_URL} onSelect={onSelect} />
     ),
   },
+  beforeEach: stubEmojiFetch,
   argTypes: {
     variant: {
       control: 'select',
@@ -157,19 +152,33 @@ export const BubbleEnd: Story = {
   ],
 };
 
-/** The add button opens the picker; a pick calls `onToggle` and closes; `close` closes. */
+/**
+ * The add button opens the real picker upward: category headings over grids of emojis.
+ * A pick calls `onToggle` and closes; Escape closes.
+ */
 export const PickerOpens: Story = {
   tags: ['!autodocs'],
+  parameters: { layout: 'fullscreen' },
+  decorators: [
+    (Story) => (
+      <div className="flex min-h-[460px] items-end justify-center p-8">
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
     const body = within(document.body);
     await userEvent.click(canvas.getByRole('button', { name: 'Add reaction' }));
-    await userEvent.click(await body.findByRole('button', { name: 'Pick party' }));
+    await expect(await body.findByText('Smileys & emotion')).toBeVisible();
+    await expect(body.getByText('Activities')).toBeInTheDocument();
+    await userEvent.click(await body.findByRole('gridcell', { name: 'Party popper' }));
     await expect(args.onToggle).toHaveBeenCalledWith('🎉');
-    await waitFor(() => expect(body.queryByRole('button', { name: 'Pick party' })).toBeNull());
+    await waitFor(() => expect(body.queryByRole('gridcell', { name: 'Party popper' })).toBeNull());
     await userEvent.click(canvas.getByRole('button', { name: 'Add reaction' }));
-    await userEvent.click(await body.findByRole('button', { name: 'Close picker' }));
-    await waitFor(() => expect(body.queryByRole('button', { name: 'Close picker' })).toBeNull());
+    await body.findByRole('searchbox', { name: 'Search emoji' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(body.queryByRole('searchbox', { name: 'Search emoji' })).toBeNull());
   },
 };
 
