@@ -4,6 +4,13 @@ import {
   cleanStatedPurpose,
   toKeeperPart,
 } from "../../lib/utils/chat/keeper-parts";
+import {
+  cleanContext,
+  cleanReactionContext,
+  cleanReadingSettled,
+  toReactionPart,
+  trajectoryPart,
+} from "../../lib/utils/chat/reaction-parts";
 import { createRinChatStream } from "../../lib/utils/chat/rin-chat-stream";
 
 export const prerender = false;
@@ -85,6 +92,7 @@ export const POST: APIRoute = async ({ request }) => {
   };
 
   const statedPurpose = cleanStatedPurpose(body.statedPurpose);
+  const reaction = cleanReactionContext(body.reaction);
 
   let engineResponse: Response;
   try {
@@ -97,6 +105,18 @@ export const POST: APIRoute = async ({ request }) => {
       body: JSON.stringify({
         query,
         ...(statedPurpose ? { stated_purpose: statedPurpose } : {}),
+        ...(reaction
+          ? {
+              reaction: {
+                trajectory_id: reaction.trajectoryId,
+                reaction_token: reaction.reactionToken,
+                emojis: reaction.emojis,
+                answer_excerpt: reaction.answerExcerpt,
+              },
+            }
+          : {}),
+        context: cleanContext(body.context),
+        reading_settled: cleanReadingSettled(body.readingSettled),
       }),
       signal: AbortSignal.timeout(90_000),
     });
@@ -162,6 +182,13 @@ export const POST: APIRoute = async ({ request }) => {
             writer.write({ type: "text-delta", id: textId, delta: response });
             writer.write({ type: "text-end", id: textId });
           }
+          try {
+            const part = trajectoryPart(JSON.parse(data));
+            if (part)
+              writer.write({ ...part, id: crypto.randomUUID() } as never);
+          } catch {
+            // no usable final data: the answer simply carries no reaction token
+          }
           finished = true;
           // Keep reading: flags or "unchecked" may follow the answer.
           deadline = setTimeout(() => {
@@ -174,6 +201,13 @@ export const POST: APIRoute = async ({ request }) => {
             checkDone = true; // checked, nothing found: silence is correct
             return true;
           }
+        } else if (
+          event === "reaction_reading" ||
+          event === "rin_reaction" ||
+          event === "emotion"
+        ) {
+          const part = toReactionPart(event, data);
+          if (part) writer.write({ ...part, id: crypto.randomUUID() } as never);
         } else {
           const part = toKeeperPart(event, data);
           if (part) {

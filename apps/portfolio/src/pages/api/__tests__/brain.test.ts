@@ -314,3 +314,123 @@ describe("POST /api/brain keeper events", () => {
     expect(found[0]?.data).toEqual({ reason: "error" });
   });
 });
+
+describe("POST /api/brain reactions", () => {
+  const callWith = (extra: Record<string, unknown>) =>
+    POST({
+      request: new Request("http://localhost/api/brain", {
+        method: "POST",
+        body: JSON.stringify({
+          messages: [{ role: "user", parts: [{ type: "text", text: "hi" }] }],
+          ...extra,
+        }),
+      }),
+    } as never);
+  const sentBody = () =>
+    JSON.parse(String(vi.mocked(fetch).mock.calls[0]![1]!.body));
+  const goodReaction = {
+    trajectoryId: "traj_1",
+    reactionToken: "123.abc",
+    emojis: ["🤔"],
+    answerExcerpt: "an answer",
+  };
+
+  it("writes the trajectory part at final_response", async () => {
+    engine(
+      sse([
+        "final_response",
+        JSON.stringify({
+          response: "x",
+          trajectory_id: "t1",
+          reaction_token: "tok",
+        }),
+      ]),
+    );
+    const ps = await parts(await call());
+    expect(ps.find((p) => p.type === "data-trajectory")!.data).toEqual({
+      trajectoryId: "t1",
+      reactionToken: "tok",
+    });
+  });
+
+  it("writes no trajectory part without a token", async () => {
+    engine(
+      sse([
+        "final_response",
+        JSON.stringify({
+          response: "x",
+          trajectory_id: "t1",
+          reaction_token: null,
+        }),
+      ]),
+    );
+    const ps = await parts(await call());
+    expect(ps.some((p) => p.type === "data-trajectory")).toBe(false);
+  });
+
+  it("forwards a clean reaction context", async () => {
+    engine(sse(["final_response", '{"response":"x"}']));
+    await (
+      await callWith({
+        reaction: goodReaction,
+        context: "emoji_only",
+        readingSettled: true,
+      })
+    ).text();
+    expect(sentBody().reaction).toEqual({
+      trajectory_id: "traj_1",
+      reaction_token: "123.abc",
+      emojis: ["🤔"],
+      answer_excerpt: "an answer",
+    });
+    expect(sentBody().context).toBe("emoji_only");
+    expect(sentBody().reading_settled).toBe(true);
+  });
+
+  it("drops a forged context shape", async () => {
+    engine(sse(["final_response", '{"response":"x"}']));
+    await (
+      await callWith({
+        reaction: {
+          ...goodReaction,
+          answerExcerpt: "a\u0000".repeat(300),
+          extra: 1,
+        },
+        context: { evil: true },
+        readingSettled: "yes",
+      })
+    ).text();
+    expect("reaction" in sentBody()).toBe(false);
+    expect(sentBody().context).toBe("worded");
+    expect(sentBody().reading_settled).toBe(false);
+  });
+
+  it("emits the reading part before the text", async () => {
+    engine(
+      sse(
+        [
+          "reaction_reading",
+          JSON.stringify({
+            trajectory_id: null,
+            reaction_token: null,
+            mode: "no_reading",
+            reading: null,
+            meanings: [],
+          }),
+        ],
+        ["emotion", '{"emotion":"happy"}'],
+        ["rin_reaction", '{"emoji":"💡"}'],
+        ["token", JSON.stringify("hi")],
+        ["final_response", '{"response":"hi"}'],
+        ["status", "COMPLETED"],
+      ),
+    );
+    const types = (await parts(await call())).map((p) => p.type);
+    expect(types.indexOf("data-reaction-reading")).toBeGreaterThanOrEqual(0);
+    expect(types.indexOf("data-reaction-reading")).toBeLessThan(
+      types.indexOf("text-delta"),
+    );
+    expect(types).toContain("data-emotion");
+    expect(types).toContain("data-rin-reaction");
+  });
+});
