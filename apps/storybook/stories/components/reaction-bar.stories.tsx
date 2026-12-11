@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
-import { ReactionBar } from '@aazucena/ui';
+import { ReactionAdd, ReactionBar } from '@aazucena/ui';
 
 const QUICK = ['👍', '👎', '😂', '😮', '❤️'];
 
@@ -114,7 +114,7 @@ export const AtCap: Story = {
     await expect(body.queryByRole('dialog')).toBeNull();
     const tip = await body.findByRole('tooltip');
     await waitFor(() => expect(tip).toBeVisible(), { timeout: 2000 });
-    await expect(tip).toHaveTextContent(text);
+    await expect(tip.textContent).toBe(text);
     const content = document.body.querySelector('[data-side]') as HTMLElement;
     await waitFor(() => expect(content.getAttribute('data-side')).toBe('top'));
     const arrow = document.body.querySelector('[data-slot="tooltip-arrow"]') as SVGElement;
@@ -179,5 +179,25 @@ export const NoPicker: Story = {
   args: { renderPicker: undefined },
   play: async ({ canvasElement }) => {
     await expect(within(canvasElement).queryByRole('button', { name: 'Add reaction' })).toBeNull();
+  },
+};
+
+/** A disabled add button swallows click, Enter and Space. */
+export const AddDisabledIgnoresInput: Story = {
+  tags: ['!autodocs'],
+  render: () => {
+    const onClick = fn();
+    (window as any).__addClick = onClick;
+    return <ReactionAdd disabled disabledReason="You can add up to 5." onClick={onClick} />;
+  },
+  play: async ({ canvasElement }) => {
+    const add = within(canvasElement).getByRole('button', { name: 'Add reaction' });
+    const spy = (window as any).__addClick;
+    await userEvent.tab();
+    await expect(add).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard(' ');
+    await userEvent.click(add);
+    await expect(spy).not.toHaveBeenCalled();
   },
 };

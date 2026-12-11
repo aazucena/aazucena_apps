@@ -64,7 +64,7 @@ const ReactionAdd = React.forwardRef<HTMLButtonElement, ReactionAddProps>(
           </TooltipContent>
         </Tooltip>
         {/* While the tooltip is open, Radix describes the button with it instead */}
-        <span id={reasonId} className="sr-only">
+        <span id={reasonId} hidden>
           {disabledReason}
         </span>
       </TooltipProvider>
