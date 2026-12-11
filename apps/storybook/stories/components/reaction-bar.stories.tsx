@@ -88,15 +88,46 @@ export const WithReactions: Story = {
   },
 };
 
-/** At the cap: the add button is disabled and shows its reason. */
+/** At the cap: the add button looks disabled; hover or focus says why in a tooltip. */
 export const AtCap: Story = {
   args: {
     reactions: ['👍', '😂', '😮', '❤️', '🎉'].map((emoji) => ({ emoji, selected: true })),
   },
+  decorators: [
+    (Story) => (
+      <div className="px-40 pt-24 pb-8">
+        <Story />
+      </div>
+    ),
+  ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole('button', { name: 'Add reaction' })).toBeDisabled();
-    await expect(canvas.getByText('5 OF 5 // REMOVE ONE TO ADD')).toBeVisible();
+    const body = within(document.body);
+    const text = 'You can add up to 5. Remove one to add another.';
+    await expect(canvas.queryByText(/OF 5|REMOVE ONE TO ADD/)).toBeNull();
+    for (let i = 0; i < 6; i++) await userEvent.tab();
+    const add = canvas.getByRole('button', { name: 'Add reaction' });
+    await expect(add).toHaveFocus();
+    await expect(add).toHaveAttribute('aria-disabled', 'true');
+    await expect(add).toHaveAccessibleDescription(text);
+    await userEvent.keyboard('{Enter}');
+    await expect(body.queryByRole('dialog')).toBeNull();
+    const tip = await body.findByRole('tooltip');
+    await waitFor(() => expect(tip).toBeVisible(), { timeout: 2000 });
+    await expect(tip).toHaveTextContent(text);
+    const content = document.body.querySelector('[data-side]') as HTMLElement;
+    await waitFor(() => expect(content.getAttribute('data-side')).toBe('top'));
+    const arrow = document.body.querySelector('[data-slot="tooltip-arrow"]') as SVGElement;
+    await expect(arrow).not.toBeNull();
+    await new Promise((r) => setTimeout(r, 400));
+    const c = add.getBoundingClientRect();
+    const b = content.getBoundingClientRect();
+    const a = arrow.getBoundingClientRect();
+    await expect(b.bottom).toBeLessThanOrEqual(c.top);
+    await expect(a.bottom).toBeLessThanOrEqual(c.top + 1);
+    await expect(a.top).toBeGreaterThanOrEqual(b.bottom - 2);
+    await expect(a.left + a.width / 2).toBeGreaterThanOrEqual(c.left);
+    await expect(a.left + a.width / 2).toBeLessThanOrEqual(c.right);
   },
 };
 

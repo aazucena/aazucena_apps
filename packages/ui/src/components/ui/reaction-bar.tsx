@@ -4,31 +4,47 @@ import * as React from 'react';
 import { Plus, Smile } from '@aazucena/icons';
 import { cn } from '@aazucena/utils';
 import { Popover, PopoverContent, PopoverTrigger } from './popover';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './tooltip';
 import { ReactionChip, reactionChipVariants } from './reaction-chip';
 
 export interface ReactionAddProps extends Omit<
   React.ButtonHTMLAttributes<HTMLButtonElement>,
-  'children'
+  'children' | 'disabled'
 > {
-  /** Shown next to the button while it is disabled. */
+  /**
+   * Looks disabled but stays focusable (`aria-disabled`), so the reason can show
+   * in a tooltip on hover and focus; clicks are ignored.
+   */
+  disabled?: boolean;
+  /** The tooltip text while disabled; also the button's accessible description. */
   disabledReason?: string;
   size?: 'sm' | 'md';
 }
 
 /** The add button of a `ReactionBar`: `+` and a smile icon. */
 const ReactionAdd = React.forwardRef<HTMLButtonElement, ReactionAddProps>(
-  ({ className, disabled, disabledReason, size = 'md', ...props }, ref) => (
-    <span className="inline-flex items-center gap-2">
+  ({ className, disabled, disabledReason, size = 'md', onClick, ...props }, ref) => {
+    const reasonId = React.useId();
+    const [tipOpen, setTipOpen] = React.useState(false);
+    const button = (
       <button
         ref={ref}
         type="button"
         aria-label="Add reaction"
-        disabled={disabled}
+        aria-disabled={disabled ? true : undefined}
+        aria-describedby={disabled && disabledReason && !tipOpen ? reasonId : undefined}
+        onClick={(e) => {
+          if (disabled) {
+            e.preventDefault();
+            return;
+          }
+          onClick?.(e);
+        }}
         className={cn(
-          'inline-flex shrink-0 items-center justify-center gap-0.5 rounded-badge border px-2 transition-[background-color,border-color] duration-(--motion-base) outline-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid disabled:pointer-events-none',
+          'inline-flex shrink-0 items-center justify-center gap-0.5 rounded-badge border px-2 transition-[background-color,border-color] duration-(--motion-base) outline-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid',
           size === 'sm' ? 'h-6 min-w-6' : 'h-8 min-w-8',
           disabled
-            ? 'border-dashed border-rule text-muted-foreground'
+            ? 'cursor-not-allowed border-dashed border-rule text-muted-foreground'
             : 'border-rule text-foreground hover:bg-state',
           className,
         )}
@@ -37,11 +53,23 @@ const ReactionAdd = React.forwardRef<HTMLButtonElement, ReactionAddProps>(
         <Plus size={12} aria-hidden="true" />
         <Smile size={16} aria-hidden="true" />
       </button>
-      {disabled && disabledReason ? (
-        <span className="micro-label text-muted-foreground">{disabledReason}</span>
-      ) : null}
-    </span>
-  ),
+    );
+    if (!disabled || !disabledReason) return button;
+    return (
+      <TooltipProvider delayDuration={200}>
+        <Tooltip onOpenChange={setTipOpen}>
+          <TooltipTrigger asChild>{button}</TooltipTrigger>
+          <TooltipContent side="top" arrow>
+            {disabledReason}
+          </TooltipContent>
+        </Tooltip>
+        {/* While the tooltip is open, Radix describes the button with it instead */}
+        <span id={reasonId} className="sr-only">
+          {disabledReason}
+        </span>
+      </TooltipProvider>
+    );
+  },
 );
 ReactionAdd.displayName = 'ReactionAdd';
 
@@ -133,7 +161,7 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
           <ReactionAdd
             disabled
             size={size}
-            disabledReason={`${reactions.length} OF ${max} // REMOVE ONE TO ADD`}
+            disabledReason={`You can add up to ${max}. Remove one to add another.`}
           />
         ) : (
           <Popover open={open} onOpenChange={setOpen}>
