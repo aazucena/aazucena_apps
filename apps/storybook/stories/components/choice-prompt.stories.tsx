@@ -86,3 +86,39 @@ export const WithoutText: Story = {
     await expect(args.onChoose).toHaveBeenCalledWith('design');
   },
 };
+
+/**
+ * Bubble: the compact style for a chat bubble. No box, a `YOU CHOOSE` label, small
+ * buttons side by side that wrap; after a choice the label reads `YOU CHOSE` and the pick shows a check.
+ */
+export const Bubble: Story = {
+  args: { variant: 'bubble', label: undefined, text: undefined, 'aria-label': 'Rin guesses' },
+  render: (args) => (
+    <div className="flex w-80 flex-col gap-6 rounded-card border border-rule bg-panel p-3">
+      <ChoicePrompt {...args} aria-label="Before" />
+      <ChoicePrompt {...args} aria-label="After" chosenId="build" />
+    </div>
+  ),
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const before = canvas.getByRole('group', { name: 'Before' });
+    const after = canvas.getByRole('group', { name: 'After' });
+    await expect(within(before).getByText('YOU CHOOSE')).toBeVisible();
+    await expect(within(after).getByText('YOU CHOSE')).toBeVisible();
+    // no box
+    const style = getComputedStyle(before);
+    await expect(style.borderTopWidth).toBe('0px');
+    await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+    // small buttons on one row
+    const [a, b] = within(before).getAllByRole('button');
+    await expect(a!.getBoundingClientRect().top).toBe(b!.getBoundingClientRect().top);
+    await expect(a!.getBoundingClientRect().height).toBeLessThanOrEqual(32);
+    // chosen: a check, the name stays the label, the other dims
+    const chosen = within(after).getByRole('button', { name: 'The build' });
+    await expect(chosen.textContent).toContain('✓');
+    await expect(chosen).toHaveAttribute('aria-pressed', 'true');
+    await expect(within(after).getByRole('button', { name: 'The design' })).toBeDisabled();
+    await userEvent.click(within(before).getByRole('button', { name: 'The design' }));
+    await expect(args.onChoose).toHaveBeenCalledWith('design');
+  },
+};

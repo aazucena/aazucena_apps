@@ -1,7 +1,40 @@
 'use client';
 
 import * as React from 'react';
+import { cva } from 'class-variance-authority';
 import { cn } from '@aazucena/utils';
+
+const choicePromptVariants = cva('flex flex-col', {
+  variants: {
+    variant: {
+      default: 'gap-2 rounded-control border border-rule bg-panel p-3',
+      /** No box: it sits inside a chat bubble. */
+      bubble: 'gap-1.5',
+    },
+  },
+  defaultVariants: { variant: 'default' },
+});
+
+const choiceVariants = cva(
+  'inline-flex items-center transition-[background-color,border-color] duration-(--motion-base) outline-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid disabled:pointer-events-none',
+  {
+    variants: {
+      variant: {
+        default: 'h-control rounded-control border px-3 text-sm',
+        bubble: 'h-8 gap-1 rounded-control border px-3 text-[13px]',
+      },
+      chosen: {
+        true: 'border-signal-line bg-signal-faint',
+        false: 'border-rule hover:bg-state disabled:text-muted-foreground',
+      },
+    },
+    compoundVariants: [
+      { variant: 'default', chosen: true, className: 'text-foreground' },
+      { variant: 'bubble', chosen: true, className: 'text-signal' },
+    ],
+    defaultVariants: { variant: 'default', chosen: false },
+  },
+);
 
 export interface ChoicePromptProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
   /**
@@ -9,8 +42,10 @@ export interface ChoicePromptProps extends Omit<React.HTMLAttributes<HTMLDivElem
    * group with `label` or `aria-label`.
    */
   text?: string;
-  /** A small label above the question. */
+  /** A small label above the question. In `bubble` it defaults to `YOU CHOOSE`, then `YOU CHOSE`. */
   label?: string;
+  /** `bubble` is the compact, boxless style for a chat bubble. */
+  variant?: 'default' | 'bubble';
   /** Two or three choices. */
   choices: Array<{ id: string; label: string }>;
   /** The id of the choice made; the others disable. */
@@ -23,45 +58,46 @@ export interface ChoicePromptProps extends Omit<React.HTMLAttributes<HTMLDivElem
  * `onChoose(id)` out; once one is chosen the others disable.
  */
 const ChoicePrompt = React.forwardRef<HTMLDivElement, ChoicePromptProps>(
-  ({ className, text, label, choices, chosenId, onChoose, ...props }, ref) => (
-    <div
-      ref={ref}
-      role="group"
-      aria-label={label ?? text}
-      className={cn(
-        'flex flex-col gap-2 rounded-control border border-rule bg-panel p-3',
-        className,
-      )}
-      {...props}
-    >
-      {label ? <span className="micro-label text-muted-foreground">{label}</span> : null}
-      {text ? <p className="text-sm text-foreground">{text}</p> : null}
-      <div className="flex flex-wrap gap-2">
-        {choices.map((c) => {
-          const chosen = chosenId === c.id;
-          const locked = chosenId !== undefined;
-          return (
-            <button
-              key={c.id}
-              type="button"
-              aria-pressed={chosen}
-              disabled={locked}
-              onClick={() => onChoose(c.id)}
-              className={cn(
-                'inline-flex h-control items-center rounded-control border px-3 text-sm transition-[background-color,border-color] duration-(--motion-base) outline-none focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-signal focus-visible:outline-solid disabled:pointer-events-none',
-                chosen
-                  ? 'border-signal-line bg-signal-faint text-foreground'
-                  : 'border-rule hover:bg-state disabled:text-muted-foreground',
-              )}
-            >
-              {c.label}
-            </button>
-          );
-        })}
+  ({ className, text, label, variant = 'default', choices, chosenId, onChoose, ...props }, ref) => {
+    const bubble = variant === 'bubble';
+    const shown =
+      label ?? (bubble ? (chosenId !== undefined ? 'YOU CHOSE' : 'YOU CHOOSE') : undefined);
+    return (
+      <div
+        ref={ref}
+        role="group"
+        aria-label={shown ?? text}
+        className={cn(choicePromptVariants({ variant }), className)}
+        {...props}
+      >
+        {shown ? <span className="micro-label text-muted-foreground">{shown}</span> : null}
+        {text ? <p className="text-sm text-foreground">{text}</p> : null}
+        <div className={cn('flex flex-wrap', bubble ? 'gap-1.5' : 'gap-2')}>
+          {choices.map((c) => {
+            const chosen = chosenId === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                aria-pressed={chosen}
+                disabled={chosenId !== undefined}
+                onClick={() => onChoose(c.id)}
+                className={cn(choiceVariants({ variant, chosen }))}
+              >
+                {bubble && chosen ? (
+                  <span aria-hidden="true" className="font-mono text-xs">
+                    ✓
+                  </span>
+                ) : null}
+                {c.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
-    </div>
-  ),
+    );
+  },
 );
 ChoicePrompt.displayName = 'ChoicePrompt';
 
-export { ChoicePrompt };
+export { ChoicePrompt, choicePromptVariants };
