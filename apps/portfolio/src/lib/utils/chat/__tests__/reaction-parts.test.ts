@@ -80,6 +80,36 @@ describe("cleanReactionContext", () => {
   });
 });
 
+describe("compound emojis joined by ZWJ", () => {
+  const ok = ["👨‍👩‍👧", "🏳️‍🌈", "👩‍💻", "🇨🇦"];
+  const bad = ["a\u200db", "\u200d", "\u200b👍", "👍🏽\u200d"];
+  it.each(ok)("accepts %s as a reaction emoji", (e) => {
+    expect(cleanReactionContext({ ...ctx, emojis: [e] })?.emojis).toEqual([e]);
+  });
+  it.each(ok)("accepts %s as Rin's reaction emoji", (e) => {
+    expect(
+      toReactionPart("rin_reaction", JSON.stringify({ emoji: e })),
+    ).toEqual({
+      type: "data-rin-reaction",
+      data: { emoji: e },
+    });
+  });
+  it.each(bad)("rejects %j as a reaction emoji", (e) => {
+    expect(cleanReactionContext({ ...ctx, emojis: [e] })).toBeUndefined();
+    expect(
+      toReactionPart("rin_reaction", JSON.stringify({ emoji: e })),
+    ).toBeNull();
+  });
+  it("keeps a ZWJ emoji in the excerpt and rejects a stray joiner", () => {
+    expect(
+      cleanReactionContext({ ...ctx, answerExcerpt: "Built by 👨‍👩‍👧 folks" }),
+    ).toBeDefined();
+    expect(
+      cleanReactionContext({ ...ctx, answerExcerpt: "pa\u200dypal" }),
+    ).toBeUndefined();
+  });
+});
+
 describe("cleanContext and cleanReadingSettled", () => {
   it("defaults to worded", () => {
     expect(cleanContext("emoji_only")).toBe("emoji_only");

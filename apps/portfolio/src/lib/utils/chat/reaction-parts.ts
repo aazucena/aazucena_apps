@@ -18,11 +18,23 @@ const CONTROL = new RegExp(
   "[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]",
 );
 
+/** A joiner that sits between two pictographic characters, so compound emojis (family, flag, profession) survive. */
+const EMOJI_JOIN =
+  /(\p{Extended_Pictographic}(?:\uFE0F|[\u{1F3FB}-\u{1F3FF}])?)\u200D(?=\p{Extended_Pictographic})/gu;
+const withoutEmojiJoins = (v: string): string => v.replace(EMOJI_JOIN, "$1");
+
 /** C0 controls except tab and newline, DEL, bidi overrides and isolates, zero-width characters. */
 const EXCERPT_FORBIDDEN = new RegExp(
   // eslint-disable-next-line no-control-regex
   "[\\u0000-\\u0008\\u000b-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069\\u200b-\\u200d\\ufeff]",
 );
+
+/** One short reaction emoji: a plain line, where U+200D is allowed only between pictographic characters. */
+const isEmoji = (v: unknown, max: number): v is string =>
+  typeof v === "string" &&
+  v.length > 0 &&
+  v.length <= max &&
+  !CONTROL.test(withoutEmojiJoins(v));
 
 export type ReactionContext = {
   trajectoryId: string;
@@ -95,13 +107,13 @@ export function cleanReactionContext(
     !Array.isArray(emojis) ||
     emojis.length < 1 ||
     emojis.length > MAX_EMOJIS ||
-    !emojis.every((e) => isPlainLine(e, MAX_EMOJI_CHARS))
+    !emojis.every((e) => isEmoji(e, MAX_EMOJI_CHARS))
   )
     return undefined;
   if (typeof answerExcerpt !== "string") return undefined;
   const excerpt = answerExcerpt.trim();
   if (!excerpt || excerpt.length > MAX_EXCERPT_CHARS) return undefined;
-  if (EXCERPT_FORBIDDEN.test(excerpt)) return undefined;
+  if (EXCERPT_FORBIDDEN.test(withoutEmojiJoins(excerpt))) return undefined;
   return {
     trajectoryId,
     reactionToken,
@@ -151,7 +163,7 @@ export function toReactionPart(
   }
   if (event === "rin_reaction") {
     const { emoji } = parsed;
-    if (!isPlainLine(emoji, MAX_EMOJI_CHARS)) return null;
+    if (!isEmoji(emoji, MAX_EMOJI_CHARS)) return null;
     return { type: "data-rin-reaction", data: { emoji } };
   }
 
