@@ -11,3 +11,5 @@ Adds `EmojiPicker` (default and compact `bubble` sizes, optional skin tones; wra
 `ChoicePrompt`'s `text` is now optional; without it no lead line renders and the group is named by `label` or `aria-label`.
 
 `ChoicePrompt` gains `variant="bubble"`: no box, a `YOU CHOOSE` / `YOU CHOSE` label, and small buttons side by side with a check on the pick.
+
+`ReactionBar` takes `popoverProps` (`collisionBoundary`, `collisionPadding`, `align`) for its picker popover, which now opens end-aligned on an end-aligned bar.

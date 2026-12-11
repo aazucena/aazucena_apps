@@ -89,6 +89,14 @@ export interface ReactionBarProps {
    * it on hover and focus; without the prop, or with `undefined`, nothing changes.
    */
   describeChip?: (emoji: string) => string | undefined;
+  /**
+   * Passed to the picker's popover so a host panel can keep it inside its edges.
+   * An end-aligned bar already opens the popover end-aligned.
+   */
+  popoverProps?: Pick<
+    React.ComponentPropsWithoutRef<typeof PopoverContent>,
+    'collisionBoundary' | 'collisionPadding' | 'align'
+  >;
   /** Renders the full picker inside the add button's popover. */
   renderPicker?: (props: {
     onSelect: (emoji: string) => void;
@@ -112,6 +120,7 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
       align = 'start',
       onToggle,
       describeChip,
+      popoverProps,
       renderPicker,
       className,
     },
@@ -178,7 +187,13 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
               <PopoverTrigger asChild>
                 <ReactionAdd size={size} />
               </PopoverTrigger>
-              <PopoverContent side="top" aria-label="Add a reaction" className="w-auto p-2">
+              <PopoverContent
+                side="top"
+                align={align === 'end' ? 'end' : 'center'}
+                aria-label="Add a reaction"
+                className={cn('w-auto', bubble ? 'p-1' : 'p-2')}
+                {...popoverProps}
+              >
                 {renderPicker({
                   onSelect: (emoji) => {
                     onToggle(emoji);

@@ -1,3 +1,4 @@
+import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { EmojiPicker, ReactionAdd, ReactionBar } from '@aazucena/ui';
@@ -217,6 +218,43 @@ export const PickerOpens: Story = {
     await body.findByRole('searchbox', { name: 'Search emoji' });
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(body.queryByRole('searchbox', { name: 'Search emoji' })).toBeNull());
+  },
+};
+
+/**
+ * `popoverProps` forwards `collisionBoundary` and `collisionPadding` to the picker's
+ * popover, so a chat panel can keep it inside its own edges; an end-aligned bar opens it end-aligned.
+ */
+export const PickerStaysInBoundary: Story = {
+  tags: ['!autodocs'],
+  parameters: { layout: 'fullscreen' },
+  args: { variant: 'bubble', align: 'end' },
+  render: (args) => {
+    const [box, setBox] = React.useState<HTMLDivElement | null>(null);
+    return (
+      <div className="flex min-h-[460px] items-end p-8 pl-40">
+        <div
+          ref={setBox}
+          data-testid="boundary"
+          className="w-80 rounded-card border border-rule p-4"
+        >
+          <ReactionBar {...args} popoverProps={{ collisionBoundary: box, collisionPadding: 0 }} />
+        </div>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(document.body);
+    await userEvent.click(within(canvasElement).getByRole('button', { name: 'Add reaction' }));
+    const dialog = await body.findByRole('dialog', { name: 'Add a reaction' });
+    await body.findByRole('searchbox', { name: 'Search emoji' });
+    await new Promise((r) => setTimeout(r, 400));
+    const box = within(canvasElement).getByTestId('boundary').getBoundingClientRect();
+    const pop = dialog.getBoundingClientRect();
+    // the bubble picker (304px) fits a 320px panel with its border and padding
+    await expect(pop.width).toBeLessThanOrEqual(box.width - 2);
+    await expect(pop.left).toBeGreaterThanOrEqual(box.left - 1);
+    await expect(pop.right).toBeLessThanOrEqual(box.right + 1);
   },
 };
 
