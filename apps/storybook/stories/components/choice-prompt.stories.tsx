@@ -74,3 +74,15 @@ export const Chosen: Story = {
     await expect(args.onChoose).not.toHaveBeenCalled();
   },
 };
+
+/** Without text: only the choices show; the group keeps its name from `aria-label`. */
+export const WithoutText: Story = {
+  args: { label: undefined, text: undefined, 'aria-label': 'Rin guesses' },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const group = canvas.getByRole('group', { name: 'Rin guesses' });
+    await expect(group.querySelector('p')).toBeNull();
+    await userEvent.click(canvas.getByRole('button', { name: 'The design' }));
+    await expect(args.onChoose).toHaveBeenCalledWith('design');
+  },
+};

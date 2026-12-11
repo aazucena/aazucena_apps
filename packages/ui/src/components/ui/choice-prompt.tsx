@@ -4,8 +4,11 @@ import * as React from 'react';
 import { cn } from '@aazucena/utils';
 
 export interface ChoicePromptProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange'> {
-  /** The question. */
-  text: string;
+  /**
+   * The question. Leave it out when the line above already asks it; then name the
+   * group with `label` or `aria-label`.
+   */
+  text?: string;
   /** A small label above the question. */
   label?: string;
   /** Two or three choices. */
@@ -32,7 +35,7 @@ const ChoicePrompt = React.forwardRef<HTMLDivElement, ChoicePromptProps>(
       {...props}
     >
       {label ? <span className="micro-label text-muted-foreground">{label}</span> : null}
-      <p className="text-sm text-foreground">{text}</p>
+      {text ? <p className="text-sm text-foreground">{text}</p> : null}
       <div className="flex flex-wrap gap-2">
         {choices.map((c) => {
           const chosen = chosenId === c.id;

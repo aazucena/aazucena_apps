@@ -7,3 +7,5 @@ Adds `ReactionChip`, `ReactionBar` (with `ReactionAdd`) and `ChoicePrompt`. `Too
 Adds `EmojiPicker` (default and compact `bubble` sizes, optional skin tones; wraps `frimousse`, now a dependency) and `ChatBubble variant="emoji"` for a single big emoji. The `ReactionBar` picker popover is named "Add a reaction".
 
 `ReactionBar` takes an optional `describeChip` that opens a tooltip on each chip it returns text for.
+
+`ChoicePrompt`'s `text` is now optional; without it no lead line renders and the group is named by `label` or `aria-label`.
