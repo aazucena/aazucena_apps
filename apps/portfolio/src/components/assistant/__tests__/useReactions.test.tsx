@@ -10,7 +10,10 @@ afterEach(() => {
 });
 
 const stubFetch = (status: number, body: unknown = {}) => {
-  const fn = vi.fn(async () => new Response(JSON.stringify(body), { status }));
+  const fn = vi.fn(
+    async (..._args: unknown[]) =>
+      new Response(JSON.stringify(body), { status }),
+  );
   vi.stubGlobal("fetch", fn);
   return fn;
 };
@@ -134,5 +137,71 @@ describe("useReactions", () => {
     await act(() => result.current.toggle("t1", "tok", "🎉"));
     act(() => result.current.markRead("t1"));
     expect(result.current.get("t1").read).toBe(true);
+  });
+
+  it("a late failure does not undo a later successful toggle", async () => {
+    const gates: Array<(r: Response) => void> = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        () =>
+          new Promise<Response>((resolve) => {
+            gates.push(resolve);
+          }),
+      ),
+    );
+    const { result } = renderHook(() => useReactions());
+    act(() => result.current.markLive("t1"));
+    let first!: Promise<void>;
+    let second!: Promise<void>;
+    act(() => {
+      first = result.current.toggle("t1", "tok", "🎉", "add");
+      second = result.current.toggle("t1", "tok", "🔥", "add");
+    });
+    expect(result.current.get("t1").emojis).toEqual(["🎉", "🔥"]);
+    await act(async () => {});
+    await act(async () => {
+      gates[0]!(new Response("{}", { status: 503 }));
+      await first;
+    });
+    expect(result.current.get("t1").emojis).toEqual(["🔥"]);
+    await act(async () => {});
+    await act(async () => {
+      gates[1]!(new Response("{}", { status: 200 }));
+      await second;
+    });
+    expect(result.current.get("t1").emojis).toEqual(["🔥"]);
+    expect(result.current.lastError).toBeNull();
+  });
+
+  it("restores a replaced thumb when the replacing thumb is refused", async () => {
+    const answers = [200, 503];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("{}", { status: answers.shift() })),
+    );
+    const { result } = renderHook(() => useReactions());
+    act(() => result.current.markLive("t1"));
+    await act(() => result.current.toggle("t1", "tok", "👍", "add"));
+    await act(() => result.current.toggle("t1", "tok", "👎", "add"));
+    expect(result.current.get("t1").emojis).toEqual(["👍"]);
+  });
+
+  it("three emoji-only toggles all land in order", async () => {
+    const fetchMock = stubFetch(200);
+    const { result } = renderHook(() => useReactions());
+    act(() => result.current.markLive("t1"));
+    await act(async () => {
+      await Promise.all(
+        ["😂", "🏳️‍🌈", "👨‍👩‍👧"].map((e) =>
+          result.current.toggle("t1", "tok", e, "add"),
+        ),
+      );
+    });
+    expect(result.current.get("t1").emojis).toEqual(["😂", "🏳️‍🌈", "👨‍👩‍👧"]);
+    const sent = fetchMock.mock.calls.map(
+      (c) => JSON.parse((c[1] as RequestInit).body as string).emoji,
+    );
+    expect(sent).toEqual(["😂", "🏳️‍🌈", "👨‍👩‍👧"]);
   });
 });

@@ -100,7 +100,7 @@ export function useAssistantChat() {
     }
   }, [messages, reactions]);
   // the answer whose reactions went out with the last message, read once Rin's reading arrives
-  const pendingRead = React.useRef<string | null>(null);
+  const pendingRead = React.useRef<{ id: string; sentAt: number } | null>(null);
 
   React.useEffect(() => {
     let cancelled = false;
@@ -122,12 +122,14 @@ export function useAssistantChat() {
 
   // Reactions count as read only when Rin's reply carries a reading; a purpose question leaves them unread.
   React.useEffect(() => {
-    const id = pendingRead.current;
-    if (!id) return;
+    const pending = pendingRead.current;
+    if (!pending) return;
+    // the reading must come from a reply after the send, not from an earlier answer
+    if (messages.length - 1 <= pending.sentAt) return;
     const last = messages[messages.length - 1];
     if (last?.role === "assistant" && findPart(last, "data-reaction-reading")) {
       pendingRead.current = null;
-      reactions.markRead(id);
+      reactions.markRead(pending.id);
     }
   }, [messages, reactions]);
 
@@ -178,7 +180,9 @@ export function useAssistantChat() {
           );
     }
     const reaction = pendingReaction();
-    pendingRead.current = reaction?.trajectoryId ?? null;
+    pendingRead.current = reaction
+      ? { id: reaction.trajectoryId, sentAt: messages.length }
+      : null;
     const userTexts = [...messages.filter((m) => m.role === "user"), null].map(
       (m) => (m ? textOf(m) : text),
     );

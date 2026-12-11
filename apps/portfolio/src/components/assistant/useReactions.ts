@@ -58,6 +58,21 @@ function loadStore(): Store {
   }
 }
 
+type PendingOp = { emoji: string; action: ReactionAction; readBefore: boolean };
+type Queue = {
+  confirmed: string[];
+  pending: PendingOp[];
+  chain: Promise<void>;
+};
+
+/** The list the visitor sees: what the engine holds with the waiting changes applied in order. */
+function replay(q: Queue): string[] {
+  return q.pending.reduce((list, op) => {
+    const r = applyLocal(list, op.emoji, op.action);
+    return r === "cap" ? list : r;
+  }, q.confirmed);
+}
+
 const EMPTY: ReactionEntry = { emojis: [], read: false, live: false };
 
 async function post(path: string, body: unknown): Promise<string | null> {
@@ -84,7 +99,7 @@ export function useReactions() {
   const [visitorId] = React.useState(loadVisitorId);
   const storeRef = React.useRef<Store | null>(null);
   if (storeRef.current === null) storeRef.current = loadStore();
-  const [, setVersion] = React.useState(0);
+  const [versionState, setVersion] = React.useState(0);
   const [lastError, setLastError] = React.useState<string | null>(null);
   // answers whose data-trajectory arrived in this tab; only these accept changes
   const liveIds = React.useRef<Set<string>>(new Set());
@@ -106,9 +121,23 @@ export function useReactions() {
     [],
   );
 
-  /** Adds or removes one emoji at once, asks the engine, and restores the old list on any refusal. */
+  // Per answer: what the engine holds (`confirmed`), the changes still in flight or waiting (`pending`),
+  // and a chain that sends them one at a time, so the engine sees them in the order the visitor made them.
+  const queues = React.useRef<Record<string, Queue>>({});
+  const queueFor = (trajectoryId: string): Queue =>
+    (queues.current[trajectoryId] ??= {
+      confirmed: [...(storeRef.current![trajectoryId]?.emojis ?? [])],
+      pending: [],
+      chain: Promise.resolve(),
+    });
+
+  /**
+   * Adds or removes one emoji at once and asks the engine. Requests for one answer run in order.
+   * A refusal drops only that change: the list is rebuilt from what the engine holds plus the
+   * changes still waiting, so a thumb that replaced another thumb is rebuilt by the same rules.
+   */
   const toggle = React.useCallback(
-    async (
+    (
       trajectoryId: string,
       token: string,
       emoji: string,
@@ -116,20 +145,26 @@ export function useReactions() {
     ): Promise<void> => {
       if (!liveIds.current.has(trajectoryId)) {
         setLastError("NOT_LIVE");
-        return;
+        return Promise.resolve();
       }
+      const q = queueFor(trajectoryId);
       const before = storeRef.current![trajectoryId];
-      const previous = before?.emojis ?? [];
+      const current = replay(q);
       const act: ReactionAction =
-        action ?? (previous.includes(emoji) ? "remove" : "add");
-      const next = applyLocal(previous, emoji, act);
+        action ?? (current.includes(emoji) ? "remove" : "add");
+      const next = applyLocal(current, emoji, act);
       if (next === "cap") {
         setLastError("CAP");
-        return;
+        return Promise.resolve();
       }
-      if (next === previous || next.join("\u0000") === previous.join("\u0000"))
-        return;
-      setLastError(null);
+      if (next.join("\u0000") === current.join("\u0000"))
+        return Promise.resolve();
+      const op: PendingOp = {
+        emoji,
+        action: act,
+        readBefore: before?.read ?? false,
+      };
+      q.pending.push(op);
       commit({
         ...storeRef.current!,
         [trajectoryId]: {
@@ -138,26 +173,36 @@ export function useReactions() {
           live: before ? before.live : true,
         },
       });
-      const error = await post("/api/reaction", {
-        trajectoryId,
-        reactionToken: token,
-        visitorId,
-        emoji,
-        action: act,
-      });
-      if (error) {
-        setLastError(error);
-        const now = storeRef.current![trajectoryId];
-        commit({
-          ...storeRef.current!,
-          [trajectoryId]: {
-            emojis: previous,
-            read: before?.read ?? false,
-            live: now?.live ?? before?.live ?? true,
-          },
+      const run = async () => {
+        const error = await post("/api/reaction", {
+          trajectoryId,
+          reactionToken: token,
+          visitorId,
+          emoji,
+          action: act,
         });
-      }
+        q.pending = q.pending.filter((o) => o !== op);
+        if (!error) {
+          const done = applyLocal(q.confirmed, emoji, act);
+          if (done !== "cap") q.confirmed = done;
+        }
+        setLastError(error);
+        if (error) {
+          const now = storeRef.current![trajectoryId];
+          commit({
+            ...storeRef.current!,
+            [trajectoryId]: {
+              emojis: replay(q),
+              read: q.pending.length ? (now?.read ?? false) : op.readBefore,
+              live: now?.live ?? true,
+            },
+          });
+        }
+      };
+      q.chain = q.chain.then(run);
+      return q.chain;
     },
+
     [commit, visitorId],
   );
 
@@ -196,5 +241,19 @@ export function useReactions() {
     [visitorId],
   );
 
-  return { visitorId, get, toggle, markRead, confirm, markLive, lastError };
+  return React.useMemo(
+    () => ({ visitorId, get, toggle, markRead, confirm, markLive, lastError }),
+    // the store version is a dependency so consumers see new entries
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      visitorId,
+      get,
+      toggle,
+      markRead,
+      confirm,
+      markLive,
+      lastError,
+      versionState,
+    ],
+  );
 }

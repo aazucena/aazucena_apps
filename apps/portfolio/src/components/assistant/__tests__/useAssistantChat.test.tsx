@@ -173,6 +173,7 @@ describe("useAssistantChat reactions", () => {
     chat.messages = [user("u0", "hi"), answer("a1", "t1")];
     rerender();
     send(result, "👨‍👩‍👧");
+    await act(async () => {});
     expect(result.current.reactions.get("t1").emojis).toEqual(["👨‍👩‍👧"]);
     expect(lastBody().reaction).toMatchObject({ emojis: ["👨‍👩‍👧"] });
     const calls = (fetch as any).mock.calls.filter(
@@ -201,5 +202,84 @@ describe("useAssistantChat reactions", () => {
     expect(urls.filter((u: string) => u === "/api/reaction/top")).toHaveLength(
       1,
     );
+  });
+
+  it("a reading on an earlier answer does not mark new reactions read", async () => {
+    const { result, rerender } = renderHook(() => useAssistantChat());
+    chat.messages = [user("u0", "hi"), answer("a1", "t1", [reading])];
+    rerender();
+    await react(result, "t1", "🤔");
+    send(result, "why?");
+    expect(lastBody().reaction).toMatchObject({ trajectoryId: "t1" });
+    // before the new user message lands the last message is still the older answer with a reading;
+    // another change to the store re-runs the effect against it
+    await react(result, "t1", "🔥");
+    expect(result.current.reactions.get("t1").read).toBe(false);
+    chat.messages = [...chat.messages, user("u1", "why?")];
+    rerender();
+    expect(result.current.reactions.get("t1").read).toBe(false);
+    chat.messages = [
+      ...chat.messages,
+      answer("a2", "t2", [
+        { ...reading, data: { ...reading.data, trajectoryId: "t2" } },
+      ]),
+    ];
+    rerender();
+    expect(result.current.reactions.get("t1").read).toBe(true);
+  });
+
+  it("thumbs are not sent for reading", async () => {
+    const { result, rerender } = renderHook(() => useAssistantChat());
+    chat.messages = [user("u0", "hi"), answer("a1", "t1")];
+    rerender();
+    await react(result, "t1", "👍🏽");
+    await react(result, "t1", "🤔");
+    send(result, "why?");
+    expect(lastBody().reaction.emojis).toEqual(["🤔"]);
+  });
+
+  it("answerWithChoice confirms then sends with readingSettled", async () => {
+    const { result, rerender } = renderHook(() => useAssistantChat());
+    chat.messages = [user("u0", "hi"), answer("a1", "t1", [reading])];
+    rerender();
+    await act(() =>
+      result.current.answerWithChoice({ text: "I liked it", tone: "positive" }),
+    );
+    const urls = (fetch as any).mock.calls.map((c: any[]) => c[0]);
+    expect(urls).toContain("/api/reaction/confirm");
+    expect(chat.sendMessage.mock.calls.at(-1)![0]).toEqual({
+      text: "I liked it",
+    });
+    expect(lastBody().readingSettled).toBe(true);
+  });
+
+  it("answerWithChoice skips confirm when the reading has no trajectory", async () => {
+    const { result, rerender } = renderHook(() => useAssistantChat());
+    chat.messages = [
+      user("u0", "😂"),
+      {
+        id: "a1",
+        role: "assistant",
+        parts: [
+          {
+            type: "data-reaction-reading",
+            data: {
+              trajectoryId: null,
+              reactionToken: null,
+              mode: "reading",
+              reading: "r",
+              meanings: [],
+            },
+          },
+        ],
+      },
+    ];
+    rerender();
+    await act(() =>
+      result.current.answerWithChoice({ text: "just fun", tone: "positive" }),
+    );
+    const urls = (fetch as any).mock.calls.map((c: any[]) => c[0]);
+    expect(urls).not.toContain("/api/reaction/confirm");
+    expect(lastBody().readingSettled).toBe(true);
   });
 });
