@@ -286,7 +286,12 @@ export const BigEmoji: Story = {
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByLabelText('Sent 😂')).toBeVisible();
+    const bubble = canvas.getByLabelText('Sent 😂').parentElement!;
+    const style = getComputedStyle(bubble);
+    await expect(style.borderTopWidth).toBe('0px');
+    await expect(style.paddingTop).toBe('0px');
+    await expect(style.paddingLeft).toBe('0px');
+    await expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
     await expect(canvas.getByText('Rin reacted')).toBeVisible();
   },
 };
@@ -309,7 +314,10 @@ export const TwoEmojis: Story = {
   play: async ({ canvasElement }) => {
     const bubble = within(canvasElement).getByText('🤔😂');
     await expect(bubble).toBeVisible();
-    await expect(bubble.className).toContain('border');
+    const style = getComputedStyle(bubble);
+    await expect(parseFloat(style.borderTopWidth)).toBeGreaterThan(0);
+    await expect(parseFloat(style.paddingTop)).toBeGreaterThan(0);
+    await expect(parseFloat(style.paddingLeft)).toBeGreaterThan(0);
   },
 };
 
