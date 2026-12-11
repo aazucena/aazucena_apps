@@ -84,6 +84,11 @@ export interface ReactionBarProps {
   readOnly?: boolean;
   align?: 'start' | 'end';
   onToggle: (emoji: string) => void;
+  /**
+   * Explains what a chip does. When it returns text, the chip opens a tooltip with
+   * it on hover and focus; without the prop, or with `undefined`, nothing changes.
+   */
+  describeChip?: (emoji: string) => string | undefined;
   /** Renders the full picker inside the add button's popover. */
   renderPicker?: (props: {
     onSelect: (emoji: string) => void;
@@ -106,6 +111,7 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
       readOnly = false,
       align = 'start',
       onToggle,
+      describeChip,
       renderPicker,
       className,
     },
@@ -117,6 +123,20 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
     const atCap = reactions.length >= max;
     const chosen = new Set(reactions.map((r) => r.emoji));
     const quickLeft = quick.filter((e) => !chosen.has(e));
+
+    const chip = (emoji: string, selected?: boolean) => {
+      const el = <ReactionChip emoji={emoji} selected={selected} size={size} onToggle={onToggle} />;
+      const text = describeChip?.(emoji);
+      if (!text) return <React.Fragment key={emoji}>{el}</React.Fragment>;
+      return (
+        <Tooltip key={emoji}>
+          <TooltipTrigger asChild>{el}</TooltipTrigger>
+          <TooltipContent side="top" arrow>
+            {text}
+          </TooltipContent>
+        </Tooltip>
+      );
+    };
 
     const row = cn(
       'flex w-fit max-w-full flex-wrap items-center gap-1.5',
@@ -143,43 +163,34 @@ const ReactionBar = React.forwardRef<HTMLDivElement, ReactionBarProps>(
     }
 
     return (
-      <div ref={ref} role="group" aria-label="Reactions" className={row}>
-        {reactions.map((r) => (
-          <ReactionChip
-            key={r.emoji}
-            emoji={r.emoji}
-            selected={r.selected}
-            size={size}
-            onToggle={onToggle}
-          />
-        ))}
-        {!atCap &&
-          quickLeft.map((emoji) => (
-            <ReactionChip key={emoji} emoji={emoji} size={size} onToggle={onToggle} />
-          ))}
-        {!renderPicker ? null : atCap ? (
-          <ReactionAdd
-            disabled
-            size={size}
-            disabledReason={`You can add up to ${max}. Remove one to add another.`}
-          />
-        ) : (
-          <Popover open={open} onOpenChange={setOpen}>
-            <PopoverTrigger asChild>
-              <ReactionAdd size={size} />
-            </PopoverTrigger>
-            <PopoverContent side="top" aria-label="Add a reaction" className="w-auto p-2">
-              {renderPicker({
-                onSelect: (emoji) => {
-                  onToggle(emoji);
-                  setOpen(false);
-                },
-                close: () => setOpen(false),
-              })}
-            </PopoverContent>
-          </Popover>
-        )}
-      </div>
+      <TooltipProvider delayDuration={200}>
+        <div ref={ref} role="group" aria-label="Reactions" className={row}>
+          {reactions.map((r) => chip(r.emoji, r.selected))}
+          {!atCap && quickLeft.map((emoji) => chip(emoji))}
+          {!renderPicker ? null : atCap ? (
+            <ReactionAdd
+              disabled
+              size={size}
+              disabledReason={`You can add up to ${max}. Remove one to add another.`}
+            />
+          ) : (
+            <Popover open={open} onOpenChange={setOpen}>
+              <PopoverTrigger asChild>
+                <ReactionAdd size={size} />
+              </PopoverTrigger>
+              <PopoverContent side="top" aria-label="Add a reaction" className="w-auto p-2">
+                {renderPicker({
+                  onSelect: (emoji) => {
+                    onToggle(emoji);
+                    setOpen(false);
+                  },
+                  close: () => setOpen(false),
+                })}
+              </PopoverContent>
+            </Popover>
+          )}
+        </div>
+      </TooltipProvider>
     );
   },
 );

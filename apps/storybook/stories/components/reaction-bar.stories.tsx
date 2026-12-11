@@ -126,6 +126,44 @@ export const AtCap: Story = {
   },
 };
 
+/** With chip tooltips: `describeChip` makes each chip explain itself on hover and focus. */
+export const WithChipTooltips: Story = {
+  args: {
+    variant: 'bubble',
+    align: 'end',
+    describeChip: (emoji) =>
+      emoji === '👍' || emoji === '👎'
+        ? "Rates my answer. I won't ask about it."
+        : "I'll ask what you meant in my next reply.",
+  },
+  decorators: [
+    (Story) => (
+      <div className="w-96 px-8 pt-24 pb-8">
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(document.body);
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: '👍 reaction' })).toHaveFocus();
+    const first = await body.findByRole('tooltip');
+    await waitFor(() => expect(first).toBeVisible(), { timeout: 2000 });
+    await expect(first.textContent).toBe("Rates my answer. I won't ask about it.");
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect(canvas.getByRole('button', { name: '😂 reaction' })).toHaveFocus();
+    await waitFor(
+      () =>
+        expect(body.getByRole('tooltip').textContent).toBe(
+          "I'll ask what you meant in my next reply.",
+        ),
+      { timeout: 2000 },
+    );
+  },
+};
+
 /** Read-only: chips without buttons, no quick row, no add. */
 export const ReadOnly: Story = {
   args: { readOnly: true, reactions: [{ emoji: '👍', selected: true }] },
