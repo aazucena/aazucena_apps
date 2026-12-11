@@ -86,6 +86,13 @@ export function useReactions() {
   if (storeRef.current === null) storeRef.current = loadStore();
   const [, setVersion] = React.useState(0);
   const [lastError, setLastError] = React.useState<string | null>(null);
+  // answers whose data-trajectory arrived in this tab; only these accept changes
+  const liveIds = React.useRef<Set<string>>(new Set());
+
+  /** The chat calls this for each answer that streamed in during this session, never for restored history. */
+  const markLive = React.useCallback((trajectoryId: string) => {
+    liveIds.current.add(trajectoryId);
+  }, []);
 
   const commit = React.useCallback((next: Store) => {
     storeRef.current = next;
@@ -107,6 +114,10 @@ export function useReactions() {
       emoji: string,
       action?: ReactionAction,
     ): Promise<void> => {
+      if (!liveIds.current.has(trajectoryId)) {
+        setLastError("NOT_LIVE");
+        return;
+      }
       const before = storeRef.current![trajectoryId];
       const previous = before?.emojis ?? [];
       const act: ReactionAction =
@@ -169,6 +180,10 @@ export function useReactions() {
       meaning: string,
       tone: string,
     ): Promise<void> => {
+      if (!liveIds.current.has(trajectoryId)) {
+        setLastError("NOT_LIVE");
+        return;
+      }
       const error = await post("/api/reaction/confirm", {
         trajectoryId,
         reactionToken: token,
@@ -181,5 +196,5 @@ export function useReactions() {
     [visitorId],
   );
 
-  return { visitorId, get, toggle, markRead, confirm, lastError };
+  return { visitorId, get, toggle, markRead, confirm, markLive, lastError };
 }

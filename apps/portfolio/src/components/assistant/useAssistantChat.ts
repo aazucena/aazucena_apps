@@ -91,6 +91,14 @@ export function useAssistantChat() {
   const reloadedIds = React.useRef<Set<string> | null>(null);
   if (reloadedIds.current === null)
     reloadedIds.current = new Set(messages.map((m) => m.id));
+  // register answers that arrived in this tab; history restored from storage never becomes live
+  React.useEffect(() => {
+    for (const m of messages) {
+      if (m.role !== "assistant" || reloadedIds.current!.has(m.id)) continue;
+      const traj = findPart(m, "data-trajectory")?.data;
+      if (traj?.trajectoryId) reactions.markLive(traj.trajectoryId);
+    }
+  }, [messages, reactions]);
   // the answer whose reactions went out with the last message, read once Rin's reading arrives
   const pendingRead = React.useRef<string | null>(null);
 

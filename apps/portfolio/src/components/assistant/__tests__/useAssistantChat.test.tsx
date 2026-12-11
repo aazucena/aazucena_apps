@@ -94,6 +94,18 @@ describe("useAssistantChat reactions", () => {
     expect(lastBody().reaction).toBeUndefined();
   });
 
+  it("an emoji-only message after reload does not toggle on the old answer", () => {
+    chat.messages = [user("u0", "hi"), answer("a1", "t1")];
+    const { result } = renderHook(() => useAssistantChat());
+    send(result, "😂");
+    const posts = (fetch as any).mock.calls.filter(
+      (c: any[]) => c[0] === "/api/reaction",
+    );
+    expect(posts).toHaveLength(0);
+    expect(result.current.reactions.get("t1").emojis).toEqual([]);
+    expect(lastBody().reaction).toBeUndefined();
+  });
+
   it("sends unread reactions once and marks them read", async () => {
     const { result, rerender } = renderHook(() => useAssistantChat());
     chat.messages = [user("u0", "hi"), answer("a1", "t1")];

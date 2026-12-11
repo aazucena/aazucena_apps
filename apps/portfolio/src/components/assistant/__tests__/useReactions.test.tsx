@@ -29,6 +29,7 @@ describe("useReactions", () => {
   it("adds a chip at once and posts it", async () => {
     const fetchMock = stubFetch(200);
     const { result } = renderHook(() => useReactions());
+    result.current.markLive("t1");
     await act(() => result.current.toggle("t1", "tok", "👨‍👩‍👧"));
     expect(result.current.get("t1")).toEqual({
       emojis: ["👨‍👩‍👧"],
@@ -49,6 +50,7 @@ describe("useReactions", () => {
   it("reverts the chip when the engine refuses", async () => {
     stubFetch(503, { error: "OVERLOADED" });
     const { result } = renderHook(() => useReactions());
+    result.current.markLive("t1");
     await act(() => result.current.toggle("t1", "tok", "🏳️‍🌈"));
     expect(result.current.get("t1").emojis).toEqual([]);
     expect(result.current.lastError).toBe("OVERLOADED");
@@ -62,9 +64,29 @@ describe("useReactions", () => {
       }),
     );
     const { result } = renderHook(() => useReactions());
+    result.current.markLive("t1");
     await act(() => result.current.toggle("t1", "tok", "👍🏽"));
     expect(result.current.get("t1").emojis).toEqual([]);
     expect(result.current.lastError).toBe("NETWORK");
+  });
+
+  it("refuses to toggle a reaction on a reloaded answer", async () => {
+    const fetchMock = stubFetch(200);
+    const { result } = renderHook(() => useReactions());
+    await act(() => result.current.toggle("old", "tok", "🎉"));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.current.get("old").emojis).toEqual([]);
+    expect(result.current.lastError).toBe("NOT_LIVE");
+  });
+
+  it("refuses to confirm on a reloaded answer", async () => {
+    const fetchMock = stubFetch(200);
+    const { result } = renderHook(() => useReactions());
+    await act(() =>
+      result.current.confirm("old", "tok", "I liked it", "positive"),
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.current.lastError).toBe("NOT_LIVE");
   });
 
   it("restores entries from storage as not live", () => {
@@ -73,6 +95,7 @@ describe("useReactions", () => {
       JSON.stringify({ t1: { emojis: ["🇨🇦"], read: false, live: true } }),
     );
     const { result } = renderHook(() => useReactions());
+    result.current.markLive("t1");
     expect(result.current.get("t1")).toEqual({
       emojis: ["🇨🇦"],
       read: false,
@@ -86,6 +109,7 @@ describe("useReactions", () => {
       throw new Error("quota");
     });
     const { result } = renderHook(() => useReactions());
+    result.current.markLive("t1");
     await act(() => result.current.toggle("t1", "tok", "🎉"));
     await waitFor(() =>
       expect(result.current.get("t1").emojis).toEqual(["🎉"]),
@@ -96,6 +120,7 @@ describe("useReactions", () => {
   it("posts a confirmed meaning", async () => {
     const fetchMock = stubFetch(200);
     const { result } = renderHook(() => useReactions());
+    result.current.markLive("t1");
     await act(() =>
       result.current.confirm("t1", "tok", "I liked it", "positive"),
     );
@@ -105,6 +130,7 @@ describe("useReactions", () => {
   it("marks read", async () => {
     stubFetch(200);
     const { result } = renderHook(() => useReactions());
+    result.current.markLive("t1");
     await act(() => result.current.toggle("t1", "tok", "🎉"));
     act(() => result.current.markRead("t1"));
     expect(result.current.get("t1").read).toBe(true);
