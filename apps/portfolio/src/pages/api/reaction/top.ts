@@ -9,6 +9,7 @@ const TOP_TIMEOUT_MS = 3000;
 export const GET: APIRoute = async () => {
   const analyticsUrl = import.meta.env.ANALYTICS_URL as string | undefined;
   let top: Array<{ emoji: string }> = [];
+  let real = false;
   if (analyticsUrl) {
     try {
       const res = await fetch(`${analyticsUrl}/api/stats/reactions/top`, {
@@ -16,10 +17,12 @@ export const GET: APIRoute = async () => {
       });
       if (res.ok) {
         const body = (await res.json()) as { emojis?: unknown };
-        if (Array.isArray(body.emojis))
+        if (Array.isArray(body.emojis)) {
+          real = true;
           top = body.emojis.filter(
             (e): e is { emoji: string } => typeof e?.emoji === "string",
           );
+        }
       }
     } catch {
       // fall back to the starter row
@@ -28,7 +31,8 @@ export const GET: APIRoute = async () => {
   return new Response(JSON.stringify({ quick: quickRow(top) }), {
     headers: {
       "Content-Type": "application/json",
-      "Cache-Control": "public, s-maxage=3600",
+      // a fallback caches briefly so one failure does not stick at the edge
+      "Cache-Control": `public, s-maxage=${real ? 3600 : 60}`,
     },
   });
 };

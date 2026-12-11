@@ -387,22 +387,34 @@ describe("POST /api/brain reactions", () => {
     expect(sentBody().reading_settled).toBe(true);
   });
 
-  it("drops a forged context shape", async () => {
+  it.each([
+    ["a NUL in the excerpt", { ...goodReaction, answerExcerpt: "a\u0000b" }],
+    ["a bidi override", { ...goodReaction, answerExcerpt: "a\u202eb" }],
+    ["a multi-line token", { ...goodReaction, reactionToken: "a\nb" }],
+    ["a wrong-type emoji list", { ...goodReaction, emojis: [1] }],
+    ["a non-object", "forged"],
+  ])("drops a forged context shape: %s", async (_n, reaction) => {
+    engine(sse(["final_response", '{"response":"x"}']));
+    await (await callWith({ reaction })).text();
+    expect("reaction" in sentBody()).toBe(false);
+  });
+
+  it("defaults a forged context and reading_settled", async () => {
     engine(sse(["final_response", '{"response":"x"}']));
     await (
-      await callWith({
-        reaction: {
-          ...goodReaction,
-          answerExcerpt: "a\u0000".repeat(300),
-          extra: 1,
-        },
-        context: { evil: true },
-        readingSettled: "yes",
-      })
+      await callWith({ context: { evil: true }, readingSettled: "yes" })
     ).text();
-    expect("reaction" in sentBody()).toBe(false);
     expect(sentBody().context).toBe("worded");
     expect(sentBody().reading_settled).toBe(false);
+  });
+
+  it("drops extra keys from a clean reaction", async () => {
+    engine(sse(["final_response", '{"response":"x"}']));
+    await (
+      await callWith({ reaction: { ...goodReaction, extra: "x" } })
+    ).text();
+    expect(sentBody().reaction).not.toHaveProperty("extra");
+    expect(sentBody().reaction.trajectory_id).toBe("traj_1");
   });
 
   it("emits the reading part before the text", async () => {

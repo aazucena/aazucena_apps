@@ -18,6 +18,12 @@ const CONTROL = new RegExp(
   "[\\u0000-\\u001f\\u007f-\\u009f\\u200b-\\u200f\\u2028-\\u202e\\u2066-\\u2069\\ufeff]",
 );
 
+/** C0 controls except tab and newline, DEL, bidi overrides and isolates, zero-width characters. */
+const EXCERPT_FORBIDDEN = new RegExp(
+  // eslint-disable-next-line no-control-regex
+  "[\\u0000-\\u0008\\u000b-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069\\u200b-\\u200d\\ufeff]",
+);
+
 export type ReactionContext = {
   trajectoryId: string;
   reactionToken: string;
@@ -95,6 +101,7 @@ export function cleanReactionContext(
   if (typeof answerExcerpt !== "string") return undefined;
   const excerpt = answerExcerpt.trim();
   if (!excerpt || excerpt.length > MAX_EXCERPT_CHARS) return undefined;
+  if (EXCERPT_FORBIDDEN.test(excerpt)) return undefined;
   return {
     trajectoryId,
     reactionToken,

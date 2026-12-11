@@ -54,6 +54,50 @@ export function errorResponse(
   });
 }
 
+/** Reads the body up to `max` bytes; null once it runs past, cancelling the rest so it is never buffered. */
+async function readCapped(
+  request: Request,
+  max: number,
+): Promise<string | null> {
+  if (!request.body) return "";
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > max) {
+      await reader.cancel().catch(() => {});
+      return null;
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let at = 0;
+  for (const c of chunks) {
+    bytes.set(c, at);
+    at += c.byteLength;
+  }
+  return new TextDecoder().decode(bytes);
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+/** The engine's error body: strings `error` and `detail`. */
+const isErrorShape = (v: unknown): boolean =>
+  isObject(v) && typeof v.error === "string" && typeof v.detail === "string";
+
+/** The engine's success body: `{ emojis: string[], visitor_score: number | null }`. */
+const isSuccessShape = (v: unknown): boolean =>
+  isObject(v) &&
+  Array.isArray(v.emojis) &&
+  v.emojis.every((e) => typeof e === "string") &&
+  (v.visitor_score === undefined ||
+    v.visitor_score === null ||
+    typeof v.visitor_score === "number");
+
 /** Validates the visitor's request, forwards it to an engine path, and passes the engine's answer through. */
 export async function proxyReaction(
   request: Request,
@@ -71,9 +115,8 @@ export async function proxyReaction(
     return errorResponse("NOT_JSON");
   const declared = Number(request.headers.get("content-length"));
   if (declared > MAX_BODY_BYTES) return errorResponse("TOO_LARGE");
-  const raw = await request.text();
-  if (new TextEncoder().encode(raw).length > MAX_BODY_BYTES)
-    return errorResponse("TOO_LARGE");
+  const raw = await readCapped(request, MAX_BODY_BYTES);
+  if (raw === null) return errorResponse("TOO_LARGE");
 
   let json: unknown;
   try {
@@ -105,6 +148,8 @@ export async function proxyReaction(
   } catch {
     return errorResponse("INTERNAL");
   }
+  if (!(engine.ok ? isSuccessShape(body) : isErrorShape(body)))
+    return errorResponse("INTERNAL");
   if (engine.status === 401)
     console.error("reaction proxy: the engine refused INTEL_ENGINE_API_KEY");
 

@@ -46,6 +46,16 @@ describe("cleanReactionContext", () => {
       answerExcerpt: "an answer",
     });
   });
+  it("keeps newlines and tabs in the excerpt", () => {
+    expect(
+      cleanReactionContext({ ...ctx, answerExcerpt: "a\n\tb" })?.answerExcerpt,
+    ).toBe("a\n\tb");
+  });
+  it("drops extra keys", () => {
+    expect(cleanReactionContext({ ...ctx, extra: 1 })).not.toHaveProperty(
+      "extra",
+    );
+  });
   it.each([
     ["not an object", "x"],
     ["array", []],
@@ -58,6 +68,12 @@ describe("cleanReactionContext", () => {
     ["multi-line token", { ...ctx, reactionToken: "a\nb" }],
     ["oversized token", { ...ctx, reactionToken: "a".repeat(129) }],
     ["bad trajectory id", { ...ctx, trajectoryId: "a b" }],
+    ["NUL in excerpt", { ...ctx, answerExcerpt: "a\u0000b" }],
+    ["DEL in excerpt", { ...ctx, answerExcerpt: "a\u007fb" }],
+    ["bidi override in excerpt", { ...ctx, answerExcerpt: "a\u202eb" }],
+    ["bidi isolate in excerpt", { ...ctx, answerExcerpt: "a\u2067b" }],
+    ["zero-width in excerpt", { ...ctx, answerExcerpt: "a\u200bb" }],
+    ["BOM in excerpt", { ...ctx, answerExcerpt: "a\ufeffb" }],
     ["wrong-type id", { ...ctx, trajectoryId: 5 }],
   ])("rejects %s", (_n, v) => {
     expect(cleanReactionContext(v)).toBeUndefined();

@@ -110,6 +110,66 @@ describe("POST /api/reaction", () => {
     });
   });
 
+  it("answers 413 for a chunked body over 2 KB with no content-length, and cancels it", async () => {
+    let cancelled = false;
+    const enc = new TextEncoder();
+    const stream = new ReadableStream({
+      pull(c) {
+        c.enqueue(enc.encode("x".repeat(1024)));
+      },
+      cancel() {
+        cancelled = true;
+      },
+    });
+    const request = new Request("http://localhost/api/reaction", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: stream,
+      duplex: "half",
+    } as RequestInit);
+    expect(request.headers.get("content-length")).toBeNull();
+    const res = await POST({ request } as never);
+    expect(res.status).toBe(413);
+    expect(cancelled).toBe(true);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("answers 413 early when content-length is over the limit", async () => {
+    const res = await POST(req(good, { "Content-Length": "5000" }));
+    expect(res.status).toBe(413);
+  });
+
+  it("answers 503 REACTIONS_OFF without INTEL_ENGINE_URL", async () => {
+    const saved = process.env.INTEL_ENGINE_URL;
+    delete process.env.INTEL_ENGINE_URL;
+    try {
+      const res = await POST(req(good));
+      expect(res.status).toBe(503);
+      expect((await res.json()).error).toBe("REACTIONS_OFF");
+    } finally {
+      process.env.INTEL_ENGINE_URL = saved;
+    }
+  });
+
+  it.each([
+    ["an array", 200, []],
+    ["a string", 200, "ok"],
+    ["a success body with the wrong shape", 200, { emojis: "x" }],
+    ["an error missing detail", 403, { error: "BAD_TOKEN" }],
+    ["an error array", 500, ["x"]],
+  ])(
+    "answers 502 INTERNAL for %s from the engine",
+    async (_n, status, body) => {
+      engineReply(status, body);
+      const res = await POST(req(good));
+      expect(res.status).toBe(502);
+      expect(await res.json()).toEqual({
+        error: "INTERNAL",
+        detail: "bad engine response",
+      });
+    },
+  );
+
   it("logs and passes through an engine 401", async () => {
     engineReply(401, { error: "BAD_KEY", detail: "missing or wrong API key" });
     const res = await POST(req(good));
@@ -154,21 +214,37 @@ describe("GET /api/reaction/top", () => {
       "http://analytics.test/api/stats/reactions/top",
     );
   });
-  it("falls back to the starter row on failure", async () => {
+  const starter = ["👍", "👎", "🤔", "💡", "😂", "❤️"];
+  const fallbackCase = async (res: Response) => {
+    expect((await res.json()).quick).toEqual(starter);
+    expect(res.headers.get("Cache-Control")).toBe("public, s-maxage=60");
+  };
+  it("falls back to the starter row with a 60 s cache on failure", async () => {
     vi.mocked(fetch).mockRejectedValue(new Error("down"));
-    const res = await TOP({} as never);
-    expect((await res.json()).quick).toEqual([
-      "👍",
-      "👎",
-      "🤔",
-      "💡",
-      "😂",
-      "❤️",
-    ]);
-    expect(res.headers.get("Cache-Control")).toBe("public, s-maxage=3600");
+    await fallbackCase(await TOP({} as never));
+  });
+  it("falls back when the request times out", async () => {
+    vi.mocked(fetch).mockRejectedValue(
+      new DOMException("timed out", "TimeoutError"),
+    );
+    await fallbackCase(await TOP({} as never));
+  });
+  it("falls back on invalid JSON", async () => {
+    vi.mocked(fetch).mockResolvedValue(new Response("{nope", { status: 200 }));
+    await fallbackCase(await TOP({} as never));
+  });
+  it("falls back when ANALYTICS_URL is unset", async () => {
+    const saved = process.env.ANALYTICS_URL;
+    delete process.env.ANALYTICS_URL;
+    try {
+      await fallbackCase(await TOP({} as never));
+      expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      process.env.ANALYTICS_URL = saved;
+    }
   });
   it("falls back on a bad status", async () => {
     engineReply(500, {});
-    expect((await (await TOP({} as never)).json()).quick).toHaveLength(6);
+    await fallbackCase(await TOP({} as never));
   });
 });
