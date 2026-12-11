@@ -1,0 +1,135 @@
+import { describe, expect, it } from "vitest";
+import {
+  PINNED,
+  STARTER_QUICK,
+  cleanContext,
+  cleanReactionContext,
+  cleanReadingSettled,
+  quickRow,
+  toReactionPart,
+  trajectoryPart,
+} from "../reaction-parts";
+
+const ctx = {
+  trajectoryId: "traj_1",
+  reactionToken: "123.abc",
+  emojis: ["🤔"],
+  answerExcerpt: "  an answer  ",
+};
+
+describe("quickRow", () => {
+  it("is the pinned thumbs plus the starter set with no ranking", () => {
+    expect(quickRow([])).toEqual([...PINNED, ...STARTER_QUICK]);
+  });
+  it("does not duplicate thumbs that lead the ranking", () => {
+    const row = quickRow([{ emoji: "👍" }, { emoji: "🔥" }, { emoji: "👎" }]);
+    expect(row.filter((e) => e === "👍")).toHaveLength(1);
+    expect(row.slice(0, 3)).toEqual(["👍", "👎", "🔥"]);
+  });
+  it("always has six distinct entries", () => {
+    for (const top of [
+      [],
+      [{ emoji: "🤔" }],
+      ["a", "b", "c", "d", "e", "f"].map((emoji) => ({ emoji })),
+    ]) {
+      const row = quickRow(top);
+      expect(row).toHaveLength(6);
+      expect(new Set(row).size).toBe(6);
+    }
+  });
+});
+
+describe("cleanReactionContext", () => {
+  it("trims the excerpt and keeps a clean context", () => {
+    expect(cleanReactionContext(ctx)).toEqual({
+      ...ctx,
+      answerExcerpt: "an answer",
+    });
+  });
+  it.each([
+    ["not an object", "x"],
+    ["array", []],
+    ["oversized excerpt", { ...ctx, answerExcerpt: "a".repeat(501) }],
+    ["empty excerpt", { ...ctx, answerExcerpt: "  " }],
+    ["no emojis", { ...ctx, emojis: [] }],
+    ["six emojis", { ...ctx, emojis: ["a", "b", "c", "d", "e", "f"] }],
+    ["multi-line emoji", { ...ctx, emojis: ["a\nb"] }],
+    ["wrong-type emoji", { ...ctx, emojis: [1] }],
+    ["multi-line token", { ...ctx, reactionToken: "a\nb" }],
+    ["oversized token", { ...ctx, reactionToken: "a".repeat(129) }],
+    ["bad trajectory id", { ...ctx, trajectoryId: "a b" }],
+    ["wrong-type id", { ...ctx, trajectoryId: 5 }],
+  ])("rejects %s", (_n, v) => {
+    expect(cleanReactionContext(v)).toBeUndefined();
+  });
+});
+
+describe("cleanContext and cleanReadingSettled", () => {
+  it("defaults to worded", () => {
+    expect(cleanContext("emoji_only")).toBe("emoji_only");
+    for (const v of ["other", 1, null, undefined, "emoji_only\n"])
+      expect(cleanContext(v)).toBe("worded");
+  });
+  it("is true only for boolean true", () => {
+    expect(cleanReadingSettled(true)).toBe(true);
+    for (const v of ["true", 1, null, undefined])
+      expect(cleanReadingSettled(v)).toBe(false);
+  });
+});
+
+describe("toReactionPart", () => {
+  it("maps a reading, including null id and token", () => {
+    const data = {
+      trajectory_id: null,
+      reaction_token: null,
+      mode: "reading",
+      reading: "thinking",
+      meanings: [{ text: "hm", tone: "neutral" }],
+    };
+    expect(toReactionPart("reaction_reading", JSON.stringify(data))).toEqual({
+      type: "data-reaction-reading",
+      data: {
+        trajectoryId: null,
+        reactionToken: null,
+        mode: "reading",
+        reading: "thinking",
+        meanings: [{ text: "hm", tone: "neutral" }],
+      },
+    });
+  });
+  it("maps rin_reaction and emotion", () => {
+    expect(toReactionPart("rin_reaction", '{"emoji":"💡"}')).toEqual({
+      type: "data-rin-reaction",
+      data: { emoji: "💡" },
+    });
+    expect(toReactionPart("emotion", '{"emotion":"happy"}')).toEqual({
+      type: "data-emotion",
+      data: { emotion: "happy" },
+    });
+  });
+  it("rejects a bad emotion, bad mode, bad JSON and other events", () => {
+    expect(toReactionPart("emotion", '{"emotion":"furious"}')).toBeNull();
+    expect(
+      toReactionPart("reaction_reading", '{"mode":"x","meanings":[]}'),
+    ).toBeNull();
+    expect(toReactionPart("emotion", "nope")).toBeNull();
+    expect(toReactionPart("flag", '{"quote":"x"}')).toBeNull();
+  });
+});
+
+describe("trajectoryPart", () => {
+  it("maps id and token", () => {
+    expect(
+      trajectoryPart({ trajectory_id: "t1", reaction_token: "tok" }),
+    ).toEqual({
+      type: "data-trajectory",
+      data: { trajectoryId: "t1", reactionToken: "tok" },
+    });
+  });
+  it("is null without a token", () => {
+    expect(
+      trajectoryPart({ trajectory_id: "t1", reaction_token: null }),
+    ).toBeNull();
+    expect(trajectoryPart({ trajectory_id: "t1" })).toBeNull();
+  });
+});
