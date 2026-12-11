@@ -15,9 +15,28 @@ import { MAX_MESSAGE_CHARS } from "~/lib/utils/chat/limits";
 import { getToolOutput, loadPersistedMessages, retryLast } from "./utils";
 import type { RinEmotion } from "~/lib/utils/chat/tools/set-emotion";
 import type { RinBehavior } from "@aazucena/constants";
+import type { UIMessage } from "ai";
+import { useReactions } from "./useReactions";
+import { emojiOnly, emojiStreak, excerpt, isThumb } from "./reaction-state";
+import { quickRow } from "~/lib/utils/chat/reaction-parts";
+import type {
+  ReactionContext,
+  ReactionMeaning,
+} from "~/lib/utils/chat/reaction-parts";
 
 export type { RinEmotion, RinBehavior };
 export type ChatMode = "floating" | "offcanvas" | "fullscreen";
+
+type AnyPart = { type?: string; data?: any; text?: string };
+
+const partsOf = (m: UIMessage): AnyPart[] => (m.parts ?? []) as AnyPart[];
+const findPart = (m: UIMessage | undefined, type: string) =>
+  m ? partsOf(m).find((p) => p.type === type) : undefined;
+const textOf = (m: UIMessage): string =>
+  partsOf(m)
+    .filter((p) => p.type === "text")
+    .map((p) => p.text ?? "")
+    .join("\n");
 
 export function useAssistantChat() {
   const [isOpen, setIsOpen] = React.useState(false);
@@ -65,6 +84,131 @@ export function useAssistantChat() {
 
   const isLoading = status === "streaming" || status === "submitted";
 
+  const reactions = useReactions();
+  const [quick, setQuick] = React.useState<string[]>(() => quickRow([]));
+  const composerRef = React.useRef<HTMLTextAreaElement | null>(null);
+  // answers that were already on the page at load: their reactions are never sent
+  const reloadedIds = React.useRef<Set<string> | null>(null);
+  if (reloadedIds.current === null)
+    reloadedIds.current = new Set(messages.map((m) => m.id));
+  // the answer whose reactions went out with the last message, read once Rin's reading arrives
+  const pendingRead = React.useRef<string | null>(null);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    fetch("/api/reaction/top")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { quick?: unknown } | null) => {
+        if (
+          !cancelled &&
+          Array.isArray(json?.quick) &&
+          json.quick.every((e: unknown) => typeof e === "string")
+        )
+          setQuick(json.quick as string[]);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // Reactions count as read only when Rin's reply carries a reading; a purpose question leaves them unread.
+  React.useEffect(() => {
+    const id = pendingRead.current;
+    if (!id) return;
+    const last = messages[messages.length - 1];
+    if (last?.role === "assistant" && findPart(last, "data-reaction-reading")) {
+      pendingRead.current = null;
+      reactions.markRead(id);
+    }
+  }, [messages, reactions]);
+
+  /** The unread, non-thumb emojis of the newest live answer that has any, with that answer's excerpt. */
+  function pendingReaction(): ReactionContext | undefined {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const m = messages[i]!;
+      if (m.role !== "assistant") continue;
+      const traj = findPart(m, "data-trajectory")?.data as
+        { trajectoryId: string; reactionToken: string } | undefined;
+      if (!traj) continue;
+      const entry = reactions.get(traj.trajectoryId);
+      if (!entry.live || entry.read) continue;
+      const emojis = entry.emojis.filter((e) => !isThumb(e));
+      if (!emojis.length) continue;
+      return {
+        trajectoryId: traj.trajectoryId,
+        reactionToken: traj.reactionToken,
+        emojis,
+        answerExcerpt: excerpt(textOf(m)),
+      };
+    }
+    return undefined;
+  }
+
+  /** Sends one visitor message with the reaction, writing context and reading state the engine expects. */
+  function send(
+    text: string,
+    opts: { statedPurpose?: string; readingSettled?: boolean } = {},
+  ) {
+    const lastAssistant = [...messages]
+      .reverse()
+      .find((m) => m.role === "assistant");
+    const emojis = emojiOnly(text);
+    if (
+      emojis &&
+      lastAssistant &&
+      !reloadedIds.current!.has(lastAssistant.id)
+    ) {
+      const traj = findPart(lastAssistant, "data-trajectory")?.data;
+      if (traj)
+        for (const e of emojis)
+          void reactions.toggle(
+            traj.trajectoryId,
+            traj.reactionToken,
+            e,
+            "add",
+          );
+    }
+    const reaction = pendingReaction();
+    pendingRead.current = reaction?.trajectoryId ?? null;
+    const userTexts = [...messages.filter((m) => m.role === "user"), null].map(
+      (m) => (m ? textOf(m) : text),
+    );
+    const hadReading = !!findPart(lastAssistant, "data-reaction-reading");
+    const readingSettled = opts.readingSettled ?? (hadReading && !emojis);
+    sendMessage(
+      { text },
+      {
+        body: {
+          pathname,
+          ...(opts.statedPurpose ? { statedPurpose: opts.statedPurpose } : {}),
+          ...(reaction ? { reaction } : {}),
+          context: emojiStreak(userTexts) ? "emoji_only" : "worded",
+          readingSettled,
+        },
+      },
+    );
+  }
+
+  /** The visitor picked one of Rin's guessed meanings: record it, then say it as their message. */
+  async function answerWithChoice(meaning: ReactionMeaning) {
+    const last = [...messages].reverse().find((m) => m.role === "assistant");
+    const reading = findPart(last, "data-reaction-reading")?.data as
+      { trajectoryId: string | null; reactionToken: string | null } | undefined;
+    if (reading?.trajectoryId && reading.reactionToken)
+      await reactions.confirm(
+        reading.trajectoryId,
+        reading.reactionToken,
+        meaning.text,
+        meaning.tone,
+      );
+    send(meaning.text, { readingSettled: true });
+  }
+
+  function answerWithSomethingElse() {
+    composerRef.current?.focus();
+  }
+
   const [behavior, setBehavior] = React.useState<RinBehavior>("idle");
 
   // Derive current emotion from the last assistant message's set_emotion tool result.
@@ -83,6 +227,10 @@ export function useAssistantChat() {
         "set_emotion",
       );
       if (output) return output.emotion;
+    }
+    for (const part of (lastAssistant.parts ?? []) as AnyPart[]) {
+      if (part.type === "data-emotion" && part.data?.emotion)
+        return part.data.emotion as RinEmotion;
     }
     return "idle";
   }, [messages, isLoading, status]);
@@ -198,14 +346,11 @@ export function useAssistantChat() {
     )
       return;
     setInput("");
-    sendMessage({ text });
+    send(text);
   }
 
   function askWithPurpose(question: string, purpose: string) {
-    sendMessage(
-      { text: question },
-      { body: { pathname, statedPurpose: purpose } },
-    );
+    send(question, { statedPurpose: purpose });
   }
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -249,6 +394,11 @@ export function useAssistantChat() {
     messages,
     sendMessage,
     askWithPurpose,
+    reactions,
+    quick,
+    composerRef,
+    answerWithChoice,
+    answerWithSomethingElse,
     handleRetry,
     hasError: status === "error",
     isLoading,

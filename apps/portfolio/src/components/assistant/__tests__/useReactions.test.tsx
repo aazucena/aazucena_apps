@@ -1,0 +1,112 @@
+// @vitest-environment happy-dom
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { REACTIONS_KEY, VISITOR_KEY, useReactions } from "../useReactions";
+
+beforeEach(() => localStorage.clear());
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+
+const stubFetch = (status: number, body: unknown = {}) => {
+  const fn = vi.fn(async () => new Response(JSON.stringify(body), { status }));
+  vi.stubGlobal("fetch", fn);
+  return fn;
+};
+
+describe("useReactions", () => {
+  it("creates and keeps a visitor id", () => {
+    const first = renderHook(() => useReactions()).result.current.visitorId;
+    expect(first).toMatch(/[0-9a-f-]{36}/);
+    expect(localStorage.getItem(VISITOR_KEY)).toBe(first);
+    cleanup();
+    expect(renderHook(() => useReactions()).result.current.visitorId).toBe(
+      first,
+    );
+  });
+
+  it("adds a chip at once and posts it", async () => {
+    const fetchMock = stubFetch(200);
+    const { result } = renderHook(() => useReactions());
+    await act(() => result.current.toggle("t1", "tok", "👨‍👩‍👧"));
+    expect(result.current.get("t1")).toEqual({
+      emojis: ["👨‍👩‍👧"],
+      read: false,
+      live: true,
+    });
+    const [, init] = fetchMock.mock.calls[0] as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect(JSON.parse(init.body as string)).toMatchObject({
+      trajectoryId: "t1",
+      emoji: "👨‍👩‍👧",
+      action: "add",
+    });
+  });
+
+  it("reverts the chip when the engine refuses", async () => {
+    stubFetch(503, { error: "OVERLOADED" });
+    const { result } = renderHook(() => useReactions());
+    await act(() => result.current.toggle("t1", "tok", "🏳️‍🌈"));
+    expect(result.current.get("t1").emojis).toEqual([]);
+    expect(result.current.lastError).toBe("OVERLOADED");
+  });
+
+  it("reverts when fetch throws", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new Error("down");
+      }),
+    );
+    const { result } = renderHook(() => useReactions());
+    await act(() => result.current.toggle("t1", "tok", "👍🏽"));
+    expect(result.current.get("t1").emojis).toEqual([]);
+    expect(result.current.lastError).toBe("NETWORK");
+  });
+
+  it("restores entries from storage as not live", () => {
+    localStorage.setItem(
+      REACTIONS_KEY,
+      JSON.stringify({ t1: { emojis: ["🇨🇦"], read: false, live: true } }),
+    );
+    const { result } = renderHook(() => useReactions());
+    expect(result.current.get("t1")).toEqual({
+      emojis: ["🇨🇦"],
+      read: false,
+      live: false,
+    });
+  });
+
+  it("survives a storage that throws", async () => {
+    stubFetch(200);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    const { result } = renderHook(() => useReactions());
+    await act(() => result.current.toggle("t1", "tok", "🎉"));
+    await waitFor(() =>
+      expect(result.current.get("t1").emojis).toEqual(["🎉"]),
+    );
+    vi.restoreAllMocks();
+  });
+
+  it("posts a confirmed meaning", async () => {
+    const fetchMock = stubFetch(200);
+    const { result } = renderHook(() => useReactions());
+    await act(() =>
+      result.current.confirm("t1", "tok", "I liked it", "positive"),
+    );
+    expect(fetchMock.mock.calls[0]![0]).toBe("/api/reaction/confirm");
+  });
+
+  it("marks read", async () => {
+    stubFetch(200);
+    const { result } = renderHook(() => useReactions());
+    await act(() => result.current.toggle("t1", "tok", "🎉"));
+    act(() => result.current.markRead("t1"));
+    expect(result.current.get("t1").read).toBe(true);
+  });
+});
