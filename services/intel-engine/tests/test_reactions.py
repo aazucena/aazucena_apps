@@ -27,11 +27,17 @@ def test_reaction_validation():
     assert not is_valid_reaction(tall)
 
 
-def test_a_joiner_at_either_end_is_refused():
-    # "👍" plus a trailing joiner is one grapheme: a lookalike that would skip the thumb rule.
-    for bad in ["👍\u200d", "\u200d👍", "🤔\u200d", "\u200d"]:
+def test_a_joiner_must_join_two_pictographs():
+    # "👍" plus a stray joiner is one grapheme: a lookalike that would skip the thumb rule.
+    for bad in ["👍\u200d", "\u200d👍", "👍\u200d\ufe0f", "👍\ufe0f\u200d", "👍\U0001F3FD\u200d", "🤔\u200d", "\u200d", "👍\u200d\u200d👍"]:
         assert not is_valid_reaction(bad), repr(bad)
-    assert is_valid_reaction("👨\u200d👩\u200d👧")
+    for ok in ["👨\u200d👩\u200d👧", "🏳\ufe0f\u200d🌈", "👍🏽", "👨🏽\u200d💻", "❤\ufe0f\u200d🔥", "🐻\u200d❄\ufe0f"]:
+        assert is_valid_reaction(ok), repr(ok)
+
+
+def test_thumb_cancel_still_sees_a_toned_thumb():
+    assert apply_change(("👎", "🤔"), "👍🏽", "add").emojis == ("🤔", "👍🏽")
+    assert apply_change(("👍🏽", "🤔"), "👎", "add").emojis == ("🤔", "👎")
 
 
 def test_add_remove_and_noop():

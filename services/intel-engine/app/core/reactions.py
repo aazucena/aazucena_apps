@@ -15,7 +15,9 @@ MAX_EMOJI_BYTES = 32
 THUMBS = ("👍", "👎")
 _ZWJ = "\u200d"
 
-_SKIN_TONES = regex.compile("[\U0001F3FB-\U0001F3FF\uFE0F]")
+_SKIN_TONES = regex.compile("[\U0001F3FB-\U0001F3FF\uFE0F\u200D]")
+_MODIFIERS = regex.compile("[\U0001F3FB-\U0001F3FF\uFE0F]")
+_PICTOGRAPH = regex.compile(r"\p{Extended_Pictographic}")
 
 
 @dataclass(frozen=True)
@@ -28,18 +30,31 @@ class ChangeResult:
 def is_valid_reaction(emoji: str) -> bool:
     """True for one grapheme of at most 32 bytes that is a pictograph or a flag.
 
-    A joiner (U+200D) may only sit between two parts: one at either end makes a
-    lookalike, such as a 👍 that skips the one-thumb rule.
+    A joiner (U+200D) must sit directly between two pictographs, once FE0F and
+    skin tones are set aside: any other joiner makes a lookalike, such as a 👍
+    that skips the one-thumb rule.
     """
     if not emoji or len(emoji.encode("utf-8")) > MAX_EMOJI_BYTES:
         return False
-    if emoji.startswith(_ZWJ) or emoji.endswith(_ZWJ):
+    if not _joiners_join(emoji):
         return False
     if len(regex.findall(r"\X", emoji)) != 1:
         return False
     if regex.search(r"\p{Extended_Pictographic}", emoji):
         return True
     return len(regex.findall(r"\p{Regional_Indicator}", emoji)) == 2
+
+
+def _joiners_join(emoji: str) -> bool:
+    bare = _MODIFIERS.sub("", emoji)
+    for i, ch in enumerate(bare):
+        if ch != _ZWJ:
+            continue
+        if i == 0 or i == len(bare) - 1:
+            return False
+        if not (_PICTOGRAPH.fullmatch(bare[i - 1]) and _PICTOGRAPH.fullmatch(bare[i + 1])):
+            return False
+    return True
 
 
 def _thumb_base(emoji: str) -> str:
