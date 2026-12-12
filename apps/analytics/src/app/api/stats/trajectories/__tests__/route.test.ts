@@ -53,13 +53,37 @@ describe('GET /api/stats/trajectories', () => {
     expect(data[0].visitorScore).toBe(0);
   });
 
-  it('reads the reaction log with nulls for trajectories that have none', async () => {
+  it('reads the newest reaction row, null included, so a withdrawn rating is empty', async () => {
     query.mockResolvedValue(rows([]));
     await GET(new Request('http://localhost/api/stats/trajectories'));
     const sql = query.mock.calls[0][0].query as string;
     expect(sql).toContain('analytics.visitor_reactions_log');
-    expect(sql).toContain('argMax(score, at)');
-    expect(sql).toContain('score IS NOT NULL');
+    expect(sql).toContain('tupleElement(argMax(tuple(score), at), 1) AS visitorScore');
+    expect(sql).not.toContain('score IS NOT NULL');
     expect(sql).toContain('join_use_nulls = 1');
+  });
+
+  it('keeps the confirm step (index 100) out of length, R and the step list', async () => {
+    const step = (n: number, reward: number) => ({
+      trajectory_id: 'brain_a',
+      step: n,
+      observation: '{}',
+      action: n === 100 ? 'VISITOR_REACTION_CONFIRMED' : 'A',
+      reward,
+      metadata: '{}',
+    });
+    query
+      .mockResolvedValueOnce(rows([{ id: 'brain_a', totalReward: 2.5, length: 5 }]))
+      .mockResolvedValueOnce(rows([0, 1, 2, 3, 4].map((n) => step(n, 0.5)).concat(step(100, 1))));
+    const { data } = await (
+      await GET(new Request('http://localhost/api/stats/trajectories'))
+    ).json();
+    expect(data[0].steps.map((s: { step: number }) => s.step)).toEqual([0, 1, 2, 3, 4]);
+    expect(data[0].length).toBe(5);
+    expect(data[0].totalReward).toBe(2.5);
+    const [list, steps] = query.mock.calls.map((c) => c[0].query as string);
+    // Both the list (length, R) and the steps query leave the confirm step out.
+    expect(list).toContain('WHERE step_index < 100');
+    expect(steps.match(/step_index < 100/g)).toHaveLength(2);
   });
 });

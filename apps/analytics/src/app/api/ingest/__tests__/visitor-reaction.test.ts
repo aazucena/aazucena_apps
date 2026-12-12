@@ -117,3 +117,31 @@ describe('POST /api/ingest visitor_reaction', () => {
     expect((await post({ ...change, score: 1 })).status).toBe(200);
   });
 });
+
+describe('POST /api/ingest the engine confirm step', () => {
+  // The exact body intel-engine's _send_step posts for VISITOR_REACTION_CONFIRMED. The
+  // sessionId is confirm_session_id("0123456789abcdef") (a uuid5 of the visitor hash).
+  const step = {
+    type: 'ai_trajectory',
+    trajectory_id: 'brain_abc',
+    step_index: 100,
+    state: { visitor_hash: '0123456789abcdef', meaning: 'It cleared it up', tone: 'positive' },
+    observation: '{"visitor_hash": "0123456789abcdef"}',
+    action: 'VISITOR_REACTION_CONFIRMED',
+    reward: 0.0,
+    sessionId: 'c20c6307-530d-57f8-899c-cb9c043ee4f0',
+    metadata: { agent_version: '1.0.0', env: 'Intel-Brain-Logic', raw_observation: 36 },
+  };
+  const trajectoryRows = () =>
+    insert.mock.calls.filter(([arg]) => arg.table === 'analytics.ai_trajectories');
+
+  it('is accepted with a UUID session id', async () => {
+    expect((await post(step)).status).toBe(200);
+    expect(trajectoryRows()).toHaveLength(1);
+  });
+
+  it('was refused with the bare visitor hash as session id', async () => {
+    expect((await post({ ...step, sessionId: '0123456789abcdef' })).status).toBe(400);
+    expect(trajectoryRows()).toHaveLength(0);
+  });
+});
