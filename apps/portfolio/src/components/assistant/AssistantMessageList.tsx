@@ -137,6 +137,14 @@ export function AssistantMessageList({
                     readingPart &&
                     isLatestAnswer &&
                     msg.id === lastId;
+                  // A reloaded answer's trajectories are not live: its prompt shows, read-only.
+                  const promptIds = [
+                    readingPart?.data.trajectoryId,
+                    trajectory?.data.trajectoryId,
+                  ].filter((id): id is string => !!id);
+                  const promptLive = promptIds.every(
+                    (id) => reactions.get(id).live,
+                  );
                   const prompt = showPrompt ? (
                     <AssistantReadingPrompt
                       reading={readingPart.data.reading ?? split?.head ?? ""}
@@ -144,7 +152,7 @@ export function AssistantMessageList({
                       meanings={readingPart.data.meanings}
                       onChoice={onChoice}
                       onSomethingElse={onSomethingElse}
-                      disabled={disabled}
+                      disabled={disabled || !promptLive}
                     />
                   ) : null;
                   const html = (h: string) => (

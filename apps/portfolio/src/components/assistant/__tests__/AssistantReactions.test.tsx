@@ -346,6 +346,27 @@ describe("AssistantReactions", () => {
     expect(onChoice).not.toHaveBeenCalled();
   });
 
+  it("a reloaded latest answer shows its reading's choices read-only", () => {
+    // reloaded: neither the read answer nor this one is live
+    const { reactions } = stub({ t1: { live: false } });
+    const { onChoice, onSomethingElse } = renderList(
+      [
+        visitor("u1", "😂"),
+        answer("t1", "A.\n\nB.", reading("no_reading", "A.")),
+      ],
+      reactions,
+    );
+    const buttons = screen.getAllByRole("button", {
+      name: /That was funny|That was too long|Something else/,
+    }) as HTMLButtonElement[];
+    expect(buttons).toHaveLength(3);
+    expect(buttons.every((b) => b.disabled)).toBe(true);
+    for (const b of buttons) fireEvent.click(b);
+    expect(onChoice).not.toHaveBeenCalled();
+    expect(onSomethingElse).not.toHaveBeenCalled();
+    expect(reactions.confirm).not.toHaveBeenCalled();
+  });
+
   it("a reading on an older answer shows no choices", () => {
     const { reactions } = stub({ t1: { live: true } });
     renderList(
