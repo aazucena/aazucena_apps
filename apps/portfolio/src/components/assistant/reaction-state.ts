@@ -6,7 +6,8 @@ export const MAX_REACTIONS = 5;
 const EXCERPT_LIMIT = 500;
 const THUMBS = ["👍", "👎"];
 const EMOJI = /\p{Extended_Pictographic}|\p{Regional_Indicator}{2}/u;
-const SKIN_TONES = new RegExp("[\\u{1F3FB}-\\u{1F3FF}]|\\uFE0F", "gu");
+/** Skin tones, FE0F and joiners: the engine's _thumb_base strips the same set. */
+const SKIN_TONES = new RegExp("[\\u{1F3FB}-\\u{1F3FF}]|\\uFE0F|\\u200D", "gu");
 
 const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 

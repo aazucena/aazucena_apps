@@ -8,6 +8,7 @@ import {
   quickRow,
   toReactionPart,
   trajectoryPart,
+  isReactionEmoji,
 } from "../reaction-parts";
 
 const ctx = {
@@ -107,6 +108,53 @@ describe("compound emojis joined by ZWJ", () => {
     expect(
       cleanReactionContext({ ...ctx, answerExcerpt: "pa\u200dypal" }),
     ).toBeUndefined();
+  });
+});
+
+describe("isReactionEmoji matches the engine's rule", () => {
+  const KISS = "👩🏻\u200d❤️\u200d💋\u200d👨🏼";
+  it.each([
+    "👍",
+    "👍🏽",
+    "🤔",
+    "👨\u200d👩\u200d👧",
+    "🏳️\u200d🌈",
+    "👨🏽\u200d💻",
+    "❤️\u200d🔥",
+    "🇨🇦",
+    "🏴\u{E0067}\u{E0062}\u{E0073}\u{E0063}\u{E0074}\u{E007F}",
+  ])("accepts %s", (e) => {
+    expect(isReactionEmoji(e)).toBe(true);
+  });
+  it.each([
+    ["a 35-byte skin-tone kiss", KISS],
+    ["two graphemes", "👍👍"],
+    ["an emoji and a letter", "🤔a"],
+    ["a trailing joiner", "👍\u200d"],
+    ["a leading joiner", "\u200d👍"],
+    ["a joiner before FE0F", "👍\u200d\ufe0f"],
+    ["a joiner after FE0F", "👍\ufe0f\u200d"],
+    ["a joiner after a skin tone", "👍🏽\u200d"],
+    ["a ZWNJ", "👍\u200c"],
+    ["a combining mark", "👍\u0301"],
+    ["tags on a thumb", "👍\u{E0041}\u{E007F}"],
+    ["a keycap", "1️⃣"],
+    ["a letter", "a"],
+    ["empty", ""],
+    ["not a string", 1],
+  ])("refuses %s", (_n, e) => {
+    expect(isReactionEmoji(e)).toBe(false);
+  });
+  it("is longer than 32 UTF-16 units only in bytes: the kiss is 15 units", () => {
+    expect(KISS.length).toBeLessThanOrEqual(32);
+    expect(new TextEncoder().encode(KISS).length).toBe(35);
+  });
+  it("cleanReactionContext keeps the accepted emojis and drops the rest", () => {
+    expect(
+      cleanReactionContext({ ...ctx, emojis: ["🤔", KISS, "👍\u200d", "💡"] })
+        ?.emojis,
+    ).toEqual(["🤔", "💡"]);
+    expect(cleanReactionContext({ ...ctx, emojis: [KISS] })).toBeUndefined();
   });
 });
 

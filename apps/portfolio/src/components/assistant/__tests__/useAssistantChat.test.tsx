@@ -182,6 +182,30 @@ describe("useAssistantChat reactions", () => {
     expect(JSON.parse(calls[0][1].body)).toMatchObject({ action: "add" });
   });
 
+  it("never puts an emoji the engine's rule refuses in the body", async () => {
+    const KISS = "👩🏻\u200d❤️\u200d💋\u200d👨🏼"; // one grapheme, 35 UTF-8 bytes
+    const { result, rerender } = renderHook(() => useAssistantChat());
+    chat.messages = [user("u0", "hi"), answer("a1", "t1")];
+    rerender();
+    send(result, `🎉 ${KISS}`);
+    await act(async () => {});
+    expect(lastBody().reaction).toMatchObject({ emojis: ["🎉"] });
+    const posted = (fetch as any).mock.calls
+      .filter((c: any[]) => c[0] === "/api/reaction")
+      .map((c: any[]) => JSON.parse(c[1].body).emoji);
+    expect(posted).toEqual(["🎉"]);
+  });
+
+  it("drops a stored emoji the rule refuses from the next body", async () => {
+    const { result, rerender } = renderHook(() => useAssistantChat());
+    chat.messages = [user("u0", "hi"), answer("a1", "t1")];
+    rerender();
+    await react(result, "t1", "🤔");
+    await react(result, "t1", "🎉\u200d");
+    send(result, "why?");
+    expect(lastBody().reaction.emojis).toEqual(["🤔"]);
+  });
+
   it("reads data-emotion for Rin's face", () => {
     chat.messages = [
       user("u0", "hi"),

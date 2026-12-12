@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isReactionEmoji } from "./reaction-parts";
 
 /** Public error codes, mirroring ReactionCode in services/intel-engine/app/api/schemas.py. */
 const ERRORS = {
@@ -30,7 +31,8 @@ export const reactionSchema = z.object({
   trajectoryId,
   reactionToken: token,
   visitorId,
-  emoji: z.string().min(1).max(32),
+  // The engine's rule; a lookalike such as 👍 plus a stray joiner stops here.
+  emoji: z.string().min(1).max(32).refine(isReactionEmoji),
   action: z.enum(["add", "remove"]),
 });
 

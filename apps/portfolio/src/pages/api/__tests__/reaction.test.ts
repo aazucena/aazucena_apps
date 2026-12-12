@@ -57,6 +57,14 @@ describe("POST /api/reaction", () => {
     });
   });
 
+  it.each(["👍\u200d", "\u200d👍", "👍\u200d\ufe0f", "👍👍", "a"])(
+    "answers 422 for the emoji %j without calling the engine",
+    async (emoji) => {
+      expect((await POST(req({ ...good, emoji }))).status).toBe(422);
+      expect(fetch).not.toHaveBeenCalled();
+    },
+  );
+
   it("answers 413 for a 3 KB body without calling the engine", async () => {
     const res = await POST(req({ ...good, emoji: "x".repeat(3000) }));
     expect(res.status).toBe(413);

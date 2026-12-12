@@ -7,6 +7,7 @@ import {
   emojiOnly,
   emojiStreak,
   excerpt,
+  isThumb,
 } from "../reaction-state";
 import { cleanReactionContext } from "~/lib/utils/chat/reaction-parts";
 
@@ -77,6 +78,16 @@ describe("applyLocal", () => {
   });
   it.each(cases.map((c, i) => [i, c] as const))("shared case %i", (_i, c) => {
     expect(applyLocal(c.current, c.emoji, c.action)).toEqual(c.expect);
+  });
+});
+
+describe("isThumb", () => {
+  it("strips skin tones, FE0F and joiners, as the engine's _thumb_base does", () => {
+    expect(isThumb("👍🏽")).toBe(true);
+    expect(isThumb("👎\ufe0f")).toBe(true);
+    expect(isThumb("👍\u200d")).toBe(true);
+    expect(isThumb("🤔")).toBe(false);
+    expect(applyLocal(["👎", "🤔"], "👍🏽", "add")).toEqual(["🤔", "👍🏽"]);
   });
 });
 

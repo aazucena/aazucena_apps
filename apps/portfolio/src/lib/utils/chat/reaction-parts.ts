@@ -7,7 +7,8 @@ export const PINNED = ["👍", "👎"];
 
 const QUICK_SLOTS = 4;
 const MAX_EMOJIS = 5;
-const MAX_EMOJI_CHARS = 32;
+/** The engine's MAX_EMOJI_BYTES: UTF-8 bytes in one reaction emoji. */
+const MAX_EMOJI_BYTES = 32;
 const MAX_EXCERPT_CHARS = 500;
 const MAX_TOKEN_CHARS = 128;
 const MAX_ID_CHARS = 64;
@@ -29,12 +30,50 @@ const EXCERPT_FORBIDDEN = new RegExp(
   "[\\u0000-\\u0008\\u000b-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069\\u200b-\\u200d\\ufeff]",
 );
 
-/** One short reaction emoji: a plain line, where U+200D is allowed only between pictographic characters. */
-const isEmoji = (v: unknown, max: number): v is string =>
-  typeof v === "string" &&
-  v.length > 0 &&
-  v.length <= max &&
-  !CONTROL.test(withoutEmojiJoins(v));
+const ZWJ = "\u200D";
+// Alternations, not classes: a class holding FE0F or U+200D reads as a joined emoji.
+const MODIFIERS = /[\u{1F3FB}-\u{1F3FF}]|\uFE0F/gu;
+const PICTOGRAPH = /^\p{Extended_Pictographic}$/u;
+/** One code point an emoji is made of; anything else (ZWNJ, a combining mark) is a lookalike. */
+const EMOJI_PART =
+  /^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|[\u{1F3FB}-\u{1F3FF}]|[\u{E0020}-\u{E007F}]|\uFE0F|\u200D)$/u;
+/** Subdivision-flag tags, allowed on the black flag only. */
+const TAGS = /[\u{E0020}-\u{E007F}]/u;
+const BLACK_FLAG = "\u{1F3F4}";
+const encoder = new TextEncoder();
+const graphemeSegmenter = new Intl.Segmenter(undefined, {
+  granularity: "grapheme",
+});
+
+/** Every joiner sits directly between two pictographs once FE0F and skin tones are set aside. */
+function joinersJoin(emoji: string): boolean {
+  const bare = Array.from(emoji.replace(MODIFIERS, ""));
+  return bare.every(
+    (ch, i) =>
+      ch !== ZWJ ||
+      (i > 0 &&
+        i < bare.length - 1 &&
+        PICTOGRAPH.test(bare[i - 1]!) &&
+        PICTOGRAPH.test(bare[i + 1]!)),
+  );
+}
+
+/**
+ * The engine's is_valid_reaction (services/intel-engine/app/core/reactions.py): one
+ * grapheme of at most 32 UTF-8 bytes, made only of emoji code points, with joiners only
+ * between pictographs, that is a pictograph or a flag. Keep the two in step: the engine
+ * drops any emoji this lets through.
+ */
+export function isReactionEmoji(v: unknown): v is string {
+  if (typeof v !== "string" || !v) return false;
+  if (encoder.encode(v).length > MAX_EMOJI_BYTES) return false;
+  if (!Array.from(v).every((ch) => EMOJI_PART.test(ch))) return false;
+  if (!joinersJoin(v)) return false;
+  if (TAGS.test(v) && !v.startsWith(BLACK_FLAG)) return false;
+  if (Array.from(graphemeSegmenter.segment(v)).length !== 1) return false;
+  if (/\p{Extended_Pictographic}/u.test(v)) return true;
+  return (v.match(/\p{Regional_Indicator}/gu) ?? []).length === 2;
+}
 
 export type ReactionContext = {
   trajectoryId: string;
@@ -103,13 +142,10 @@ export function cleanReactionContext(
   )
     return undefined;
   if (!isPlainLine(reactionToken, MAX_TOKEN_CHARS)) return undefined;
-  if (
-    !Array.isArray(emojis) ||
-    emojis.length < 1 ||
-    emojis.length > MAX_EMOJIS ||
-    !emojis.every((e) => isEmoji(e, MAX_EMOJI_CHARS))
-  )
-    return undefined;
+  if (!Array.isArray(emojis) || emojis.length > MAX_EMOJIS) return undefined;
+  // An emoji the engine's rule refuses is dropped here, so it never reaches the body.
+  const kept = emojis.filter(isReactionEmoji);
+  if (kept.length < 1) return undefined;
   if (typeof answerExcerpt !== "string") return undefined;
   const excerpt = answerExcerpt.trim();
   if (!excerpt || excerpt.length > MAX_EXCERPT_CHARS) return undefined;
@@ -117,7 +153,7 @@ export function cleanReactionContext(
   return {
     trajectoryId,
     reactionToken,
-    emojis: emojis as string[],
+    emojis: kept,
     answerExcerpt: excerpt,
   };
 }
@@ -163,7 +199,7 @@ export function toReactionPart(
   }
   if (event === "rin_reaction") {
     const { emoji } = parsed;
-    if (!isEmoji(emoji, MAX_EMOJI_CHARS)) return null;
+    if (!isReactionEmoji(emoji)) return null;
     return { type: "data-rin-reaction", data: { emoji } };
   }
 

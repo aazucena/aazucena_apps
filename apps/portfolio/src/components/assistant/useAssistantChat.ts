@@ -18,7 +18,7 @@ import type { RinBehavior } from "@aazucena/constants";
 import type { UIMessage } from "ai";
 import { useReactions } from "./useReactions";
 import { emojiOnly, emojiStreak, excerpt, isThumb } from "./reaction-state";
-import { quickRow } from "~/lib/utils/chat/reaction-parts";
+import { isReactionEmoji, quickRow } from "~/lib/utils/chat/reaction-parts";
 import type {
   ReactionContext,
   ReactionMeaning,
@@ -143,7 +143,10 @@ export function useAssistantChat() {
       if (!traj) continue;
       const entry = reactions.get(traj.trajectoryId);
       if (!entry.live || entry.read) continue;
-      const emojis = entry.emojis.filter((e) => !isThumb(e));
+      // Only emojis the engine's rule accepts: one it refuses never rides in the body.
+      const emojis = entry.emojis.filter(
+        (e) => !isThumb(e) && isReactionEmoji(e),
+      );
       if (!emojis.length) continue;
       return {
         trajectoryId: traj.trajectoryId,
@@ -171,7 +174,7 @@ export function useAssistantChat() {
     ) {
       const traj = findPart(lastAssistant, "data-trajectory")?.data;
       if (traj)
-        for (const e of emojis)
+        for (const e of emojis.filter(isReactionEmoji))
           void reactions.toggle(
             traj.trajectoryId,
             traj.reactionToken,
