@@ -27,6 +27,13 @@ def test_reaction_validation():
     assert not is_valid_reaction(tall)
 
 
+def test_a_joiner_at_either_end_is_refused():
+    # "👍" plus a trailing joiner is one grapheme: a lookalike that would skip the thumb rule.
+    for bad in ["👍\u200d", "\u200d👍", "🤔\u200d", "\u200d"]:
+        assert not is_valid_reaction(bad), repr(bad)
+    assert is_valid_reaction("👨\u200d👩\u200d👧")
+
+
 def test_add_remove_and_noop():
     first = apply_change((), "🤔", "add")
     assert first.emojis == ("🤔",) and first.changed and first.error is None

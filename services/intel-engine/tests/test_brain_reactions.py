@@ -115,6 +115,29 @@ async def test_bad_token_drops_the_reaction(stream_brain, secret, token):
     assert events[-1] == {"event": "status", "data": "COMPLETED"}
 
 
+async def test_a_refused_emoji_is_dropped_and_the_rest_read(stream_brain, secret):
+    brain, steps, _ = stream_brain
+    brain._llm.intent = READING_INTENT
+    kiss = "👩🏻\u200d❤️\u200d💋\u200d👨🏼"  # one grapheme, 35 bytes: over the limit
+    events = await collect(brain, reaction=reaction(emojis=("🤔", kiss, "ok", "👍\u200d")))
+    assert [r["mode"] for r in of(events, "reaction_reading")] == ["reading"]
+    assert answer_text(events).endswith(PINNED_ANSWER)
+    read = [k for a, k in steps if a[3] == "READ_REACTION"]
+    assert json.loads(read[0]["observation"])["emojis"] == ["🤔"]
+    assert kiss not in prompts(brain, "intent")[0]
+    assert events[-1] == {"event": "status", "data": "COMPLETED"}
+
+
+async def test_all_refused_emojis_drop_the_reaction(stream_brain, secret):
+    brain, steps, _ = stream_brain
+    brain._llm.intent = READING_INTENT
+    events = await collect(brain, reaction=reaction(emojis=("ok", "👍\u200d")))
+    assert "reaction_reading" not in names(events)
+    assert answer_text(events) == PINNED_ANSWER
+    assert "READ_REACTION" not in step_names(steps)
+    assert events[-1] == {"event": "status", "data": "COMPLETED"}
+
+
 async def test_expired_token_drops_the_reaction(stream_brain, secret):
     from app.core.reactions import REACTION_WINDOW_S, sign
 
@@ -289,15 +312,24 @@ def test_think_route_passes_the_reaction_fields(monkeypatch):
     assert calls == [{"reaction": body, "message_context": "emoji_only", "reading_settled": True}]
     assert client.post("/brain/think", json={"query": "q"}).status_code == 200
     assert calls[-1] == {"reaction": None, "message_context": "worded", "reading_settled": False}
+    # A refused emoji is dropped; the valid ones still reach the brain.
+    kiss = "👩🏻\u200d❤️\u200d💋\u200d👨🏼"
+    mixed = {**body, "emojis": ["🤔", kiss, "ok", "👍\u200d"]}
+    assert client.post("/brain/think", json={"query": "q", "reaction": mixed}).status_code == 200
+    assert calls[-1]["reaction"] == body
+    # A reaction problem never refuses the turn: the reaction is dropped, the answer streams.
     for bad in [
         {**body, "emojis": []},
         {**body, "emojis": ["ok"]},
+        {**body, "emojis": [kiss]},
         {**body, "emojis": ["🤔"] * 6},
         {**body, "answer_excerpt": "x" * 501},
         {**body, "trajectory_id": "bad id"},
         {**body, "reaction_token": "1.a\x00b"},
+        "not an object",
     ]:
-        assert client.post("/brain/think", json={"query": "q", "reaction": bad}).status_code == 422
+        assert client.post("/brain/think", json={"query": "q", "reaction": bad}).status_code == 200, repr(bad)
+        assert calls[-1]["reaction"] is None
     assert client.post("/brain/think", json={"query": "q", "context": "loud"}).status_code == 422
 
 

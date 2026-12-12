@@ -1,6 +1,6 @@
 from enum import Enum
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationError, ValidatorFunctionWrapHandler, field_validator
 from typing import Optional, List, Dict, Any, Literal
 
 from app.core.reaction_reading import clean_meaning, has_hidden_characters
@@ -37,10 +37,12 @@ class ReactionContext(BaseModel):
 
     @field_validator("emojis")
     @classmethod
-    def _each_is_a_reaction(cls, v: List[str]) -> List[str]:
-        if not all(is_valid_reaction(e) for e in v):
-            raise ValueError("each item must be one emoji")
-        return v
+    def _keep_the_reactions(cls, v: List[str]) -> List[str]:
+        # An emoji the rule refuses is dropped, not the turn; none left drops the reaction.
+        kept = [e for e in v if is_valid_reaction(e)]
+        if not kept:
+            raise ValueError("no item is one emoji")
+        return kept
 
 
 class BrainQueryRequest(BaseModel):
@@ -51,6 +53,16 @@ class BrainQueryRequest(BaseModel):
     reaction: Optional[ReactionContext] = None
     context: Literal["worded", "emoji_only"] = "worded"
     reading_settled: bool = False
+
+    @field_validator("reaction", mode="wrap")
+    @classmethod
+    def _drop_a_bad_reaction(cls, value: Any, handler: ValidatorFunctionWrapHandler) -> Optional[ReactionContext]:
+        # A reaction problem never refuses the turn: a stale or odd page still gets its
+        # answer on the brain path, only without the reading (same as a bad token).
+        try:
+            return handler(value)
+        except ValidationError:
+            return None
 
     @field_validator("stated_purpose")
     @classmethod

@@ -792,6 +792,10 @@ class IntelBrain:
     ):
         """Entry with memory and real-time event streaming."""
         if reaction is not None:
+            kept = [e for e in reaction.get("emojis") or [] if isinstance(e, str) and is_valid_reaction(e)]
+            # Only the emojis the rule accepts are read; none left means no reaction.
+            reaction = {**reaction, "emojis": kept[:5]} if kept else None
+        if reaction is not None:
             verdict = check_token(str(reaction.get("trajectory_id", "")), str(reaction.get("reaction_token", "")))
             if verdict != "ok":
                 # A stale page still gets its answer; only the reading is lost.

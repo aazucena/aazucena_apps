@@ -13,6 +13,7 @@ MAX_REACTIONS = 5
 MAX_CHANGES_PER_HOUR = 60
 MAX_EMOJI_BYTES = 32
 THUMBS = ("👍", "👎")
+_ZWJ = "\u200d"
 
 _SKIN_TONES = regex.compile("[\U0001F3FB-\U0001F3FF\uFE0F]")
 
@@ -25,8 +26,14 @@ class ChangeResult:
 
 
 def is_valid_reaction(emoji: str) -> bool:
-    """True for one grapheme of at most 32 bytes that is a pictograph or a flag."""
+    """True for one grapheme of at most 32 bytes that is a pictograph or a flag.
+
+    A joiner (U+200D) may only sit between two parts: one at either end makes a
+    lookalike, such as a 👍 that skips the one-thumb rule.
+    """
     if not emoji or len(emoji.encode("utf-8")) > MAX_EMOJI_BYTES:
+        return False
+    if emoji.startswith(_ZWJ) or emoji.endswith(_ZWJ):
         return False
     if len(regex.findall(r"\X", emoji)) != 1:
         return False
