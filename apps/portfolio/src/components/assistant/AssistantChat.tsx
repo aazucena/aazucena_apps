@@ -40,6 +40,10 @@ export default function AssistantChat() {
     messages,
     sendMessage,
     askWithPurpose,
+    reactions,
+    quick,
+    answerWithChoice,
+    answerWithSomethingElse,
     handleRetry,
     hasError,
     isLoading,
@@ -235,6 +239,11 @@ export default function AssistantChat() {
               <AssistantMessageList
                 messages={messages}
                 onPurpose={askWithPurpose}
+                reactions={reactions}
+                quick={quick}
+                onChoice={(m) => void answerWithChoice(m)}
+                onSomethingElse={answerWithSomethingElse}
+                mode={chatMode}
                 disabled={isLoading}
               />
               {isLoading && (
