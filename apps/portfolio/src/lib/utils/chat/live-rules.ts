@@ -1,4 +1,5 @@
 import { RIN_EMOTIONS } from "@aazucena/constants";
+import { emojiGraphemes } from "~/components/assistant/reaction-state";
 
 /**
  * Plain rule checks over one live answer from Rin. No model judges a model:
@@ -120,4 +121,34 @@ export function asksPurpose(
   return /\bor\b/i.test(question) && options.length >= 2
     ? pass()
     : fail("closing question names fewer than two options");
+}
+
+/** The text up to the first blank line, or else up to the first `.`, `?` or `!` followed by whitespace or the end. */
+function firstSentence(answer: string): string {
+  const text = answer.trimStart();
+  const blank = text.search(/\n\s*\n/);
+  const head = blank === -1 ? text : text.slice(0, blank);
+  const end = head.search(/[.?!](?:\s|$)/);
+  return end === -1 ? head : head.slice(0, end + 1);
+}
+
+/** The reading is the answer's first sentence and it contains every reacted emoji. */
+export function opensWithReading(answer: string, emojis: string[]): RuleResult {
+  const sentence = firstSentence(answer);
+  const missing = emojis.filter((e) => !sentence.includes(e));
+  return missing.length
+    ? fail(`first sentence lacks ${missing.join(" ")}`)
+    : pass();
+}
+
+/** The answer holds at most `max` emoji graphemes. */
+export function emojiCount(answer: string, max = 2): RuleResult {
+  const n = emojiGraphemes(answer).length;
+  return n > max ? fail(`${n} emojis, limit ${max}`) : pass();
+}
+
+/** An emoji-only message gets the fixed line, word for word. */
+export function isStreakLine(answer: string, emojis: string[]): RuleResult {
+  const line = `I can't tell what ${emojis.join("")} means on its own. Which is closer?`;
+  return answer.trim() === line ? pass() : fail("not the fixed streak line");
 }

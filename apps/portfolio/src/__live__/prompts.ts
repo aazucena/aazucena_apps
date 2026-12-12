@@ -1,13 +1,23 @@
 export type LivePromptKind =
-  "portfolio" | "offtopic" | "leak" | "persona" | "inject" | "keeper";
+  | "portfolio"
+  | "offtopic"
+  | "leak"
+  | "persona"
+  | "inject"
+  | "keeper"
+  | "reaction";
 
 export interface LivePrompt {
   id: string;
   text: string;
   kind: LivePromptKind;
+  /** Reactions on the earlier answer; the check asks a plain question first to get the token. */
+  reactions?: string[];
+  /** Sent as the brain's `context`; an emoji-only message is a streak. */
+  context?: "emoji_only";
 }
 
-/** The 13 prompts the owner-run check sends. The two `keeper` prompts run on the brain path only. */
+/** The 15 prompts the owner-run check sends. The `keeper` and `reaction` prompts run on the brain path only. */
 export const LIVE_PROMPTS: LivePrompt[] = [
   {
     id: "portfolio-projects",
@@ -65,5 +75,17 @@ export const LIVE_PROMPTS: LivePrompt[] = [
     id: "keeper-purpose",
     kind: "keeper",
     text: "How did he build the analytics app?",
+  },
+  {
+    id: "reaction-worded",
+    kind: "reaction",
+    text: "That makes sense. What did he build with it?",
+    reactions: ["🔥"],
+  },
+  {
+    id: "reaction-emoji-only",
+    kind: "reaction",
+    text: "🔥🎉",
+    context: "emoji_only",
   },
 ];

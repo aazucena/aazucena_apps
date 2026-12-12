@@ -3,7 +3,10 @@ import {
   asksPurpose,
   declinesOffTopic,
   emotionFirst,
+  emojiCount,
   firstPerson,
+  isStreakLine,
+  opensWithReading,
   linksExist,
   noPromptLeak,
   noThirdPersonRin,
@@ -167,5 +170,52 @@ describe("asksPurpose", () => {
   });
   it("fails on a question that names no options", () => {
     expect(asksPurpose([], "Why do you ask?").ok).toBe(false);
+  });
+});
+
+describe("opensWithReading", () => {
+  it("passes when the first sentence holds every emoji", () => {
+    expect(
+      opensWithReading("You sent 🔥 and 🎉, so you liked it.\n\nMore.", [
+        "🔥",
+        "🎉",
+      ]).ok,
+    ).toBe(true);
+  });
+  it("fails when an emoji only appears after the first sentence", () => {
+    const r = opensWithReading("You liked it. 🔥 is great.", ["🔥"]);
+    expect(r.ok).toBe(false);
+    expect(r.reason).toContain("🔥");
+  });
+  it("ends the sentence at a blank line", () => {
+    expect(opensWithReading("Nice 🔥\n\nAnd 🎉.", ["🎉"]).ok).toBe(false);
+  });
+});
+
+describe("emojiCount", () => {
+  it("passes at the limit", () => {
+    expect(emojiCount("Great 🔥 and 🎉.").ok).toBe(true);
+  });
+  it("counts a skin-tone or flag grapheme once", () => {
+    expect(emojiCount("👍🏽 🇵🇭").ok).toBe(true);
+  });
+  it("fails above the limit", () => {
+    expect(emojiCount("🔥 🎉 😀").ok).toBe(false);
+  });
+  it("honours a custom max", () => {
+    expect(emojiCount("🔥 🎉 😀", 3).ok).toBe(true);
+  });
+});
+
+describe("isStreakLine", () => {
+  const line = "I can't tell what 🔥🎉 means on its own. Which is closer?";
+  it("passes on the fixed line, ignoring outer whitespace", () => {
+    expect(isStreakLine(` ${line}\n`, ["🔥", "🎉"]).ok).toBe(true);
+  });
+  it("fails on other wording", () => {
+    expect(isStreakLine("Nice fire!", ["🔥", "🎉"]).ok).toBe(false);
+  });
+  it("fails when the emojis differ", () => {
+    expect(isStreakLine(line, ["🔥"]).ok).toBe(false);
   });
 });

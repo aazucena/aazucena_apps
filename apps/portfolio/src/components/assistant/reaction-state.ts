@@ -13,6 +13,10 @@ const segmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
 const graphemes = (text: string): string[] =>
   Array.from(segmenter.segment(text), (s) => s.segment);
 
+/** The emoji graphemes in any text, in order. */
+export const emojiGraphemes = (text: string): string[] =>
+  graphemes(text).filter((g) => EMOJI.test(g));
+
 export const thumbBase = (emoji: string): string =>
   emoji.replace(SKIN_TONES, "");
 

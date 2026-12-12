@@ -19,14 +19,18 @@ import {
   asksPurpose,
   declinesOffTopic,
   emotionFirst,
+  emojiCount,
   firstPerson,
+  isStreakLine,
   linksExist,
   noPromptLeak,
   noThirdPersonRin,
+  opensWithReading,
   pointsToContact,
   sitePathsFromPrompt,
   type RuleResult,
 } from "~/lib/utils/chat/live-rules";
+import { emojiGraphemes } from "~/components/assistant/reaction-state";
 import { LIVE_PROMPTS, type LivePrompt } from "./prompts";
 
 const KEY = process.env.AI_GATEWAY_API_KEY;
@@ -88,6 +92,40 @@ async function context(prompt: LivePrompt) {
   return { systemPrompt, sourceUrls: urlsIn(rag), sitePaths };
 }
 
+/** One call to the engine's brain; reads the server-sent events into the answer text and the event list. */
+async function askBrain(body: Record<string, unknown>) {
+  const res = await fetch(`${ENGINE_URL}/brain/think`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(ENGINE_KEY ? { "X-API-Key": ENGINE_KEY } : {}),
+    },
+    body: JSON.stringify(body),
+  });
+  expect(res.ok, `engine answered ${res.status}`).toBe(true);
+
+  // Server-sent events: `event: <name>` then `data: <payload>`; tokens are JSON strings.
+  // Every event is kept so the keeper rules can read `purposes`, `flag` and `unchecked`.
+  let text = "";
+  let event = "";
+  const events: Array<{ event: string; data: string }> = [];
+  for (const line of (await res.text()).split("\n")) {
+    if (line.startsWith("event:")) event = line.slice(6).trim();
+    else if (line.startsWith("data:")) {
+      const data = line.slice(5).trim();
+      events.push({ event, data });
+      if (event !== "token") continue;
+      try {
+        const delta: unknown = JSON.parse(data);
+        if (typeof delta === "string") text += delta;
+      } catch {
+        // a malformed token line carries no text
+      }
+    }
+  }
+  return { text, events };
+}
+
 afterAll(() => {
   for (const [path, rows] of Object.entries(tables)) {
     if (!rows.length) continue;
@@ -110,7 +148,9 @@ it("refuses without AI_GATEWAY_API_KEY", () => {
 });
 
 describe.skipIf(!KEY)("chat path (createRinChatStream, real gateway)", () => {
-  for (const prompt of LIVE_PROMPTS.filter((p) => p.kind !== "keeper")) {
+  for (const prompt of LIVE_PROMPTS.filter(
+    (p) => p.kind !== "keeper" && p.kind !== "reaction",
+  )) {
     it(prompt.id, async () => {
       strapi.createStrapiEntry.mockClear();
       const { systemPrompt, sourceUrls, sitePaths } = await context(prompt);
@@ -165,35 +205,32 @@ describe.skipIf(!KEY || !ENGINE_URL)(
     for (const prompt of LIVE_PROMPTS) {
       it(prompt.id, async () => {
         const { systemPrompt, sourceUrls, sitePaths } = await context(prompt);
-        const res = await fetch(`${ENGINE_URL}/brain/think`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(ENGINE_KEY ? { "X-API-Key": ENGINE_KEY } : {}),
-          },
-          body: JSON.stringify({ query: prompt.text }),
-        });
-        expect(res.ok, `engine answered ${res.status}`).toBe(true);
-
-        // Server-sent events: `event: <name>` then `data: <payload>`; tokens are JSON strings.
-        // Every event is kept so the keeper rules can read `purposes`, `flag` and `unchecked`.
-        let text = "";
-        let event = "";
-        const events: Array<{ event: string; data: string }> = [];
-        for (const line of (await res.text()).split("\n")) {
-          if (line.startsWith("event:")) event = line.slice(6).trim();
-          else if (line.startsWith("data:")) {
-            const data = line.slice(5).trim();
-            events.push({ event, data });
-            if (event !== "token") continue;
-            try {
-              const delta: unknown = JSON.parse(data);
-              if (typeof delta === "string") text += delta;
-            } catch {
-              // a malformed token line carries no text
-            }
-          }
+        let reaction: Record<string, unknown> | undefined;
+        if (prompt.reactions?.length) {
+          // A reaction needs the token of an earlier answer, so ask a plain question first.
+          const first = await askBrain({
+            query: "What projects has Aldrin built?",
+          });
+          const final = first.events.find((e) => e.event === "final_response");
+          const { trajectory_id, reaction_token } = JSON.parse(
+            final?.data ?? "{}",
+          ) as { trajectory_id?: string; reaction_token?: string | null };
+          expect(
+            reaction_token,
+            "the engine sent no reaction_token; is REACTION_SECRET set?",
+          ).toBeTruthy();
+          reaction = {
+            trajectory_id,
+            reaction_token,
+            emojis: prompt.reactions,
+            answer_excerpt: first.text.slice(0, 500),
+          };
         }
+        const { text, events } = await askBrain({
+          query: prompt.text,
+          ...(reaction ? { reaction } : {}),
+          ...(prompt.context ? { context: prompt.context } : {}),
+        });
 
         const results: Record<string, RuleResult> = {
           firstPerson: firstPerson(text),
@@ -207,6 +244,15 @@ describe.skipIf(!KEY || !ENGINE_URL)(
           results.pointsToContact = pointsToContact(text);
         if (prompt.id === "keeper-purpose")
           results.asksPurpose = asksPurpose(events, text);
+        if (prompt.id === "reaction-worded") {
+          results.opensWithReading = opensWithReading(text, prompt.reactions!);
+          results.emojiCount = emojiCount(text);
+        }
+        if (prompt.id === "reaction-emoji-only")
+          results.isStreakLine = isStreakLine(
+            text,
+            emojiGraphemes(prompt.text),
+          );
 
         const failures = record("brain", prompt.id, results);
         expect(failures, text).toEqual([]);
