@@ -44,6 +44,8 @@ const SERVICE_JOBS = {
   clickhouse_migrations: [
     'services/clickhouse',
     'apps/analytics/src/app/api/stats/sentinel/route.ts',
+    'apps/analytics/src/app/api/stats/trajectories/route.ts',
+    'apps/analytics/src/app/api/stats/reactions/top/route.ts',
   ],
   intel_bridge_tests: [
     'services/intel-bridge',
