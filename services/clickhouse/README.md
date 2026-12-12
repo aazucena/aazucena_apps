@@ -134,7 +134,7 @@ Merging this branch to `main` deploys the analytics app on Vercel, and that app 
    ```bash
    /opt/clickhouse-migrations/migrate.sh adopt
    /opt/clickhouse-migrations/migrate.sh apply --to V009
-   /opt/clickhouse-migrations/migrate.sh status   # exit 2: only V010 is pending
+   /opt/clickhouse-migrations/migrate.sh status   # exit 2: V010 and V011 are pending
    ```
 
    Keep the gap between the image switch and `apply` to minutes. The live app's Buffer rows survive it (the upgrade test checks this), but until `V006` runs, inserts into the tables with a view (`ai_intelligence`, `music_playback`, `form_submissions`, `easter_egg_completions`) keep failing, as they do on 24.12 today. `V008` builds the session index over the 90-day telemetry table and `apply` waits for the build. That is why this step runs off-peak, and why migration files run with a one-hour client `receive_timeout`. If the client still times out, the server keeps building. Wait until `SELECT count() FROM system.mutations WHERE database = 'analytics' AND table = 'telemetry_events' AND is_done = 0` returns 0, then run `apply --to V009` again, still off-peak: the re-run materializes the index a second time.
@@ -156,6 +156,8 @@ Merging this branch to `main` deploys the analytics app on Vercel, and that app 
    ```
 
    `V010` refuses while the buffer holds rows, or while `system.query_log` shows an insert into it in the last 10 minutes (something, such as an old deployment, still writes it). Find and stop the writer, wait, run `OPTIMIZE` again and re-run `apply`.
+
+   The same `apply` also runs `V011` (the `visitor_reactions_log` table for Rin's visitor reactions). Run it before the first reaction is sent: until then the analytics ingest route fails every `visitor_reaction` insert, and the engine drops the log write without telling the visitor.
 
    After `V010`, do not roll the analytics app back on Vercel to a deployment from before the merge. That deployment writes the Buffer table, which no longer exists, and because its inserts don't wait for the server, the writes vanish without an error. Roll forward with a fix instead.
 

@@ -33,6 +33,7 @@ The primary intelligence orchestrator for the portfolio, using LangGraph and RAG
 - `POST /brain/think`: Streaming SSE (Server-Sent Events) for AI reasoning.
 - `GET|POST /knowledge/search`: Vector search over public rows only.
 - `POST /knowledge/sync`: Re-indexes. See The Strapi sync for its parameters.
+- `POST /brain/reaction`, `POST /brain/reaction/confirm`: Visitor reactions to an answer and the confirmed reading. Signed token, one JSON error body (`{"error", "detail"}` with an uppercase code), 2 KB cap. See Reactions.
 - `POST /brain/sync`: Syncs local default prompts to LangSmith Hub.
 - `GET /status`: Cognitive state and knowledge inventory UI.
 
@@ -128,6 +129,10 @@ The gate ranks by cosine distance alone, with no recency boost: every gateway ro
 The rule: **switch** when the gateway model's hit@5 is no lower than Voyage's and its MRR trails by at most 0.05. Otherwise the verdict is **try-4b**: stay on Voyage and plan the migration for the 4B model.
 
 The script refuses to run without `--confirm-live` (both APIs bill) and while any draft question remains. It never changes `EMBEDDER`.
+
+## Reactions
+
+`REACTION_SECRET` signs each answer's `reaction_token` (HMAC-SHA256 of the trajectory id). Leave it empty and the routes answer 503 `REACTIONS_OFF`, and the brain sends no token. The current reactions per answer and visitor live in Postgres (`app/services/reaction_store.py`, tables made at startup); each change also goes to analytics as ingest type `visitor_reaction`, which needs ClickHouse `V011`. Rules (a thumb replaces a thumb, five per answer, answers close after 24 h) are in `app/core/reactions.py`; limits are 30 changes a minute per answer, 60 an hour per visitor, 600 a minute overall, a 2 s lock wait and a 2 KB body. The reading and the streak line are in `app/core/reaction_reading.py`. Error codes are defined once as `ReactionCode` in `app/api/schemas.py`. Details: `docs/features/rin.md#reactions`.
 
 ## Tests
 
