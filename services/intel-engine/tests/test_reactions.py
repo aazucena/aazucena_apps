@@ -35,6 +35,13 @@ def test_a_joiner_must_join_two_pictographs():
         assert is_valid_reaction(ok), repr(ok)
 
 
+def test_only_emoji_code_points_are_accepted():
+    # Each is one grapheme that would show as 👍 yet not compare as a thumb.
+    for bad in ["👍\u200c", "👍\u0301", "👍\u20e3", "👍\U000E0041\U000E007F"]:
+        assert not is_valid_reaction(bad), repr(bad)
+    assert is_valid_reaction("🏴\U000E0067\U000E0062\U000E0073\U000E0063\U000E0074\U000E007F")
+
+
 def test_thumb_cancel_still_sees_a_toned_thumb():
     assert apply_change(("👎", "🤔"), "👍🏽", "add").emojis == ("🤔", "👍🏽")
     assert apply_change(("👍🏽", "🤔"), "👎", "add").emojis == ("🤔", "👎")

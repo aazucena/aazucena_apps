@@ -18,6 +18,13 @@ _ZWJ = "\u200d"
 _SKIN_TONES = regex.compile("[\U0001F3FB-\U0001F3FF\uFE0F\u200D]")
 _MODIFIERS = regex.compile("[\U0001F3FB-\U0001F3FF\uFE0F]")
 _PICTOGRAPH = regex.compile(r"\p{Extended_Pictographic}")
+# Code points an emoji is made of: pictographs, flag letters, FE0F, skin tones, the
+# joiner and the subdivision-flag tags (on a black flag only). Anything else (ZWNJ, a
+# combining mark) is a lookalike.
+_TAGS = regex.compile("[\U000E0020-\U000E007F]")
+_NOT_EMOJI_PART = regex.compile(
+    r"[^\p{Extended_Pictographic}\p{Regional_Indicator}\uFE0F\U0001F3FB-\U0001F3FF\u200D\U000E0020-\U000E007F]"
+)
 
 
 @dataclass(frozen=True)
@@ -36,7 +43,9 @@ def is_valid_reaction(emoji: str) -> bool:
     """
     if not emoji or len(emoji.encode("utf-8")) > MAX_EMOJI_BYTES:
         return False
-    if not _joiners_join(emoji):
+    if _NOT_EMOJI_PART.search(emoji) or not _joiners_join(emoji):
+        return False
+    if _TAGS.search(emoji) and not emoji.startswith("\U0001F3F4"):
         return False
     if len(regex.findall(r"\X", emoji)) != 1:
         return False
