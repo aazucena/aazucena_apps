@@ -144,6 +144,7 @@ export function AssistantMessageList({
                       meanings={readingPart.data.meanings}
                       onChoice={onChoice}
                       onSomethingElse={onSomethingElse}
+                      disabled={disabled}
                     />
                   ) : null;
                   const html = (h: string) => (

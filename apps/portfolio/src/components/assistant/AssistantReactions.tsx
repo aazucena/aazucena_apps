@@ -7,6 +7,7 @@ import {
   ReactionBar,
   reactionChipVariants,
 } from "@aazucena/ui";
+import { cn } from "@aazucena/utils";
 import type { ReactionMeaning } from "~/lib/utils/chat/reaction-parts";
 import { isThumb } from "./reaction-state";
 import type { useReactions } from "./useReactions";
@@ -58,6 +59,11 @@ export function AssistantReactionBar({
 }: AssistantReactionBarProps) {
   // the chat panel, so the picker stays inside its edges
   const [panel, setPanel] = React.useState<Element | null>(null);
+  // stable, so a re-render (every streamed token) does not re-run the ref
+  const bindPanel = React.useCallback(
+    (el: HTMLDivElement | null) => setPanel(el?.closest(PANEL) ?? null),
+    [],
+  );
   const entry = reactions.get(trajectoryId);
   const list = entry.emojis.map((emoji) => ({ emoji, selected: true }));
   if (!(isLatest && entry.live)) {
@@ -81,7 +87,7 @@ export function AssistantReactionBar({
       ? quick.filter((e) => !chosen.has(e)).slice(0, room)
       : quick;
   return (
-    <div ref={(el) => setPanel(el?.closest(PANEL) ?? null)} className="w-full">
+    <div ref={bindPanel} className="w-full">
       <ReactionBar
         variant="bubble"
         align="end"
@@ -95,7 +101,8 @@ export function AssistantReactionBar({
         renderPicker={({ onSelect }) => (
           <EmojiPicker variant="bubble" onSelect={onSelect} />
         )}
-        className="mt-1"
+        // 5 chips (28 px) + add button (48 px) + 6 px gaps is about 218 px, inside the floating bubble's 238 px
+        className={cn("mt-1", mode === "floating" && "flex-nowrap")}
       />
     </div>
   );
@@ -108,6 +115,8 @@ interface AssistantReadingPromptProps {
   meanings: ReactionMeaning[];
   onChoice: (meaning: ReactionMeaning) => void;
   onSomethingElse: () => void;
+  /** True while a reply streams: the choices stay visible but can't be pressed. */
+  disabled?: boolean;
 }
 
 /** Rin's guesses at what an emoji meant. The line above it asks the question, so the prompt has no text of its own. */
@@ -117,6 +126,7 @@ export function AssistantReadingPrompt({
   meanings,
   onChoice,
   onSomethingElse,
+  disabled,
 }: AssistantReadingPromptProps) {
   const [chosen, setChosen] = React.useState<string | undefined>();
   const choices = meanings.map((m, i) => ({ id: String(i), label: m.text }));
@@ -125,6 +135,7 @@ export function AssistantReadingPrompt({
   return (
     <ChoicePrompt
       variant="bubble"
+      disabled={disabled}
       className="my-2"
       aria-label={reading || "Reaction meanings"}
       choices={choices}

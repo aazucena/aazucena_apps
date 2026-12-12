@@ -12,6 +12,12 @@ import type { UIMessage } from "ai";
 import { AssistantMessageList } from "../AssistantMessageList";
 import type { useReactions } from "../useReactions";
 
+// the picker would fetch emoji data from a CDN; keep these tests offline
+vi.mock("@aazucena/ui", async (original) => ({
+  ...(await original<typeof import("@aazucena/ui")>()),
+  EmojiPicker: () => <div data-testid="picker" />,
+}));
+
 afterEach(cleanup);
 
 type Entry = { emojis: string[]; read: boolean; live: boolean };
@@ -124,8 +130,21 @@ describe("AssistantReactions", () => {
       screen.getByRole("group", { name: "Reactions" }),
     ).getAllByRole("button")[0]!;
     expect(first.getAttribute("aria-label")).toBe("😂 reaction");
+    const bar = () => screen.getByRole("group", { name: "Reactions" });
+    expect(bar().className).toContain("flex-nowrap");
+    expect(bar().className).not.toContain("flex-wrap");
+    cleanup();
+    // at the cap: five selected chips and the disabled add button stay on one row
+    const capped = stub({
+      t1: { live: true, emojis: ["👍", "😂", "😮", "❤️", "🎉"] },
+    });
+    renderList(msgs, capped.reactions, { mode: "floating" });
+    expect(count()).toBe(5);
+    expect(screen.getByRole("button", { name: "Add reaction" })).toBeTruthy();
+    expect(bar().className).toContain("flex-nowrap");
     cleanup();
     renderList(msgs, reactions, { mode: "offcanvas" });
+    expect(bar().className).not.toContain("flex-nowrap");
     expect(count()).toBe(6);
     cleanup();
     renderList(msgs, reactions, { mode: "fullscreen" });
@@ -151,6 +170,7 @@ describe("AssistantReactions", () => {
       name: "Add a reaction",
     });
     expect(dialog.getAttribute("data-align")).toBe("end");
+    expect(within(dialog).getByTestId("picker")).toBeTruthy();
   });
 
   it("the latest live bar hugs its chips and aligns to the answer's end", () => {
@@ -308,6 +328,22 @@ describe("AssistantReactions", () => {
         .getByRole("button", { name: "That was too long" })
         .getAttribute("aria-pressed"),
     ).toBe("true");
+  });
+
+  it("while Rin is streaming the reading's choices are disabled", () => {
+    const { reactions } = stub({ t1: { live: true } });
+    const { onChoice } = renderList(
+      [visitor("u1", "😂"), answer("t1", "A.\n\nB.", reading("reading", "A."))],
+      reactions,
+      { disabled: true },
+    );
+    const buttons = screen.getAllByRole("button", {
+      name: /That was funny|That was too long/,
+    }) as HTMLButtonElement[];
+    expect(buttons).toHaveLength(2);
+    expect(buttons.every((b) => b.disabled)).toBe(true);
+    fireEvent.click(buttons[0]!);
+    expect(onChoice).not.toHaveBeenCalled();
   });
 
   it("a reading on an older answer shows no choices", () => {
