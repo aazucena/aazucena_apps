@@ -92,17 +92,38 @@ describe("useReactions", () => {
     expect(result.current.lastError).toBe("NOT_LIVE");
   });
 
-  it("restores entries from storage as not live", () => {
+  it("restores entries from storage as not live, whatever the stored flag says", () => {
     localStorage.setItem(
       REACTIONS_KEY,
       JSON.stringify({ t1: { emojis: ["🇨🇦"], read: false, live: true } }),
     );
     const { result } = renderHook(() => useReactions());
-    result.current.markLive("t1");
     expect(result.current.get("t1")).toEqual({
       emojis: ["🇨🇦"],
       read: false,
       live: false,
+    });
+  });
+
+  it("an answer marked live in this tab is live with no reactions yet", () => {
+    const { result } = renderHook(() => useReactions());
+    expect(result.current.get("t1").live).toBe(false);
+    act(() => result.current.markLive("t1"));
+    expect(result.current.get("t1")).toEqual({
+      emojis: [],
+      read: false,
+      live: true,
+    });
+    expect(result.current.get("t2").live).toBe(false);
+  });
+
+  it("does not store liveness", async () => {
+    stubFetch(200);
+    const { result } = renderHook(() => useReactions());
+    act(() => result.current.markLive("t1"));
+    await act(() => result.current.toggle("t1", "tok", "🎉"));
+    expect(JSON.parse(localStorage.getItem(REACTIONS_KEY)!)).toEqual({
+      t1: { emojis: ["🎉"], read: false },
     });
   });
 

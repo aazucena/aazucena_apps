@@ -6,8 +6,10 @@ import { applyLocal, type ReactionAction } from "./reaction-state";
 export const VISITOR_KEY = "rin-visitor-id";
 export const REACTIONS_KEY = "rin-reactions";
 
+/** `live` is not stored: get() reports it from the answers marked live in this tab. */
 export type ReactionEntry = { emojis: string[]; read: boolean; live: boolean };
-type Store = Record<string, ReactionEntry>;
+type StoredEntry = Omit<ReactionEntry, "live">;
+type Store = Record<string, StoredEntry>;
 
 /** Set when the visitor id could not be saved, so one session keeps one id. */
 let sessionVisitorId: string | null = null;
@@ -37,7 +39,7 @@ function loadVisitorId(): string {
   return id;
 }
 
-/** Entries restored from storage are never live: they belong to an earlier page load. */
+/** Entries restored from storage carry no liveness: they belong to an earlier page load. */
 function loadStore(): Store {
   const raw = readStorage(REACTIONS_KEY);
   if (!raw) return {};
@@ -49,7 +51,6 @@ function loadStore(): Store {
       store[id] = {
         emojis: e.emojis.filter((x): x is string => typeof x === "string"),
         read: e.read === true,
-        live: false,
       };
     }
     return store;
@@ -73,7 +74,7 @@ function replay(q: Queue): string[] {
   }, q.confirmed);
 }
 
-const EMPTY: ReactionEntry = { emojis: [], read: false, live: false };
+const EMPTY: StoredEntry = { emojis: [], read: false };
 
 async function post(path: string, body: unknown): Promise<string | null> {
   try {
@@ -106,7 +107,10 @@ export function useReactions() {
 
   /** The chat calls this for each answer that streamed in during this session, never for restored history. */
   const markLive = React.useCallback((trajectoryId: string) => {
+    if (liveIds.current.has(trajectoryId)) return;
     liveIds.current.add(trajectoryId);
+    // re-render consumers, so a fresh answer shows its reaction bar at once
+    setVersion((v) => v + 1);
   }, []);
 
   const commit = React.useCallback((next: Store) => {
@@ -116,8 +120,11 @@ export function useReactions() {
   }, []);
 
   const get = React.useCallback(
-    (trajectoryId: string): ReactionEntry =>
-      storeRef.current![trajectoryId] ?? EMPTY,
+    (trajectoryId: string): ReactionEntry => ({
+      ...(storeRef.current![trajectoryId] ?? EMPTY),
+      // one source of liveness: an answer is live only when markLive saw it in this tab
+      live: liveIds.current.has(trajectoryId),
+    }),
     [],
   );
 
@@ -167,11 +174,7 @@ export function useReactions() {
       q.pending.push(op);
       commit({
         ...storeRef.current!,
-        [trajectoryId]: {
-          emojis: next,
-          read: false,
-          live: before ? before.live : true,
-        },
+        [trajectoryId]: { emojis: next, read: false },
       });
       const run = async () => {
         const error = await post("/api/reaction", {
@@ -194,7 +197,6 @@ export function useReactions() {
             [trajectoryId]: {
               emojis: replay(q),
               read: q.pending.length ? (now?.read ?? false) : op.readBefore,
-              live: now?.live ?? true,
             },
           });
         }
