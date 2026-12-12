@@ -122,3 +122,19 @@ export const Bubble: Story = {
     await expect(args.onChoose).toHaveBeenCalledWith('design');
   },
 };
+
+/** Disabled: every choice is inert, for instance while a reply is still streaming; nothing is chosen. */
+export const Disabled: Story = {
+  args: { disabled: true },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    for (const b of canvas.getAllByRole('button')) {
+      await expect(b).toBeDisabled();
+      await expect(b).toHaveAttribute('aria-pressed', 'false');
+    }
+    // disabled buttons have pointer-events: none, so activate by keyboard instead
+    canvas.getByRole('button', { name: 'The design' }).focus();
+    await userEvent.keyboard('{Enter}');
+    await expect(args.onChoose).not.toHaveBeenCalled();
+  },
+};

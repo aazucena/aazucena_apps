@@ -50,6 +50,8 @@ export interface ChoicePromptProps extends Omit<React.HTMLAttributes<HTMLDivElem
   choices: Array<{ id: string; label: string }>;
   /** The id of the choice made; the others disable. */
   chosenId?: string;
+  /** Makes every choice inert without choosing one, for example while a reply streams. */
+  disabled?: boolean;
   onChoose: (id: string) => void;
 }
 
@@ -58,7 +60,20 @@ export interface ChoicePromptProps extends Omit<React.HTMLAttributes<HTMLDivElem
  * `onChoose(id)` out; once one is chosen the others disable.
  */
 const ChoicePrompt = React.forwardRef<HTMLDivElement, ChoicePromptProps>(
-  ({ className, text, label, variant = 'default', choices, chosenId, onChoose, ...props }, ref) => {
+  (
+    {
+      className,
+      text,
+      label,
+      variant = 'default',
+      choices,
+      chosenId,
+      disabled = false,
+      onChoose,
+      ...props
+    },
+    ref,
+  ) => {
     const bubble = variant === 'bubble';
     const shown =
       label ?? (bubble ? (chosenId !== undefined ? 'YOU CHOSE' : 'YOU CHOOSE') : undefined);
@@ -80,7 +95,7 @@ const ChoicePrompt = React.forwardRef<HTMLDivElement, ChoicePromptProps>(
                 key={c.id}
                 type="button"
                 aria-pressed={chosen}
-                disabled={chosenId !== undefined}
+                disabled={disabled || chosenId !== undefined}
                 onClick={() => onChoose(c.id)}
                 className={cn(choiceVariants({ variant, chosen }))}
               >
