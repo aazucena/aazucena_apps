@@ -36,6 +36,14 @@ describe('GET /api/stats/reactions/top', () => {
     expect(sql).toContain('ORDER BY count DESC, emoji ASC');
   });
 
+  it('counts one vote per answer per emoji, not raw add rows', async () => {
+    query.mockResolvedValue({ json: async () => [] });
+    await GET(req());
+    const sql = query.mock.calls[0][0].query as string;
+    expect(sql).toContain('uniqExact(trajectory_id) AS count');
+    expect(sql).not.toContain('count()');
+  });
+
   it('returns an empty list with status 200 when ClickHouse throws', async () => {
     query.mockRejectedValue(new Error('down'));
     const res = await GET(req());
