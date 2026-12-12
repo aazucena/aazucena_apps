@@ -813,7 +813,7 @@ class IntelBrain:
         else:
             thread_id = str(uuid.uuid4())
         initial_state: AgentState = {
-            "trajectory_id": f"brain_{uuid.uuid4().hex[:6]}",
+            "trajectory_id": f"brain_{uuid.uuid4().hex[:12]}",
             "session_id": thread_id,
             "query": query,
             "messages": [HumanMessage(content=query)],

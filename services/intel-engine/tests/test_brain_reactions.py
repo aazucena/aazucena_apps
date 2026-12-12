@@ -432,3 +432,13 @@ async def test_worded_turn_without_a_reading_still_offers_meanings(stream_brain,
     assert "Do not repeat it" not in prompts(brain, "answer")[0]
     read = [k for a, k in steps if a[3] == "READ_REACTION"]
     assert json.loads(read[0]["observation"])["mode"] == "no_reading"
+
+
+async def test_trajectory_ids_carry_twelve_hex_characters(stream_brain):
+    # Reactions key their state, cap and token on this id, so six hex (16.7M ids) was too few.
+    import re
+
+    brain, _, _ = stream_brain
+    events = await collect(brain)
+    (final,) = of(events, "final_response")
+    assert re.fullmatch(r"brain_[0-9a-f]{12}", final["trajectory_id"]), final["trajectory_id"]
