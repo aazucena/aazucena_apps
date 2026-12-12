@@ -1,4 +1,6 @@
 """The reaction and confirm routes, through the real api_router with the store faked."""
+
+import re
 from unittest.mock import MagicMock
 
 import pytest
@@ -183,8 +185,27 @@ def test_confirm_records_step_and_score(env):
     agent._send_step.assert_called_once()
     args = agent._send_step.call_args.args
     assert args[0] == TRAJ and args[1] == 100
-    assert args[3] == "VISITOR_REACTION_CONFIRMED" and args[4] == 1.0
+    assert args[3] == "VISITOR_REACTION_CONFIRMED" and args[4] == 0.0
+    # The session id must pass the analytics ingest's z.string().uuid() (Zod 4's pattern).
+    zod_uuid = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$")
+    assert zod_uuid.match(args[5]), args[5]
+    assert args[5] != rules.hash_visitor("visitor-raw-id")
     assert "visitor-raw-id" not in repr(agent.mock_calls)
+
+
+def test_confirm_step_payload_passes_the_ingest_shape(monkeypatch):
+    """The exact body _send_step posts for a confirm, against the ingest's ai_trajectory rules."""
+    from app.api.reactions import CONFIRM_STEP_INDEX, confirm_session_id
+    from app.core.rl_agent import rl_agent as real_agent
+
+    sent = []
+    monkeypatch.setattr(real_agent, "_schedule", lambda payload, *a: sent.append(payload))
+    session = confirm_session_id(rules.hash_visitor("visitor-raw-id"))
+    real_agent._send_step(TRAJ, CONFIRM_STEP_INDEX, {"tone": "positive"}, "VISITOR_REACTION_CONFIRMED", 0.0, session)
+    (payload,) = sent
+    assert payload["type"] == "ai_trajectory" and payload["reward"] == 0.0
+    assert re.match(r"^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$", payload["sessionId"])
+    assert confirm_session_id(rules.hash_visitor("visitor-raw-id")) == session
 
 
 def test_confirm_rejects_multiline_meaning(env):

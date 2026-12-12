@@ -1,4 +1,5 @@
 import logging
+import uuid
 
 from fastapi import HTTPException, Request
 from fastapi.exceptions import RequestValidationError
@@ -16,6 +17,11 @@ logger = logging.getLogger(__name__)
 
 MAX_BODY_BYTES = 2048
 CONFIRM_STEP_INDEX = 100  # keeps the confirm apart from the answer's own steps
+
+
+def confirm_session_id(visitor_hash: str) -> str:
+    """A stable UUID for the visitor: the analytics ingest takes only a UUID session id."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, f"rin-visitor:{visitor_hash}"))
 
 # error code -> (status, fixed detail, fixed headers). Nothing the visitor sent is echoed.
 ERRORS: dict[ReactionCode, tuple[int, str, dict[str, str]]] = {
@@ -165,6 +171,8 @@ async def confirm_reading(request: ReactionConfirmRequest):
         rl_agent._send_step(
             request.trajectory_id, CONFIRM_STEP_INDEX,
             {"visitor_hash": visitor_hash, "meaning": request.meaning, "tone": request.tone},
-            "VISITOR_REACTION_CONFIRMED", score or 0.0, visitor_hash,
+            # Reward 0: the visitor's score travels in the visitor_reaction row, and R stays
+            # the answer's own total.
+            "VISITOR_REACTION_CONFIRMED", 0.0, confirm_session_id(visitor_hash),
         )
     return {"emojis": list(emojis), "visitor_score": score}
