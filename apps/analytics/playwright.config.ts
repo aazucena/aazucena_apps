@@ -1,5 +1,5 @@
 import { createPlaywrightConfig } from '@aazucena/config/playwright';
-import { ANALYTICS_PORT, E2E_ENV, WS_ENV, WS_URL } from './e2e/support/env';
+import { ANALYTICS_PORT, E2E_ENV, WS_ENV, WS_BASE_URL } from './e2e/support/env';
 
 export default createPlaywrightConfig({
   port: ANALYTICS_PORT,
@@ -10,7 +10,7 @@ export default createPlaywrightConfig({
       // The real websocket service, without watch mode.
       command: 'pnpm exec tsx src/index.ts',
       cwd: '../../services/websocket',
-      url: `${WS_URL}/health`,
+      url: `${WS_BASE_URL}/health`,
       env: WS_ENV,
     },
     {

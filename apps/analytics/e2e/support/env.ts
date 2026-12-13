@@ -3,7 +3,7 @@ import { E2E_ADMIN_PASSWORD, E2E_ADMIN_SECRET } from '@aazucena/config/playwrigh
 export const ANALYTICS_PORT = 8089;
 export const WS_PORT = 3089;
 /** 127.0.0.1 on both sides: the browser, the dev server and the test's `request` all accept it. */
-export const WS_URL = `http://127.0.0.1:${WS_PORT}`;
+export const WS_BASE_URL = `http://127.0.0.1:${WS_PORT}`;
 /** The page's origin; baseURL is `http://localhost:<port>`, so the CORS origin must match it. */
 export const ANALYTICS_ORIGIN = `http://localhost:${ANALYTICS_PORT}`;
 export const WS_TOKEN_SECRET = 'e2e-ws';
@@ -27,6 +27,8 @@ export const WS_ENV: Record<string, string> = {
  */
 export const E2E_ENV: Record<string, string> = {
   NODE_ENV: 'development',
+  // A separate build directory (see next.config.ts), so a developer's own `next dev` cannot clash.
+  NEXT_DIST_DIR: '.next-e2e',
   // ClickHouse: nothing listens on port 1, so every query fails fast and the
   // pages show their "unavailable" states.
   CLICKHOUSE_HOST: 'http://127.0.0.1:1',
@@ -46,9 +48,9 @@ export const E2E_ENV: Record<string, string> = {
   // Dashboard login.
   ADMIN_PASSWORD: E2E_ADMIN_PASSWORD,
   ADMIN_SECRET: E2E_ADMIN_SECRET,
-  // The real websocket service on its own port (WS_URL is its /emit endpoint).
-  NEXT_PUBLIC_WS_SERVER: WS_URL,
-  WS_URL: `${WS_URL}/emit`,
+  // The real websocket service on its own port (E2E_ENV.WS_URL is its /emit endpoint).
+  NEXT_PUBLIC_WS_SERVER: WS_BASE_URL,
+  WS_URL: `${WS_BASE_URL}/emit`,
   WS_TOKEN_SECRET,
   WS_INTERNAL_SECRET,
   // AI.
