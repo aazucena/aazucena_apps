@@ -10,7 +10,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,md,json}\"",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:fixtures": "playwright test -c playwright.fixtures.config.ts"
   },
   "exports": {
     "./eslint/base.js": "./src/eslint/base.js",
@@ -33,7 +34,9 @@
     "./env-usage": "./src/env-usage.ts",
     "./secrets": "./src/secrets.ts",
     "./a11y": "./src/a11y.ts",
-    "./viewports": "./src/viewports.ts"
+    "./viewports": "./src/viewports.ts",
+    "./playwright": "./src/playwright/index.ts",
+    "./playwright/fixtures": "./src/playwright/fixtures.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",

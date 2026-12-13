@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { isLocalUrl } from '../network';
+import { DEV_NOISE, isAllowedConsole } from '../errors';
+import { viewportOptions } from '../media';
+
+describe('isLocalUrl', () => {
+  it.each([
+    'http://localhost:4321/',
+    'http://127.0.0.1:3000/a',
+    'data:text/html,<p>x</p>',
+    'blob:http://localhost:4321/abc',
+    'about:blank',
+  ])('allows %s', (url) => expect(isLocalUrl(url)).toBe(true));
+
+  it.each([
+    'https://fonts.googleapis.com/css',
+    'https://localhost.evil.com/x',
+    'https://example.com/x.png',
+    'not a url',
+  ])('blocks %s', (url) => expect(isLocalUrl(url)).toBe(false));
+});
+
+describe('isAllowedConsole', () => {
+  it('allows text that matches a pattern', () => {
+    expect(isAllowedConsole('[vite] connecting...', DEV_NOISE)).toBe(true);
+    expect(
+      isAllowedConsole(
+        'Download the React DevTools for a better development experience',
+        DEV_NOISE,
+      ),
+    ).toBe(true);
+    expect(isAllowedConsole('boom', [/boom/])).toBe(true);
+  });
+  it('rejects text that matches none', () => {
+    expect(isAllowedConsole('Uncaught TypeError: x', DEV_NOISE)).toBe(false);
+    expect(isAllowedConsole('boom', [])).toBe(false);
+  });
+});
+
+describe('viewportOptions', () => {
+  it('emulates the device for a phone, without a default browser type', () => {
+    const o = viewportOptions('phone');
+    expect(o.isMobile).toBe(true);
+    expect(o.hasTouch).toBe(true);
+    expect(o).not.toHaveProperty('defaultBrowserType');
+    expect(o.viewport).toEqual({ width: 390, height: 664 });
+  });
+  it('gives only a viewport for a plain size', () => {
+    expect(viewportOptions('laptop')).toEqual({ viewport: { width: 1280, height: 720 } });
+  });
+});

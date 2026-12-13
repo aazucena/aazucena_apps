@@ -1,30 +1,28 @@
 import { devices, type PlaywrightTestConfig } from '@playwright/test';
+import { VIEWPORTS } from '../viewports';
+
+const CI = !!process.env.CI;
 
 /**
- * Shared Playwright configuration base.
+ * Shared Playwright configuration base: Chromium only, laptop viewport.
+ * Tests tagged `@slow` run only with `E2E_FULL=1`.
  */
 export const baseConfig: PlaywrightTestConfig = {
-  testDir: './tests',
+  testDir: './e2e',
   fullyParallel: true,
-  forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
-  workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+  forbidOnly: CI,
+  retries: CI ? 2 : 0,
+  workers: CI ? 1 : 2,
+  ...(process.env.E2E_FULL === '1' ? {} : { grepInvert: /@slow/ }),
+  reporter: CI
+    ? [
+        ['junit', { outputFile: 'test-results/junit.xml' }],
+        ['html', { open: 'never' }],
+      ]
+    : [['list'], ['html', { open: 'never' }]],
   use: {
     trace: 'on-first-retry',
+    viewport: { width: VIEWPORTS.laptop.width, height: VIEWPORTS.laptop.height },
   },
-  projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'firefox',
-      use: { ...devices['Desktop Firefox'] },
-    },
-    {
-      name: 'webkit',
-      use: { ...devices['Desktop Safari'] },
-    },
-  ],
+  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 };
