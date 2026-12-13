@@ -11,7 +11,7 @@ export type CreatePlaywrightConfigOptions = Partial<PlaywrightTestConfig> & {
 };
 
 function withDefaults(entry: WebServerEntry): WebServerEntry {
-  return { reuseExistingServer: false, ...entry };
+  return { reuseExistingServer: false, timeout: 180_000, ...entry };
 }
 
 /**
@@ -25,7 +25,6 @@ export function createPlaywrightConfig(
   const { port, webServer, ...rest } = options;
   return defineConfig({
     ...baseConfig,
-    timeout: 180_000,
     ...rest,
     use: {
       ...baseConfig.use,

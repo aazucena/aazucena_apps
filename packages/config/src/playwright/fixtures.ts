@@ -15,8 +15,8 @@ export interface Fixtures {
 
 export const test = base.extend<Fixtures>({
   network: [
-    async ({ page }, use) => {
-      const blocked = await blockExternal(page);
+    async ({ context }, use) => {
+      const blocked = await blockExternal(context);
       await use({ blocked });
     },
     { auto: true },

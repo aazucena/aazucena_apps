@@ -1,4 +1,4 @@
-import type { Page, Route } from '@playwright/test';
+import type { BrowserContext, Page, Route } from '@playwright/test';
 
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
 
@@ -14,10 +14,17 @@ export function isLocalUrl(url: string): boolean {
   return LOCAL_HOSTS.has(parsed.hostname);
 }
 
-/** Routes every request: aborts non-local ones with `blockedbyclient` and returns the blocked URLs. */
-export async function blockExternal(page: Page): Promise<string[]> {
+/** Routes every request, WebSocket and popup of the context: aborts non-local ones with `blockedbyclient` and returns the blocked URLs. */
+export async function blockExternal(context: BrowserContext): Promise<string[]> {
   const blocked: string[] = [];
-  await page.route('**/*', (route) => {
+  await context.routeWebSocket(
+    (url) => !isLocalUrl(url.href),
+    (ws) => {
+      blocked.push(ws.url());
+      void ws.close({ code: 1008, reason: 'blocked by the network fixture' });
+    },
+  );
+  await context.route('**/*', (route) => {
     const url = route.request().url();
     if (isLocalUrl(url)) return route.fallback();
     blocked.push(url);

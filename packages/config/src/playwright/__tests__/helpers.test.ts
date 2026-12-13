@@ -31,6 +31,11 @@ describe('isAllowedConsole', () => {
     ).toBe(true);
     expect(isAllowedConsole('boom', [/boom/])).toBe(true);
   });
+  it('allows the known Vite lines but not Vite errors', () => {
+    expect(isAllowedConsole('[vite] connecting...', DEV_NOISE)).toBe(true);
+    expect(isAllowedConsole('[vite] connected.', DEV_NOISE)).toBe(true);
+    expect(isAllowedConsole('[vite] Internal Server Error: boom', DEV_NOISE)).toBe(false);
+  });
   it('rejects text that matches none', () => {
     expect(isAllowedConsole('Uncaught TypeError: x', DEV_NOISE)).toBe(false);
     expect(isAllowedConsole('boom', [])).toBe(false);

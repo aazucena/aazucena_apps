@@ -22,7 +22,15 @@ export const baseConfig: PlaywrightTestConfig = {
     : [['list'], ['html', { open: 'never' }]],
   use: {
     trace: 'on-first-retry',
-    viewport: { width: VIEWPORTS.laptop.width, height: VIEWPORTS.laptop.height },
+    serviceWorkers: 'block',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        viewport: { width: VIEWPORTS.laptop.width, height: VIEWPORTS.laptop.height },
+      },
+    },
+  ],
 };
