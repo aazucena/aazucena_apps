@@ -25,6 +25,15 @@ const config: Linter.Config[] = [
     },
   },
   {
+    // Fixture paths here are constants inside e2e/, and the fake server's console
+    // lines are its miss log by design.
+    files: ["e2e/support/fake-strapi.ts", "e2e/__tests__/**/*.ts"],
+    rules: {
+      "security/detect-non-literal-fs-filename": "off",
+      "no-console": "off",
+    },
+  },
+  {
     ignores: [
       "dist/",
       ".astro/",

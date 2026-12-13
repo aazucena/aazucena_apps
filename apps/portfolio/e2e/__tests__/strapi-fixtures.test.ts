@@ -77,22 +77,19 @@ const files = readdirSync(FIXTURES).filter((name) => name.endsWith(".json"));
 
 describe("strapi fixtures match the validators", () => {
   it("has a fixture for every mapped path", () => {
-    expect(files.sort()).toEqual(Object.keys(VALIDATORS).sort());
+    expect([...files].sort()).toEqual(Object.keys(VALIDATORS).sort());
   });
 
-  it.each(Object.keys(VALIDATORS))(
-    "%s parses through its validator",
-    (name) => {
-      const entry = VALIDATORS[name];
-      expect(entry, `no validator mapped for ${name}`).toBeDefined();
-      const json: unknown = JSON.parse(
-        readFileSync(join(FIXTURES, name), "utf8"),
-      );
-      const body = entry!.unwrap ? (json as { data: unknown }).data : json;
-      const result = entry!.schema.safeParse(body);
-      expect(result.success ? [] : result.error.issues).toEqual([]);
-    },
-  );
+  it.each(files)("%s parses through its validator", (name) => {
+    const entry = VALIDATORS[name];
+    if (!entry) expect.fail(`no validator mapped for ${name}`);
+    const json: unknown = JSON.parse(
+      readFileSync(join(FIXTURES, name), "utf8"),
+    );
+    const body = entry.unwrap ? (json as { data: unknown }).data : json;
+    const result = entry.schema.safeParse(body);
+    expect(result.success ? [] : result.error.issues).toEqual([]);
+  });
 
   it("homepage serves the 8 sections, hero first", () => {
     const json = JSON.parse(

@@ -20,7 +20,7 @@ const FIXTURES = join(
 const JSON_HEADERS = { "content-type": "application/json" };
 
 const server = createServer((req, res) => {
-  const url = new URL(req.url ?? "/", `http://localhost:${PORT}`);
+  const url = new URL(req.url ?? "/", `http://127.0.0.1:${PORT}`);
 
   if (url.pathname === "/__health") {
     res.writeHead(200, JSON_HEADERS).end('{"ok":true}');
@@ -41,7 +41,7 @@ const server = createServer((req, res) => {
   res.writeHead(404, JSON_HEADERS).end('{"data":null,"error":{"status":404}}');
 });
 
-server.listen(PORT, () => {
+server.listen(PORT, "127.0.0.1", () => {
   console.log(`fake-strapi: listening on ${PORT}`);
 });
 
