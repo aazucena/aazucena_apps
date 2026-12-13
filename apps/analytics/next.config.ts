@@ -6,6 +6,9 @@ import { securityHeaders } from './src/lib/security-headers';
 const { version } = require('./package.json') as { version: string };
 
 const nextConfig: NextConfig = {
+  // E2E runs its own dev server in `.next-e2e`, so it never shares a lock or cache
+  // with a developer's `next dev`. Unset (every normal run), it stays `.next`.
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
   experimental: {
     // Persist the Turbopack module graph to disk — routes only compile once
     // across restarts. Without this, all 14 transpilePackages are re-traversed

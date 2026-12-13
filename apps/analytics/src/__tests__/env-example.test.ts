@@ -20,6 +20,8 @@ const declared = envVarsDeclared(resolve(appRoot, '.env.example'));
 const ALLOWED: string[] = [
   // Injected from package.json by next.config.ts at build time; .env.example says not to set it.
   'NEXT_PUBLIC_APP_VERSION',
+  // Set only by the E2E run (e2e/support/env.ts) to build in .next-e2e; never in a real .env.
+  'NEXT_DIST_DIR',
 ];
 
 describe('apps/analytics .env.example', () => {

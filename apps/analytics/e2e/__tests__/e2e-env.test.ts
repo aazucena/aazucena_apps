@@ -44,4 +44,14 @@ describe('E2E dev server environment', () => {
   it("allows the dashboard's own origin to reach the websocket service", () => {
     expect(WS_ENV.WS_CORS_ORIGINS).toBe('http://localhost:8089');
   });
+
+  it('builds in its own directory, which git ignores', () => {
+    expect(E2E_ENV.NEXT_DIST_DIR).toBe('.next-e2e');
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- fixed path to .gitignore
+    const ignore = readFileSync(
+      fileURLToPath(new URL('../../.gitignore', import.meta.url)),
+      'utf8',
+    );
+    expect(ignore.split('\n')).toContain('/.next-e2e/');
+  });
 });
