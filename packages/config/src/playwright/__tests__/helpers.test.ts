@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { isLocalUrl } from '../network';
-import { DEV_NOISE, isAllowedConsole } from '../errors';
+import { DEV_NOISE, isAllowedConsole, allowConsole } from '../errors';
 import { viewportOptions } from '../media';
 
 describe('isLocalUrl', () => {
@@ -52,5 +52,18 @@ describe('viewportOptions', () => {
   });
   it('gives only a viewport for a plain size', () => {
     expect(viewportOptions('laptop')).toEqual({ viewport: { width: 1280, height: 720 } });
+  });
+});
+
+describe('allowConsole', () => {
+  it('returns the [value, { option: true }] tuple Playwright reads, with DEV_NOISE first', () => {
+    const extra = /^extra$/;
+    expect(allowConsole(extra)).toEqual([[...DEV_NOISE, extra], { option: true }]);
+  });
+
+  it('is a tuple even with several patterns (a bare RegExp array is misread as one)', () => {
+    const [value, options] = allowConsole(/a/, /b/) as unknown as [RegExp[], { option: boolean }];
+    expect(value).toHaveLength(DEV_NOISE.length + 2);
+    expect(options).toEqual({ option: true });
   });
 });
