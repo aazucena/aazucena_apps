@@ -11,3 +11,4 @@ export {
   type MediaOptions,
   type ViewportOptions,
 } from './media';
+export { E2E_ADMIN_PASSWORD, E2E_ADMIN_SECRET, sessionCookie, type AuthFixture } from './auth';

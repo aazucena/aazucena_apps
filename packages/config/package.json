@@ -36,7 +36,8 @@
     "./a11y": "./src/a11y.ts",
     "./viewports": "./src/viewports.ts",
     "./playwright": "./src/playwright/index.ts",
-    "./playwright/fixtures": "./src/playwright/fixtures.ts"
+    "./playwright/fixtures": "./src/playwright/fixtures.ts",
+    "./playwright/auth": "./src/playwright/auth.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",

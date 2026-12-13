@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { isLocalUrl } from '../network';
 import { DEV_NOISE, isAllowedConsole, allowConsole } from '../errors';
 import { viewportOptions } from '../media';
+import { E2E_ADMIN_PASSWORD, E2E_ADMIN_SECRET, sessionCookie } from '../auth';
 
 describe('isLocalUrl', () => {
   it.each([
@@ -65,5 +66,19 @@ describe('allowConsole', () => {
     const [value, options] = allowConsole(/a/, /b/) as unknown as [RegExp[], { option: boolean }];
     expect(value).toHaveLength(DEV_NOISE.length + 2);
     expect(options).toEqual({ option: true });
+  });
+});
+
+describe('sessionCookie', () => {
+  it('carries the throwaway secret for the base URL', () => {
+    expect(sessionCookie('http://localhost:8089')).toEqual({
+      name: 'az_session',
+      value: E2E_ADMIN_SECRET,
+      url: 'http://localhost:8089',
+    });
+  });
+  it('uses throwaway values, not real secrets', () => {
+    expect(E2E_ADMIN_PASSWORD).toBe('e2e-password');
+    expect(E2E_ADMIN_SECRET).toBe('e2e-secret');
   });
 });
