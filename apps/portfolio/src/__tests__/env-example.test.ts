@@ -20,7 +20,8 @@ const declared = envVarsDeclared(resolve(appRoot, ".env.example"));
 
 // Names read in code that .env.example leaves out on purpose (beyond the shared
 // platform allowlist in @aazucena/config/env-usage).
-const ALLOWED: string[] = [];
+// E2E: set only by the Playwright dev server (e2e/support/env.ts) to turn the dev toolbar off.
+const ALLOWED: string[] = ["E2E"];
 
 describe("apps/portfolio .env.example", () => {
   it("every env var the app reads is in .env.example", () => {
