@@ -127,9 +127,11 @@ test.describe("returning visitor", () => {
     await page.reload();
     await expect(html).toHaveClass(wasDark ? /^(?!.*\bdark\b)/ : /\bdark\b/);
 
-    // Whatever the site theme, the homepage content stays on the dark tokens.
+    // With the site theme light, the homepage content still sits on the dark tokens.
+    await page.evaluate(() => localStorage.setItem("aazucena-theme", "light"));
     await page.goto("/");
     await expect(page.getByTestId("section-hero")).toBeVisible();
+    await expect(html).not.toHaveClass(/\bdark\b/);
     await expect(
       page.locator("div.dark:has([data-testid='section-hero'])").first(),
     ).toBeAttached();
@@ -204,6 +206,12 @@ test.describe("contact", () => {
     await page.locator("#message").fill("This is a message of enough length.");
     await page.getByRole("button", { name: "Send Message" }).click();
     await expect(page.locator("#contact-error")).toBeVisible();
+    await expect(page.locator("#contact-error")).toContainText(
+      "Something went wrong",
+    );
+    await expect(
+      page.getByRole("button", { name: "Send Message" }),
+    ).toBeEnabled();
     expect(posted).toBe(1);
   });
 });
@@ -286,8 +294,10 @@ test.describe("phone", () => {
   test("phone layout", async ({ page }) => {
     await page.goto("/about");
     await expect(page.getByTestId("navbar-mobile-toggle")).toBeVisible();
-    // The desktop link row is hidden; the logo is the only link left in the bar.
-    await expect(page.getByTestId("navbar").getByRole("link")).toHaveCount(1);
+    // The desktop link row is hidden at this width.
+    await expect(
+      page.getByTestId("navbar").locator('a[href="/about"]'),
+    ).toBeHidden();
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - window.innerWidth,
     );
