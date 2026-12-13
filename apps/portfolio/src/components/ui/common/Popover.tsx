@@ -172,13 +172,12 @@ export function Popover({
     if (!isOpen) return;
     escapedRef.current = false;
     const opener = document.activeElement;
-    dialogRef.current?.focus({ preventScroll: true });
+    const dialog = dialogRef.current;
+    dialog?.focus({ preventScroll: true });
     return () => {
       const active = document.activeElement;
       const focusLeftBehind =
-        !active ||
-        active === document.body ||
-        !!dialogRef.current?.contains(active);
+        !active || active === document.body || !!dialog?.contains(active);
       if (
         (escapedRef.current || focusLeftBehind) &&
         opener instanceof HTMLElement &&
