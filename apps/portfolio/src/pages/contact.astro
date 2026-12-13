@@ -247,7 +247,10 @@ const jsonLd = {
           if (btn) btn.disabled = true;
           if (label) label.textContent = "Sending…";
 
-          const { data, error } = await actions.contact(new FormData(form!));
+          // A network failure rejects instead of returning an error; show the banner
+          const { data, error } = await actions
+            .contact(new FormData(form!))
+            .catch(() => ({ data: undefined, error: new Error("network") }));
 
           if (data?.success) {
             form!.reset();
