@@ -1,6 +1,7 @@
 import type { Page } from "@playwright/test";
 import {
   allowConsole,
+  expectFailures,
   useMedia,
   viewportOptions,
 } from "@aazucena/config/playwright";
@@ -165,7 +166,14 @@ const NOT_FOUND =
   /^Failed to load resource: the server responded with a status of 404 \(Not Found\)$/;
 
 test.describe("contact", () => {
-  test.use({ allowConsole: allowConsole(TELEMETRY_UNSET, BAD_REQUEST) });
+  test.use({
+    allowConsole: allowConsole(TELEMETRY_UNSET, BAD_REQUEST),
+    // The action's Zod input check (src/actions/contact.ts) rejects the empty submit.
+    expectedFailures: expectFailures({
+      url: /^http:\/\/localhost:4329\/_actions\/contact\/$/,
+      status: 400,
+    }),
+  });
   test.beforeEach(async ({ page }) => {
     await seedVisitor(page);
   });
@@ -217,7 +225,13 @@ test.describe("contact", () => {
 });
 
 test.describe("not found", () => {
-  test.use({ allowConsole: allowConsole(TELEMETRY_UNSET, NOT_FOUND) });
+  test.use({
+    allowConsole: allowConsole(TELEMETRY_UNSET, NOT_FOUND),
+    expectedFailures: expectFailures({
+      url: /^http:\/\/localhost:4329\/does-not-exist$/,
+      status: 404,
+    }),
+  });
   test.beforeEach(async ({ page }) => {
     await seedVisitor(page);
   });
