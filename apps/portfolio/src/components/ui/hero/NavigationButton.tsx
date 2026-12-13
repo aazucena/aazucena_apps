@@ -111,7 +111,6 @@ export function NavigationButton({
             "h-control-lg flex-1 px-5 sm:flex-none sm:px-6",
             hasDropdownItems && "rounded-r-none",
           )}
-          aria-label="Get started"
         >
           {children ?? "Get Started"}
         </Button>

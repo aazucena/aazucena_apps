@@ -44,7 +44,6 @@ export function ResumeButton({
       variant="outline"
       onClick={handleClick}
       className="group w-full sm:h-control-lg sm:w-auto sm:px-6"
-      aria-label="View my resume"
     >
       <Download
         aria-hidden

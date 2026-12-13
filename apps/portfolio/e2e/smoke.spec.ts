@@ -65,11 +65,11 @@ test.describe("returning visitor", () => {
 
   test("homepage section navigation", async ({ page }) => {
     await page.goto("/");
-    // The dots stay out of the way on the hero; "Get started" leaves it.
+    // The dots stay out of the way on the hero; "See the work" leaves it.
     await expect(
       page.getByRole("button", { name: "Go to about section" }),
     ).toHaveCount(0);
-    await page.getByRole("button", { name: "Get started" }).click();
+    await page.getByRole("button", { name: "See the work" }).click();
     const about = page.getByRole("button", { name: "Go to about section" });
     const projects = page.getByRole("button", {
       name: "Go to projects section",
@@ -254,7 +254,7 @@ test.describe("reduced motion", () => {
     await expect(page.getByTestId("section-hero")).toBeVisible();
     await expect(page.locator("canvas")).toHaveCount(0);
     // The page still works: leaving the hero makes the section dots appear.
-    await page.getByRole("button", { name: "Get started" }).click();
+    await page.getByRole("button", { name: "See the work" }).click();
     await expect(
       page.getByRole("button", { name: "Go to about section" }),
     ).toHaveAttribute("aria-current", "step");
@@ -270,10 +270,10 @@ test.describe("phone", () => {
 
   test("homepage section navigation", async ({ page }) => {
     await page.goto("/");
-    // Like the dots, the button stays away on the hero; "Get started" leaves it.
+    // Like the dots, the button stays away on the hero; "See the work" leaves it.
     const trigger = page.getByTestId("section-nav-fab-trigger");
     await expect(trigger).toHaveCount(0);
-    await page.getByRole("button", { name: "Get started" }).click();
+    await page.getByRole("button", { name: "See the work" }).click();
     await expect(trigger).toBeVisible();
 
     await trigger.click();
