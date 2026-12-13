@@ -34,7 +34,15 @@ const FOCUSABLE =
 /** Keeps Tab and Shift+Tab inside `root`: the last control wraps to the first, and back. */
 function trapTab(e: React.KeyboardEvent<HTMLElement>, root: HTMLElement) {
   if (e.key !== "Tab") return;
-  const items = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE));
+  const items = Array.from(
+    root.querySelectorAll<HTMLElement>(FOCUSABLE),
+  ).filter(
+    (el) =>
+      el.tabIndex >= 0 &&
+      !el.closest("[inert]") &&
+      !el.hidden &&
+      el.getClientRects().length > 0,
+  );
   const first = items[0];
   const last = items[items.length - 1];
   if (!first || !last) return;
