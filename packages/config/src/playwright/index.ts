@@ -1,7 +1,16 @@
 export { baseConfig } from './base';
 export { createPlaywrightConfig, type CreatePlaywrightConfigOptions } from './factory';
 export { test, expect, type Fixtures } from './fixtures';
-export { isLocalUrl, mockRoute, mockJson, type RouteHandler } from './network';
+export {
+  isLocalUrl,
+  mockRoute,
+  mockJson,
+  unexpectedFailures,
+  expectFailures,
+  type RouteHandler,
+  type ExpectedFailure,
+  type SeenFailure,
+} from './network';
 export { DEV_NOISE, isAllowedConsole, allowConsole } from './errors';
 export { createAxe, type AxeFixture, type AxeCheckOptions } from './axe';
 export {

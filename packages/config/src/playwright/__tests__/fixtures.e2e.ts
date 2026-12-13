@@ -1,4 +1,5 @@
 import { test, expect } from '../fixtures';
+import { expectFailures } from '../network';
 
 test('network fixture aborts external hosts', async ({ page, network }) => {
   await page.setContent('<img src="https://example.com/x.png" alt="x">');
@@ -66,4 +67,29 @@ test('axe fixture ignores a moderate violation', async ({ page, axe }) => {
   // region (moderate): content outside any landmark
   await page.setContent('<!doctype html><html lang="en"><title>t</title><h1>Hello</h1></html>');
   await axe.check();
+});
+
+async function fetchMissing(page: import('@playwright/test').Page) {
+  await page
+    .context()
+    .route('http://localhost:4100/**', (route) =>
+      route.request().url().endsWith('/missing')
+        ? route.fulfill({ status: 500, body: 'no' })
+        : route.fulfill({ contentType: 'text/html', body: '<p>hi</p>' }),
+    );
+  await page.goto('http://localhost:4100/');
+  await page.evaluate(() => fetch('/missing'));
+}
+
+test('failures fixture fails on an unlisted failed response', async ({ page }) => {
+  test.fail();
+  await fetchMissing(page);
+});
+
+test.describe('with the failure listed', () => {
+  test.use({ expectedFailures: expectFailures({ url: /\/missing$/, status: 500 }) });
+  test('failures fixture lets a listed failed response through', async ({ page, failures }) => {
+    await fetchMissing(page);
+    expect(failures).toHaveLength(1);
+  });
 });

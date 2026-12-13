@@ -23,3 +23,11 @@ export const BLOCKED_REQUEST = /net::ERR_BLOCKED_BY_CLIENT/;
 export function allowConsole(...patterns: RegExp[]): RegExp[] {
   return [[...DEV_NOISE, ...patterns], { option: true }] as unknown as RegExp[];
 }
+
+/**
+ * Console line Chromium prints for an HTTP error response. It carries no URL, so
+ * the `failures` fixture checks those responses by URL and this line is not
+ * checked again.
+ */
+export const HTTP_ERROR_RESPONSE =
+  /^Failed to load resource: the server responded with a status of \d+ /;

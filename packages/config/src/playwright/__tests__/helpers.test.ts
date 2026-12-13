@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isLocalUrl } from '../network';
+import { isLocalUrl, unexpectedFailures } from '../network';
 import { DEV_NOISE, isAllowedConsole, allowConsole } from '../errors';
 import { viewportOptions } from '../media';
 import { E2E_ADMIN_PASSWORD, E2E_ADMIN_SECRET, sessionCookie } from '../auth';
@@ -80,5 +80,36 @@ describe('sessionCookie', () => {
   it('uses throwaway values, not real secrets', () => {
     expect(E2E_ADMIN_PASSWORD).toBe('e2e-password');
     expect(E2E_ADMIN_SECRET).toBe('e2e-secret');
+  });
+});
+
+describe('unexpectedFailures', () => {
+  const seen = [
+    { url: 'http://localhost:1/api/stats/logs?limit=100', status: 500 },
+    { url: 'http://localhost:1/api/auth', status: 401 },
+  ];
+
+  it('returns every failure when nothing is expected', () => {
+    expect(unexpectedFailures(seen, [])).toEqual(seen);
+  });
+
+  it('accepts a failure that matches by URL and status', () => {
+    const left = unexpectedFailures(seen, [{ url: /\/api\/stats\//, status: 500 }]);
+    expect(left).toEqual([seen[1]]);
+  });
+
+  it('rejects a matching URL with another status', () => {
+    expect(unexpectedFailures(seen, [{ url: /\/api\/stats\//, status: 401 }])).toContainEqual(
+      seen[0],
+    );
+  });
+
+  it('matches any status when none is given', () => {
+    expect(unexpectedFailures(seen, [{ url: /\/api\// }])).toEqual([]);
+  });
+
+  it('names a missing route', () => {
+    const missing = { url: 'http://localhost:1/api/nope', status: 404 };
+    expect(unexpectedFailures([missing], [{ url: /\/api\/stats\// }])).toEqual([missing]);
   });
 });

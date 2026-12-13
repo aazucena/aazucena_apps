@@ -55,3 +55,35 @@ export async function mockJson(
     route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) }),
   );
 }
+
+/** A failed response a test expects: a URL pattern and, when given, its exact status (0 = the request itself failed). */
+export interface ExpectedFailure {
+  url: RegExp;
+  status?: number;
+}
+
+export interface SeenFailure {
+  url: string;
+  status: number;
+}
+
+/** The `seen` failures that match no entry of `expected`. */
+export function unexpectedFailures(
+  seen: SeenFailure[],
+  expected: ExpectedFailure[],
+): SeenFailure[] {
+  return seen.filter(
+    (failure) =>
+      !expected.some(
+        (e) => e.url.test(failure.url) && (e.status === undefined || e.status === failure.status),
+      ),
+  );
+}
+
+/**
+ * Value for `test.use({ expectedFailures: expectFailures(...) })`. The tuple is
+ * spelled out for the same reason as in `allowConsole`.
+ */
+export function expectFailures(...failures: ExpectedFailure[]): ExpectedFailure[] {
+  return [failures, { option: true }] as unknown as ExpectedFailure[];
+}
