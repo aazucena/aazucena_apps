@@ -146,7 +146,7 @@ export default function PublicStatusPage() {
 
         {/* Services */}
         <Panel className="overflow-hidden">
-          <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4rem_8rem] items-center gap-4 border-b border-rule bg-state px-5 py-2.5 micro-label text-muted-foreground sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_4rem_9rem]">
+          <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)_4rem_8rem] items-center gap-4 border-b border-rule bg-panel px-5 py-2.5 micro-label text-muted-foreground sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_4rem_9rem]">
             <span>SERVICE</span>
             <span>LAST 90 DAYS</span>
             <span className="text-right">LATENCY</span>
