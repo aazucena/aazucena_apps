@@ -47,8 +47,10 @@ export function PhoneDialTabs({
   const radius = 200;
   const totalTabs = tabs.length;
 
+  // Number of gaps between tabs; one tab has none, so it counts as 1 (no divide by zero)
+  const gaps = Math.max(totalTabs - 1, 1);
   // Calculate angle step between each tab
-  const angleStep = 180 / (totalTabs - 1); // 180 degrees divided by number of gaps
+  const angleStep = 180 / gaps; // 180 degrees divided by number of gaps
 
   // Calculate position for each tab in semicircle with rotation
   const getTabPosition = (
@@ -59,7 +61,8 @@ export function PhoneDialTabs({
     const startAngle = -180;
     const endAngle = 0;
     const angleRange = endAngle - startAngle;
-    const baseAngle = startAngle + (angleRange * index) / (total - 1);
+    const baseAngle =
+      startAngle + (angleRange * index) / Math.max(total - 1, 1);
     const angle = baseAngle + currentRotation;
     const angleRad = (angle * Math.PI) / 180;
 
@@ -349,7 +352,7 @@ export function PhoneDialTabs({
 
             {/* Notches for active tabs (top half) */}
             {tabs.map((_, index) => {
-              const baseAngle = -180 + (180 * index) / (totalTabs - 1);
+              const baseAngle = -180 + (180 * index) / gaps;
               const angle = baseAngle + rotation;
               const angleRad = (angle * Math.PI) / 180;
               const innerRadius = 195;
@@ -378,7 +381,7 @@ export function PhoneDialTabs({
 
             {/* Placeholder notches (bottom half) */}
             {Array.from({ length: totalTabs }).map((_, index) => {
-              const baseAngle = 0 + (180 * index) / (totalTabs - 1);
+              const baseAngle = 0 + (180 * index) / gaps;
               const angle = baseAngle + rotation;
               const angleRad = (angle * Math.PI) / 180;
               const innerRadius = 195;
@@ -414,7 +417,7 @@ export function PhoneDialTabs({
           {/* Placeholder Tab Dots (bottom half) */}
           {Array.from({ length: totalTabs }).map((_, index) => {
             // Calculate position for bottom half with rotation
-            const baseAngle = 0 + (180 * index) / (totalTabs - 1);
+            const baseAngle = 0 + (180 * index) / gaps;
             const angle = baseAngle + rotation;
             const angleRad = (angle * Math.PI) / 180;
             const x = Math.cos(angleRad) * radius;
