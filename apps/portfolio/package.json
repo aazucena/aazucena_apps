@@ -15,7 +15,10 @@
     "format:check": "prettier --check \"**/*.{js,jsx,ts,tsx,astro,json,css,md}\"",
     "test:strapi": "tsx scripts/test-strapi-api.ts",
     "test": "vitest run",
-    "ai:live": "vitest run --config vitest.live.config.ts"
+    "ai:live": "vitest run --config vitest.live.config.ts",
+    "e2e": "playwright test",
+    "e2e:full": "E2E_FULL=1 playwright test",
+    "e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "@aazucena/analytics": "workspace:*",
