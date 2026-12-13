@@ -163,14 +163,27 @@ export function Popover({
     return () => window.removeEventListener("resize", place);
   }, [isOpen, gap]);
 
-  // A dialog takes focus when it opens and hands it back to what opened it
+  // A dialog takes focus when it opens. On close it hands focus back to what opened
+  // it after Escape, or when focus was left inside it or lost; focus the visitor sent
+  // elsewhere (a click on another control) stays there.
   const dialogRef = useRef<HTMLDivElement>(null);
+  const escapedRef = useRef(false);
   useEffect(() => {
     if (!isOpen) return;
+    escapedRef.current = false;
     const opener = document.activeElement;
     dialogRef.current?.focus({ preventScroll: true });
     return () => {
-      if (opener instanceof HTMLElement && opener.isConnected) {
+      const active = document.activeElement;
+      const focusLeftBehind =
+        !active ||
+        active === document.body ||
+        !!dialogRef.current?.contains(active);
+      if (
+        (escapedRef.current || focusLeftBehind) &&
+        opener instanceof HTMLElement &&
+        opener.isConnected
+      ) {
         opener.focus({ preventScroll: true });
       }
     };
@@ -182,6 +195,7 @@ export function Popover({
 
     const handleEscape = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        escapedRef.current = true;
         onClose();
       }
     };

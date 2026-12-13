@@ -1,6 +1,12 @@
 // @vitest-environment happy-dom
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+} from "@testing-library/react";
 import { useState } from "react";
 import { Popover } from "../Popover";
 
@@ -34,6 +40,7 @@ function Harness() {
   return (
     <>
       <button onClick={() => setOpen(true)}>Open</button>
+      <button onClick={() => setOpen(false)}>Other</button>
       <Popover isOpen={open} onClose={() => setOpen(false)} ariaLabel="Panel">
         <button>Inside</button>
       </Popover>
@@ -64,5 +71,17 @@ describe("Popover focus", () => {
     );
     document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
     await waitFor(() => expect(document.activeElement).toBe(opener));
+  });
+
+  it("leaves focus on another control that was clicked outside", async () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    await screen.findByRole("dialog", { name: "Panel" });
+    // A click on a control outside focuses it, then closes the popover
+    const other = screen.getByRole("button", { name: "Other" });
+    other.focus();
+    fireEvent.click(other);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(other);
   });
 });
