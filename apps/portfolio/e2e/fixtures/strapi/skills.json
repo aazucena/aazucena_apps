@@ -2,12 +2,12 @@
   "data": [
     {
       "id": 1,
-      "documentId": "e2e-skill",
+      "documentId": "e2e-skill-1",
       "name": "TypeScript",
       "display": "core",
       "category": {
         "id": 1,
-        "documentId": "e2e-cat",
+        "documentId": "e2e-cat-frontend",
         "name": "frontend",
         "label": "Frontend",
         "display": "visible",
@@ -16,9 +16,239 @@
         "publishedAt": "2026-01-01T00:00:00.000Z"
       },
       "proficiency": "expert",
-      "description": "Typed JavaScript.",
+      "description": "TypeScript in daily use.",
       "yearsOfExperience": 8,
-      "sort": 0,
+      "sort": 1,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "documentId": "e2e-skill-2",
+      "name": "React",
+      "display": "core",
+      "category": {
+        "id": 1,
+        "documentId": "e2e-cat-frontend",
+        "name": "frontend",
+        "label": "Frontend",
+        "display": "visible",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "publishedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "proficiency": "expert",
+      "description": "React in daily use.",
+      "yearsOfExperience": 8,
+      "sort": 2,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "documentId": "e2e-skill-3",
+      "name": "Astro",
+      "display": "core",
+      "category": {
+        "id": 1,
+        "documentId": "e2e-cat-frontend",
+        "name": "frontend",
+        "label": "Frontend",
+        "display": "visible",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "publishedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "proficiency": "expert",
+      "description": "Astro in daily use.",
+      "yearsOfExperience": 8,
+      "sort": 3,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "documentId": "e2e-skill-4",
+      "name": "Node.js",
+      "display": "core",
+      "category": {
+        "id": 2,
+        "documentId": "e2e-cat-backend",
+        "name": "backend",
+        "label": "Backend",
+        "display": "visible",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "publishedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "proficiency": "expert",
+      "description": "Node.js in daily use.",
+      "yearsOfExperience": 8,
+      "sort": 4,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 5,
+      "documentId": "e2e-skill-5",
+      "name": "PostgreSQL",
+      "display": "core",
+      "category": {
+        "id": 2,
+        "documentId": "e2e-cat-backend",
+        "name": "backend",
+        "label": "Backend",
+        "display": "visible",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "publishedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "proficiency": "expert",
+      "description": "PostgreSQL in daily use.",
+      "yearsOfExperience": 8,
+      "sort": 5,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 6,
+      "documentId": "e2e-skill-6",
+      "name": "Python",
+      "display": "core",
+      "category": {
+        "id": 2,
+        "documentId": "e2e-cat-backend",
+        "name": "backend",
+        "label": "Backend",
+        "display": "visible",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "publishedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "proficiency": "expert",
+      "description": "Python in daily use.",
+      "yearsOfExperience": 8,
+      "sort": 6,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 7,
+      "documentId": "e2e-skill-7",
+      "name": "Figma",
+      "display": "core",
+      "category": {
+        "id": 3,
+        "documentId": "e2e-cat-design",
+        "name": "design",
+        "label": "Design",
+        "display": "visible",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "publishedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "proficiency": "expert",
+      "description": "Figma in daily use.",
+      "yearsOfExperience": 8,
+      "sort": 7,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 8,
+      "documentId": "e2e-skill-8",
+      "name": "Tailwind CSS",
+      "display": "core",
+      "category": {
+        "id": 3,
+        "documentId": "e2e-cat-design",
+        "name": "design",
+        "label": "Design",
+        "display": "visible",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "publishedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "proficiency": "expert",
+      "description": "Tailwind CSS in daily use.",
+      "yearsOfExperience": 8,
+      "sort": 8,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 9,
+      "documentId": "e2e-skill-9",
+      "name": "Git",
+      "display": "core",
+      "category": {
+        "id": 4,
+        "documentId": "e2e-cat-tools",
+        "name": "tools",
+        "label": "Tools",
+        "display": "visible",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "publishedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "proficiency": "expert",
+      "description": "Git in daily use.",
+      "yearsOfExperience": 8,
+      "sort": 9,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 10,
+      "documentId": "e2e-skill-10",
+      "name": "Docker",
+      "display": "core",
+      "category": {
+        "id": 4,
+        "documentId": "e2e-cat-tools",
+        "name": "tools",
+        "label": "Tools",
+        "display": "visible",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "publishedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "proficiency": "expert",
+      "description": "Docker in daily use.",
+      "yearsOfExperience": 8,
+      "sort": 10,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 11,
+      "documentId": "e2e-skill-11",
+      "name": "Playwright",
+      "display": "core",
+      "category": {
+        "id": 4,
+        "documentId": "e2e-cat-tools",
+        "name": "tools",
+        "label": "Tools",
+        "display": "visible",
+        "createdAt": "2026-01-01T00:00:00.000Z",
+        "updatedAt": "2026-01-01T00:00:00.000Z",
+        "publishedAt": "2026-01-01T00:00:00.000Z"
+      },
+      "proficiency": "expert",
+      "description": "Playwright in daily use.",
+      "yearsOfExperience": 8,
+      "sort": 11,
       "createdAt": "2026-01-01T00:00:00.000Z",
       "updatedAt": "2026-01-01T00:00:00.000Z",
       "publishedAt": "2026-01-01T00:00:00.000Z"
@@ -29,7 +259,7 @@
       "page": 1,
       "pageSize": 100,
       "pageCount": 1,
-      "total": 1
+      "total": 11
     }
   }
 }
