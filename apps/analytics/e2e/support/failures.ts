@@ -31,7 +31,11 @@ export const statusPageFailures = expectFailures(...UNAUTHENTICATED, {
   status: 500,
 });
 /** The trajectories page also asks for a schema route that does not exist. */
-export const routesFailures = expectFailures(...UNAUTHENTICATED, {
-  url: /\/api\/brain\/schema$/,
-  status: 404,
-});
+const BRAIN_SCHEMA_MISSING = { url: /\/api\/brain\/schema$/, status: 404 };
+export const routesFailures = expectFailures(...UNAUTHENTICATED, BRAIN_SCHEMA_MISSING);
+/** Logged in on any route, including the trajectories page. */
+export const loggedInRoutesFailures = expectFailures(
+  ...BACKENDS_DOWN,
+  { url: /\/api\/stats\/trajectories(\?|$)/, status: 500 },
+  BRAIN_SCHEMA_MISSING,
+);
