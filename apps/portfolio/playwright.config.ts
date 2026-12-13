@@ -1,7 +1,7 @@
 import { createPlaywrightConfig } from "@aazucena/config/playwright";
+import { E2E_ENV, FAKE_STRAPI_PORT, FAKE_STRAPI_URL } from "./e2e/support/env";
 
 const PORTFOLIO_PORT = 4329;
-const FAKE_STRAPI_PORT = 1339;
 
 export default createPlaywrightConfig({
   port: PORTFOLIO_PORT,
@@ -10,24 +10,19 @@ export default createPlaywrightConfig({
   webServer: [
     {
       command: "node e2e/support/fake-strapi.ts",
-      url: `http://localhost:${FAKE_STRAPI_PORT}/__health`,
+      url: `${FAKE_STRAPI_URL}/__health`,
       env: { FAKE_STRAPI_PORT: String(FAKE_STRAPI_PORT) },
       // Show the fake's `miss` lines in the test output.
       stdout: "pipe",
     },
     {
-      // --ignore-lock keeps Astro in the foreground (it backgrounds itself when it
-      // detects an AI agent) and lets this run beside a developer's own dev server.
+      // --ignore-lock keeps the server in the foreground under Playwright's
+      // webServer (no lock file left behind, nothing to stop by hand). It also
+      // stops Astro backgrounding itself when it detects an AI agent.
       command: `astro dev --port ${PORTFOLIO_PORT} --ignore-lock`,
       url: `http://localhost:${PORTFOLIO_PORT}/api/health`,
-      env: {
-        STRAPI_URL: `http://localhost:${FAKE_STRAPI_PORT}`,
-        STRAPI_TOKEN: "e2e",
-        PUBLIC_ANALYTICS_API_URL: "",
-        PUBLIC_SENTRY_DSN: "",
-        PUBLIC_USE_BRAIN_ENDPOINT: "true",
-        INTEL_ENGINE_URL: "",
-      },
+      // Pins every env key so the local .env cannot leak in (see env.ts).
+      env: E2E_ENV,
     },
   ],
 });
