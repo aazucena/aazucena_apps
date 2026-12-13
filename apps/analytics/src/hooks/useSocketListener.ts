@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useSocket } from '@/providers/SocketProvider';
-import { LogEntry } from '@/components/logs/TelemetryFeed';
+import type { LogEntry } from '@/components/logs/TelemetryFeed';
+import { recordSignal } from '@/lib/realtime-signal';
 
 /**
  * Hook to listen for real-time telemetry signals via WebSocket
@@ -19,16 +20,7 @@ export function useSocketListener() {
     const handleSignal = (newLog: LogEntry) => {
       console.warn('[Socket] Received signal:', newLog);
 
-      // 1. Update the telemetry stream cache
-      queryClient.setQueryData(['telemetry-stream'], (oldLogs: LogEntry[] | undefined) => {
-        if (!oldLogs) return [newLog];
-        // Add new log to the beginning and keep last 100
-        return [newLog, ...oldLogs].slice(0, 100);
-      });
-
-      // 2. Invalidate summary and trends to trigger a background refetch
-      // (Optional: we could manually update these too if we wanted ultra-precision)
-      queryClient.invalidateQueries({ queryKey: ['system-summary'] });
+      recordSignal(queryClient, newLog);
     };
 
     socket.on('telemetry_signal', handleSignal);
