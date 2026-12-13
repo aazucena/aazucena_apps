@@ -221,6 +221,8 @@ const jsonLd = {
         const successBanner = document.getElementById("contact-success");
         const errorBanner = document.getElementById("contact-error");
 
+        const ERROR_MESSAGE =
+          "▲ Something went wrong. Please try again or reach out directly via email.";
         const FIELDS = ["name", "email", "subject", "message"] as const;
 
         function setFieldError(field: string, message: string) {
@@ -238,7 +240,10 @@ const jsonLd = {
             if (errorEl) errorEl.textContent = "";
           }
           if (successBanner) successBanner.hidden = true;
-          if (errorBanner) errorBanner.hidden = true;
+          if (errorBanner) {
+            errorBanner.hidden = true;
+            errorBanner.textContent = "";
+          }
         }
 
         form?.addEventListener("submit", async (e) => {
@@ -268,7 +273,11 @@ const jsonLd = {
             const first = FIELDS.find((f) => f in error.fields);
             if (first) document.getElementById(first)?.focus();
           } else {
-            if (errorBanner) errorBanner.hidden = false;
+            if (errorBanner) {
+              // Setting the text as it appears makes the role="alert" region announce it
+              errorBanner.textContent = ERROR_MESSAGE;
+              errorBanner.hidden = false;
+            }
           }
 
           if (btn) btn.disabled = false;
