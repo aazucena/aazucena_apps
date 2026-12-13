@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { recordSignal } from '../realtime-signal';
 import type { LogEntry } from '@/components/logs/TelemetryFeed';
 
-const log = (id: string): LogEntry => ({
+const log = (id: string, type = 'telemetry_event'): LogEntry & { type: string } => ({
+  type,
   id,
   event: 'Page View',
   timestamp: '2026-12-13T00:00:00.000Z',
@@ -13,7 +14,8 @@ const log = (id: string): LogEntry => ({
 
 describe('recordSignal', () => {
   it('adds the log to the stream query whatever its base URL key', () => {
-    // @aazucena/hooks keys the stream as ['telemetry-stream', baseUrl].
+    // @aazucena/hooks keys the stream as ['telemetry-stream', baseUrl]
+    // (packages/hooks/src/telemetry/useSystemStats.ts).
     const client = new QueryClient();
     client.setQueryData(['telemetry-stream', 'https://dash.example'], [log('old')]);
     recordSignal(client, log('new'));
@@ -33,6 +35,16 @@ describe('recordSignal', () => {
     expect(data).toHaveLength(100);
     expect(data[0]?.id).toBe('new');
     expect(data.at(-1)?.id).toBe('old-98');
+  });
+
+  it('ignores signals of other types', () => {
+    const client = new QueryClient();
+    const key = ['telemetry-stream', ''];
+    client.setQueryData(key, [log('old')]);
+    for (const type of ['ai_event', 'system_integrity', 'music_playback']) {
+      recordSignal(client, log(type, type));
+    }
+    expect(client.getQueryData<LogEntry[]>(key)?.map((l) => l.id)).toEqual(['old']);
   });
 
   it('leaves other queries alone', () => {
