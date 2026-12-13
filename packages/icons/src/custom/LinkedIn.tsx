@@ -1,4 +1,4 @@
-import { createReactComponent } from '@mynaui/icons-react';
+import { createReactComponent } from './createReactComponent';
 
 export const LinkedIn = createReactComponent('linkedin', 'LinkedIn', [
   [

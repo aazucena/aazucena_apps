@@ -1,4 +1,4 @@
-import { createReactComponent } from '@mynaui/icons-react';
+import { createReactComponent } from './createReactComponent';
 
 // strudel.cc — browser-based live coding music environment
 export const Strudel = createReactComponent('strudel', 'Strudel', [

@@ -1,4 +1,4 @@
-import { createReactComponent } from '@mynaui/icons-react';
+import { createReactComponent } from './createReactComponent';
 
 // TidalCycles — live coding music language
 export const Tidalcycles = createReactComponent('tidalcycles', 'TidalCycles', [

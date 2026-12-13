@@ -1,4 +1,4 @@
-import { createReactComponent } from '@mynaui/icons-react';
+import { createReactComponent } from './createReactComponent';
 
 /**
  * DotGrid Icon — 2×3 dot grid for section navigation
