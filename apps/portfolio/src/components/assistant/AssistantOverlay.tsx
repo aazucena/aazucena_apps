@@ -28,6 +28,26 @@ export function AssistantOverlaySection({
   );
 }
 
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+/** Keeps Tab and Shift+Tab inside `root`: the last control wraps to the first, and back. */
+function trapTab(e: React.KeyboardEvent<HTMLElement>, root: HTMLElement) {
+  if (e.key !== "Tab") return;
+  const items = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE));
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) return;
+  const active = document.activeElement;
+  if (e.shiftKey && (active === first || !root.contains(active))) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (active === last || !root.contains(active))) {
+    e.preventDefault();
+    first.focus();
+  }
+}
+
 export function AssistantOverlay({
   icon,
   title,
@@ -44,6 +64,7 @@ export function AssistantOverlay({
     <div
       role="dialog"
       aria-label={title}
+      onKeyDown={(e) => trapTab(e, e.currentTarget)}
       className="absolute inset-0 z-10 flex flex-col overflow-y-auto bg-panel"
     >
       {/* Header band */}
