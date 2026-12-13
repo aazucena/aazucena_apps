@@ -102,6 +102,7 @@ function HomepageSectionInner(): JSX.Element | null {
             <div
               className="fixed inset-0 z-20 transition-opacity duration-1000"
               style={backgroundStyle}
+              role="status"
               aria-label="Loading 3D animations"
             />
           }
