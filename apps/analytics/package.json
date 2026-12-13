@@ -10,6 +10,8 @@
     "clean": "rm -rf .next",
     "type-check": "tsc --noEmit",
     "test": "vitest run",
+    "e2e": "playwright test",
+    "e2e:full": "E2E_FULL=1 playwright test",
     "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,md,json}\"",
     "lint": "eslint",
