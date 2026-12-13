@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, within } from 'storybook/test';
 import { TelemetryProvider } from '@aazucena/context';
 import { NeuralMap, NeuralNode } from '@aazucena/visualizations';
 import { neuralSteps, neuralStepsFailed } from './_mock-data';
@@ -43,7 +44,14 @@ export default meta;
 // ---------------------------------------------------------------------------
 
 export const NeuralMapDefault: StoryObj<typeof NeuralMap> = {
+  // The strip scrolls sideways, so it must be a labelled region the keyboard can reach.
+  tags: ['interaction-test', '!no-vitest'],
   render: () => <NeuralMap steps={neuralSteps} currentStepIndex={2} />,
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole('region', { name: 'Neural map' });
+    await userEvent.tab();
+    await expect(region).toHaveFocus();
+  },
 };
 
 export const NeuralMapFailed: StoryObj<typeof NeuralMap> = {
