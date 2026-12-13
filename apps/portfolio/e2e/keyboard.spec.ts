@@ -8,7 +8,7 @@ const TELEMETRY_UNSET =
 
 test.use({ allowConsole: allowConsole(TELEMETRY_UNSET) });
 
-/** Presses Tab until `isTarget` matches the focused element; fails after `max` presses. */
+/** Presses Tab until the focused element's aria-label is `label`; fails after `max` presses. */
 async function tabTo(page: Page, label: string, max = 80): Promise<void> {
   for (let i = 0; i < max; i += 1) {
     await page.keyboard.press("Tab");
@@ -172,6 +172,13 @@ test.describe("phone", () => {
       expect(
         await focusIsInside(page, '[data-testid="navbar-mobile-menu"]'),
         `Tab ${i + 1}`,
+      ).toBe(true);
+    }
+    for (let i = 0; i < 14; i += 1) {
+      await page.keyboard.press("Shift+Tab");
+      expect(
+        await focusIsInside(page, '[data-testid="navbar-mobile-menu"]'),
+        `Shift+Tab ${i + 1}`,
       ).toBe(true);
     }
     await page.keyboard.press("Escape");

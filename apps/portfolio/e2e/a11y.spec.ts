@@ -9,9 +9,6 @@ type Mode = (typeof MODES)[number];
 // PageViewTracker never configures telemetry and every page view logs this line.
 const TELEMETRY_UNSET =
   /^Telemetry config is not set\. Call setTelemetryConfig\(\) at app initialization\.$/;
-// The 404 page is itself a 404 response, which Chromium logs.
-const NOT_FOUND =
-  /^Failed to load resource: the server responded with a status of 404 \(Not Found\)$/;
 
 const PAGES = [
   "/",
@@ -28,7 +25,7 @@ const PAGES = [
   "/changelog",
 ];
 
-test.use({ allowConsole: allowConsole(TELEMETRY_UNSET, NOT_FOUND) });
+test.use({ allowConsole: allowConsole(TELEMETRY_UNSET) });
 
 /** Stores the theme the site reads and matches the media query. */
 async function prepare(page: Page, mode: Mode): Promise<void> {
@@ -93,9 +90,9 @@ for (const mode of MODES) {
 
     test.describe("404", () => {
       test.use({
-        allowConsole: allowConsole(TELEMETRY_UNSET, NOT_FOUND),
+        allowConsole: allowConsole(TELEMETRY_UNSET),
         expectedFailures: expectFailures({
-          url: /^http:\/\/localhost:4329\/404$/,
+          url: /\/404$/,
           status: 404,
         }),
       });
