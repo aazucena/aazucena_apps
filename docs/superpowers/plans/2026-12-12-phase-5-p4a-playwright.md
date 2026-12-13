@@ -49,7 +49,7 @@ Task by task. One task at a time: implementer, then task review, then fixes, the
 
 ## Decisions made while planning (my calls, for the owner to check)
 
-1. **Eight viewports** (spec: "320x568 to 1920x1080"): `phone-small 320x568`, `phone 390x844`, `phone-large 430x932`, `tablet 768x1024` (portrait), `tablet-landscape 1024x768`, `laptop 1280x800`, `desktop 1440x900`, `desktop-wide 1920x1080`. CI set: `phone`, `tablet`, `laptop`.
+1. **Eight viewports** (spec: "320x568 to 1920x1080"; owner, 2026-12-12: every size has a source): `phone-small` 320x568 (Playwright `iPhone SE`, WCAG reflow width), `phone` 390x664 (`iPhone 13`), `small` 640x800 (`sm` breakpoint), `tablet` 768x1024 (`iPad Mini`, `md`), `tablet-landscape` 1024x768 (`iPad Mini landscape`, `lg`), `laptop` 1280x720 (`Desktop Chrome`, `xl`), `desktop` 1536x864 (`2xl`), `desktop-wide` 1920x1080. The four device sizes carry their Playwright device name and emulate it (isMobile, hasTouch, deviceScaleFactor, user agent); the others are plain sizes. CI set: `phone`, `tablet`, `laptop`.
 2. **a11y constants:** WCAG tags `['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']`; failing impacts `['serious','critical']`. Playwright uses them; Storybook keeps its full axe rule set (owner, 2026-12-12), so best-practice rules still run there.
 3. **Realtime:** the spec says "RECONNECTING then OFFLINE". The client reconnects forever and goes OFFLINE only on `unauthorized`/`closed`. So the spec is pinned as two tests: logged in with a dead websocket → `RECONNECTING` shows and `OK LIVE` never shows in 15 s; logged out (token 401) → `OFFLINE`.
 4. **Assistant:** both `/api/brain` and `/api/chat` are mocked in the browser with the same UI message stream, so the spec works whichever endpoint the env selects.
