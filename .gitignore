@@ -65,3 +65,7 @@ package-*.json
 
 # Vitest report output (e.g. --reporter=json --outputFile)
 .vitest/
+
+# Playwright
+test-results/
+playwright-report/
