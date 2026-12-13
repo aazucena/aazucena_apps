@@ -1,0 +1,25 @@
+{
+  "data": {
+    "id": 1,
+    "documentId": "e2e-blog",
+    "postsPerPage": 9,
+    "permalink": "/blog/:slug",
+    "mainPath": "blog",
+    "categoryPath": "category",
+    "tagPath": "tag",
+    "relatedPostsEnabled": true,
+    "relatedPostsCount": 3,
+    "displayPostsCount": 3,
+    "gridColumns": 3,
+    "viewAllButtonText": "All posts",
+    "viewAllButtonAriaLabel": "View all posts",
+    "showViewAllButton": true,
+    "showTags": true,
+    "showDate": true,
+    "showReadTime": true,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "publishedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "meta": {}
+}

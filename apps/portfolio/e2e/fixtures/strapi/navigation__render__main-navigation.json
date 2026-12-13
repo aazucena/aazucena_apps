@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "title": "Home",
+    "type": "INTERNAL",
+    "path": "/",
+    "menuAttached": false,
+    "order": 1,
+    "items": []
+  },
+  {
+    "id": 2,
+    "title": "Projects",
+    "type": "INTERNAL",
+    "path": "/projects",
+    "menuAttached": false,
+    "order": 2,
+    "items": []
+  },
+  {
+    "id": 3,
+    "title": "Journal",
+    "type": "INTERNAL",
+    "path": "/blog",
+    "menuAttached": false,
+    "order": 3,
+    "items": []
+  },
+  {
+    "id": 4,
+    "title": "Contact",
+    "type": "INTERNAL",
+    "path": "/contact",
+    "menuAttached": false,
+    "order": 4,
+    "items": []
+  }
+]

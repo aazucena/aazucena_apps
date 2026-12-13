@@ -12,7 +12,10 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["src/**/__tests__/**/*.test.{ts,tsx}"],
+    include: [
+      "src/**/__tests__/**/*.test.{ts,tsx}",
+      "e2e/__tests__/**/*.test.ts",
+    ],
     env: { AI_GATEWAY_API_KEY: "" },
     setupFiles: ["src/__tests__/setup/no-network.ts"],
   },

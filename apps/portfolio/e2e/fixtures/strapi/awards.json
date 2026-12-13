@@ -1,0 +1,26 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "documentId": "e2e-award",
+      "type": "award",
+      "title": "A test award",
+      "organization": "Test Org",
+      "year": 2025,
+      "description": "Given for a test.",
+      "category": "Professional",
+      "featured": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "page": 1,
+      "pageSize": 100,
+      "pageCount": 1,
+      "total": 1
+    }
+  }
+}

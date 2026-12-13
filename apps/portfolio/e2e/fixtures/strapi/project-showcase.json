@@ -1,0 +1,21 @@
+{
+  "data": {
+    "id": 1,
+    "documentId": "e2e-ps",
+    "header": {
+      "title": "Projects",
+      "description": "Work shipped and in progress"
+    },
+    "searchPlaceholder": "Search projects",
+    "dragHintText": "Drag to browse",
+    "viewMoreButtonLabel": "All projects",
+    "viewMoreButtonSubtitle": "See every project",
+    "maxProjectsDisplayed": 6,
+    "projectsPerPage": 4,
+    "listPagePath": "projects",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "publishedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "meta": {}
+}

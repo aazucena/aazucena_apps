@@ -1,0 +1,18 @@
+{
+  "data": {
+    "id": 1,
+    "documentId": "e2e-ss",
+    "header": {
+      "title": "Skills",
+      "description": "Tools used every week"
+    },
+    "highlyUsedThreshold": 3,
+    "searchPlaceholder": "Search skills",
+    "emptyMessage": "No skills match.",
+    "taxonomyPagePath": "skills",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "publishedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "meta": {}
+}

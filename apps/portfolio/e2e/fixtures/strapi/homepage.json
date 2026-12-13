@@ -1,0 +1,85 @@
+{
+  "data": {
+    "id": 1,
+    "documentId": "e2e-homepage",
+    "title": "Aldrin Azucena",
+    "sections": [
+      {
+        "id": 1,
+        "enabled": true,
+        "name": "hero",
+        "title": "Aldrin Azucena",
+        "subtitle": "Front end developer",
+        "sort": 0
+      },
+      {
+        "id": 2,
+        "enabled": true,
+        "name": "about",
+        "title": "About",
+        "subtitle": "Who I build for",
+        "sort": 1
+      },
+      {
+        "id": 3,
+        "enabled": true,
+        "name": "projects",
+        "title": "Projects",
+        "subtitle": "Work shipped and in progress",
+        "sort": 2
+      },
+      {
+        "id": 4,
+        "enabled": true,
+        "name": "experiences",
+        "title": "Experience",
+        "subtitle": "Where the work happened",
+        "sort": 3
+      },
+      {
+        "id": 5,
+        "enabled": true,
+        "name": "skills",
+        "title": "Skills",
+        "subtitle": "Tools used every week",
+        "sort": 4
+      },
+      {
+        "id": 6,
+        "enabled": true,
+        "name": "testimonials",
+        "title": "Testimonials",
+        "subtitle": "What people say",
+        "sort": 5
+      },
+      {
+        "id": 7,
+        "enabled": true,
+        "name": "blog",
+        "title": "Journal",
+        "subtitle": "Notes from the build",
+        "sort": 6
+      },
+      {
+        "id": 8,
+        "enabled": true,
+        "name": "awards",
+        "title": "Awards",
+        "subtitle": "Recognition",
+        "sort": 7
+      }
+    ],
+    "seo": {
+      "id": 1,
+      "metaTitle": "Aldrin Azucena",
+      "metaDescription": "Portfolio of Aldrin Azucena, a front end developer who builds interactive, accessible web apps.",
+      "metaRobots": "index, follow",
+      "metaViewport": "width=device-width, initial-scale=1.0",
+      "twitterCard": "summary_large_image"
+    },
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "publishedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "meta": {}
+}

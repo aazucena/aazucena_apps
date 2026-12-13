@@ -1,0 +1,19 @@
+{
+  "data": {
+    "id": 1,
+    "documentId": "e2e-portfolio",
+    "fullName": "Aldrin Azucena",
+    "occupation": "Front end developer",
+    "email": "hello@example.com",
+    "emailDescription": "Write to Aldrin about work or a project.",
+    "socialLinks": [],
+    "yearsOfExperience": 8,
+    "location": "Edmonton, Canada",
+    "availabilityStatus": "Open to Opportunities",
+    "timezone": "America/Edmonton",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "publishedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "meta": {}
+}

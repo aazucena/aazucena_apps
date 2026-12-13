@@ -1,0 +1,31 @@
+{
+  "data": {
+    "id": 1,
+    "documentId": "e2e-site",
+    "siteName": "Aldrin Azucena",
+    "siteUrl": "https://aazucena.com",
+    "siteTagline": "Front end developer",
+    "baseUrl": "/",
+    "defaultSEO": {
+      "id": 1,
+      "metaTitle": "Aldrin Azucena",
+      "metaDescription": "Portfolio of Aldrin Azucena, a front end developer who builds interactive, accessible web apps.",
+      "metaRobots": "index, follow",
+      "metaViewport": "width=device-width, initial-scale=1.0",
+      "twitterCard": "summary_large_image"
+    },
+    "metaTitleTemplate": "%s | Aldrin Azucena",
+    "robotsIndex": true,
+    "robotsFollow": true,
+    "trailingSlash": false,
+    "cleanUrls": true,
+    "footerBrandDescription": "Aldrin Azucena's portfolio.",
+    "footerLocationTagline": "Edmonton, Canada",
+    "footerBuiltWithLabel": "Built with",
+    "techStack": [],
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "publishedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "meta": {}
+}

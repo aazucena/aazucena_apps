@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "documentId": "e2e-service",
+      "title": "Front end engineering",
+      "category": "engineering",
+      "shortDescription": "Interfaces built to be used.",
+      "features": ["Design systems", "Accessibility"],
+      "sort": 1,
+      "enable": true,
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "page": 1,
+      "pageSize": 100,
+      "pageCount": 1,
+      "total": 1
+    }
+  }
+}

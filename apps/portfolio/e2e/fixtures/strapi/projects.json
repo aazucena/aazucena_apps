@@ -1,0 +1,28 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "documentId": "e2e-project",
+      "title": "A test project",
+      "slug": "e2e-project",
+      "shortDescription": "A small project used by the end-to-end tests.",
+      "description": "This project exists so the tests have one detail page to visit.",
+      "display": "home",
+      "projectType": "Web App",
+      "projectStatus": "Released",
+      "sort": 0,
+      "startDate": "2026-01-01",
+      "endDate": "2026-06-01",
+      "tags": [{ "id": 1, "label": "testing", "color": "cyan" }],
+      "techStack": [],
+      "metrics": [],
+      "relatedLinks": [],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "pagination": { "page": 1, "pageSize": 100, "pageCount": 1, "total": 1 }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "data": {
+    "id": 1,
+    "enabled": true,
+    "variant": "simple",
+    "theme": "default",
+    "title": "Loading",
+    "readyTitle": "Ready",
+    "readySubtitle": "The site is ready",
+    "continueButton": {
+      "label": "Enter",
+      "url": "#main-content",
+      "variant": "primary",
+      "size": "md",
+      "openInNewTab": false
+    },
+    "minDisplayTime": 1500,
+    "maxDisplayTime": 10000,
+    "animationDuration": 600,
+    "autoStart": true,
+    "enableSkip": true,
+    "showOnce": true,
+    "lazyLoad": false,
+    "preloadAssets": false,
+    "enableAnimations": false,
+    "transitionType": "none",
+    "showCard": false,
+    "loadingSteps": [
+      {
+        "stepId": 1,
+        "name": "Load",
+        "description": "Loading the site",
+        "icon": "loader",
+        "weight": 20,
+        "enabled": true
+      }
+    ],
+    "ariaLabel": "Loading",
+    "ariaLive": "polite",
+    "skipButtonAriaLabel": "Skip loading",
+    "debug": false,
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "publishedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "meta": {}
+}

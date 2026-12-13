@@ -1,0 +1,43 @@
+{
+  "data": {
+    "id": 1,
+    "documentId": "e2e-about",
+    "slug": "about",
+    "tagline": "I build interfaces that people can use",
+    "descriptions": [
+      {
+        "type": "paragraph",
+        "children": [
+          {
+            "type": "text",
+            "text": "Aldrin is a front end developer who cares about accessible, fast, interactive web apps."
+          }
+        ]
+      }
+    ],
+    "highlights": [
+      {
+        "type": "paragraph",
+        "children": [
+          {
+            "type": "text",
+            "text": "He works across design systems, animation and data visualization."
+          }
+        ]
+      }
+    ],
+    "stats": [
+      {
+        "id": 1,
+        "label": "Years",
+        "value": "8",
+        "sort": 0
+      }
+    ],
+    "learnMoreCards": [],
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "publishedAt": "2026-01-01T00:00:00.000Z"
+  },
+  "meta": {}
+}

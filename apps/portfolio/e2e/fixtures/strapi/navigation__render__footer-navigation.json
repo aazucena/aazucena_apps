@@ -1,0 +1,29 @@
+[
+  {
+    "id": 11,
+    "title": "Projects",
+    "type": "INTERNAL",
+    "path": "/projects",
+    "menuAttached": false,
+    "order": 1,
+    "items": []
+  },
+  {
+    "id": 12,
+    "title": "Journal",
+    "type": "INTERNAL",
+    "path": "/blog",
+    "menuAttached": false,
+    "order": 2,
+    "items": []
+  },
+  {
+    "id": 13,
+    "title": "Contact",
+    "type": "INTERNAL",
+    "path": "/contact",
+    "menuAttached": false,
+    "order": 3,
+    "items": []
+  }
+]

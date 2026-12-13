@@ -1,0 +1,31 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "documentId": "e2e-exp",
+      "slug": "test-company",
+      "company": "Test Company",
+      "position": "Front End Developer",
+      "startDate": "2024-01-01",
+      "isCurrent": true,
+      "description": "Builds the web app front end.",
+      "employmentType": "Full-time",
+      "workMode": "Remote",
+      "skillsUsed": [],
+      "achievements": [],
+      "projects": [],
+      "relatedLinks": [],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "pagination": {
+      "page": 1,
+      "pageSize": 100,
+      "pageCount": 1,
+      "total": 1
+    }
+  }
+}

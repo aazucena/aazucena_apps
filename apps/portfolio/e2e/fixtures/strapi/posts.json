@@ -1,0 +1,24 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "documentId": "e2e-post",
+      "title": "A test post",
+      "slug": "e2e-post",
+      "description": "A short post used by the end-to-end tests. It has plain text and nothing else.",
+      "postStatus": "Completed",
+      "sort": 0,
+      "featured": true,
+      "url": null,
+      "isExternal": false,
+      "tags": [{ "id": 1, "label": "testing", "color": "cyan" }],
+      "relatedLinks": [],
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "publishedAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "meta": {
+    "pagination": { "page": 1, "pageSize": 100, "pageCount": 1, "total": 1 }
+  }
+}
