@@ -3,7 +3,7 @@
     "id": 1,
     "documentId": "e2e-hero",
     "flipWords": ["interactive", "accessible", "engineered"],
-    "taglineTemplate": "I build {word} web apps",
+    "taglineTemplate": "I build {{flipWord}} web apps",
     "primaryButtonText": "See the work",
     "showDropdown": true,
     "secondaryButtonText": "Get in touch",
