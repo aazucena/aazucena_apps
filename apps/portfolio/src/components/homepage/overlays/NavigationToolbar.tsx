@@ -121,8 +121,7 @@ export function NavigationToolbar({
         type="button"
         variant={isSoundMuted ? "secondary" : "cyber"}
         onClick={toggleSound}
-        aria-label="Ambient sound"
-        aria-pressed={!isSoundMuted}
+        aria-label={`Ambient sound ${isSoundMuted ? "OFF" : "ON"}`}
         title={isSoundMuted ? "Unmute" : "Mute"}
         className="font-mono text-xs tracking-[0.12em]"
       >
