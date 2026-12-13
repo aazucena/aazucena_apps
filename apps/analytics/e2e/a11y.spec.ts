@@ -1,6 +1,11 @@
 import type { Page } from '@playwright/test';
 import { allowConsole } from '@aazucena/config/playwright';
-import { loggedInRoutesFailures, loggedOutFailures, statusPageFailures } from './support/failures';
+import {
+  loggedInFailures,
+  loggedOutFailures,
+  statusPageFailures,
+  trajectoriesFailures,
+} from './support/failures';
 import { expect, test } from './support/test';
 
 const MODES = ['light', 'dark'] as const;
@@ -52,19 +57,26 @@ for (const mode of MODES) {
     });
 
     test.describe('logged in', () => {
-      test.use({ expectedFailures: loggedInRoutesFailures });
+      const surfaces = [
+        { path: '/', failures: loggedInFailures },
+        { path: '/ai/trajectories', failures: trajectoriesFailures },
+      ];
+      for (const { path, failures } of surfaces) {
+        test.describe(path, () => {
+          // Each page declares only the failed responses it produces.
+          test.use({ expectedFailures: failures });
 
-      for (const path of ['/', '/ai/trajectories']) {
-        test(`${path} has no serious violations (${mode})`, async ({ page, axe, auth }) => {
-          await auth.login(page);
-          await setMode(page, mode);
-          await page.goto(path);
-          await expect(page.locator('nav[aria-label="Primary"]')).toBeVisible();
-          await expect(page.getByRole('dialog', { name: 'Authentication required' })).toHaveCount(
-            0,
-          );
-          await expectMode(page, mode);
-          await axe.check();
+          test(`${path} has no serious violations (${mode})`, async ({ page, axe, auth }) => {
+            await auth.login(page);
+            await setMode(page, mode);
+            await page.goto(path);
+            await expect(page.locator('nav[aria-label="Primary"]')).toBeVisible();
+            await expect(page.getByRole('dialog', { name: 'Authentication required' })).toHaveCount(
+              0,
+            );
+            await expectMode(page, mode);
+            await axe.check();
+          });
         });
       }
     });

@@ -33,8 +33,12 @@ export const statusPageFailures = expectFailures(...UNAUTHENTICATED, {
 /** The trajectories page also asks for a schema route that does not exist. */
 const BRAIN_SCHEMA_MISSING = { url: /\/api\/brain\/schema$/, status: 404 };
 export const routesFailures = expectFailures(...UNAUTHENTICATED, BRAIN_SCHEMA_MISSING);
-/** Logged in on any route, including the trajectories page. */
-export const loggedInRoutesFailures = expectFailures(
+/**
+ * Logged in on the trajectories page only: it also reads the trajectories stats route (500 without
+ * ClickHouse) and the missing brain schema route. The session cookie is set before navigation, so a
+ * 401 is not expected here and would still fail the test.
+ */
+export const trajectoriesFailures = expectFailures(
   ...BACKENDS_DOWN,
   { url: /\/api\/stats\/trajectories(\?|$)/, status: 500 },
   BRAIN_SCHEMA_MISSING,
