@@ -139,6 +139,8 @@ export function Sidebar() {
                 <TabsTrigger
                   key={value}
                   value={value}
+                  // No panel follows these tabs; they switch the nav list, so drop the dangling aria-controls
+                  aria-controls={undefined}
                   className="h-full flex-1 font-mono text-[10px] leading-[14px] font-normal tracking-[0.2em] text-muted-foreground uppercase data-[state=active]:bg-signal data-[state=active]:text-signal-foreground"
                 >
                   {label}
