@@ -61,11 +61,8 @@ export function AdminMenu() {
   return (
     <Popover open={isOpen} onOpenChange={setIsOpen}>
       <PopoverTrigger asChild>
-        <button
-          type="button"
-          aria-label="Session menu"
-          className="group flex items-center gap-3 outline-none"
-        >
+        <button type="button" className="group flex items-center gap-3 outline-none">
+          <span className="sr-only">Session menu</span>
           <div className="hidden text-right sm:block">
             <div className="micro-label leading-tight text-foreground">AZUCENA_ROOT_AUTH</div>
             <div className="micro-label leading-tight text-signal">PRIVILEGED_EXECUTION</div>
