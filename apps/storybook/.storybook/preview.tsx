@@ -1,3 +1,4 @@
+import { toStorybookViewports } from '@aazucena/config/viewports';
 import { ThemeManager, vibes } from '@aazucena/design-system';
 import { withThemeByClassName } from '@storybook/addon-themes';
 import { type Decorator, type Preview } from '@storybook/react-vite';
@@ -113,6 +114,10 @@ const preview: Preview = {
 
     a11y: {
       test: 'error',
+    },
+
+    viewport: {
+      options: toStorybookViewports(),
     },
 
     darkMode: {

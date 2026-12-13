@@ -31,7 +31,9 @@
     "./sentry/nextjs": "./src/sentry/nextjs.ts",
     "./vercel/*": "./src/vercel/*",
     "./env-usage": "./src/env-usage.ts",
-    "./secrets": "./src/secrets.ts"
+    "./secrets": "./src/secrets.ts",
+    "./a11y": "./src/a11y.ts",
+    "./viewports": "./src/viewports.ts"
   },
   "devDependencies": {
     "@playwright/test": "^1.65.0",
