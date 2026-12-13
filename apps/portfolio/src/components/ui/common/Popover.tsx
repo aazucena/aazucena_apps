@@ -163,6 +163,19 @@ export function Popover({
     return () => window.removeEventListener("resize", place);
   }, [isOpen, gap]);
 
+  // A dialog takes focus when it opens and hands it back to what opened it
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!isOpen) return;
+    const opener = document.activeElement;
+    dialogRef.current?.focus({ preventScroll: true });
+    return () => {
+      if (opener instanceof HTMLElement && opener.isConnected) {
+        opener.focus({ preventScroll: true });
+      }
+    };
+  }, [isOpen]);
+
   // Handle Escape key
   useEffect(() => {
     if (!closeOnEscape || !isOpen) return;
@@ -207,9 +220,11 @@ export function Popover({
 
             {/* Popover Content */}
             <motion.div
+              ref={dialogRef}
               role="dialog"
               aria-label={ariaLabel}
-              className={`fixed max-h-[calc(100vh-14rem)] max-w-[calc(100vw-2rem)] sm:max-h-[85vh] sm:max-w-[90vw] ${positionClasses} ${className}`}
+              tabIndex={-1}
+              className={`fixed max-h-[calc(100vh-14rem)] max-w-[calc(100vw-2rem)] outline-none sm:max-h-[85vh] sm:max-w-[90vw] ${positionClasses} ${className}`}
               style={{
                 zIndex,
                 width,
