@@ -101,7 +101,7 @@ export function EducationItem({ edu }: EducationItemProps) {
             <p className="text-sm text-signal">{edu.institution}</p>
 
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              <div className="flex items-center gap-1.5 rounded-badge border border-rule bg-state px-2 py-0.5 micro-label text-muted-foreground">
+              <div className="flex items-center gap-1.5 rounded-badge border border-rule bg-panel px-2 py-0.5 micro-label text-muted-foreground">
                 <Calendar size={12} />
                 {formatEduDate(edu.startDate)} —{" "}
                 {edu.graduationDate

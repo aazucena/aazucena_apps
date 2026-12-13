@@ -67,7 +67,7 @@ const filters: FilterConfig[] = [
                 "hover-grow rounded-control border-rule flex size-10 shrink-0 items-center justify-center overflow-hidden border font-mono text-xs",
                 experience.companyLogo?.url
                   ? "bg-(--logo-plate)"
-                  : "bg-state text-signal",
+                  : "bg-panel text-signal",
               ]}
             >
               {experience.companyLogo?.url ? (
@@ -146,7 +146,7 @@ const filters: FilterConfig[] = [
           <div class="border-rule px-panel flex flex-col gap-2 border-t py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
             <div class="flex min-w-0 flex-1 flex-wrap gap-1.5">
               {experience.skills.slice(0, 5).map((skill) => (
-                <span class="rounded-badge border-rule bg-state micro-label text-muted-foreground border px-2 py-0.5 whitespace-nowrap">
+                <span class="rounded-badge border-rule bg-panel micro-label text-muted-foreground border px-2 py-0.5 whitespace-nowrap">
                   {skill.name}
                 </span>
               ))}

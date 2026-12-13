@@ -30,7 +30,7 @@ function ItemList({ items }: { items: ParsedItem[] }) {
         >
           <span className="flex-1">
             {item.scope && (
-              <span className="mr-2 inline-block rounded-control border border-rule bg-state px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase">
+              <span className="mr-2 inline-block rounded-control border border-rule bg-panel px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground uppercase">
                 {item.scope}
               </span>
             )}
