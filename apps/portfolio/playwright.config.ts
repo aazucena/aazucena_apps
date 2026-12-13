@@ -7,6 +7,8 @@ export default createPlaywrightConfig({
   port: PORTFOLIO_PORT,
   // Vitest guard tests live in e2e/__tests__; only *.spec.ts files are E2E.
   testMatch: "**/*.spec.ts",
+  // Settles Vite's dependency cache so a cold start cannot 504 mid-test.
+  globalSetup: "./e2e/support/warm-up.ts",
   webServer: [
     {
       command: "node e2e/support/fake-strapi.ts",

@@ -22,6 +22,11 @@ export default defineConfig({
   // elements; keep the Astro 6 output until the pages are audited for it
   compressHTML: true,
 
+  // The dev toolbar's entrypoint answers 504 "Outdated Optimize Dep" for as long as
+  // the Vite cache is cold; the E2E server (E2E=true, see e2e/support/env.ts) runs
+  // without it.
+  devToolbar: { enabled: process.env.E2E !== "true" },
+
   vite: {
     resolve: {
       alias: {

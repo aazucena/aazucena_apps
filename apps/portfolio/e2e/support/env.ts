@@ -10,6 +10,8 @@ export const FAKE_STRAPI_URL = `http://127.0.0.1:${FAKE_STRAPI_PORT}`;
  */
 export const E2E_ENV: Record<string, string> = {
   NODE_ENV: "development",
+  // Read by astro.config.mjs to turn the dev toolbar off.
+  E2E: "true",
   // Strapi: the fake server, with a throwaway token.
   STRAPI_URL: FAKE_STRAPI_URL,
   STRAPI_API_ENDPOINT: "/api",
