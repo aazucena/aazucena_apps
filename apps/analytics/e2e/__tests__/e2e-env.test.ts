@@ -6,6 +6,7 @@ import { E2E_ENV, WS_ENV } from '../support/env';
 const EXAMPLE = fileURLToPath(new URL('../../.env.example', import.meta.url));
 
 /** Keys listed in `.env.example` (commented lines are ignored). */
+// eslint-disable-next-line security/detect-non-literal-fs-filename -- fixed path to .env.example
 const exampleKeys = readFileSync(EXAMPLE, 'utf8')
   .split('\n')
   .map((line) => /^([A-Z][A-Z0-9_]*)=/.exec(line)?.[1])
@@ -26,7 +27,7 @@ describe('E2E dev server environment', () => {
     );
     expect(secrets.length).toBeGreaterThan(5);
     for (const [key, value] of secrets) {
-      expect(value, key).toMatch(/^(|e2e(-[a-z]+)?)$/);
+      expect(value === '' || value.startsWith('e2e-'), key).toBe(true);
     }
   });
 
