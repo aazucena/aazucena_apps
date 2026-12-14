@@ -32,7 +32,7 @@ export const NeuralMap = forwardRef<HTMLDivElement, NeuralMapProps>(
         aria-label="Neural map"
         tabIndex={0}
         className={cn(
-          'relative flex h-full w-full scrollbar-none items-center justify-start gap-4 overflow-x-auto overflow-y-hidden p-6 sm:justify-center lg:gap-8',
+          'relative flex h-full w-full scrollbar-none items-center justify-start gap-4 overflow-x-auto overflow-y-hidden p-6 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--signal) sm:justify-center lg:gap-8',
           className,
         )}
         {...props}
