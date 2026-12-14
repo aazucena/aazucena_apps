@@ -25,8 +25,9 @@ async function expectMode(page: Page, mode: Mode): Promise<void> {
   else await expect(html).not.toHaveClass(/\bdark\b/);
 }
 
-// "Failed to fetch" is a fetch cut off when the test ends or navigates away.
-test.use({ allowConsole: allowConsole(/^Failed to fetch$/) });
+// "Failed to fetch" is a dashboard fetch cut off when the test ends. The public
+// status page needs no allowance.
+const CUT_OFF_FETCH = allowConsole(/^Failed to fetch$/);
 
 for (const mode of MODES) {
   test.describe(`${mode} mode`, () => {
@@ -45,7 +46,7 @@ for (const mode of MODES) {
     });
 
     test.describe('logged out', () => {
-      test.use({ expectedFailures: loggedOutFailures });
+      test.use({ expectedFailures: loggedOutFailures, allowConsole: CUT_OFF_FETCH });
 
       test(`the login overlay has no serious violations (${mode})`, async ({ page, axe }) => {
         await setMode(page, mode);
@@ -64,7 +65,7 @@ for (const mode of MODES) {
       for (const { path, failures } of surfaces) {
         test.describe(path, () => {
           // Each page declares only the failed responses it produces.
-          test.use({ expectedFailures: failures });
+          test.use({ expectedFailures: failures, allowConsole: CUT_OFF_FETCH });
 
           test(`${path} has no serious violations (${mode})`, async ({ page, axe, auth }) => {
             await auth.login(page);

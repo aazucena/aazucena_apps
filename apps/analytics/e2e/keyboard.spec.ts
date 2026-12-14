@@ -2,10 +2,7 @@ import { allowConsole } from '@aazucena/config/playwright';
 import { loggedOutFailures } from './support/failures';
 import { expect, test } from './support/test';
 
-test.use({
-  expectedFailures: loggedOutFailures,
-  allowConsole: allowConsole(/^Failed to fetch$/),
-});
+test.use({ expectedFailures: loggedOutFailures });
 
 const OVERLAY = '[data-login-overlay]';
 
