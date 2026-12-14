@@ -51,7 +51,7 @@ Call `seedVisitor(page)` (exported by `apps/portfolio/e2e/support/test.ts`) befo
 
 - Heavy: `astro dev` plus Chromium. Run one spec: `pnpm --filter portfolio e2e -- e2e/smoke.spec.ts` or add `--grep "name"`. Stop other dev servers first.
 - On a low-memory machine set `E2E_WORKERS=1`.
-- `pnpm e2e` skips tests tagged `@slow`; `pnpm e2e:full` (`E2E_FULL=1`) runs them. CI runs both apps on main only.
+- `pnpm --filter portfolio e2e` (or `analytics`) skips tests tagged `@slow`; `pnpm --filter portfolio e2e:full` (`E2E_FULL=1`) runs them. From the root, `pnpm turbo e2e --filter=<app>` is what CI runs. CI runs both apps on main only.
 
 ## Edge cases
 

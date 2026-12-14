@@ -6,12 +6,12 @@ Tool-neutral skills for AI coding assistants. Each is a folder `skills/<name>/SK
 
 ## Sync targets
 
-| Tool                     | Folder           | Official doc                                                                                                                  |
-| ------------------------ | ---------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Claude Code              | `.claude/skills` | https://code.claude.com/docs/en/skills                                                                                        |
-| Codex CLI and Gemini CLI | `.agents/skills` | https://learn.chatgpt.com/docs/build-skills (Codex), https://geminicli.com/docs/cli/skills/ (Gemini: ".agents/skills/ alias") |
+| Tool                     | Folder           | Official doc                                                                                                                 |
+| ------------------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Claude Code              | `.claude/skills` | https://code.claude.com/docs/en/skills                                                                                       |
+| Codex CLI and Gemini CLI | `.agents/skills` | https://developers.openai.com/codex/skills (Codex), https://geminicli.com/docs/cli/skills/ (Gemini: ".agents/skills/ alias") |
 
-Codex reads `.agents/skills` from the working directory up to the repo root. Gemini CLI reads `.gemini/skills/` and the `.agents/skills/` alias, so one folder serves both and `.gemini/skills` is not synced.
+The Codex page redirects (308) to learn.chatgpt.com/docs/build-skills, and the openai/codex repo docs link to it. Codex reads `.agents/skills` from the working directory up to the repo root. Gemini CLI reads `.gemini/skills/` and the `.agents/skills/` alias, so one folder serves both and `.gemini/skills` is not synced.
 
 ## Catalog
 
