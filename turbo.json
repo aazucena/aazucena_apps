@@ -7,7 +7,9 @@
       "cache": false
     },
     "e2e": {
-      "passThroughEnv": ["PLAYWRIGHT_*"],
+      "cache": false,
+      "outputs": [],
+      "passThroughEnv": ["PLAYWRIGHT_*", "E2E_FULL", "E2E_WORKERS"],
       "dependsOn": ["^build"]
     },
     "build:storybook": {

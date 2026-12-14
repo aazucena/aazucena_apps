@@ -214,7 +214,16 @@ jobs:
     executor: node-large-executor
     steps:
       - attach_project
-      - run: echo "[TBA] Testing Portfolio"
+      - run:
+          name: Install Playwright browser binaries
+          command: pnpm --filter portfolio exec playwright install chromium --with-deps
+      - run:
+          name: Run portfolio E2E tests (Playwright)
+          command: pnpm turbo e2e --filter=portfolio
+      - store_test_results:
+          path: apps/portfolio/test-results
+      - store_artifacts:
+          path: apps/portfolio/playwright-report
   # Build, & Test Avra Design system
   build_storybook:
     executor: node-large-executor
@@ -271,10 +280,19 @@ jobs:
       - run: echo "Analytics build skipped (TBA)"
 
   test_analytics:
-    executor: node-executor
+    executor: node-large-executor
     steps:
       - attach_project
-      - run: echo "[TBA] Testing Analytics Dashboard"
+      - run:
+          name: Install Playwright browser binaries
+          command: pnpm --filter analytics exec playwright install chromium --with-deps
+      - run:
+          name: Run analytics E2E tests (Playwright)
+          command: pnpm turbo e2e --filter=analytics
+      - store_test_results:
+          path: apps/analytics/test-results
+      - store_artifacts:
+          path: apps/analytics/playwright-report
 
   build_cms:
     executor: node-large-executor
@@ -433,7 +451,7 @@ workflows:
       - build_portfolio:
           requires: [ build_packages ]
       - test_portfolio:
-          requires: [ build_portfolio ]
+          requires: [ build_packages ]
       - build_storybook:
           requires: [ build_packages ]
       - test_storybook:
@@ -443,7 +461,7 @@ workflows:
       - build_analytics:
           requires: [ build_packages ]
       - test_analytics:
-          requires: [ build_analytics ]
+          requires: [ build_packages ]
       - build_cms:
           requires: [ build_packages ]
       - clickhouse_migrations

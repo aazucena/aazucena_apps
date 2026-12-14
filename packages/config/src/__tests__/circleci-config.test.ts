@@ -224,4 +224,24 @@ describe('CircleCI config', () => {
       ]);
     });
   });
+  describe('Playwright E2E', () => {
+    for (const app of ['portfolio', 'analytics'] as const) {
+      it(`test_${app} runs E2E on main only, after build_packages`, () => {
+        const job = `test_${app}`;
+        expect(jobEntry('quality_gate', job)?.requires).toEqual(['build_packages']);
+        expect(jobEntry('unit_tests', job)).toBeUndefined();
+        expect(config.jobs[job]!.executor).toBe('node-large-executor');
+        const run = commands(job).join('\n');
+        expect(run).toContain(`pnpm --filter ${app} exec playwright install chromium`);
+        expect(run).toContain(`pnpm turbo e2e --filter=${app}`);
+      });
+
+      it(`test_${app} stores its results and report`, () => {
+        const steps = config.jobs[`test_${app}`]!.steps as Array<Record<string, { path?: string }>>;
+        const stored = (key: string) => steps.map((step) => step[key]?.path).filter(Boolean);
+        expect(stored('store_test_results')).toEqual([`apps/${app}/test-results`]);
+        expect(stored('store_artifacts')).toEqual([`apps/${app}/playwright-report`]);
+      });
+    }
+  });
 });
