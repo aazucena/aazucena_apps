@@ -1,6 +1,6 @@
 # Phase 5: Testing and Quality
 
-**Status (2026-12-07):** current priority. Work is split into five plans, P1 to P5 (see the end of this doc). P1 and P2 (CI and the existing suites) are built; the owner's merge steps for P2 are in the backlog item "P2 merge runbook (owner)" in [next-release-backlog.md](./next-release-backlog.md). P3 (AI tests) is built (2026-12-07); P4 (Playwright) is next. P1 is [`docs/superpowers/plans/2026-12-04-phase-5-p1-foundations.md`](./superpowers/plans/2026-12-04-phase-5-p1-foundations.md).
+**Status (2026-12-13):** current priority. Work is split into five plans, P1 to P5 (see the end of this doc). P1 and P2 (CI and the existing suites) are built; the owner's merge steps for P2 are in the backlog item "P2 merge runbook (owner)" in [next-release-backlog.md](./next-release-backlog.md). P3 (AI tests) is built (2026-12-07); P4a (Playwright fixtures, specs and CI) is built (2026-12-13); P4b (the remaining spec groups) is next. P1 is [`docs/superpowers/plans/2026-12-04-phase-5-p1-foundations.md`](./superpowers/plans/2026-12-04-phase-5-p1-foundations.md).
 
 This is the spec the plans argue from. It records decisions the owner made on 2026-12-04, so a plan cites a section instead of re-opening it.
 
@@ -44,7 +44,7 @@ Thirteen JS workspaces have a `test` script (the table lists them, Storybook inc
 Gaps:
 
 - intel-engine: `architect.py` and `navigator.py` are tested; `auditor.py` and `fiscal.py` were removed from the public brain (a visitor-facing assistant must not see the container file tree or spend data).
-- `apps/portfolio/tests/example.spec.ts` is the Playwright generator sample and reaches playwright.dev over the network. It goes away in P4. Analytics has no E2E folder.
+- `apps/portfolio/tests/example.spec.ts` was the Playwright generator sample; P4a replaced it with `apps/portfolio/e2e/`, and analytics has its own `e2e/` too.
 - Coverage is configured only in `packages/hooks` and `packages/utils`.
 
 ## CI layout
@@ -263,9 +263,22 @@ Unit tests in `packages/config/src/__tests__/`, on every push: deploy config (`v
 
 ### Playwright
 
-Details in P4. Specs live in `apps/<app>/e2e/`, composed from shared fixtures in `@aazucena/config/playwright`: `network` (aborts non-localhost requests, `mockRoute`), `errors`, `axe`, `media`, `viewports`, `a11yProbes`, and `auth` (analytics).
+P4a built 2026-12-13. Specs live in `apps/<app>/e2e/`, composed from shared fixtures in `@aazucena/config/playwright`: `network` (aborts non-localhost requests, `mockRoute`), `errors`, `axe`, `media`, and `auth` (analytics). Constants shared with Storybook: `VIEWPORTS` (eight sizes: phone-small 320, phone 390, small 640, tablet 768, tablet-landscape 1024, laptop 1280, desktop 1536, desktop-wide 1920; `CI_VIEWPORTS` is phone, tablet and laptop) in `viewports.ts`, and `WCAG_TAGS` (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) and `FAILING_IMPACTS` (`serious`, `critical`) in `a11y.ts`.
 
-On a low-memory machine run `E2E_WORKERS=1 pnpm --filter portfolio e2e`; the default is 2 workers locally and 1 in CI.
+| App       | Specs                                              | Tests              | Dev servers (ports)                                                       |
+| --------- | -------------------------------------------------- | ------------------ | ------------------------------------------------------------------------- |
+| portfolio | `smoke` 15, `a11y` 26, `assistant` 7, `keyboard` 4 | 52                 | `astro dev` (4329) and a fake Strapi, `e2e/support/fake-strapi.ts` (1339) |
+| analytics | `smoke` 5, `a11y` 8, `keyboard` 2, `realtime` 4    | 19, plus 1 `@slow` | `next dev` (8089) and the real `services/websocket` dev server (3089)     |
+
+Run from the app folder, or from the root with `pnpm turbo e2e --filter=<app>`:
+
+- `pnpm e2e`: everything not tagged `@slow`. Workers: 2 locally, 1 in CI; `E2E_WORKERS=n` overrides.
+- `pnpm e2e:full`: sets `E2E_FULL=1` and adds the `@slow` tests.
+- The fake Strapi answers the endpoints the pages fetch and logs a `miss` for the rest; the pages fall back to built-in content, so the `STRAPI_REQUEST_FAILED: 404` lines in the server log are expected. Analytics logs ClickHouse `fetch failed` lines too (no ClickHouse runs; tracked in the backlog).
+
+On a low-memory machine run `E2E_WORKERS=1 pnpm --filter portfolio e2e`. The 2026-12-13 dry run on the 11.6 GB dev machine (swap full, owner's dev servers running) passed analytics (19 tests, 41 s) but the portfolio warm-up page crashed once and timed out on `/contact` on the rerun. The machine is the limit there; CI uses `node-large-executor`.
+
+**CI.** `test_portfolio` and `test_analytics` run on main only (`quality_gate`, after `build_packages`; not in `unit_tests`). Each attaches the workspace, installs Chromium, runs `pnpm turbo e2e --filter=<app>`, and stores `apps/<app>/test-results` (JUnit) and `apps/<app>/playwright-report`. The turbo `e2e` task has `cache: false`, no outputs, and passes `PLAYWRIGHT_*`, `E2E_FULL` and `E2E_WORKERS` through. It keeps `dependsOn: ["^build"]` because the workspace carries no package `dist` from `build_packages`; `circleci-config.test.ts` pins the job shape.
 
 | Spec                                                             | Checks                                                                                     |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
@@ -326,7 +339,8 @@ AI cost control for Rin's routes (per-visitor limits, bot filtering, a spend cei
 | P1 Foundations            | this spec, the `__tests__/` layout and its guard, TypeScript rules for tests. [Plan](./superpowers/plans/2026-12-04-phase-5-p1-foundations.md) |
 | P2 CI and existing suites | built 2026-12-06: unit tests on pull requests, services, CMS, config tests                                                                     |
 | P3 AI tests               | built 2026-12-07: fake-model route tests, offline retrieval and red-team, API guards, owner-run `ai:live`                                      |
-| P4 Playwright             | fixtures, smoke, spec groups, shared Storybook constants, E2E in CI, Argos                                                                     |
+| P4a Playwright base       | built 2026-12-13: shared fixtures and constants, smoke, a11y, keyboard, Rin and realtime specs, E2E in CI on main                              |
+| P4b Playwright groups     | next: responsive, wcag-manual (with `a11yProbes`), seo, links, resilience, performance, headers, Argos visual                                  |
 | P5 Coverage and docs      | coverage baseline, status refresh, backlog                                                                                                     |
 
 P2 to P5 are written one at a time from this spec. Stop after each task and wait for the owner.

@@ -344,9 +344,9 @@ Features (as needed) → 3-40 days each
 - **Phase 5:** Testing & Quality — CURRENT PRIORITY (status 2026-12-12)
   - 🟡 Vitest: set up in 13 workspaces (config 250 tests, api 201, design-system 188, cms 142, portfolio 343, analytics 102, utils 47, icons 35, visualizations 6, hooks 4, forms 3, plus websocket) and pytest in intel-bridge (87) and intel-engine (392, 58 skipped without a database); mostly guard tests; the 70–80% coverage target for hooks and utilities is not measured yet, and `ui` has no unit tests
   - ✅ P2 (CI and existing suites) built 2026-12-06: `unit_tests` runs on pull requests only (tests, type-check, lint, commitlint, and the service suites, which skip when their paths are unchanged); main runs `quality_gate`, which adds the builds and the container health smoke. Merge steps: [backlog](./docs/next-release-backlog.md) item "P2 merge runbook (owner)"
-  - ✅ P3 (AI tests) built 2026-12-07: fake-model route tests, offline retrieval and red-team checks, API guards, and the owner-run `ai:live`; the owner builds the retrieval vectors and runs `ai:live` once ([backlog](./docs/next-release-backlog.md) item "P3 AI tests (owner runbook, 2026-12-07)"); P4 (Playwright) is next
+  - ✅ P3 (AI tests) built 2026-12-07: fake-model route tests, offline retrieval and red-team checks, API guards, and the owner-run `ai:live`; the owner builds the retrieval vectors and runs `ai:live` once ([backlog](./docs/next-release-backlog.md) item "P3 AI tests (owner runbook, 2026-12-07)"); P4a (Playwright) is built, see below
   - 🟡 Storybook interaction tests: 60 story files, axe at `error`
-  - ⏳ Playwright E2E: not started (`apps/portfolio/tests/example.spec.ts` is the template); 100% critical-flow target and the 10 smoke tests carried over from Phase 4 are open
+  - 🟡 Playwright E2E: P4a built 2026-12-13 (portfolio 52 tests, analytics 19, Chromium, shared fixtures in `@aazucena/config/playwright`; run `pnpm turbo e2e --filter=<app>`; CI runs both on main); P4b (responsive, wcag-manual, seo, links, resilience, performance, headers, Argos visual) is next
 - **Avra redesign:** R0–R5 done (analytics 2026-11-20, portfolio 2026-11-27); see [ROADMAP](./ROADMAP.md)
 
 ---
