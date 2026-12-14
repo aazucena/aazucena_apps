@@ -263,6 +263,8 @@ Unit tests in `packages/config/src/__tests__/`, on every push: deploy config (`v
 
 ### Playwright
 
+Agent skill: `skills/e2e-testing/SKILL.md` holds the steps and edge cases for writing a spec (synced to each tool's skills folder with `pnpm skills:sync`).
+
 P4a built 2026-12-13. Specs live in `apps/<app>/e2e/`, composed from shared fixtures in `@aazucena/config/playwright`: `network` (aborts non-localhost requests, `mockRoute`), `errors`, `axe`, `media`, and `auth` (analytics). Constants shared with Storybook: `VIEWPORTS` (eight sizes: phone-small 320, phone 390, small 640, tablet 768, tablet-landscape 1024, laptop 1280, desktop 1536, desktop-wide 1920; `CI_VIEWPORTS` is phone, tablet and laptop) in `viewports.ts`, and `WCAG_TAGS` (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) and `FAILING_IMPACTS` (`serious`, `critical`) in `a11y.ts`.
 
 | App       | Specs                                              | Tests              | Dev servers (ports)                                                       |
