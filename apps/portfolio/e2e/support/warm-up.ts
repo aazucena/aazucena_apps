@@ -4,8 +4,11 @@ import { E2E_NOT_FOUND_PAGE, E2E_PAGES } from "./pages";
 /** Every page the specs visit, so each lazily loaded dependency is compiled before the first test. */
 const WARM_PATHS = [...E2E_PAGES, E2E_NOT_FOUND_PAGE];
 const MAX_PASSES = 4;
-/** Whole warm-up budget; a cold compile of every page takes about a minute. */
-const DEADLINE_MS = 120_000;
+/**
+ * Whole warm-up budget. A cold compile of every page takes about a minute on the dev
+ * machine; CI starts with no Vite cache on a shared executor, so it gets three times that.
+ */
+const DEADLINE_MS = process.env.CI ? 360_000 : 120_000;
 /** One page load or network-idle wait; a healthy page needs a few seconds. */
 const STEP_TIMEOUT_MS = 20_000;
 
@@ -24,6 +27,7 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
   const browser = await chromium.launch();
   try {
     for (let pass = 1; pass <= MAX_PASSES; pass += 1) {
+      const passStartedAt = Date.now();
       const context = await browser.newContext({ serviceWorkers: "block" });
       let outdated = 0;
       context.on("response", (response) => {
@@ -56,6 +60,9 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
         await page.close();
       }
       await context.close();
+      console.log(
+        `warm-up: pass ${pass} took ${((Date.now() - passStartedAt) / 1000).toFixed(1)} s, ${outdated} outdated-dependency 504s`,
+      );
       if (outdated === 0) return;
     }
     throw new Error(
