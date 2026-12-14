@@ -69,3 +69,6 @@ package-*.json
 # Playwright
 test-results/
 playwright-report/
+
+# Agent skills copies (synced from skills/ by pnpm skills:sync)
+.agents
