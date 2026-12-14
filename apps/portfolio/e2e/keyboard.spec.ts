@@ -1,12 +1,11 @@
 import type { Page } from "@playwright/test";
 import { allowConsole, viewportOptions } from "@aazucena/config/playwright";
+import { PORTFOLIO_CONSOLE_NOISE } from "./support/noise";
 import { expect, seedVisitor, test } from "./support/test";
 
 // See smoke.spec.ts: dev-environment noise, not a site fault.
-const TELEMETRY_UNSET =
-  /^Telemetry config is not set\. Call setTelemetryConfig\(\) at app initialization\.$/;
 
-test.use({ allowConsole: allowConsole(TELEMETRY_UNSET) });
+test.use({ allowConsole: allowConsole(...PORTFOLIO_CONSOLE_NOISE) });
 
 /** Presses Tab until the focused element's aria-label is `label`; fails after `max` presses. */
 async function tabTo(page: Page, label: string, max = 80): Promise<void> {

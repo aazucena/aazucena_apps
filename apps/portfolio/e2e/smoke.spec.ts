@@ -5,15 +5,10 @@ import {
   useMedia,
   viewportOptions,
 } from "@aazucena/config/playwright";
+import { PORTFOLIO_CONSOLE_NOISE } from "./support/noise";
 import { expect, seedVisitor, test } from "./support/test";
 
-// Against the hermetic dev server the analytics URL and secret are empty, so
-// PageViewTracker never configures telemetry and every page view logs this line.
-// A deployed site has both set; it is dev-environment noise, not a site fault.
-const TELEMETRY_UNSET =
-  /^Telemetry config is not set\. Call setTelemetryConfig\(\) at app initialization\.$/;
-
-test.use({ allowConsole: allowConsole(TELEMETRY_UNSET) });
+test.use({ allowConsole: allowConsole(...PORTFOLIO_CONSOLE_NOISE) });
 
 const INNER_PAGES = [
   "/about",
@@ -167,7 +162,7 @@ const NOT_FOUND =
 
 test.describe("contact", () => {
   test.use({
-    allowConsole: allowConsole(TELEMETRY_UNSET, BAD_REQUEST),
+    allowConsole: allowConsole(...PORTFOLIO_CONSOLE_NOISE, BAD_REQUEST),
     // The action's Zod input check (src/actions/contact.ts) rejects the empty submit.
     expectedFailures: expectFailures({
       url: /^http:\/\/localhost:4329\/_actions\/contact\/$/,
@@ -226,7 +221,7 @@ test.describe("contact", () => {
 
 test.describe("not found", () => {
   test.use({
-    allowConsole: allowConsole(TELEMETRY_UNSET, NOT_FOUND),
+    allowConsole: allowConsole(...PORTFOLIO_CONSOLE_NOISE, NOT_FOUND),
     expectedFailures: expectFailures({
       url: /^http:\/\/localhost:4329\/does-not-exist$/,
       status: 404,

@@ -1,13 +1,12 @@
 import type { Page } from "@playwright/test";
 import { allowConsole, expectFailures } from "@aazucena/config/playwright";
 import { answer, mockReactions, mockRin } from "./support/rin-stream";
+import { PORTFOLIO_CONSOLE_NOISE } from "./support/noise";
 import { expect, seedVisitor, test } from "./support/test";
 
 // See smoke.spec.ts: dev-environment noise, not a site fault.
-const TELEMETRY_UNSET =
-  /^Telemetry config is not set\. Call setTelemetryConfig\(\) at app initialization\.$/;
 
-test.use({ allowConsole: allowConsole(TELEMETRY_UNSET) });
+test.use({ allowConsole: allowConsole(...PORTFOLIO_CONSOLE_NOISE) });
 
 /** Opens the homepage-independent chat on /about and returns the composer. */
 async function openChat(page: Page) {
@@ -221,7 +220,7 @@ test.describe("Rin chat", () => {
 
   test.describe("when the reply fails", () => {
     test.use({
-      allowConsole: allowConsole(TELEMETRY_UNSET),
+      allowConsole: allowConsole(...PORTFOLIO_CONSOLE_NOISE),
       expectedFailures: expectFailures({
         url: /\/api\/(brain|chat)$/,
         status: 500,

@@ -1,17 +1,13 @@
 import type { Page } from "@playwright/test";
 import { allowConsole, expectFailures } from "@aazucena/config/playwright";
 import { E2E_NOT_FOUND_PAGE, E2E_PAGES } from "./support/pages";
+import { PORTFOLIO_CONSOLE_NOISE } from "./support/noise";
 import { expect, seedVisitor, test } from "./support/test";
 
 const MODES = ["light", "dark"] as const;
 type Mode = (typeof MODES)[number];
 
-// Against the hermetic dev server the analytics URL and secret are empty, so
-// PageViewTracker never configures telemetry and every page view logs this line.
-const TELEMETRY_UNSET =
-  /^Telemetry config is not set\. Call setTelemetryConfig\(\) at app initialization\.$/;
-
-test.use({ allowConsole: allowConsole(TELEMETRY_UNSET) });
+test.use({ allowConsole: allowConsole(...PORTFOLIO_CONSOLE_NOISE) });
 
 /** Stores the theme the site reads and matches the media query. */
 async function prepare(page: Page, mode: Mode): Promise<void> {
@@ -79,7 +75,7 @@ for (const mode of MODES) {
 
     test.describe("404", () => {
       test.use({
-        allowConsole: allowConsole(TELEMETRY_UNSET),
+        allowConsole: allowConsole(...PORTFOLIO_CONSOLE_NOISE),
         expectedFailures: expectFailures({
           url: /\/404$/,
           status: 404,
