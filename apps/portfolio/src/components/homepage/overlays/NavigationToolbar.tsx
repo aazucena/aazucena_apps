@@ -121,7 +121,8 @@ export function NavigationToolbar({
         type="button"
         variant={isSoundMuted ? "secondary" : "cyber"}
         onClick={toggleSound}
-        aria-label={`Ambient sound ${isSoundMuted ? "OFF" : "ON"}`}
+        aria-label="Ambient sound"
+        aria-pressed={!isSoundMuted}
         title={isSoundMuted ? "Unmute" : "Mute"}
         className="font-mono text-xs tracking-[0.12em]"
       >
@@ -133,7 +134,7 @@ export function NavigationToolbar({
                 SPEAKER,
               ],
         )}
-        {isSoundMuted ? "OFF" : "ON"}
+        SOUND
       </Button>
       {panelButton(
         "info",
