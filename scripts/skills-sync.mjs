@@ -11,9 +11,9 @@ import {
   rmSync,
   statSync,
 } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SKILL_TARGETS, listSkills } from '../packages/config/src/skills.ts';
+import { SKILL_TARGETS, listSkills, skillNameProblem } from '../packages/config/src/skills.ts';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const check = process.argv.includes('--check');
@@ -33,11 +33,17 @@ function same(a, b) {
 }
 
 const skills = listSkills(join(root, 'skills'));
+const invalid = skills.map((s) => [s, skillNameProblem(s)]).filter(([, problem]) => problem);
+if (invalid.length > 0) {
+  for (const [skill, problem] of invalid)
+    console.error(`invalid skill ${basename(skill.path)}: ${problem}`);
+  process.exit(1);
+}
 let stale = 0;
 
 for (const target of SKILL_TARGETS) {
   for (const skill of skills) {
-    const dest = join(root, target.dir, skill.name);
+    const dest = join(root, target.dir, basename(skill.path));
     const label = relative(root, dest);
     if (check) {
       if (!same(skill.path, dest)) {

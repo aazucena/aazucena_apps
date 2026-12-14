@@ -25,7 +25,7 @@ export const SKILL_TARGETS: readonly SkillTarget[] = [
   {
     tool: 'Codex CLI and Gemini CLI',
     dir: '.agents/skills',
-    docs: 'https://learn.chatgpt.com/docs/build-skills',
+    docs: 'https://developers.openai.com/codex/skills',
   },
 ];
 
@@ -62,29 +62,46 @@ export function edgeCaseCount(markdown: string): number {
 }
 
 const PATH = /^[\w.-][\w./-]*$/;
+const TOP_DIRS = ['apps/', 'packages/', 'services/', 'docs/', 'scripts/', 'skills/'];
+const PNPM_BUILTINS = ['exec', 'dlx', 'install', 'add', 'run'];
+const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** Why a skill's name is unusable, or null. The name must match its folder and be kebab-case. */
+export function skillNameProblem(skill: SkillInfo): string | null {
+  const folder = skill.path.split(/[\\/]/).pop() ?? '';
+  if (!NAME.test(skill.name)) return `name "${skill.name}" is not kebab-case (a-z, 0-9, hyphens)`;
+  if (skill.name !== folder) return `name "${skill.name}" differs from its folder "${folder}"`;
+  return null;
+}
 
 /**
- * Backticked repo paths (a `/` and either an extension or a trailing `/`; `#anchors` removed)
- * and `pnpm <script>` references, as `pnpm <script>`. Placeholders, globs, URLs and
+ * Backticked repo paths (a `/` and either an extension, a trailing `/`, or a known top-level
+ * folder; `#anchors` removed) and `pnpm` references, normalized to `pnpm <script>` (root script),
+ * `pnpm --filter <workspace> <script>` or `pnpm turbo <task>`. Placeholders, globs, URLs and
  * package names (`@scope/x`) are skipped. Duplicates are removed.
  */
 export function referencedPaths(markdown: string): string[] {
   const found = new Set<string>();
   for (const match of markdown.matchAll(/`([^`\n]+)`/g)) {
     const code = (match[1] ?? '').trim();
-    const pnpm =
-      /^pnpm\s+(?:(?:--filter|-F)\s+\S+\s+|--\S+\s+)*(?:turbo\s+)?(?:run\s+)?([a-z][\w:-]*)/.exec(
-        code,
-      );
+    const pnpm = /^pnpm\s+(?:--filter\s+(\S+)\s+)?(?:(turbo)\s+)?(?:run\s+)?([a-z][\w:-]*)/.exec(
+      code,
+    );
     if (pnpm) {
-      const script = pnpm[1] ?? '';
-      if (!['exec', 'dlx', 'install', 'add', 'turbo', 'run'].includes(script))
-        found.add(`pnpm ${script}`);
+      const [, workspace, turbo, script = ''] = pnpm;
+      if (!workspace && !turbo && PNPM_BUILTINS.includes(script)) continue;
+      found.add(
+        workspace
+          ? `pnpm --filter ${workspace} ${script}`
+          : turbo
+            ? `pnpm turbo ${script}`
+            : `pnpm ${script}`,
+      );
       continue;
     }
     const path = code.split('#')[0] ?? '';
-    if (!path.includes('/') || !PATH.test(path)) continue;
-    if (/^[a-z]+:/i.test(code) || !/(\.\w+|\/)$/.test(path)) continue;
+    if (!path.includes('/') || !PATH.test(path) || /^[a-z]+:/i.test(code)) continue;
+    if (!/(\.\w+|\/)$/.test(path) && !TOP_DIRS.some((dir) => path.startsWith(dir))) continue;
     found.add(path);
   }
   return [...found];
