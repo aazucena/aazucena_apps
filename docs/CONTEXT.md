@@ -120,9 +120,9 @@ cd apps/storybook && pnpm chromatic
 cd packages/ui && pnpm tsc --noEmit
 cd packages/forms && pnpm tsc --noEmit
 
-# E2E tests (from apps/portfolio/)
-pnpm dlx playwright test
-pnpm dlx playwright test --headed
+# E2E tests (Playwright)
+pnpm --filter portfolio e2e        # analytics: pnpm --filter analytics e2e
+pnpm --filter portfolio e2e:full   # adds @slow tests
 ```
 
 ---
@@ -445,5 +445,5 @@ No AI-attributed authoring anywhere in the repo. AI assistants (Claude, Gemini, 
   - ✅ P2 (CI and existing suites) built 2026-12-06: `unit_tests` runs on pull requests only (tests, type-check, lint, commitlint, and the service suites, which skip when their paths are unchanged); main runs `quality_gate`, which adds the builds and the container health smoke. Merge steps: [backlog](./next-release-backlog.md) item "P2 merge runbook (owner)"
   - ✅ P3 (AI tests) built 2026-12-07: fake-model route tests, offline retrieval and red-team checks, API guards, and the owner-run `ai:live`; the owner builds the retrieval vectors and runs `ai:live` once ([backlog](./next-release-backlog.md) item "P3 AI tests (owner runbook, 2026-12-07)"); P4a (Playwright) is built, see below
   - 🟡 Storybook interaction tests: 60 story files, axe at `error`
-  - 🟡 Playwright E2E: P4a built 2026-12-13 (portfolio 52 tests, analytics 19, Chromium, shared fixtures in `@aazucena/config/playwright`; run `pnpm turbo e2e --filter=<app>`; CI runs both on main); P4b (responsive, wcag-manual, seo, links, resilience, performance, headers, Argos visual) is next
+  - 🟡 Playwright E2E: P4a built 2026-12-13 (portfolio 52 tests, analytics 19, Chromium, shared fixtures in `@aazucena/config/playwright`; run `pnpm turbo e2e --filter=<app>`; CI runs both on main); analytics passed 19 of 19 in a local CI-style run; the portfolio suite (52) has not had a full local run yet (memory), so its first full run is CI on main; P4b (responsive, wcag-manual, seo, links, resilience, performance, headers, Argos visual) is next
 - **Avra distribution P1** (cleanup and ui 0.3.0): 2 of 8 tasks done (declared dependencies, `tw-animate-css`); the legacy-variant removal, registry prep and release notes are next

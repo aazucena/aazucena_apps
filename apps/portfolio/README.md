@@ -39,14 +39,17 @@ pnpm preview
 ### Testing
 
 ```bash
-# Run E2E tests with Playwright
-pnpm dlx playwright test
+# Run E2E tests with Playwright (@slow tests excluded)
+pnpm e2e
 
-# Run in headed mode
-pnpm dlx playwright test --headed
+# Include the @slow tests
+pnpm e2e:full
 
-# View test report
-pnpm dlx playwright show-report
+# Interactive UI mode
+pnpm e2e:ui
+
+# View the last report
+pnpm exec playwright show-report
 ```
 
 ---
