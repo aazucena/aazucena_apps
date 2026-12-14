@@ -27,6 +27,8 @@ describe("E2E dev server environment", () => {
     const secrets = Object.entries(E2E_ENV).filter(([key]) =>
       /KEY|SECRET|TOKEN|PASSWORD|DSN|AUTH/.test(key),
     );
+    // A pattern that matches nothing would pass this test without checking anything.
+    expect(secrets.length).toBeGreaterThan(5);
     for (const [key, value] of secrets) {
       expect(["", "e2e"], key).toContain(value);
     }

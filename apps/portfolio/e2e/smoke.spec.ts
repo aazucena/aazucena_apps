@@ -5,6 +5,7 @@ import {
   useMedia,
   viewportOptions,
 } from "@aazucena/config/playwright";
+import { PORTFOLIO_PORT } from "./support/env";
 import { PORTFOLIO_CONSOLE_NOISE } from "./support/noise";
 import { expect, seedVisitor, test } from "./support/test";
 
@@ -165,7 +166,7 @@ test.describe("contact", () => {
     allowConsole: allowConsole(...PORTFOLIO_CONSOLE_NOISE, BAD_REQUEST),
     // The action's Zod input check (src/actions/contact.ts) rejects the empty submit.
     expectedFailures: expectFailures({
-      url: /^http:\/\/localhost:4329\/_actions\/contact\/$/,
+      url: new RegExp(`^http://localhost:${PORTFOLIO_PORT}/_actions/contact/$`),
       status: 400,
     }),
   });
@@ -223,7 +224,7 @@ test.describe("not found", () => {
   test.use({
     allowConsole: allowConsole(...PORTFOLIO_CONSOLE_NOISE, NOT_FOUND),
     expectedFailures: expectFailures({
-      url: /^http:\/\/localhost:4329\/does-not-exist$/,
+      url: new RegExp(`^http://localhost:${PORTFOLIO_PORT}/does-not-exist$`),
       status: 404,
     }),
   });

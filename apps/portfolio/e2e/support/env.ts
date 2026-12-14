@@ -1,3 +1,4 @@
+export const PORTFOLIO_PORT = 4329;
 export const FAKE_STRAPI_PORT = 1339;
 export const FAKE_STRAPI_URL = `http://127.0.0.1:${FAKE_STRAPI_PORT}`;
 

@@ -1,7 +1,10 @@
 import { createPlaywrightConfig } from "@aazucena/config/playwright";
-import { E2E_ENV, FAKE_STRAPI_PORT, FAKE_STRAPI_URL } from "./e2e/support/env";
-
-const PORTFOLIO_PORT = 4329;
+import {
+  E2E_ENV,
+  FAKE_STRAPI_PORT,
+  FAKE_STRAPI_URL,
+  PORTFOLIO_PORT,
+} from "./e2e/support/env";
 
 export default createPlaywrightConfig({
   port: PORTFOLIO_PORT,
