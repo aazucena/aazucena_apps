@@ -11,6 +11,7 @@ export type UiChunk =
   | { type: "text-end"; id: string }
   | {
       type: "data-trajectory";
+      id: string;
       data: { trajectoryId: string; reactionToken: string };
     }
   | {
