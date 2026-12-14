@@ -1,4 +1,3 @@
-import { allowConsole } from '@aazucena/config/playwright';
 import { loggedOutFailures } from './support/failures';
 import { expect, test } from './support/test';
 
