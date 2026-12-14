@@ -56,4 +56,17 @@ describe('createPlaywrightConfig', () => {
     const c = createPlaywrightConfig({ port: 1, webServer: server });
     expect([c.forbidOnly, c.retries, c.workers]).toEqual([true, 2, 1]);
   });
+  it('lets E2E_WORKERS override the worker count, locally and in CI', async () => {
+    vi.stubEnv('CI', '');
+    vi.stubEnv('E2E_WORKERS', '');
+    let { createPlaywrightConfig } = await load();
+    expect(createPlaywrightConfig({ port: 1, webServer: server }).workers).toBe(2);
+    vi.stubEnv('E2E_WORKERS', '1');
+    ({ createPlaywrightConfig } = await load());
+    expect(createPlaywrightConfig({ port: 1, webServer: server }).workers).toBe(1);
+    vi.stubEnv('CI', '1');
+    vi.stubEnv('E2E_WORKERS', '3');
+    ({ createPlaywrightConfig } = await load());
+    expect(createPlaywrightConfig({ port: 1, webServer: server }).workers).toBe(3);
+  });
 });

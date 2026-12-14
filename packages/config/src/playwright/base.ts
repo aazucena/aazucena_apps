@@ -12,7 +12,7 @@ export const baseConfig: PlaywrightTestConfig = {
   fullyParallel: true,
   forbidOnly: CI,
   retries: CI ? 2 : 0,
-  workers: CI ? 1 : 2,
+  workers: process.env.E2E_WORKERS ? Number(process.env.E2E_WORKERS) : CI ? 1 : 2,
   ...(process.env.E2E_FULL === '1' ? {} : { grepInvert: /@slow/ }),
   reporter: CI
     ? [
