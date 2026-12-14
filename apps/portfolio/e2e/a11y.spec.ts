@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { allowConsole, expectFailures } from "@aazucena/config/playwright";
+import { E2E_NOT_FOUND_PAGE, E2E_PAGES } from "./support/pages";
 import { expect, seedVisitor, test } from "./support/test";
 
 const MODES = ["light", "dark"] as const;
@@ -9,21 +10,6 @@ type Mode = (typeof MODES)[number];
 // PageViewTracker never configures telemetry and every page view logs this line.
 const TELEMETRY_UNSET =
   /^Telemetry config is not set\. Call setTelemetryConfig\(\) at app initialization\.$/;
-
-const PAGES = [
-  "/",
-  "/about",
-  "/blog",
-  "/blog/e2e-post",
-  "/projects",
-  "/projects/e2e-project",
-  "/experiences",
-  "/skills",
-  "/journey",
-  "/contact",
-  "/support",
-  "/changelog",
-];
 
 test.use({ allowConsole: allowConsole(TELEMETRY_UNSET) });
 
@@ -47,7 +33,7 @@ async function expectMode(page: Page, mode: Mode): Promise<void> {
 
 for (const mode of MODES) {
   test.describe(`${mode} mode`, () => {
-    for (const path of PAGES) {
+    for (const path of E2E_PAGES) {
       test(`${path} has no serious violations (${mode})`, async ({
         page,
         axe,
@@ -60,26 +46,29 @@ for (const mode of MODES) {
           await expect(page.getByTestId("section-hero")).toBeVisible();
           // The hero text fades in; axe would read its colour mid-fade as low contrast.
           await expect
-            .poll(() =>
-              page.evaluate(() => {
-                const hero = document.querySelector(
-                  '[data-testid="section-hero"]',
-                );
-                if (!hero) return -1;
-                const texts = [hero, ...hero.querySelectorAll("*")].filter(
-                  (el) =>
-                    Array.from(el.childNodes).some(
-                      (n) =>
-                        n.nodeType === Node.TEXT_NODE && n.textContent?.trim(),
-                    ),
-                );
-                return texts.filter((el) => {
-                  for (let e: Element | null = el; e; e = e.parentElement) {
-                    if (Number(getComputedStyle(e).opacity) < 1) return true;
-                  }
-                  return false;
-                }).length;
-              }),
+            .poll(
+              () =>
+                page.evaluate(() => {
+                  const hero = document.querySelector(
+                    '[data-testid="section-hero"]',
+                  );
+                  if (!hero) return -1;
+                  const texts = [hero, ...hero.querySelectorAll("*")].filter(
+                    (el) =>
+                      Array.from(el.childNodes).some(
+                        (n) =>
+                          n.nodeType === Node.TEXT_NODE &&
+                          n.textContent?.trim(),
+                      ),
+                  );
+                  return texts.filter((el) => {
+                    for (let e: Element | null = el; e; e = e.parentElement) {
+                      if (Number(getComputedStyle(e).opacity) < 1) return true;
+                    }
+                    return false;
+                  }).length;
+                }),
+              { timeout: 15_000 },
             )
             .toBe(0);
         }
@@ -102,7 +91,7 @@ for (const mode of MODES) {
         axe,
       }) => {
         await prepare(page, mode);
-        await page.goto("/404");
+        await page.goto(E2E_NOT_FOUND_PAGE);
         await expect(page.getByRole("heading", { level: 1 })).toHaveText("404");
         await expectMode(page, mode);
         await axe.check();

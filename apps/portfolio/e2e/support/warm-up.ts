@@ -1,16 +1,10 @@
 import { chromium, type FullConfig } from "@playwright/test";
+import { E2E_NOT_FOUND_PAGE, E2E_PAGES } from "./pages";
 
-/** Pages that between them pull in every lazily loaded dependency of the smoke suite. */
-const WARM_PATHS = [
-  "/",
-  "/about",
-  "/blog",
-  "/projects",
-  "/journey",
-  "/support",
-];
+/** Every page the specs visit, so each lazily loaded dependency is compiled before the first test. */
+const WARM_PATHS = [...E2E_PAGES, E2E_NOT_FOUND_PAGE];
 const MAX_PASSES = 4;
-/** Whole warm-up budget; a cold compile of every page takes about 40 s. */
+/** Whole warm-up budget; a cold compile of every page takes about a minute. */
 const DEADLINE_MS = 120_000;
 /** One page load or network-idle wait; a healthy page needs a few seconds. */
 const STEP_TIMEOUT_MS = 20_000;
