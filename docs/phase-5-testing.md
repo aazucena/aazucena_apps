@@ -265,6 +265,8 @@ Unit tests in `packages/config/src/__tests__/`, on every push: deploy config (`v
 
 Details in P4. Specs live in `apps/<app>/e2e/`, composed from shared fixtures in `@aazucena/config/playwright`: `network` (aborts non-localhost requests, `mockRoute`), `errors`, `axe`, `media`, `viewports`, `a11yProbes`, and `auth` (analytics).
 
+On a low-memory machine run `E2E_WORKERS=1 pnpm --filter portfolio e2e`; the default is 2 workers locally and 1 in CI.
+
 | Spec                                                             | Checks                                                                                     |
 | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `smoke`                                                          | main flows load and work                                                                   |
