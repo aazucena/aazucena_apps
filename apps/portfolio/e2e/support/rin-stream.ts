@@ -1,9 +1,11 @@
 import type { Page, Route } from "@playwright/test";
 
-/** One chunk of the AI SDK UI message stream, as `/api/brain` and `/api/chat` write it. */
+/**
+ * One chunk of the AI SDK UI message stream, in the shape the default engine path of
+ * `/api/brain` writes it (`createUIMessageStream` in `src/pages/api/brain.ts`): no
+ * `start` or `finish`, an `id` on every data part.
+ */
 export type UiChunk =
-  | { type: "start" }
-  | { type: "finish" }
   | { type: "text-start"; id: string }
   | { type: "text-delta"; id: string; delta: string }
   | { type: "text-end"; id: string }
@@ -13,6 +15,7 @@ export type UiChunk =
     }
   | {
       type: "data-reaction-reading";
+      id: string;
       data: {
         trajectoryId: string | null;
         reactionToken: string | null;
@@ -39,12 +42,11 @@ export interface AnswerOptions {
 
 let textCounter = 0;
 
-/** A whole answer: start, text, the trajectory part when `trajectoryId` is given, finish. */
+/** A whole answer: the text, then the trajectory part when `trajectoryId` is given. */
 export function answer(text: string, opts: AnswerOptions = {}): UiChunk[] {
   textCounter += 1;
   const id = `t${textCounter}`;
   const chunks: UiChunk[] = [
-    { type: "start" },
     ...(opts.before ?? []),
     { type: "text-start", id },
     { type: "text-delta", id, delta: text },
@@ -53,13 +55,13 @@ export function answer(text: string, opts: AnswerOptions = {}): UiChunk[] {
   if (opts.trajectoryId) {
     chunks.push({
       type: "data-trajectory",
+      id: `d${textCounter}`,
       data: {
         trajectoryId: opts.trajectoryId,
         reactionToken: opts.reactionToken ?? "tok_e2e",
       },
     });
   }
-  chunks.push({ type: "finish" });
   return chunks;
 }
 

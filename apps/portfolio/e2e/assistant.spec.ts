@@ -78,7 +78,7 @@ test.describe("Rin chat", () => {
     await expect(thumb).toHaveAttribute("aria-pressed", "false");
     await thumb.click();
     await expect(thumb).toHaveAttribute("aria-pressed", "true");
-    expect(reactions.calls).toHaveLength(1);
+    await expect.poll(() => reactions.calls.length).toBe(1);
     expect(reactions.calls[0]).toMatchObject({
       path: "reaction",
       body: {
@@ -152,8 +152,10 @@ test.describe("Rin chat", () => {
               before: [
                 {
                   type: "data-reaction-reading",
+                  id: "reading_1",
+                  // the engine sends the id of the answer that was reacted to, not the new one
                   data: {
-                    trajectoryId: "traj_2",
+                    trajectoryId: "traj_1",
                     reactionToken: "tok_e2e",
                     mode: "reading",
                     reading: "Are you asking about the work or the person?",
@@ -191,7 +193,7 @@ test.describe("Rin chat", () => {
     await expect.poll(() => rin.bodies.length).toBe(3);
     const confirm = reactions.calls.find((c) => c.path === "confirm");
     expect(confirm?.body).toMatchObject({
-      trajectoryId: "traj_2",
+      trajectoryId: "traj_1",
       reactionToken: "tok_e2e",
       meaning: "I want to know the person",
       tone: "warm",
@@ -221,7 +223,7 @@ test.describe("Rin chat", () => {
     test.use({
       allowConsole: allowConsole(TELEMETRY_UNSET),
       expectedFailures: expectFailures({
-        url: /^http:\/\/localhost:4329\/api\/(brain|chat)$/,
+        url: /\/api\/(brain|chat)$/,
         status: 500,
       }),
     });
@@ -241,6 +243,12 @@ test.describe("Rin chat", () => {
       ).toBeVisible();
       await expect(page.getByRole("alert")).toHaveCount(0);
       expect(rin.bodies).toHaveLength(2);
+      const resent = rin.bodies[1]!.messages.at(-1)!;
+      expect(resent.role).toBe("user");
+      expect(resent.parts.find((p) => p.type === "text")?.text).toBe("Hello");
+      await expect(log(page).getByText("Hello", { exact: true })).toHaveCount(
+        1,
+      );
     });
   });
 });
