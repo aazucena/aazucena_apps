@@ -43,7 +43,7 @@ Call `seedVisitor(page)` (exported by `apps/portfolio/e2e/support/test.ts`) befo
 
 ## Mocking Rin
 
-`apps/portfolio/e2e/support/rin-stream.ts`: `answer(text, opts)` builds the stream parts, `uiStream(parts)` serializes them, `mockRin(page, ...)` answers `/api/chat`, and `mockReactions(page)` answers the reaction routes and records each call. Drive the real chat UI against these; do not fake hooks.
+`apps/portfolio/e2e/support/rin-stream.ts`: `answer(text, opts)` builds the stream parts, `uiStream(parts)` serializes them, `mockRin(page, ...)` answers `/api/brain` (the route the app uses with `PUBLIC_USE_BRAIN_ENDPOINT=true`) and `/api/chat`, and `mockReactions(page)` answers the reaction routes and records each call. Drive the real chat UI against these; do not fake hooks.
 
 ## Workflow
 
@@ -62,7 +62,7 @@ Call `seedVisitor(page)` (exported by `apps/portfolio/e2e/support/test.ts`) befo
 
 - First-visit overlays block clicks. Symptom: a click times out on an element that exists. Call `seedVisitor`; one smoke test runs without it.
 - Dev-server console noise looks like a failure. Allow only exact messages with `allowConsole(/^exact text$/)`, never a broad pattern like `/error/`; the `errors` fixture exists to catch the rest.
-- `.env` values override E2E settings, because process env wins over `webServer.env`. Set every key the app reads in `webServer.env` (`apps/portfolio/e2e/support/env.ts`, `apps/analytics/e2e/support/env.ts`), so a local `.env` cannot leak in.
+- A variable in `webServer.env` wins over the local `.env`, because Vite and Next never override a variable already in the process environment. A key that is not pinned there comes from the local `.env`. Set every key the app reads in `webServer.env` (`apps/portfolio/e2e/support/env.ts`, `apps/analytics/e2e/support/env.ts`), so a local `.env` cannot leak in.
 - A dev server already running on the usual port gets reused and serves the wrong data. Use the dedicated E2E ports and `reuseExistingServer: false`.
 - A fake CMS fixture drifts from the schema and the page renders defaults without saying so. Every fixture has a validator row in `apps/portfolio/e2e/__tests__/strapi-fixtures.test.ts`.
 - A hook faked in a unit test hides a wiring bug. In the reactions bug (B1), fresh answers never showed a reaction bar and unit tests passed because they faked `useReactions`. Only the spec that drives the real chat caught it: "fresh answer shows a live reaction bar" in `apps/portfolio/e2e/assistant.spec.ts`.
